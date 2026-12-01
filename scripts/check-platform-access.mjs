@@ -22,7 +22,7 @@ if (!normalizedRoles.has('SUPERADMIN') || !normalizedRoles.has('PLATFORMADMIN'))
   throw new Error('Expected platform administrator aliases are missing');
 }
 
-const guardedRoutes = [...source.matchAll(/path:\s*'superadmin[^']*'[\s\S]*?<RoleGuard\s+allow=\{\[\.\.\.PLATFORM_ADMIN_ROLES\]\}/g)];
+const guardedRoutes = [...source.matchAll(/path:\s*[\'"]superadmin[^\'"]*[\'"][\s\S]*?<RoleGuard\s+allow=\{\[\.\.\.PLATFORM_ADMIN_ROLES\]\}/g)];
 if (guardedRoutes.length < 5) {
   throw new Error('One or more superadmin routes do not use the central platform role guard');
 }

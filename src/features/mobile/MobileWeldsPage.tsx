@@ -1,140 +1,253 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, Plus, Trash2 } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { getProjectWelds } from '@/api/projects';
-import { deleteWeld } from '@/api/welds';
-import { ConfirmDialog } from '@/components/confirm-dialog/ConfirmDialog';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { APP_REFRESH_EVENT, latestInspectionDate, normalizeApiError, weldNumber, weldStatusLabel, weldStatusTone, weldSubtitle } from '@/features/mobile/mobile-utils';
-import type { Weld } from '@/types/domain';
+import { useAccess } from "@/hooks/useAccess";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { getProject, getProjectWelds } from "@/api/projects";
+import { deleteWeld } from "@/api/welds";
+import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import {
+  InspectionStatus,
+  Message,
+  ProjectTabs,
+  ResourceState,
+  dateTime,
+} from "./WorkflowUI";
+import { normalizeApiError, weldNumber } from "./mobile-utils";
+import { weldOutcome } from "./workflowModel";
+import type { Weld } from "@/types/domain";
 
 export function MobileWeldsPage() {
-  const navigate = useNavigate();
-  const { projectId = '' } = useParams();
-  const [welds, setWelds] = useState<Weld[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [weldToDelete, setWeldToDelete] = useState<Weld | null>(null);
-  const [deletingWeldId, setDeletingWeldId] = useState<string | null>(null);
-
-  const loadWelds = useCallback((background = false) => {
-    let active = true;
-    if (background) setRefreshing(true);
-    else setLoading(true);
-    getProjectWelds(projectId, { page: 1, limit: 100 })
-      .then((response) => {
-        if (!active) return;
-        const rows = Array.isArray(response?.items) ? response.items : [];
-        setWelds(rows);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(normalizeApiError(err, 'Lassen konden niet worden geladen.'));
-      })
-      .finally(() => {
-        if (!active) return;
-        if (background) setRefreshing(false);
-        else setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [projectId]);
-
-  useEffect(() => loadWelds(false), [loadWelds]);
-
-  useEffect(() => {
-    const reload = () => loadWelds(true);
-    window.addEventListener(APP_REFRESH_EVENT, reload as EventListener);
-    return () => {
-      window.removeEventListener(APP_REFRESH_EVENT, reload as EventListener);
-    };
-  }, [loadWelds]);
-
-  async function handleDeleteWeld() {
-    if (!weldToDelete) return;
-    const id = String(weldToDelete.id);
-    setDeletingWeldId(id);
+  const writable = useAccess("welds.write");
+  const { projectId = "" } = useParams();
+  const [params, setParams] = useSearchParams();
+  const cache = useQueryClient();
+  const [deleting, setDeleting] = useState(false);
+  const [selected, setSelected] = useState<Weld | null>(null);
+  const [error, setError] = useState("");
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+  });
+  // The canonical endpoint returns the full collection. Pagination below never drops rows.
+  const query = useQuery({
+    queryKey: ["project-welds", projectId],
+    queryFn: () => getProjectWelds(projectId),
+  });
+  const search = params.get("q") || "";
+  const status = params.get("status") || "";
+  const assembly = params.get("assembly") || "";
+  const rows = (query.data?.items || []).filter(
+    (row) =>
+      (!assembly || String(row.assembly_id) === assembly) &&
+      (!status || weldOutcome(row) === status) &&
+      [
+        row.weld_number,
+        row.weld_no,
+        row.location,
+        row.wps,
+        row.welder_name,
+        row.welders,
+      ].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+      ),
+  );
+  const pages = Math.max(1, Math.ceil(rows.length / 20));
+  const page = Math.min(pages, Math.max(1, Number(params.get("page")) || 1));
+  function filter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    next.delete("page");
+    setParams(next, { replace: true });
+  }
+  async function remove() {
+    if (!writable || !selected || deleting) return;
+    setDeleting(true);
     try {
-      await deleteWeld(projectId, id);
-      setWelds((current) => current.filter((w) => String(w.id) !== id));
-      setWeldToDelete(null);
-    } catch (err) {
-      setError(normalizeApiError(err, 'Las kon niet worden verwijderd.'));
+      await deleteWeld(projectId, String(selected.id));
+      setSelected(null);
+      await cache.invalidateQueries({ queryKey: ["project-welds", projectId] });
+    } catch (e) {
+      setError(normalizeApiError(e, "Las verwijderen mislukt."));
     } finally {
-      setDeletingWeldId(null);
+      setDeleting(false);
     }
   }
-
   return (
     <MobilePageScaffold
       title="Lassen"
+      subtitle={String(project.data?.name || "Lasregistratie en inspecties")}
       backTo={`/projecten/${projectId}/overzicht`}
       rightSlot={
-        <button className="mobile-icon-button" type="button" aria-label="Nieuwe las" onClick={() => navigate(`/projecten/${projectId}/lassen/nieuw`)}>
-          <Plus size={18} />
-        </button>
+        writable ? (
+          <Link
+            className="btn btn-primary"
+            to={`/projecten/${projectId}/lassen/nieuw${assembly ? `?assembly=${encodeURIComponent(assembly)}` : ""}`}
+          >
+            <Plus size={16} /> Nieuwe las
+          </Link>
+        ) : null
       }
     >
-      <div className="mobile-inline-actions" style={{ marginBottom: 12 }}>
-        <button type="button" className="mobile-primary-button" onClick={() => navigate(`/projecten/${projectId}/lassen/nieuw`)}>
-          <Plus size={16} /> Nieuwe las
-        </button>
+      <ProjectTabs projectId={projectId} active="lassen" />
+      <div className="wi-toolbar">
+        <label className="wi-field">
+          Zoeken
+          <Input
+            value={search}
+            placeholder="Lasnummer, locatie, WPS of lasser"
+            onChange={(e) => filter("q", e.target.value)}
+          />
+        </label>
+        <label className="wi-field">
+          Inspectieresultaat
+          <select
+            value={status}
+            onChange={(e) => filter("status", e.target.value)}
+          >
+            <option value="">Alle resultaten</option>
+            <option value="uninspected">Niet gecontroleerd</option>
+            <option value="not_conform">Niet conform</option>
+            <option value="in_control">In controle / herinspectie</option>
+            <option value="conform">Conform</option>
+          </select>
+        </label>
+        {assembly ? (
+          <Button variant="secondary" onClick={() => filter("assembly", "")}>
+            Alle assemblages
+          </Button>
+        ) : null}
       </div>
-      {loading ? <div className="mobile-state-card">Lassen laden…</div> : null}
-      {error ? <div className="mobile-state-card mobile-state-card-error">{error}</div> : null}
-      {refreshing && !loading ? <div className="mobile-list-card-meta" style={{ marginBottom: 8 }}>Gegevens worden bijgewerkt…</div> : null}
-      {!loading && !error ? (
-        <div className="mobile-list-stack">
-          {welds.map((weld) => {
-            const tone = weldStatusTone(weld.status);
-            return (
-              <div key={String(weld.id)} className="mobile-list-card" onDoubleClick={() => navigate(`/projecten/${projectId}/lassen/${weld.id}/bewerken`)}>
-                <div className="mobile-list-card-head">
-                  <strong>Lasnummer {weldNumber(weld)}</strong>
-                  <button className="mobile-link-button" type="button" onClick={() => navigate(`/projecten/${projectId}/lassen/${weld.id}/inspectie`)}>
-                    Inspectie <ChevronRight size={14} />
-                  </button>
-                </div>
-                <span className="mobile-list-card-subtitle">{weldSubtitle(weld)}</span>
-                <div className="mobile-inline-meta">
-                  <span>Status: {weldStatusLabel(weld.status)}</span>
-                  <span className={`mobile-pill mobile-pill-${tone}`}>{weldStatusLabel(weld.status)}</span>
-                </div>
-                <span className="mobile-list-card-meta">Laatste update: {latestInspectionDate(weld, null)}</span>
-                <div className="mobile-inline-actions stack-on-mobile">
-                  <button type="button" className="mobile-secondary-button" onClick={() => navigate(`/projecten/${projectId}/lassen/${weld.id}/bewerken`)}>
-                    Bewerken
-                  </button>
-                  <button type="button" className="mobile-primary-button" onClick={() => navigate(`/projecten/${projectId}/lassen/${weld.id}/inspectie`)}>
-                    Inspectie
-                  </button>
-                  <button
-                    type="button"
-                    className="mobile-danger-button"
-                    onClick={() => setWeldToDelete(weld)}
-                    disabled={deletingWeldId === String(weld.id)}
-                  >
-                    <Trash2 size={14} /> {deletingWeldId === String(weld.id) ? 'Verwijderen…' : 'Verwijderen'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-          {!welds.length ? <div className="mobile-state-card">Nog geen lassen in dit project.</div> : null}
+      {error ? <Message tone="error">{error}</Message> : null}
+      <ResourceState
+        loading={query.isPending}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        empty={
+          !rows.length
+            ? "Geen lassen gevonden. Voeg een las toe of pas de filters aan."
+            : undefined
+        }
+      >
+        <div className="wi-table-wrap">
+          <table className="wi-table">
+            <thead>
+              <tr>
+                <th>Las</th>
+                <th>Locatie / assemblage</th>
+                <th>WPS / lasser</th>
+                <th>Resultaat</th>
+                <th>Laatst geïnspecteerd</th>
+                <th>Acties</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice((page - 1) * 20, page * 20).map((weld) => (
+                <tr key={String(weld.id)}>
+                  <td>
+                    <Link
+                      to={`/projecten/${projectId}/lassen/${weld.id}/inspectie`}
+                    >
+                      {weldNumber(weld)}
+                    </Link>
+                    <small>
+                      {String(weld.execution_class || "Klasse niet ingesteld")}
+                    </small>
+                  </td>
+                  <td>
+                    {String(weld.location || "—")}
+                    <small>
+                      {String(weld.assembly_name || weld.assembly_code || "")}
+                    </small>
+                  </td>
+                  <td>
+                    {String(weld.wps || weld.wps_code || "—")}
+                    <small>
+                      {String(
+                        weld.welder_name ||
+                          weld.welders ||
+                          "Geen lasser gekoppeld",
+                      )}
+                    </small>
+                  </td>
+                  <td>
+                    <InspectionStatus value={weldOutcome(weld)} />
+                  </td>
+                  <td>{dateTime(weld.inspected_at)}</td>
+                  <td>
+                    <div className="wi-actions">
+                      <Link
+                        to={`/projecten/${projectId}/lassen/${weld.id}/inspectie`}
+                      >
+                        {writable ? "Inspecteren" : "Inspectie bekijken"}
+                      </Link>
+                      {writable ? (
+                        <>
+                          <Link
+                            to={`/projecten/${projectId}/lassen/${weld.id}/bewerken`}
+                          >
+                            Bewerken
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            disabled={deleting || !writable}
+                            onClick={() => setSelected(weld)}
+                          >
+                            Verwijderen
+                          </Button>
+                        </>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      ) : null}
+        <div className="wi-pagination">
+          <span>
+            {rows.length} lassen · pagina {page} van {pages}
+          </span>
+          <div className="wi-actions">
+            <Button
+              variant="secondary"
+              disabled={page === 1}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.set("page", String(page - 1));
+                setParams(next);
+              }}
+            >
+              Vorige
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={page === pages}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.set("page", String(page + 1));
+                setParams(next);
+              }}
+            >
+              Volgende
+            </Button>
+          </div>
+        </div>
+      </ResourceState>
       <ConfirmDialog
-        open={Boolean(weldToDelete)}
+        open={Boolean(selected)}
         title="Las verwijderen"
-        description={`Weet je zeker dat je las "${weldToDelete ? weldNumber(weldToDelete) : ''}" wilt verwijderen? Alle gekoppelde inspecties en foto's worden ook verwijderd. Deze actie kan niet ongedaan worden gemaakt.`}
-        confirmLabel="Ja, verwijder las"
-        cancelLabel="Annuleren"
+        description={`Las ${selected ? weldNumber(selected) : ""} en gekoppelde inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.`}
+        confirmLabel={deleting ? "Verwijderen…" : "Las verwijderen"}
         danger
-        onConfirm={handleDeleteWeld}
-        onClose={() => setWeldToDelete(null)}
+        onConfirm={remove}
+        onClose={() => !deleting && setSelected(null)}
       />
     </MobilePageScaffold>
   );

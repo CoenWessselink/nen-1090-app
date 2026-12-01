@@ -1,0 +1,105 @@
+.wi-workflow-body .project-list-toolbar > .project-list-search {
+  flex: 2 1 260px;
+}
+.wi-workflow-body .project-list-toolbar > .project-list-status,
+.wi-workflow-body .project-list-toolbar > .project-list-view {
+  flex: 1 1 160px;
+}
+.project-list-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.project-list-identity > a {
+  color: #2864e8;
+  font-weight: 650;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.project-list-identity > small {
+  display: block;
+  color: #5f7185;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.project-list-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-list-card {
+  min-width: 0;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  padding: 20px;
+  background: #fff;
+}
+.project-list-card dl {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+.project-list-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(94px, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: start;
+}
+.project-list-card dt,
+.project-list-step-label {
+  color: #5f7185;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.project-list-card dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.project-list-card dd small {
+  display: block;
+  margin-top: 4px;
+  color: #5f7185;
+}
+.project-list-card-footer {
+  border-top: 1px solid #e6edf3;
+  padding-top: 14px;
+}
+.project-list-actions {
+  flex-wrap: wrap;
+}
+.project-list-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: #2864e8;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.project-list-card .project-list-actions > a {
+  margin-right: auto;
+}
+.project-list-card .project-list-actions > button {
+  min-width: 42px;
+  min-height: 42px;
+}
+.project-list-identity > a:hover,
+.project-list-actions > a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .wi-workflow-body .project-list-toolbar > .project-list-view {
+    display: none;
+  }
+  .project-list-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-list-card {
+    padding: 16px;
+  }
+}

@@ -1,215 +1,228 @@
-import { optionalRequest } from '@/api/client';
-import { runtimeTrace } from '@/utils/runtimeTracing';
+import { z } from "zod";
+import { apiRequest, optionalRequest, openProtectedFile } from "@/api/client";
+import { invoiceSchema } from "@/api/superadminInvoices";
 import type {
-  BillingInvoicesResponse,
-  BillingPaymentsResponse,
-  BillingPaymentStatusResponse,
-  BillingPlansResponse,
-  BillingPreviewResponse,
   EnterpriseActionResponse,
   TeamUsersResponse,
   TenantInviteResponse,
-} from '@/api/enterpriseTypes';
-import type { BillingStatus } from '@/types/domain';
+  BillingPaymentsResponse,
+} from "@/api/enterpriseTypes";
 
-const CANONICAL_BILLING_STATUS_ENDPOINT = '/billing/current';
-const BILLING_STATUS_FALLBACK_ENDPOINTS = [
-  '/tenant/billing/status',
-  '/tenant/billing/subscription',
-];
-
-const CANONICAL_BILLING_INVOICES_ENDPOINT = '/billing/invoices';
-const BILLING_INVOICES_FALLBACK_ENDPOINTS = ['/tenant/billing/invoices'];
-
-const CANONICAL_BILLING_PREVIEW_ENDPOINT = '/billing/preview';
-const BILLING_PREVIEW_FALLBACK_ENDPOINTS = ['/tenant/billing/preview'];
-
-const CANONICAL_BILLING_CHECKOUT_ENDPOINT = '/billing/checkout/trial-upgrade';
-const BILLING_CHECKOUT_FALLBACK_ENDPOINTS = [
-  '/tenant/billing/checkout',
-  '/billing/checkout',
-];
-
-const CANONICAL_BILLING_CANCEL_ENDPOINT = '/billing/cancel';
-const BILLING_CANCEL_FALLBACK_ENDPOINTS = [
-  '/tenant/billing/cancel-subscription',
-];
-
-const CANONICAL_BILLING_CHANGE_ENDPOINT = '/billing/change-seats';
-
+const cents = z.number().int().nonnegative();
+const nullableText = z.string().nullable();
+export const billingStatusSchema = z.object({
+  ok: z.literal(true),
+  tenant_id: z.string().uuid(),
+  tenant_name: z.string(),
+  tenant_status: z.string(),
+  access_mode: nullableText,
+  revision: cents,
+  users_count: cents,
+  subscription: z.object({
+    plan_code: nullableText,
+    plan_name: nullableText,
+    status: z.string(),
+    seats: z.number().int().positive().nullable(),
+    amount_cents: cents.nullable(),
+    currency: nullableText,
+    billing_cycle: z.enum(["monthly", "yearly"]).nullable(),
+    current_period_start: nullableText,
+    current_period_end: nullableText,
+    trial_ends_at: nullableText,
+    provider_subscription_id: nullableText,
+    revision: cents,
+  }),
+});
+export const billingQuoteSchema = z
+  .object({
+    ok: z.literal(true),
+    seats: z.number().int().positive(),
+    billing_cycle: z.enum(["monthly", "yearly"]),
+    plan_code: z.string(),
+    plan_name: z.string(),
+    unit_amount_cents: cents,
+    subtotal_cents: cents,
+    vat_percent: z.number().min(0).max(100),
+    vat_cents: cents,
+    total_cents: cents,
+    currency: z.string().length(3),
+    pricing_source: z.enum(["tenant", "configured"]),
+    revision: cents,
+  })
+  .superRefine((quote, context) => {
+    if (
+      quote.unit_amount_cents * quote.seats !== quote.subtotal_cents ||
+      quote.subtotal_cents + quote.vat_cents !== quote.total_cents
+    )
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "De betaalberekening sluit niet aan.",
+      });
+  });
+const plansSchema = z.object({
+  ok: z.literal(true),
+  plans: z.array(
+    z.object({
+      billing_cycle: z.enum(["monthly", "yearly"]),
+      unit_amount_cents: cents.nullable(),
+      pricing_source: z.enum(["tenant", "configured", "unavailable"]),
+    }),
+  ),
+  terms_url: z.string().url().nullable(),
+  checkout_configured: z.boolean(),
+  revision: cents,
+});
+export const paymentSchema = z.object({
+  ok: z.literal(true),
+  payment_id: z.string().uuid(),
+  status: z.string(),
+  checkout_url: z.string().url().nullable(),
+  amount_cents: cents,
+  currency: z.string().length(3),
+  seats: z.number().int().positive(),
+  billing_cycle: z.enum(["monthly", "yearly"]),
+  error_code: nullableText,
+  provider_subscription_ready: z.boolean(),
+});
+export type CustomerBillingStatus = z.infer<typeof billingStatusSchema>;
+export type BillingQuote = z.infer<typeof billingQuoteSchema>;
+export type BillingCheckoutResponse = z.infer<typeof paymentSchema>;
 export type BillingPreviewRequest = {
+  seats?: number;
   target_seats?: number;
   targetSeats?: number;
-  seats?: number;
+  billing_cycle?: "monthly" | "yearly";
   plan_code?: string;
   targetPlan?: string;
   plan?: string;
 };
-
 export type BillingCheckoutRequest = {
   seats: number;
-  plan?: string;
-  billing?: 'monthly' | 'yearly' | string;
-  billing_cycle?: 'monthly' | 'yearly';
-  accepted_terms?: boolean;
-  accepted_recurring_payment?: boolean;
-  target_seats?: number;
-  targetSeats?: number;
-  targetPlan?: string;
-  plan_code?: string;
+  billing_cycle: "monthly" | "yearly";
+  accepted_terms: boolean;
+  accepted_recurring_payment: boolean;
+  expected_revision: number;
+  expected_total_cents: number;
+  request_key: string;
 };
-
-export type BillingCheckoutResponse = {
-  ok?: boolean;
-  checkout_url?: string;
-  payment_id?: string;
-  provider_payment_id?: string | null;
-  tenant_id?: string;
-  subscription_id?: string;
-  billing_cycle?: string;
-  seats?: number;
-  amount_cents?: number;
-  price?: Record<string, unknown>;
-  [key: string]: unknown;
-};
-
-function positiveInt(value: unknown, fallback = 1): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success)
+    throw new Error(
+      "De facturatiegegevens zijn onvolledig of sluiten niet aan. De betaling is niet bevestigd.",
+    );
+  return result.data;
 }
-
-function normalizeCheckoutPayload(payload: BillingCheckoutRequest): Record<string, unknown> {
-  const billingCycle = payload.billing_cycle || (payload.billing === 'monthly' ? 'monthly' : 'yearly');
-  const seats = positiveInt(payload.seats ?? payload.target_seats ?? payload.targetSeats, 1);
-
-  return {
-    seats,
-    target_seats: seats,
-    billing_cycle: billingCycle,
-    billing: billingCycle,
-    plan: payload.plan || payload.plan_code || payload.targetPlan || 'core',
-    plan_code: payload.plan_code || payload.plan || payload.targetPlan || 'core',
-    accepted_terms: payload.accepted_terms ?? true,
-    accepted_recurring_payment: payload.accepted_recurring_payment ?? true,
-  };
+export function checkoutPayload(payload: BillingCheckoutRequest) {
+  return z
+    .object({
+      seats: z.number().int().min(1).max(1000),
+      billing_cycle: z.enum(["monthly", "yearly"]),
+      accepted_terms: z.literal(true),
+      accepted_recurring_payment: z.literal(true),
+      expected_revision: cents,
+      expected_total_cents: cents.min(100),
+      request_key: z.string().uuid(),
+    })
+    .parse(payload);
 }
-
-function normalizePreviewPayload(payload?: BillingPreviewRequest): Record<string, unknown> {
-  const seats = positiveInt(payload?.target_seats ?? payload?.targetSeats ?? payload?.seats, 1);
-  const planCode = payload?.plan_code ?? payload?.targetPlan ?? payload?.plan ?? 'core';
-
-  return { target_seats: seats, seats, plan_code: planCode, plan: planCode };
+export async function getTenantBillingStatus() {
+  return parse(billingStatusSchema, await apiRequest("/billing/current"));
 }
-
-export function getTenantBillingStatus() {
-  return optionalRequest<BillingStatus>([
-    CANONICAL_BILLING_STATUS_ENDPOINT,
-    ...BILLING_STATUS_FALLBACK_ENDPOINTS,
-  ]);
+export async function getBillingPaymentStatus(paymentId: string) {
+  return parse(
+    paymentSchema,
+    await apiRequest(
+      `/billing/payment-status/${encodeURIComponent(z.string().uuid().parse(paymentId))}`,
+    ),
+  );
 }
-
-export function getBillingPaymentStatus(paymentId: string) {
-  return optionalRequest<BillingPaymentStatusResponse>([
-    `/billing/payment-status/${encodeURIComponent(paymentId)}`,
-  ]);
+export async function refreshBillingPaymentStatus(paymentId: string) {
+  return parse(
+    paymentSchema,
+    await apiRequest(
+      `/billing/payment-status/${encodeURIComponent(z.string().uuid().parse(paymentId))}/refresh`,
+      { method: "POST", body: "{}" },
+    ),
+  );
 }
-
-export function getTenantBillingInvoices() {
-  return optionalRequest<BillingInvoicesResponse>([
-    CANONICAL_BILLING_INVOICES_ENDPOINT,
-    ...BILLING_INVOICES_FALLBACK_ENDPOINTS,
-  ]);
+export async function getTenantBillingInvoices() {
+  return parse(
+    z.object({ ok: z.literal(true), items: z.array(invoiceSchema) }),
+    await apiRequest("/billing/invoices"),
+  );
 }
-
+export async function openTenantInvoice(invoiceId: string) {
+  return openProtectedFile(
+    `/billing/invoices/${encodeURIComponent(z.string().uuid().parse(invoiceId))}/pdf`,
+  );
+}
 export function getTenantBillingPayments() {
-  return optionalRequest<BillingPaymentsResponse>([
-    '/billing/payments',
-    '/tenant/billing/payments',
-  ]);
+  return apiRequest<BillingPaymentsResponse>("/billing/payments");
 }
-
-export function getBillingPlans() {
-  return optionalRequest<BillingPlansResponse>([
-    '/billing/plans',
-    '/tenant/billing/plans',
-  ]);
+export async function getBillingPlans() {
+  return parse(plansSchema, await apiRequest("/billing/customer/plans"));
 }
-
-export function getTenantBillingPreview(payload?: BillingPreviewRequest) {
-  return optionalRequest<BillingPreviewResponse>([
-    CANONICAL_BILLING_PREVIEW_ENDPOINT,
-    ...BILLING_PREVIEW_FALLBACK_ENDPOINTS,
-  ], {
-    method: 'POST',
-    body: JSON.stringify(normalizePreviewPayload(payload)),
-  });
+export async function getTenantBillingPreview(payload?: BillingPreviewRequest) {
+  const body = z
+    .object({
+      seats: z.number().int().min(1).max(1000),
+      billing_cycle: z.enum(["monthly", "yearly"]),
+    })
+    .parse({
+      seats: payload?.seats ?? payload?.target_seats ?? payload?.targetSeats,
+      billing_cycle: payload?.billing_cycle,
+    });
+  return parse(
+    billingQuoteSchema,
+    await apiRequest("/billing/preview", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  );
 }
-
-export function createTenantBillingCheckout(payload: BillingCheckoutRequest) {
-  return optionalRequest<BillingCheckoutResponse>([
-    CANONICAL_BILLING_CHECKOUT_ENDPOINT,
-    ...BILLING_CHECKOUT_FALLBACK_ENDPOINTS,
-  ], {
-    method: 'POST',
-    body: JSON.stringify(normalizeCheckoutPayload(payload)),
-  });
+export async function createTenantBillingCheckout(
+  payload: BillingCheckoutRequest,
+) {
+  return parse(
+    paymentSchema,
+    await apiRequest("/billing/checkout/trial-upgrade", {
+      method: "POST",
+      body: JSON.stringify(checkoutPayload(payload)),
+      timeoutMs: 35000,
+    }),
+  );
 }
-
 export function changeTenantSeats(payload: BillingCheckoutRequest) {
-  runtimeTrace('BILLING_MUTATION_CANONICALIZED', {
-    canonicalEndpoint: CANONICAL_BILLING_CHANGE_ENDPOINT,
-    retiredFallbacks: [
-      '/billing/change-plan',
-      '/tenant/billing/change',
-      '/tenant/billing/change-plan',
-    ],
-  });
-
-  return optionalRequest<BillingCheckoutResponse>([
-    CANONICAL_BILLING_CHANGE_ENDPOINT,
-  ], {
-    method: 'POST',
-    body: JSON.stringify(normalizeCheckoutPayload(payload)),
+  return apiRequest<BillingCheckoutResponse>("/billing/change-seats", {
+    method: "POST",
+    body: JSON.stringify(checkoutPayload(payload)),
   });
 }
-
-export function changeTenantPlan(payload: BillingCheckoutRequest) {
-  return changeTenantSeats(payload);
-}
-
+export const changeTenantPlan = changeTenantSeats;
 export function retryTenantPayment() {
-  return optionalRequest<BillingCheckoutResponse>([
-    '/billing/retry-payment',
-    '/tenant/billing/retry-payment',
-  ], {
-    method: 'POST',
-    body: JSON.stringify({}),
+  return apiRequest<BillingCheckoutResponse>("/billing/retry-payment", {
+    method: "POST",
+    body: "{}",
   });
 }
-
 export function cancelTenantSubscriptionSelfService() {
-  return optionalRequest<EnterpriseActionResponse>([
-    CANONICAL_BILLING_CANCEL_ENDPOINT,
-    ...BILLING_CANCEL_FALLBACK_ENDPOINTS,
-  ], {
-    method: 'POST',
-    body: JSON.stringify({}),
+  return apiRequest<EnterpriseActionResponse>("/billing/cancel", {
+    method: "POST",
+    body: "{}",
   });
 }
 
 export function getTeamUsers() {
-  return optionalRequest<TeamUsersResponse>([
-    '/team/users',
-    '/tenant/users',
-  ]);
+  return optionalRequest<TeamUsersResponse>(["/team/users", "/tenant/users"]);
 }
 
 export function inviteTeamUser(payload: { email: string; role: string }) {
-  return optionalRequest<TenantInviteResponse>([
-    '/team/invite',
-    '/tenant/users/invite',
-  ], {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  return optionalRequest<TenantInviteResponse>(
+    ["/team/invite", "/tenant/users/invite"],
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
 }

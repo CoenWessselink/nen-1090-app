@@ -1,345 +1,691 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, FileText, Gauge, ListChecks, Plus, Printer, RefreshCcw, Search, Shield, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { apiRequest } from '@/api/client';
-import { useSession } from '@/app/session/SessionContext';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { ConfirmDialog } from '@/components/confirm-dialog/ConfirmDialog';
-import { exportStyledXlsx } from '@/lib/xlsxExport';
-import { createBlankInvoice, recalcInvoice, type Invoice, type InvoiceLineItem } from './invoiceStore';
-import '../commercial-governance/commercial-governance.css';
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
+import {
+  listInvoices,
+  saveInvoice,
+  invoiceCSV,
+  invoiceStatusLabel,
+  paymentStatusLabel,
+  type Invoice,
+  type InvoiceInput,
+} from "@/api/superadminInvoices";
+import { getCustomer, listCustomers } from "@/api/superadminCustomers";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { Modal } from "@/components/modal/Modal";
+import {
+  Notice,
+  ReasonField,
+  State,
+  date,
+  money,
+} from "../customers/customer-ui";
 
-function eur(cents: number) { return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100); }
-function fmtDate(v: string) { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('nl-NL'); }
-function statusTone(s: string) { if (s === 'paid') return 'success'; if (s === 'overdue') return 'danger'; if (s === 'sent') return 'info'; return 'neutral'; }
-function statusLabel(s: string) { if (s === 'paid') return 'Betaald'; if (s === 'sent') return 'Verzonden'; if (s === 'overdue') return 'Verlopen'; if (s === 'cancelled') return 'Geannuleerd'; return 'Concept'; }
-function moneyValue(cents: number) { return (Number(cents) || 0) / 100; }
-function todayStamp() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function excelDate(v: string | null | undefined) { return v ? fmtDate(v) : '—'; }
-
-function exportInvoicesToExcel(invoices: Invoice[]) {
-  const totalExVat = invoices.reduce((sum, invoice) => sum + Number(invoice.subtotal_cents || 0), 0);
-  const totalVat = invoices.reduce((sum, invoice) => sum + Number(invoice.vat_cents || 0), 0);
-  const totalIncVat = invoices.reduce((sum, invoice) => sum + Number(invoice.total_cents || 0), 0);
-
-  exportStyledXlsx({
-    filename: `WeldInspect-Pro-Facturen-${todayStamp()}.xlsx`,
-    sheetName: 'Facturen',
-    title: 'WeldInspect Pro — Facturenoverzicht',
-    subtitle: `Export vanaf Superadmin > Billing > Invoice overzicht · ${new Date().toLocaleString('nl-NL')} · ${invoices.length} facturen`,
-    summary: [
-      { label: 'Aantal facturen', value: invoices.length, type: 'integer' },
-      { label: 'Totaal excl. BTW', value: moneyValue(totalExVat), type: 'currency' },
-      { label: 'BTW', value: moneyValue(totalVat), type: 'currency' },
-      { label: 'Totaal incl. BTW', value: moneyValue(totalIncVat), type: 'currency' },
-    ],
-    columns: [
-      { key: 'number', header: 'Factuurnummer', width: 22, value: (invoice) => invoice.number || invoice.id },
-      { key: 'status', header: 'Status', width: 16, value: (invoice) => statusLabel(invoice.status) },
-      { key: 'tenant_name', header: 'Tenant', width: 28, value: (invoice) => invoice.tenant_name || invoice.company_name || invoice.tenant_id },
-      { key: 'tenant_id', header: 'Tenant ID', width: 28 },
-      { key: 'company_name', header: 'Bedrijfsnaam', width: 30 },
-      { key: 'email', header: 'E-mail', width: 30 },
-      { key: 'issue_date', header: 'Factuurdatum', width: 16, value: (invoice) => excelDate(invoice.issue_date) },
-      { key: 'due_date', header: 'Vervaldatum', width: 16, value: (invoice) => excelDate(invoice.due_date) },
-      { key: 'paid_at', header: 'Betaald op', width: 16, value: (invoice) => excelDate(invoice.paid_at) },
-      { key: 'subtotal_cents', header: 'Excl. BTW', width: 16, type: 'currency', value: (invoice) => moneyValue(invoice.subtotal_cents) },
-      { key: 'vat_percent', header: 'BTW %', width: 12, value: (invoice) => `${invoice.vat_percent}%` },
-      { key: 'vat_cents', header: 'BTW', width: 16, type: 'currency', value: (invoice) => moneyValue(invoice.vat_cents) },
-      { key: 'total_cents', header: 'Incl. BTW', width: 16, type: 'currency', value: (invoice) => moneyValue(invoice.total_cents) },
-      { key: 'lines', header: 'Regels', width: 10, type: 'integer', value: (invoice) => invoice.lines.length },
-      { key: 'notes', header: 'Opmerkingen', width: 40 },
-    ],
-    rows: invoices,
-  });
-}
-
-type TenantOption = { id: string; name: string; display_name: string };
-type BillingMode = 'create' | 'overview';
-type InvoiceListResponse = { items?: Invoice[]; total?: number } | Invoice[];
-
-function normalizeInvoice(payload: Partial<Invoice>): Invoice {
-  return recalcInvoice({
-    id: String(payload.id || `draft-${Date.now()}`),
-    number: String(payload.number || ''),
-    tenant_id: String(payload.tenant_id || ''),
-    tenant_name: String(payload.tenant_name || payload.company_name || ''),
-    company_name: String(payload.company_name || payload.tenant_name || ''),
-    address: String(payload.address || ''),
-    postcode: String(payload.postcode || ''),
-    city: String(payload.city || ''),
-    country: String(payload.country || 'Nederland'),
-    vat_number: String(payload.vat_number || ''),
-    kvk: String(payload.kvk || ''),
-    email: String(payload.email || ''),
-    status: (payload.status || 'draft') as Invoice['status'],
-    currency: String(payload.currency || 'EUR'),
-    subtotal_cents: Number(payload.subtotal_cents || 0),
-    vat_percent: Number(payload.vat_percent ?? 21),
-    vat_cents: Number(payload.vat_cents || 0),
-    total_cents: Number(payload.total_cents || 0),
-    lines: Array.isArray(payload.lines) ? payload.lines : [],
-    issue_date: String(payload.issue_date || new Date().toISOString().slice(0, 10)),
-    due_date: String(payload.due_date || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)),
-    paid_at: payload.paid_at || null,
-    notes: String(payload.notes || ''),
-    created_at: String(payload.created_at || new Date().toISOString()),
-    created_by: String(payload.created_by || ''),
-  });
-}
-
-async function fetchInvoices(search?: string): Promise<Invoice[]> {
-  const qs = new URLSearchParams();
-  qs.set('limit', '500');
-  if (search?.trim()) qs.set('search', search.trim());
-  const response = await apiRequest<InvoiceListResponse>(`/superadmin/invoices?${qs.toString()}`);
-  const rows = Array.isArray(response) ? response : response.items || [];
-  return rows.map((row) => normalizeInvoice(row));
-}
-
-function invoicePayload(invoice: Invoice, persisted: boolean) {
-  const updated = recalcInvoice(invoice);
-  return {
-    ...updated,
-    number: persisted ? updated.number : undefined,
-    lines: updated.lines.map((line) => ({
-      description: line.description,
-      quantity: Number(line.quantity || 0),
-      unit_price_cents: Number(line.unit_price_cents || 0),
-      total_cents: Number(line.total_cents || 0),
-    })),
-  };
-}
-
-export function InvoiceManagerPage() {
-  const navigate = useNavigate();
-  const session = useSession();
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [tenants, setTenants] = useState<TenantOption[]>([]);
-  const [search, setSearch] = useState('');
-  const [editing, setEditing] = useState<Invoice | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Invoice | null>(null);
-  const [mode, setMode] = useState<BillingMode>('overview');
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setInvoices(await fetchInvoices(search));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Facturen laden mislukt.');
-      setInvoices([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [search]);
-
-  useEffect(() => { void reload(); }, [reload]);
-
-  useEffect(() => {
-    apiRequest<{ tenants?: TenantOption[] }>('/superadmin/tenants?limit=250')
-      .then((d) => setTenants(d.tenants || []))
-      .catch(() => setTenants([]));
-  }, []);
-
-  const filtered = useMemo(() => invoices, [invoices]);
-
-  function newDraftForTenant(tenantId?: string) {
-    const first = tenantId ? tenants.find((x) => x.id === tenantId) : tenants[0];
-    const inv = createBlankInvoice(first?.id || '', first?.display_name || first?.name || 'Klant', session.user?.email || 'superadmin');
-    setEditing(recalcInvoice({ ...inv, id: `draft-${Date.now()}`, number: '' }));
-    setMode('create');
-  }
-
-  async function handleSave() {
-    if (!editing) return;
-    if (!editing.tenant_id) {
-      setError('Selecteer eerst een tenant voor deze factuur.');
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      const persisted = invoices.some((invoice) => invoice.id === editing.id);
-      const saved = persisted
-        ? await apiRequest<Invoice>(`/superadmin/invoices/${editing.id}`, { method: 'PATCH', body: JSON.stringify(invoicePayload(editing, true)) })
-        : await apiRequest<Invoice>('/superadmin/invoices', { method: 'POST', body: JSON.stringify(invoicePayload(editing, false)) });
-      setEditing(normalizeInvoice(saved));
-      setMode('overview');
-      await reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Factuur opslaan mislukt.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleDelete() {
-    if (!deleteTarget) return;
-    setSaving(true);
-    setError(null);
-    try {
-      await apiRequest(`/superadmin/invoices/${deleteTarget.id}`, { method: 'DELETE' });
-      setDeleteTarget(null);
-      if (editing?.id === deleteTarget.id) setEditing(null);
-      await reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Factuur verwijderen mislukt.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function patchLine(idx: number, patch: Partial<InvoiceLineItem>) {
-    if (!editing) return;
-    const lines = editing.lines.map((l, i) => i === idx ? { ...l, ...patch, total_cents: (patch.quantity ?? l.quantity) * (patch.unit_price_cents ?? l.unit_price_cents) } : l);
-    setEditing(recalcInvoice({ ...editing, lines }));
-  }
-
-  function addLine() {
-    if (!editing) return;
-    setEditing(recalcInvoice({ ...editing, lines: [...editing.lines, { description: '', quantity: 1, unit_price_cents: 0, total_cents: 0 }] }));
-  }
-
-  function removeLine(idx: number) {
-    if (!editing) return;
-    setEditing(recalcInvoice({ ...editing, lines: editing.lines.filter((_, i) => i !== idx) }));
-  }
-
+export function InvoiceTable({
+  invoices,
+  customerScoped = false,
+}: {
+  invoices: Invoice[];
+  customerScoped?: boolean;
+}) {
   return (
-    <MobilePageScaffold title="Billing" subtitle="Invoices aanmaken, bekijken en downloaden als PDF" rightSlot={<button type="button" className="mobile-icon-button" onClick={() => void reload()} disabled={loading}><RefreshCcw size={18} /></button>}>
-      <div className="cg-page">
-        <div className="cg-superadmin-nav" aria-label="Superadmin modules">
-          <a className="mobile-secondary-button" href="/superadmin"><Gauge size={16} /> Control Center</a>
-          <a className="mobile-secondary-button" href="/superadmin/commercial-governance"><Shield size={16} /> Commercial & Governance</a>
-          <a className="mobile-primary-button" href="/superadmin/invoices"><FileText size={16} /> Billing</a>
-        </div>
-
-        {error ? <div className="cg-alert cg-alert-danger">{error}</div> : null}
-
-        <div className="billing-mode-grid">
-          <button type="button" className={`billing-mode-tile${mode === 'create' ? ' is-active' : ''}`} onClick={() => { setMode('create'); if (!editing) newDraftForTenant(); }}>
-            <span><Plus size={18} /> Factuur maken</span>
-            <strong>Nieuw</strong>
-            <small>Maak of bewerk een factuur voor een tenant.</small>
-          </button>
-          <button type="button" className={`billing-mode-tile${mode === 'overview' ? ' is-active' : ''}`} onClick={() => { setMode('overview'); setEditing(null); }}>
-            <span><ListChecks size={18} /> Factuur overzicht</span>
-            <strong>{invoices.length}</strong>
-            <small>Centraal overzicht uit de backend database.</small>
-          </button>
-        </div>
-
-        {mode === 'create' ? (
-          <div className="cg-section">
-            <h3><Plus size={18} /> Factuur maken</h3>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" className="mobile-primary-button" onClick={() => newDraftForTenant()}><Plus size={16} /> Nieuwe factuur</button>
-              {tenants.length > 0 && (
-                <select style={{ padding: '8px 12px', borderRadius: 12, border: '1px solid #cbd5e1', fontSize: 13, minHeight: 44 }} onChange={(e) => { if (e.target.value) newDraftForTenant(e.target.value); e.target.value = ''; }}>
-                  <option value="">Factuur voor tenant…</option>
-                  {tenants.map((t) => <option key={t.id} value={t.id}>{t.display_name || t.name}</option>)}
-                </select>
+    <div className="customer-table-wrap">
+      <table className="wi-table">
+        <thead>
+          <tr>
+            <th>Factuur</th>
+            {!customerScoped && <th>Klant</th>}
+            <th>Datum / vervaldatum</th>
+            <th>Totaal incl. btw</th>
+            <th>Document</th>
+            <th>Betaling</th>
+            <th>Actie</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoices.map((item) => (
+            <tr key={item.id}>
+              <td>
+                <Link
+                  className="customer-link"
+                  to={`/superadmin/invoices/${item.id}`}
+                >
+                  {item.number}
+                </Link>
+              </td>
+              {!customerScoped && (
+                <td>
+                  <Link
+                    to={`/superadmin/tenant/${item.tenant_id}/profile?tab=invoices`}
+                  >
+                    {item.tenant_name}
+                  </Link>
+                </td>
               )}
-            </div>
-          </div>
-        ) : null}
-
-        {mode === 'overview' ? (
-          <div className="cg-section">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <h3><ListChecks size={18} /> Factuur overzicht</h3>
-              <button
-                type="button"
-                className="mobile-primary-button"
-                onClick={() => exportInvoicesToExcel(filtered)}
-                disabled={loading || filtered.length === 0}
-                title={filtered.length ? 'Exporteer facturenoverzicht naar Excel' : 'Geen facturen beschikbaar om te exporteren'}
-              >
-                <Download size={16} /> Export Excel
-              </button>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', border: '1px solid #e2e8f0', borderRadius: 14, background: '#fff' }}>
-              <Search size={14} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Zoek factuur…" style={{ border: 'none', outline: 'none', flex: 1, fontSize: 14, background: 'transparent' }} />
-            </div>
-
-            {loading && <div style={{ textAlign: 'center', padding: 24, color: '#64748b' }}>Facturen laden…</div>}
-            {!loading && filtered.length === 0 && <div style={{ textAlign: 'center', padding: 32, color: '#94a3b8' }}>Nog geen facturen. Klik "Factuur maken" om er een aan te maken.</div>}
-            {filtered.map((inv) => (
-              <div key={inv.id} className="mobile-list-card" style={{ cursor: 'pointer' }} onClick={() => { setEditing(inv); setMode('create'); }}>
-                <div className="mobile-list-card-head">
-                  <strong>{inv.number || 'Conceptfactuur'}</strong>
-                  <span className={`mobile-pill mobile-pill-${statusTone(inv.status)}`}>{statusLabel(inv.status)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#64748b' }}>
-                  <span>{inv.tenant_name || inv.company_name}</span>
-                  <strong style={{ color: '#0f172a' }}>{eur(inv.total_cents)}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#94a3b8' }}>
-                  <span>Datum: {fmtDate(inv.issue_date)} · Verval: {fmtDate(inv.due_date)}</span>
-                </div>
-                <div className="mobile-inline-actions" style={{ marginTop: 8 }}>
-                  <button type="button" className="mobile-secondary-button" onClick={(e) => { e.stopPropagation(); navigate(`/superadmin/invoices/${inv.id}/pdf`); }}><Printer size={14} /> PDF</button>
-                  <button type="button" className="mobile-icon-ghost-button" style={{ color: '#dc2626' }} onClick={(e) => { e.stopPropagation(); setDeleteTarget(inv); }}><Trash2 size={14} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {editing && mode === 'create' && (
-          <div className="mobile-form-card" style={{ border: '2px solid #2563eb', borderRadius: 16 }}>
-            <h3 style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}><FileText size={18} /> Factuur {editing.number || 'nieuw'}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
-              <label className="mobile-form-field"><span>Tenant</span><select value={editing.tenant_id} onChange={(e) => { const t = tenants.find((x) => x.id === e.target.value); setEditing({ ...editing, tenant_id: e.target.value, tenant_name: t?.display_name || t?.name || editing.tenant_name, company_name: t?.display_name || t?.name || editing.company_name }); }}><option value="">Selecteer</option>{tenants.map((t) => <option key={t.id} value={t.id}>{t.display_name || t.name}</option>)}</select></label>
-              <label className="mobile-form-field"><span>Bedrijfsnaam</span><input value={editing.company_name} onChange={(e) => setEditing({ ...editing, company_name: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>Adres</span><input value={editing.address} onChange={(e) => setEditing({ ...editing, address: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>Postcode</span><input value={editing.postcode} onChange={(e) => setEditing({ ...editing, postcode: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>Stad</span><input value={editing.city} onChange={(e) => setEditing({ ...editing, city: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>E-mail</span><input value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>KvK</span><input value={editing.kvk} onChange={(e) => setEditing({ ...editing, kvk: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>BTW nummer</span><input value={editing.vat_number} onChange={(e) => setEditing({ ...editing, vat_number: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>Factuurdatum</span><input type="date" value={editing.issue_date} onChange={(e) => setEditing({ ...editing, issue_date: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>Vervaldatum</span><input type="date" value={editing.due_date} onChange={(e) => setEditing({ ...editing, due_date: e.target.value })} /></label>
-              <label className="mobile-form-field"><span>BTW %</span><input type="number" value={editing.vat_percent} onChange={(e) => setEditing(recalcInvoice({ ...editing, vat_percent: Number(e.target.value) || 0 }))} /></label>
-              <label className="mobile-form-field"><span>Status</span><select value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as Invoice['status'] })}><option value="draft">Concept</option><option value="sent">Verzonden</option><option value="paid">Betaald</option><option value="overdue">Verlopen</option><option value="cancelled">Geannuleerd</option></select></label>
-            </div>
-
-            <h4 style={{ margin: '16px 0 8px' }}>Regels</h4>
-            {editing.lines.map((line, i) => (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 60px 90px auto', gap: 8, alignItems: 'end', marginBottom: 6 }}>
-                <label className="mobile-form-field"><span>Omschrijving</span><input value={line.description} onChange={(e) => patchLine(i, { description: e.target.value })} /></label>
-                <label className="mobile-form-field"><span>Aantal</span><input type="number" min={1} value={line.quantity} onChange={(e) => patchLine(i, { quantity: Number(e.target.value) || 1 })} /></label>
-                <label className="mobile-form-field"><span>Prijs (cent)</span><input type="number" min={0} value={line.unit_price_cents} onChange={(e) => patchLine(i, { unit_price_cents: Number(e.target.value) || 0 })} /></label>
-                <button type="button" className="mobile-icon-ghost-button" style={{ color: '#dc2626', marginBottom: 4 }} onClick={() => removeLine(i)}><Trash2 size={14} /></button>
-              </div>
-            ))}
-            <button type="button" className="mobile-secondary-button" onClick={addLine}><Plus size={14} /> Regel toevoegen</button>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, margin: '16px 0', fontSize: 14 }}>
-              <div>Subtotaal: <strong>{eur(editing.subtotal_cents)}</strong></div>
-              <div>BTW ({editing.vat_percent}%): <strong>{eur(editing.vat_cents)}</strong></div>
-              <div style={{ borderTop: '2px solid #0f172a', paddingTop: 6, fontSize: 16, fontWeight: 800 }}>Totaal: {eur(editing.total_cents)}</div>
-            </div>
-
-            <label className="mobile-form-field"><span>Opmerkingen</span><textarea rows={3} value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} /></label>
-
-            <div className="mobile-inline-actions" style={{ marginTop: 12 }}>
-              <button type="button" className="mobile-primary-button" onClick={() => void handleSave()} disabled={saving}>{saving ? 'Opslaan…' : 'Opslaan'}</button>
-              {invoices.some((invoice) => invoice.id === editing.id) ? <button type="button" className="mobile-secondary-button" onClick={() => navigate(`/superadmin/invoices/${editing.id}/pdf`)}><Printer size={14} /> PDF bekijken</button> : null}
-              <button type="button" className="mobile-secondary-button" onClick={() => { setEditing(null); setMode('overview'); }}>Sluiten</button>
-            </div>
-          </div>
-        )}
-
-        <ConfirmDialog open={Boolean(deleteTarget)} title="Factuur verwijderen" description={`Weet je zeker dat je factuur ${deleteTarget?.number || ''} wilt verwijderen?`} confirmLabel="Verwijderen" danger onConfirm={() => void handleDelete()} onClose={() => setDeleteTarget(null)} />
-      </div>
-    </MobilePageScaffold>
+              <td>
+                <span className="customer-name">
+                  {date(item.issue_date)}
+                  <small>Vervalt {date(item.due_date)}</small>
+                </span>
+              </td>
+              <td>{money(item.total_cents, item.currency)}</td>
+              <td>{invoiceStatusLabel(item.status)}</td>
+              <td>
+                <Badge
+                  tone={
+                    item.payment_status === "paid"
+                      ? "success"
+                      : item.payment_status === "open"
+                        ? "warning"
+                        : "neutral"
+                  }
+                >
+                  {paymentStatusLabel(item.payment_status)}
+                </Badge>
+              </td>
+              <td>
+                <Link
+                  to={`/superadmin/invoices/${item.id}`}
+                  className="customer-link"
+                >
+                  Bekijken
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {invoices.length === 0 && (
+        <div className="customer-list-empty">
+          Geen facturen gevonden in deze selectie.
+        </div>
+      )}
+    </div>
   );
 }
 
+export function CustomerInvoices({
+  tenantId,
+  tenantName,
+}: {
+  tenantId: string;
+  tenantName: string;
+}) {
+  return (
+    <InvoiceWorkspace tenantId={tenantId} tenantName={tenantName} embedded />
+  );
+}
+function InvoiceWorkspace({
+  tenantId,
+  tenantName,
+  embedded = false,
+}: {
+  tenantId?: string;
+  tenantName?: string;
+  embedded?: boolean;
+}) {
+  const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+  const query = useQuery({
+    queryKey: ["invoices", tenantId || "all", search, status],
+    queryFn: () => listInvoices({ tenant_id: tenantId, search, status }),
+  });
+  return (
+    <>
+      <div className="customer-panel-heading">
+        <h2>
+          {embedded ? `Facturen van ${tenantName}` : "Facturen en betalingen"}
+        </h2>
+        <Button onClick={() => setCreating(true)}>
+          <Plus size={16} /> Factuur opstellen
+        </Button>
+      </div>
+      <div className="customer-toolbar">
+        <label className="wi-field">
+          Zoeken
+          <Input
+            placeholder="Factuurnummer"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label className="wi-field">
+          Documentstatus
+          <select
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+          >
+            <option value="">Alle statussen</option>
+            {["draft", "issued", "sent", "paid", "overdue", "credited"].map(
+              (state) => (
+                <option value={state} key={state}>
+                  {invoiceStatusLabel(state)}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        <Button
+          variant="secondary"
+          disabled={!query.data?.items.length}
+          onClick={() => invoiceCSV(query.data!.items)}
+        >
+          Export selectie
+        </Button>
+      </div>
+      <State
+        loading={query.isPending}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      >
+        {query.data && (
+          <section className="wi-panel">
+            <InvoiceTable
+              invoices={query.data.items}
+              customerScoped={!!tenantId}
+            />
+            <p className="customer-panel-body customer-subtle">
+              {tenantId
+                ? `Alleen ${tenantName || "de geselecteerde klant"}`
+                : "Platformbreed overzicht"}{" "}
+              · maximaal 250 meest recente facturen. Een documentstatus is geen
+              betalingsbewijs.
+            </p>
+          </section>
+        )}
+      </State>
+      {creating && (
+        <InvoiceEditor
+          tenantId={tenantId}
+          tenantName={tenantName}
+          onClose={() => setCreating(false)}
+        />
+      )}
+    </>
+  );
+}
+export function InvoiceManagerPage() {
+  const [params] = useSearchParams();
+  const tenantId = params.get("tenant_id") || undefined;
+  return (
+    <main className="wi-page" data-page="invoices">
+      <PageHeader
+        title="Facturatie"
+        description="Concept, uitgifte, verzending en betaling hebben ieder een eigen status."
+      >
+        <Link to="/superadmin/klanten" className="customer-link">
+          Klanten
+        </Link>
+      </PageHeader>
+      <InvoiceWorkspace tenantId={tenantId} />
+    </main>
+  );
+}
 export default InvoiceManagerPage;
+
+const today = () => new Date().toISOString().slice(0, 10);
+function initialInvoice(
+  tenantId?: string,
+  tenantName?: string,
+  invoice?: Invoice,
+): InvoiceInput {
+  if (invoice)
+    return {
+      tenant_id: invoice.tenant_id,
+      company_name: invoice.company_name,
+      address: invoice.address || "",
+      postcode: invoice.postcode || "",
+      city: invoice.city || "",
+      country: invoice.country || "",
+      vat_number: invoice.vat_number || "",
+      kvk: invoice.kvk || "",
+      email: invoice.email,
+      currency: invoice.currency,
+      vat_percent: invoice.vat_percent ?? 0,
+      issue_date: invoice.issue_date || "",
+      due_date: invoice.due_date || "",
+      notes: invoice.notes || "",
+      lines: invoice.lines.map(
+        ({ description, quantity, unit_price_cents }) => ({
+          description,
+          quantity,
+          unit_price_cents,
+        }),
+      ),
+      reason: "",
+      expected_revision: invoice.revision,
+    };
+  return {
+    tenant_id: tenantId || "",
+    company_name: tenantName || "",
+    address: "",
+    postcode: "",
+    city: "",
+    country: "",
+    vat_number: "",
+    kvk: "",
+    email: null,
+    currency: "EUR",
+    vat_percent: 21,
+    issue_date: today(),
+    due_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+    notes: "",
+    lines: [{ description: "", quantity: 1, unit_price_cents: 0 }],
+    reason: "",
+    request_key: crypto.randomUUID(),
+  };
+}
+export function InvoiceEditor({
+  tenantId,
+  tenantName,
+  invoice,
+  onClose,
+}: {
+  tenantId?: string;
+  tenantName?: string;
+  invoice?: Invoice;
+  onClose: () => void;
+}) {
+  const navigate = useNavigate();
+  const cache = useQueryClient();
+  const [form, setForm] = useState<InvoiceInput>(() =>
+    initialInvoice(tenantId, tenantName, invoice),
+  );
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const customers = useQuery({
+    queryKey: ["invoice-customer-options", query],
+    queryFn: () => listCustomers({ q: query }),
+    enabled: !invoice && !tenantId,
+  });
+  const set = <K extends keyof InvoiceInput>(key: K, value: InvoiceInput[K]) =>
+    setForm((current) => ({ ...current, [key]: value }));
+  const subtotal = form.lines.reduce(
+    (sum, line) => sum + Math.round(line.quantity * line.unit_price_cents),
+    0,
+  );
+  const vat = Math.round((subtotal * form.vat_percent) / 100);
+  async function copyProfile() {
+    if (!form.tenant_id) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const dossier = await getCustomer(form.tenant_id);
+      setForm((current) => ({
+        ...current,
+        company_name: dossier.profile.company_name || dossier.customer.name,
+        address: dossier.profile.address_line_1 || "",
+        postcode: dossier.profile.postal_code || "",
+        city: dossier.profile.city || "",
+        country: dossier.profile.country || "",
+        email: dossier.profile.billing_email || dossier.customer.email,
+        vat_number: dossier.profile.vat_number || "",
+        kvk: dossier.profile.chamber_of_commerce || "",
+      }));
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await saveInvoice(form, invoice?.id);
+      await cache.invalidateQueries({ queryKey: ["invoices"] });
+      await cache.invalidateQueries({ queryKey: ["invoice", saved.id] });
+      navigate(`/superadmin/invoices/${saved.id}`);
+      onClose();
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal
+      open
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+      title={
+        invoice
+          ? `Conceptfactuur ${invoice.number} bewerken`
+          : "Factuur opstellen"
+      }
+      size="large"
+    >
+      <form onSubmit={(event) => void submit(event)}>
+        <Notice error={error} />
+        <div className="wi-grid-2">
+          <div>
+            <div className="customer-form-grid">
+              {!invoice && !tenantId && (
+                <>
+                  <label className="wi-field full">
+                    Klant zoeken
+                    <Input
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Bedrijfsnaam"
+                    />
+                  </label>
+                  <label className="wi-field full">
+                    Klant
+                    <select
+                      required
+                      value={form.tenant_id}
+                      onChange={(event) => {
+                        const customer = customers.data?.items.find(
+                          (item) => item.id === event.target.value,
+                        );
+                        setForm({
+                          ...form,
+                          tenant_id: event.target.value,
+                          company_name: customer?.name || "",
+                        });
+                      }}
+                    >
+                      <option value="">Kies een klant</option>
+                      {customers.data?.items.map((customer) => (
+                        <option key={customer.id} value={customer.id}>
+                          {customer.name}
+                        </option>
+                      ))}
+                    </select>
+                    {customers.error && (
+                      <small className="customer-field-error">
+                        Klanten konden niet worden geladen.
+                      </small>
+                    )}
+                  </label>
+                </>
+              )}
+              <label className="wi-field full">
+                Bedrijfsnaam
+                <Input
+                  required
+                  value={form.company_name}
+                  onChange={(event) => set("company_name", event.target.value)}
+                />
+              </label>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy || !form.tenant_id}
+                onClick={() => void copyProfile()}
+              >
+                Klantgegevens overnemen
+              </Button>
+              <span />
+              {(
+                [
+                  ["address", "Adres"],
+                  ["postcode", "Postcode"],
+                  ["city", "Plaats"],
+                  ["country", "Land"],
+                  ["email", "E-mailadres ontvanger"],
+                  ["vat_number", "Btw-nummer"],
+                  ["kvk", "KvK-nummer"],
+                ] as const
+              ).map(([key, label]) => (
+                <label className="wi-field" key={key}>
+                  {label}
+                  <Input
+                    type={key === "email" ? "email" : "text"}
+                    value={form[key] || ""}
+                    onChange={(event) =>
+                      set(
+                        key,
+                        event.target.value || (key === "email" ? null : ""),
+                      )
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="customer-form-grid">
+              <label className="wi-field">
+                Factuurdatum
+                <Input
+                  type="date"
+                  required
+                  value={form.issue_date}
+                  onChange={(event) => set("issue_date", event.target.value)}
+                />
+              </label>
+              <label className="wi-field">
+                Vervaldatum
+                <Input
+                  type="date"
+                  required
+                  min={form.issue_date}
+                  value={form.due_date}
+                  onChange={(event) => set("due_date", event.target.value)}
+                />
+              </label>
+              <label className="wi-field">
+                Valuta
+                <Input
+                  required
+                  pattern="[A-Z]{3}"
+                  maxLength={3}
+                  value={form.currency}
+                  onChange={(event) =>
+                    set("currency", event.target.value.toUpperCase())
+                  }
+                />
+              </label>
+              <label className="wi-field">
+                Btw-percentage
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  required
+                  value={form.vat_percent}
+                  onChange={(event) =>
+                    set("vat_percent", Number(event.target.value))
+                  }
+                />
+              </label>
+            </div>
+            <dl className="customer-summary">
+              <div>
+                <dt>Subtotaal</dt>
+                <dd>
+                  {money(
+                    subtotal,
+                    form.currency.length === 3 ? form.currency : "EUR",
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Btw</dt>
+                <dd>
+                  {money(
+                    vat,
+                    form.currency.length === 3 ? form.currency : "EUR",
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Totaal</dt>
+                <dd className="customer-billing-total">
+                  {money(
+                    subtotal + vat,
+                    form.currency.length === 3 ? form.currency : "EUR",
+                  )}
+                </dd>
+              </div>
+            </dl>
+            <p className="customer-subtle">
+              Controleberekening. De server berekent en bewaart de definitieve
+              bedragen. Opslaan maakt een concept en verstuurt geen factuur.
+            </p>
+          </div>
+        </div>
+        <h3>Factuurregels</h3>
+        <div className="customer-table-wrap">
+          <table className="wi-table customer-invoice-lines">
+            <thead>
+              <tr>
+                <th>Omschrijving</th>
+                <th>Aantal</th>
+                <th>Prijs excl. btw</th>
+                <th>Regeltotaal</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {form.lines.map((line, index) => (
+                <tr key={index}>
+                  <td>
+                    <Input
+                      className="invoice-description"
+                      required
+                      aria-label={`Omschrijving regel ${index + 1}`}
+                      value={line.description}
+                      onChange={(event) =>
+                        set(
+                          "lines",
+                          form.lines.map((item, at) =>
+                            at === index
+                              ? { ...item, description: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      required
+                      aria-label={`Aantal regel ${index + 1}`}
+                      value={line.quantity}
+                      onChange={(event) =>
+                        set(
+                          "lines",
+                          form.lines.map((item, at) =>
+                            at === index
+                              ? {
+                                  ...item,
+                                  quantity: Number(event.target.value),
+                                }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      required
+                      aria-label={`Prijs regel ${index + 1}`}
+                      value={line.unit_price_cents / 100}
+                      onChange={(event) =>
+                        set(
+                          "lines",
+                          form.lines.map((item, at) =>
+                            at === index
+                              ? {
+                                  ...item,
+                                  unit_price_cents: Math.round(
+                                    Number(event.target.value) * 100,
+                                  ),
+                                }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    {money(
+                      Math.round(line.quantity * line.unit_price_cents),
+                      form.currency.length === 3 ? form.currency : "EUR",
+                    )}
+                  </td>
+                  <td>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-label={`Regel ${index + 1} verwijderen`}
+                      disabled={form.lines.length === 1}
+                      onClick={() =>
+                        set(
+                          "lines",
+                          form.lines.filter((_, at) => at !== index),
+                        )
+                      }
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() =>
+            set("lines", [
+              ...form.lines,
+              { description: "", quantity: 1, unit_price_cents: 0 },
+            ])
+          }
+        >
+          Regel toevoegen
+        </Button>
+        <label className="wi-field">
+          Opmerkingen
+          <textarea
+            value={form.notes}
+            onChange={(event) => set("notes", event.target.value)}
+            rows={2}
+          />
+        </label>
+        <ReasonField
+          value={form.reason}
+          onChange={(value) => set("reason", value)}
+        />
+        <div className="customer-actions">
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+          >
+            Annuleren
+          </Button>
+          <Button
+            type="submit"
+            disabled={busy || !form.tenant_id || form.reason.trim().length < 3}
+          >
+            {busy ? "Opslaan…" : "Concept opslaan"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

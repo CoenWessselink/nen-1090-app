@@ -1,221 +1,541 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { createProject, getProject, updateProject } from '@/api/projects';
-import { getNormProfiles, getNormSystems, setProjectNormSelection, type NormProfile, type NormSystem } from '@/api/norms';
-import { useClients, useInspectionTemplates, useMaterials, useWeldCoordinators, useWelders, useWps } from '@/hooks/useSettings';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { dispatchAppRefresh, normalizeApiError } from '@/features/mobile/mobile-utils';
-import type { ProjectFormValues } from '@/types/forms';
+import { useAccess } from "@/hooks/useAccess";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useParams } from "react-router-dom";
+import { createProject, getProject, updateProject } from "@/api/projects";
+import {
+  getNormProfiles,
+  getProjectNormSelection,
+  getNormSystems,
+  setProjectNormSelection,
+} from "@/api/norms";
+import {
+  useInspectionTemplates,
+  useMaterials,
+  useWeldCoordinators,
+  useWelders,
+  useWps,
+} from "@/hooks/useSettings";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import { DetailList, Message, ResourceState } from "./WorkflowUI";
+import { dispatchAppRefresh } from "./mobile-utils";
+import type { ProjectFormValues } from "@/types/forms";
 
-const executionClasses = ['EXC1', 'EXC2', 'EXC3', 'EXC4'] as const;
-
-function defaultForm(): ProjectFormValues {
-  return {
-    projectnummer: '',
-    name: '',
-    client_name: '',
-    execution_class: 'EXC2',
-    status: 'conform',
-    start_date: '',
-    end_date: '',
-    assemblies: [],
-    welds: [],
-    apply_materials: false,
-    apply_wps: false,
-    apply_welders: false,
-    inspection_template_id: '',
-    norm_system_id: '',
-    norm_profile_id: '',
-    iso3834_level: '',
-    iso5817_level: '',
-    coordinator_id: '',
-    coordinator_name: '',
-    default_wps_id: '',
-    default_material_id: '',
-    default_welder_id: '',
-  };
-}
-
-function optionName(item: Record<string, unknown>) {
-  return String(item.name || item.title || item.full_name || item.code || item.id || '').trim();
-}
-
-function optionCode(item: Record<string, unknown>) {
-  return String(item.code || item.wps_number || item.material_code || item.name || item.id || '').trim();
-}
-
-function normalizeExc(value: unknown) {
-  const raw = String(value || '').trim().toUpperCase().replace(/\s+/g, '');
-  return raw.match(/EXC[1-4]/)?.[0] || 'EXC2';
-}
+const initial = (): ProjectFormValues => ({
+  projectnummer: "",
+  name: "",
+  client_name: "",
+  execution_class: "",
+  status: "concept",
+  start_date: "",
+  end_date: "",
+  inspection_template_id: "",
+  norm_system_id: "",
+  norm_profile_id: "",
+  iso3834_level: "",
+  iso5817_level: "",
+  coordinator_id: "",
+  default_wps_id: "",
+  default_material_id: "",
+  default_welder_id: "",
+});
+const label = (item: Record<string, unknown>) =>
+  [
+    item.code,
+    item.name || item.title || item.full_name,
+    item.version ? `v${item.version}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ") || String(item.id);
 
 export function MobileProjectCreatePage() {
+  const { projectId = "" } = useParams();
+  return <ProjectForm key={projectId || "new"} projectId={projectId} />;
+}
+function ProjectForm({ projectId }: { projectId: string }) {
+  const writable = useAccess("projects.write");
+  const edit = Boolean(projectId);
   const navigate = useNavigate();
-  const { projectId = '' } = useParams();
-  const isEdit = Boolean(projectId);
-  const [form, setForm] = useState<ProjectFormValues>(defaultForm());
+  const qc = useQueryClient();
+  const [form, setForm] = useState(initial);
+  const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(Boolean(projectId));
-  const clients = useClients();
-  const inspectionTemplates = useInspectionTemplates();
+  const [error, setError] = useState<string | null>(null);
+  const [savedId, setSavedId] = useState(projectId);
+  const savedRef = useRef(projectId);
+  const initialized = useRef(false);
+  const saveLock = useRef(false);
+  const requestId = useRef(crypto.randomUUID());
+  const templates = useInspectionTemplates();
   const wps = useWps();
   const materials = useMaterials();
   const welders = useWelders();
   const coordinators = useWeldCoordinators();
-  const [normSystems, setNormSystems] = useState<NormSystem[]>([]);
-  const [normProfiles, setNormProfiles] = useState<NormProfile[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
+  const norms = useQuery({
+    queryKey: ["project-form", "norm-options"],
+    queryFn: async () => {
+      const [systems, profiles] = await Promise.all([
+        getNormSystems(),
+        getNormProfiles({ active: true }),
+      ]);
+      return { systems, profiles };
+    },
+  });
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+    enabled: edit,
+    refetchOnWindowFocus: false,
+  });
+  const selection = useQuery({
+    queryKey: ["project", projectId, "norm-selection"],
+    queryFn: () => getProjectNormSelection(projectId),
+    enabled: edit,
+    refetchOnWindowFocus: false,
+  });
   useEffect(() => {
-    let active = true;
-    Promise.all([getNormSystems(), getNormProfiles({ active: true })]).then(([systems, profiles]) => {
-      if (!active) return;
-      setNormSystems(systems);
-      setNormProfiles(profiles);
-      const exc2 = profiles.find((profile) => profile.code === 'EU_EXC2_STANDARD') || profiles[0];
-      setForm((current) => ({
-        ...current,
-        norm_system_id: current.norm_system_id || (exc2 as any)?.norm_system_id || systems[0]?.id || '',
-        norm_profile_id: current.norm_profile_id || exc2?.id || '',
-        iso3834_level: current.iso3834_level || exc2?.iso3834_level || '',
-        iso5817_level: current.iso5817_level || exc2?.iso5817_level || '',
-        execution_class: normalizeExc(current.execution_class || exc2?.exc_class || 'EXC2'),
-      }));
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
-
-  const clientOptions = useMemo(() => Array.from(new Set(
-    ((clients.data?.items || []) as Array<Record<string, unknown>>)
-      .map((item) => String(item.name || item.client_name || item.opdrachtgever || item.title || item.code || ''))
-      .map((value) => value.trim())
-      .filter(Boolean),
-  )), [clients.data]);
-
-  const templateOptions = useMemo(() => ((inspectionTemplates.data?.items || []) as Array<Record<string, unknown>>), [inspectionTemplates.data]);
-  const filteredTemplates = useMemo(() => {
-    const exc = normalizeExc(form.execution_class);
-    return templateOptions.filter((item) => normalizeExc(item.exc_class || item.execution_class || item.profile_code || item.code || item.name) === exc);
-  }, [form.execution_class, templateOptions]);
-
-  const wpsOptions = useMemo(() => ((wps.data?.items || []) as Array<Record<string, unknown>>), [wps.data]);
-  const materialOptions = useMemo(() => ((materials.data?.items || []) as Array<Record<string, unknown>>), [materials.data]);
-  const welderOptions = useMemo(() => ((welders.data?.items || []) as Array<Record<string, unknown>>), [welders.data]);
-  const coordinatorOptions = useMemo(() => ((coordinators.data?.items || []) as Array<Record<string, unknown>>), [coordinators.data]);
-
-  function templateLabel(item: Record<string, unknown>) {
-    return [String(item.name || item.title || item.code || item.id || 'Template'), String(item.norm || '').trim(), item.version ? `v${String(item.version)}` : ''].filter(Boolean).join(' · ');
-  }
-
-  useEffect(() => {
-    if (!projectId) return undefined;
-    let active = true;
-    setLoading(true);
-    getProject(projectId).then((project) => {
-      if (!active) return;
-      setForm({
-        ...defaultForm(),
-        projectnummer: String(project.projectnummer || project.code || ''),
-        name: String(project.name || ''),
-        client_name: String(project.client_name || project.opdrachtgever || ''),
-        execution_class: normalizeExc(project.execution_class || 'EXC2'),
-        inspection_template_id: String(project.default_template_id || project.inspection_template_id || ''),
-        status: String(project.status || 'conform'),
-        start_date: String(project.start_date || '').slice(0, 10),
-        end_date: String(project.end_date || '').slice(0, 10),
-        norm_system_id: String((project as any).norm_system_id || ''),
-        norm_profile_id: String((project as any).norm_profile_id || ''),
-        iso3834_level: String((project as any).iso3834_level || ''),
-        iso5817_level: String((project as any).iso5817_level || ''),
-        coordinator_id: String((project as any).coordinator_id || (project as any).welding_coordinator_id || ''),
-        coordinator_name: String((project as any).coordinator_name || (project as any).welding_coordinator_name || ''),
-        default_wps_id: String((project as any).default_wps_id || (project as any).wps_id || ''),
-        default_material_id: String((project as any).default_material_id || (project as any).material_id || ''),
-        default_welder_id: String((project as any).default_welder_id || (project as any).welder_id || ''),
-      });
-    }).catch((err) => {
-      if (!active) return;
-      setError(normalizeApiError(err, 'Project kon niet worden geladen.'));
-    }).finally(() => {
-      if (active) setLoading(false);
+    if (
+      !project.data ||
+      initialized.current ||
+      selection.isPending ||
+      selection.isError
+    )
+      return;
+    initialized.current = true;
+    const p = project.data;
+    setForm({
+      ...initial(),
+      projectnummer: String(p.projectnummer || p.code || ""),
+      name: p.name || "",
+      client_name: p.client_name || "",
+      execution_class: String(p.execution_class || ""),
+      status: p.status || "concept",
+      start_date: String(p.start_date || "").slice(0, 10),
+      end_date: String(p.end_date || "").slice(0, 10),
+      inspection_template_id: String(
+        p.inspection_template_id || p.default_template_id || "",
+      ),
+      norm_system_id: String(
+        selection.data?.norm_system_id || p.norm_system_id || "",
+      ),
+      norm_profile_id: String(
+        selection.data?.norm_profile_id || p.norm_profile_id || "",
+      ),
+      iso3834_level: String(p.iso3834_level || ""),
+      iso5817_level: String(p.iso5817_level || ""),
+      coordinator_id: String(p.coordinator_id || ""),
+      default_wps_id: String(p.default_wps_id || p.wps_id || ""),
+      default_material_id: String(p.default_material_id || p.material_id || ""),
+      default_welder_id: String(p.default_welder_id || p.welder_id || ""),
     });
-    return () => { active = false; };
-  }, [projectId]);
-
-  useEffect(() => {
-    if (!filteredTemplates.length) return;
-    const current = filteredTemplates.find((item) => String(item.id) === String(form.inspection_template_id || ''));
-    if (!current) setForm((state) => ({ ...state, inspection_template_id: String(filteredTemplates[0]?.id || '') }));
-  }, [filteredTemplates, form.inspection_template_id]);
-
-  const canSave = useMemo(() => Boolean(form.projectnummer.trim() && form.name.trim() && form.client_name.trim() && form.execution_class.trim()), [form]);
-  function patch<K extends keyof ProjectFormValues>(key: K, value: ProjectFormValues[K]) { setForm((current) => ({ ...current, [key]: value })); }
-
-  async function handleSave() {
-    if (!canSave) { setError('Vul projectnummer, naam, opdrachtgever en EXC-klasse in.'); return; }
+  }, [project.data, selection.data, selection.isPending, selection.isError]);
+  function patch<K extends keyof ProjectFormValues>(
+    key: K,
+    value: ProjectFormValues[K],
+  ) {
+    setForm((v) => ({ ...v, [key]: value }));
+  }
+  const basicValid = Boolean(
+    form.name.trim() && form.projectnummer.trim() && form.client_name.trim(),
+  );
+  const datesValid =
+    !form.end_date || !form.start_date || form.end_date >= form.start_date;
+  const options = (templates.data?.items || []) as Array<
+    Record<string, unknown>
+  >;
+  const filtered = options;
+  const backTo = savedId ? `/projecten/${savedId}/overzicht` : "/projecten";
+  const pick = (
+    key: keyof ProjectFormValues,
+    title: string,
+    rows: Array<Record<string, unknown>>,
+    placeholder: string,
+  ) => (
+    <label className="wi-field">
+      {title}
+      <select
+        value={String(form[key] || "")}
+        onChange={(e) => patch(key, e.target.value)}
+      >
+        <option value="">{placeholder}</option>
+        {rows.map((row) => (
+          <option key={String(row.id)} value={String(row.id)}>
+            {label(row)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  function next() {
+    if (step === 0 && !basicValid) {
+      setError("Vul projectnummer, projectnaam en opdrachtgever in.");
+      return;
+    }
+    if (step === 1 && (!form.execution_class || !datesValid)) {
+      setError(
+        !datesValid
+          ? "De einddatum ligt vóór de startdatum."
+          : "Kies de uitvoeringsklasse voor dit project.",
+      );
+      return;
+    }
+    setError(null);
+    setStep(Math.min(2, step + 1));
+  }
+  async function save() {
+    if (
+      !writable ||
+      saveLock.current ||
+      !basicValid ||
+      !form.execution_class ||
+      !datesValid
+    )
+      return;
+    saveLock.current = true;
     setSaving(true);
     setError(null);
     try {
-      const coordinator = coordinatorOptions.find((item) => String(item.id || '') === String(form.coordinator_id || ''));
+      const coordinator = (coordinators.data?.items || []).find(
+        (row) => String(row.id) === form.coordinator_id,
+      );
       const payload = {
         ...form,
-        execution_class: normalizeExc(form.execution_class),
-        coordinator_name: form.coordinator_name || (coordinator ? optionName(coordinator) : ''),
+        coordinator_name: coordinator ? String(coordinator.name || "") : "",
       };
-      const result = isEdit ? await updateProject(projectId, payload) : await createProject(payload);
-      const savedProjectId = String(result.id || projectId || '');
-
-      dispatchAppRefresh({ scope: 'projects', projectId: savedProjectId, reason: isEdit ? 'project-updated' : 'project-created' });
-      navigate(`/projecten/${savedProjectId}/overzicht`, { replace: true });
-
-      if (form.norm_profile_id) {
-        void setProjectNormSelection(savedProjectId, {
-          norm_system_id: form.norm_system_id || undefined,
-          norm_profile_id: form.norm_profile_id,
-          exc_class: normalizeExc(form.execution_class),
+      const result = savedRef.current
+        ? await updateProject(savedRef.current, payload)
+        : await createProject(payload, requestId.current);
+      const id = String(result.id || savedRef.current || "");
+      if (!id)
+        throw new Error(
+          "De server gaf geen project-ID terug. Controleer het projectoverzicht voordat je verdergaat.",
+        );
+      savedRef.current = id;
+      setSavedId(id);
+      if (form.norm_profile_id || edit)
+        await setProjectNormSelection(id, {
+          norm_system_id: form.norm_system_id || null,
+          norm_profile_id: form.norm_profile_id || null,
+          exc_class: form.execution_class,
           iso3834_level: form.iso3834_level || undefined,
           iso5817_level: form.iso5817_level || undefined,
-        })
-          .then(() => dispatchAppRefresh({ scope: 'projects', projectId: savedProjectId, reason: 'project-norm-selection-updated' }))
-          .catch(() => undefined);
-      }
-    } catch (err) {
-      setError(normalizeApiError(err, isEdit ? 'Project wijzigen mislukt.' : 'Project aanmaken mislukt.'));
+        });
+      await qc.invalidateQueries({ queryKey: ["projects"] });
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+      dispatchAppRefresh({ scope: "projects", projectId: id });
+      navigate(`/projecten/${id}/overzicht`, { replace: true });
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Project opslaan mislukt. Je invoer blijft behouden.",
+      );
+    } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   }
-
-  function selectProfile(profileId: string) {
-    const profile = normProfiles.find((item) => item.id === profileId);
-    setForm((current) => ({
-      ...current,
-      norm_profile_id: profileId,
-      norm_system_id: current.norm_system_id || (profile as any)?.norm_system_id || '',
-      execution_class: normalizeExc(profile?.exc_class || current.execution_class),
-      iso3834_level: profile?.iso3834_level || '',
-      iso5817_level: profile?.iso5817_level || '',
-    }));
-  }
-
-  return <MobilePageScaffold title={isEdit ? 'Project wijzigen' : 'Nieuw project'} backTo={projectId ? `/projecten/${projectId}/overzicht` : '/projecten'}>
-    {loading ? <div className="mobile-state-card">Project laden…</div> : null}
-    {error ? <div className="mobile-state-card mobile-state-card-error">{error}</div> : null}
-    {!loading ? <div className="mobile-form-card" data-testid="mobile-project-create-form">
-      <label className="mobile-form-field"><span>Projectnaam</span><input value={form.name} onChange={(event) => patch('name', event.target.value)} placeholder="Bijv. Magazijn" autoComplete="off" /></label>
-      <label className="mobile-form-field"><span>Projectnummer</span><input value={form.projectnummer} onChange={(event) => patch('projectnummer', event.target.value)} placeholder="Bijv. 500" autoComplete="off" /></label>
-      <label className="mobile-form-field"><span>Opdrachtgever</span><input value={form.client_name} onChange={(event) => patch('client_name', event.target.value)} placeholder="Vrij invullen" autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text" />{clientOptions.length ? <small>Vrij tekstveld. Bestaande opdrachtgevers worden niet automatisch ingevuld.</small> : null}</label>
-      <label className="mobile-form-field mobile-select-field"><span>Executieklasse</span><select value={normalizeExc(form.execution_class)} onChange={(event) => patch('execution_class', event.target.value)}>{executionClasses.map((exc) => <option key={exc} value={exc}>{exc}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>Normsysteem</span><select value={form.norm_system_id || ''} onChange={(event) => patch('norm_system_id', event.target.value)}><option value="">Automatisch</option>{normSystems.map((system) => <option key={system.id} value={system.id}>{system.code} · {system.name}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>Normprofiel</span><select value={form.norm_profile_id || ''} onChange={(event) => selectProfile(event.target.value)}><option value="">EU_EXC2_STANDARD automatisch</option>{normProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.code} · {profile.name}</option>)}</select><small>Dit profiel bepaalt de standaard inspectietemplates. Wijzigingen maken nieuwe snapshots voor toekomstige inspecties.</small></label>
-      <div className="mobile-detail-card compact-norm-info"><div className="mobile-field-row"><span>ISO 3834</span><strong>{form.iso3834_level || 'Automatisch'}</strong></div><div className="mobile-field-row"><span>ISO 5817</span><strong>{form.iso5817_level || 'Automatisch'}</strong></div></div>
-      <label className="mobile-form-field mobile-select-field"><span>Inspectietemplate</span><select value={form.inspection_template_id || ''} onChange={(event) => patch('inspection_template_id', event.target.value)}><option value="">Automatisch volgens EXC</option>{filteredTemplates.map((item) => <option key={String(item.id)} value={String(item.id)}>{templateLabel(item)}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>WPS standaard</span><select value={form.default_wps_id || ''} onChange={(event) => patch('default_wps_id', event.target.value)}><option value="">Geen standaard WPS</option>{wpsOptions.map((item) => <option key={String(item.id || optionCode(item))} value={String(item.id || optionCode(item))}>{optionCode(item)} · {optionName(item)}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>Materiaal standaard</span><select value={form.default_material_id || ''} onChange={(event) => patch('default_material_id', event.target.value)}><option value="">Geen standaard materiaal</option>{materialOptions.map((item) => <option key={String(item.id || optionCode(item))} value={String(item.id || optionCode(item))}>{optionCode(item)} · {optionName(item)}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>Lasser standaard</span><select value={form.default_welder_id || ''} onChange={(event) => patch('default_welder_id', event.target.value)}><option value="">Geen standaard lasser</option>{welderOptions.map((item) => <option key={String(item.id || optionCode(item))} value={String(item.id || optionCode(item))}>{optionName(item)}</option>)}</select></label>
-      <label className="mobile-form-field mobile-select-field"><span>Lascoördinator</span><select value={form.coordinator_id || ''} onChange={(event) => patch('coordinator_id', event.target.value)}><option value="">Geen standaard lascoördinator</option>{coordinatorOptions.map((item) => <option key={String(item.id || optionCode(item))} value={String(item.id || '')}>{optionName(item)}</option>)}</select></label>
-      <label className="mobile-form-field"><span>Startdatum</span><input type="date" value={form.start_date || ''} onChange={(event) => patch('start_date', event.target.value)} /></label>
-      <label className="mobile-form-field"><span>Einddatum</span><input type="date" value={form.end_date || ''} onChange={(event) => patch('end_date', event.target.value)} /></label>
-      <div className="mobile-inline-actions stack-on-mobile"><button type="button" className="mobile-secondary-button" onClick={() => navigate(projectId ? `/projecten/${projectId}/overzicht` : '/projecten')}>Annuleren</button><button type="button" className="mobile-primary-button" onClick={handleSave} disabled={saving || !canSave}>{saving ? 'Opslaan…' : isEdit ? 'Project wijzigen' : 'Project aanmaken'}</button></div>
-    </div> : null}
-  </MobilePageScaffold>;
+  return (
+    <MobilePageScaffold
+      title={edit ? "Project wijzigen" : "Nieuw project"}
+      subtitle="Alleen noodzakelijke velden eerst; details kun je later aanvullen."
+      backTo={backTo}
+    >
+      <ResourceState
+        loading={edit && (project.isPending || selection.isPending)}
+        error={project.error || selection.error}
+        onRetry={() => {
+          void project.refetch();
+          void selection.refetch();
+        }}
+      />
+      {error ? <Message tone="error">{error}</Message> : null}
+      {savedId && !edit && error ? (
+        <Message tone="warning">
+          Het project is al opgeslagen. Opnieuw proberen werkt ditzelfde project
+          bij en rondt de normkoppeling af.
+        </Message>
+      ) : null}
+      {!project.isError && (!edit || project.data) ? (
+        <>
+          <nav className="wi-tabs" aria-label="Project aanmaken">
+            {["Projectgegevens", "Uitgangspunten", "Controleren"].map(
+              (title, index) => (
+                <button
+                  key={title}
+                  type="button"
+                  aria-selected={step === index}
+                  disabled={saving || index > step}
+                  onClick={() => setStep(index)}
+                >
+                  {index + 1} · {title}
+                </button>
+              ),
+            )}
+          </nav>
+          <div className="wi-split">
+            <Card className="wi-panel">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (step === 2) void save();
+                  else next();
+                }}
+              >
+                {step === 0 ? (
+                  <div className="wi-form-grid">
+                    <label className="wi-field">
+                      Projectnummer
+                      <Input
+                        value={form.projectnummer}
+                        onChange={(e) => patch("projectnummer", e.target.value)}
+                        required
+                        autoComplete="off"
+                      />
+                    </label>
+                    <label className="wi-field">
+                      Projectnaam
+                      <Input
+                        value={form.name}
+                        onChange={(e) => patch("name", e.target.value)}
+                        required
+                      />
+                    </label>
+                    <label className="wi-field wi-span-full">
+                      Opdrachtgever
+                      <Input
+                        value={form.client_name}
+                        onChange={(e) => patch("client_name", e.target.value)}
+                        required
+                        autoComplete="off"
+                      />
+                    </label>
+                    <label className="wi-field">
+                      Startdatum
+                      <Input
+                        type="date"
+                        value={form.start_date}
+                        onChange={(e) => patch("start_date", e.target.value)}
+                      />
+                    </label>
+                    <label className="wi-field">
+                      Einddatum
+                      <Input
+                        type="date"
+                        value={form.end_date}
+                        min={form.start_date || undefined}
+                        onChange={(e) => patch("end_date", e.target.value)}
+                      />
+                    </label>
+                  </div>
+                ) : null}
+                {step === 1 ? (
+                  <div className="wi-stack">
+                    <ResourceState
+                      loading={norms.isPending}
+                      error={norms.error}
+                      onRetry={() => void norms.refetch()}
+                    />
+                    {[templates, wps, materials, welders, coordinators].some(
+                      (q) => q.isError,
+                    ) ? (
+                      <Message tone="warning">
+                        Niet alle stamgegevens zijn geladen. Controleer de
+                        ontbrekende keuzelijst voordat je die koppeling wijzigt.
+                      </Message>
+                    ) : null}
+                    <div className="wi-form-grid">
+                      <label className="wi-field">
+                        Uitvoeringsklasse
+                        <select
+                          value={form.execution_class}
+                          onChange={(e) =>
+                            setForm((v) => ({
+                              ...v,
+                              execution_class: e.target.value,
+                            }))
+                          }
+                          required
+                        >
+                          <option value="">Expliciet selecteren</option>
+                          {["EXC1", "EXC2", "EXC3", "EXC4"].map((x) => (
+                            <option key={x}>{x}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {pick(
+                        "norm_system_id",
+                        "Normsysteem",
+                        norms.data?.systems || [],
+                        "Later kiezen",
+                      )}
+                      <label className="wi-field">
+                        Normprofiel
+                        <select
+                          value={form.norm_profile_id || ""}
+                          onChange={(e) => {
+                            const p = norms.data?.profiles.find(
+                              (r) => r.id === e.target.value,
+                            );
+                            setForm((v) => ({
+                              ...v,
+                              norm_profile_id: e.target.value,
+                              execution_class:
+                                p?.exc_class || v.execution_class,
+                              iso3834_level: p?.iso3834_level || "",
+                              iso5817_level: p?.iso5817_level || "",
+                              inspection_template_id: "",
+                            }));
+                          }}
+                        >
+                          <option value="">Later kiezen</option>
+                          {norms.data?.profiles.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.code} · {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {pick(
+                        "inspection_template_id",
+                        "Inspectietemplate",
+                        filtered,
+                        "Nog niet gekoppeld",
+                      )}
+                      {pick(
+                        "default_wps_id",
+                        "Standaard WPS",
+                        wps.data?.items || [],
+                        "Geen standaard WPS",
+                      )}
+                      {pick(
+                        "default_material_id",
+                        "Standaard materiaal",
+                        materials.data?.items || [],
+                        "Geen standaard materiaal",
+                      )}
+                      {pick(
+                        "default_welder_id",
+                        "Standaard lasser",
+                        welders.data?.items || [],
+                        "Geen standaard lasser",
+                      )}
+                      {pick(
+                        "coordinator_id",
+                        "Lascoördinator",
+                        coordinators.data?.items || [],
+                        "Later kiezen",
+                      )}
+                    </div>
+                    <DetailList
+                      items={[
+                        ["ISO 3834", form.iso3834_level],
+                        ["ISO 5817", form.iso5817_level],
+                      ]}
+                    />
+                    {!form.inspection_template_id ? (
+                      <Message>
+                        Een inspectie kan pas starten zodra de juiste template
+                        is gekoppeld. Je project wordt als concept vastgelegd.
+                      </Message>
+                    ) : null}
+                  </div>
+                ) : null}
+                {step === 2 ? (
+                  <div className="wi-stack">
+                    <h2>Controleer je project</h2>
+                    <DetailList
+                      items={[
+                        ["Project", `${form.projectnummer} · ${form.name}`],
+                        ["Opdrachtgever", form.client_name],
+                        ["Uitvoeringsklasse", form.execution_class],
+                        [
+                          "Normprofiel",
+                          norms.data?.profiles.find(
+                            (p) => p.id === form.norm_profile_id,
+                          )?.name,
+                        ],
+                        [
+                          "Template",
+                          options.find(
+                            (p) => String(p.id) === form.inspection_template_id,
+                          )
+                            ? label(
+                                options.find(
+                                  (p) =>
+                                    String(p.id) ===
+                                    form.inspection_template_id,
+                                )!,
+                              )
+                            : "Nog niet gekoppeld",
+                        ],
+                        [
+                          "Start / einddatum",
+                          `${form.start_date || "Niet vastgelegd"} / ${form.end_date || "Niet vastgelegd"}`,
+                        ],
+                      ]}
+                    />
+                    <Message>
+                      {edit
+                        ? "De gekozen basis geldt voor toekomstige inspecties. Bestaande resultaten behouden hun eigen bronversie."
+                        : "Project aanmaken legt de basis vast. Er worden geen inspecties automatisch goedgekeurd."}
+                    </Message>
+                  </div>
+                ) : null}
+                <div className="wi-actions" style={{ marginTop: 24 }}>
+                  <Button
+                    type="submit"
+                    disabled={
+                      saving ||
+                      !writable ||
+                      (edit && (selection.isPending || selection.isError))
+                    }
+                  >
+                    {saving
+                      ? "Opslaan…"
+                      : step === 2
+                        ? edit
+                          ? "Wijzigingen opslaan"
+                          : savedId
+                            ? "Opslaan afronden"
+                            : "Project aanmaken"
+                        : "Verder"}
+                  </Button>
+                  {step > 0 ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={saving}
+                      onClick={() => setStep(step - 1)}
+                    >
+                      Terug
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={saving}
+                    onClick={() => navigate(backTo)}
+                  >
+                    Annuleren
+                  </Button>
+                </div>
+              </form>
+            </Card>
+            <Card className="wi-panel">
+              <h2>{step === 2 ? "Na het opslaan" : "Je begint klein"}</h2>
+              <p className="wi-muted">
+                {step === 2
+                  ? "Je opent het projectoverzicht. Daar voeg je onderdelen, lassen en documenten toe binnen dezelfde projectcontext."
+                  : "Leg de basis vast en kies bewust de controlebasis. Koppelingen blijven beschikbaar bij het toevoegen van lassen."}
+              </p>
+            </Card>
+          </div>
+        </>
+      ) : null}
+    </MobilePageScaffold>
+  );
 }

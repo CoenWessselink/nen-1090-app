@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
 import type { SessionUser } from '@/types/domain';
 
 type ImpersonationState = {
@@ -13,9 +14,17 @@ type AuthState = {
   refreshToken: string | null;
   user: SessionUser | null;
   impersonation: ImpersonationState | null;
-  setSession: (token: string | null, user: SessionUser, refreshToken?: string | null) => void;
+  setSession: (
+    token: string | null,
+    user: SessionUser,
+    refreshToken?: string | null,
+  ) => void;
   updateToken: (token: string | null) => void;
-  startImpersonation: (token: string | null, user: SessionUser, originalUser: SessionUser) => void;
+  startImpersonation: (
+    token: string | null,
+    user: SessionUser,
+    originalUser: SessionUser,
+  ) => void;
   stopImpersonation: () => void;
   clearSession: () => void;
 };
@@ -50,7 +59,9 @@ function clearPersistedSession() {
   const storages: Storage[] = [window.localStorage, window.sessionStorage];
   for (const storage of storages) {
     storage.removeItem(storageKey);
-    Object.values(legacySessionKeys).flat().forEach((key) => storage.removeItem(key));
+    Object.values(legacySessionKeys)
+      .flat()
+      .forEach((key) => storage.removeItem(key));
   }
   clientReadableCookieNames.forEach(removeCookie);
 }
@@ -68,7 +79,10 @@ function persistSessionCleanupOnly() {
   clearPersistedSession();
 }
 
-function loadInitialState(): Pick<AuthState, 'token' | 'refreshToken' | 'user' | 'impersonation'> {
+function loadInitialState(): Pick<
+  AuthState,
+  'token' | 'refreshToken' | 'user' | 'impersonation'
+> {
   if (typeof window !== 'undefined') {
     clearPersistedSession();
   }
@@ -90,7 +104,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   ...loadInitialState(),
   setSession: (token, user) => {
     persistSessionCleanupOnly();
-    set({ token: sanitizeSessionToken(token), user, refreshToken: null, impersonation: null });
+    set({
+      token: sanitizeSessionToken(token),
+      user,
+      refreshToken: null,
+      impersonation: null,
+    });
   },
   updateToken: (token) =>
     set(() => {
@@ -106,7 +125,12 @@ export const useAuthStore = create<AuthState>((set) => ({
         originalUser,
       };
       persistSessionCleanupOnly();
-      return { token: sanitizeSessionToken(token), user, refreshToken: null, impersonation };
+      return {
+        token: sanitizeSessionToken(token),
+        user,
+        refreshToken: null,
+        impersonation,
+      };
     }),
   stopImpersonation: () =>
     set((state) => {
@@ -120,6 +144,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       };
     }),
   clearSession: () => {
+    useSupportSessionStore.getState().clear();
     clearPersistedSession();
     set({ token: null, refreshToken: null, user: null, impersonation: null });
   },

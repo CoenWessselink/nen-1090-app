@@ -1,97 +1,437 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FileText, FolderOpen, History, ListChecks, PanelsTopLeft, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { deleteProject, getProject } from '@/api/projects';
-import { ConfirmDialog } from '@/components/confirm-dialog/ConfirmDialog';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { normalizeApiError, projectClient, projectCode, projectExecutionClass, projectTitle } from '@/features/mobile/mobile-utils';
-import type { Project } from '@/types/domain';
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAssembly } from "@/api/assemblies";
+import { useAccess } from "@/hooks/useAccess";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import {
+  getProject,
+  getProjectAssemblies,
+  getProjectWelds,
+  deleteProject,
+} from "@/api/projects";
+import { fetchCeAggregate } from "@/api/ceAggregateApi";
+import { getDossierReview } from "@/api/workflow";
+import { inspectionOutcomeForWeld } from "@/features/ce-dossier/reportEvidence";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import {
+  ActionLink,
+  DetailList,
+  InspectionStatus,
+  Message,
+  Metric,
+  ProjectTabs,
+  ResourceState,
+  useSupportReadScope,
+} from "./WorkflowUI";
+import {
+  projectClient,
+  projectCode,
+  projectTitle,
+  projectExecutionClass,
+  weldNumber,
+} from "./mobile-utils";
+import { reviewStatusLabel } from "./workflowModel";
+import type { Weld } from "@/types/domain";
 
 export function MobileProject360Page() {
+  const writable = useAccess("projects.write");
+  const canCreateWeld = useAccess("welds.write");
+  const support = useSupportReadScope();
+  const { projectId = "" } = useParams();
   const navigate = useNavigate();
-  const { projectId = '' } = useParams();
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
+  const location = useLocation();
+  const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const [assemblyPage, setAssemblyPage] = useState(1);
+  const assemblyId = new URLSearchParams(location.search).get("assembly") || "";
+  const focusedAssembly = useQuery({
+    queryKey: ["assembly", projectId, assemblyId],
+    queryFn: () => getAssembly(projectId, assemblyId),
+    enabled: Boolean(assemblyId) && !support,
+  });
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    getProject(projectId)
-      .then((result) => { if (!active) return; setProject(result || null); setError(null); })
-      .catch((err) => { if (!active) return; setError(normalizeApiError(err, 'Project kon niet worden geladen.')); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [projectId]);
-
-  function openCeReport() {
-    window.open(`/projecten/${projectId}/ce-report`, '_blank');
-  }
-
-  const handleDeleteProject = useCallback(async () => {
+    if (focusedAssembly.data)
+      document
+        .getElementById("onderdelen")
+        ?.scrollIntoView?.({ block: "center" });
+  }, [focusedAssembly.data]);
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+  });
+  const aggregate = useQuery({
+    queryKey: ["project", projectId, "aggregate"],
+    queryFn: () => fetchCeAggregate(projectId),
+    enabled: !support,
+  });
+  const supportWelds = useQuery({
+    queryKey: ["project-welds", projectId],
+    queryFn: () => getProjectWelds(projectId),
+    enabled: support,
+  });
+  const review = useQuery({
+    queryKey: ["project", projectId, "review"],
+    queryFn: () => getDossierReview(projectId),
+  });
+  const assemblies = useQuery({
+    queryKey: ["project", projectId, "assemblies", assemblyPage],
+    queryFn: () =>
+      getProjectAssemblies(projectId, { page: assemblyPage, limit: 20 }),
+  });
+  const welds = aggregate.data?.welds || [];
+  const inspections = aggregate.data?.inspections || [];
+  const assessed = welds.filter((w) =>
+    ["conform", "not_conform", "not_applicable"].includes(
+      inspectionOutcomeForWeld(w, inspections),
+    ),
+  ).length;
+  const attention = welds
+    .filter((w) => inspectionOutcomeForWeld(w, inspections) !== "conform")
+    .slice(0, 5);
+  const requirements = review.data?.requirements;
+  const base = `/projecten/${projectId}`;
+  async function remove() {
+    if (!writable || deleting) return;
     setDeleting(true);
-    setError(null);
     try {
       await deleteProject(projectId);
-      navigate('/projecten', { replace: true });
-    } catch (err) {
-      setError(normalizeApiError(err, 'Project kon niet worden verwijderd.'));
+      navigate("/projecten", { replace: true });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Project verwijderen mislukt.");
+    } finally {
       setDeleting(false);
-      setConfirmDelete(false);
     }
-  }, [projectId, navigate]);
-
-  const actions = [
-    { label: 'Nieuwe assembly', color: 'primary', icon: PanelsTopLeft, onClick: () => navigate(`/projecten/${projectId}/assemblies/nieuw`) },
-    { label: 'Lassen', color: 'success', icon: Wrench, onClick: () => navigate(`/projecten/${projectId}/lassen`) },
-    { label: 'Documenten', color: 'danger', icon: FolderOpen, onClick: () => navigate(`/projecten/${projectId}/documenten`) },
-    { label: 'CE-dossier', color: 'warning', icon: FileText, onClick: () => navigate(`/projecten/${projectId}/ce-v2`) },
-    { label: 'CE-rapport PDF', color: 'primary', icon: FileText, onClick: openCeReport },
-    { label: 'Historie', color: 'neutral', icon: History, onClick: () => navigate(`/projecten/${projectId}/historie`) },
-    { label: 'Inspecties', color: 'neutral', icon: ListChecks, onClick: () => navigate(`/projecten/${projectId}/lassen`) },
-  ];
-
+  }
   return (
     <MobilePageScaffold
-      title="Project overzicht"
-      subtitle="Beheer assemblies, lassen, documenten en CE-dossier."
-      backTo="/projecten"
-      rightSlot={<div className="mobile-header-actions"><button className="mobile-icon-button" type="button" aria-label="Project bewerken" onClick={() => navigate(`/projecten/${projectId}/bewerken`)}><Pencil size={18} /></button><button className="mobile-icon-button" type="button" aria-label="Las toevoegen" onClick={() => navigate(`/projecten/${projectId}/lassen/nieuw`)}><Plus size={18} /></button></div>}
+      title={
+        project.data
+          ? `${projectCode(project.data)} · ${projectTitle(project.data)}`
+          : "Projectoverzicht"
+      }
+      subtitle="Projectcontext blijft zichtbaar bij iedere vervolgstap."
+      backTo={
+        typeof location.state?.returnTo === "string"
+          ? location.state.returnTo
+          : "/projecten"
+      }
+      rightSlot={
+        <>
+          {writable ? (
+            <Button
+              variant="secondary"
+              onClick={() => navigate(`${base}/bewerken`)}
+            >
+              <Pencil size={16} /> Bewerken
+            </Button>
+          ) : null}
+          {canCreateWeld ? (
+            <Button onClick={() => navigate(`${base}/lassen/nieuw`)}>
+              <Plus size={16} /> Las toevoegen
+            </Button>
+          ) : null}
+        </>
+      }
     >
-      {loading ? <div className="mobile-state-card">Laden...</div> : null}
-      {error ? <div className="mobile-state-card mobile-state-card-error">{error}</div> : null}
-      {!loading && !error && project ? <>
-        <div className="mobile-detail-card project-overview-card">
-          <div className="mobile-field-row"><span>Projectnaam</span><strong>{projectTitle(project)}</strong></div>
-          <div className="mobile-field-row"><span>Projectnummer</span><strong>{projectCode(project)}</strong></div>
-          <div className="mobile-field-row"><span>Opdrachtgever</span><strong>{projectClient(project)}</strong></div>
-          <div className="mobile-field-row"><span>Execution Class (EXC)</span><strong>{projectExecutionClass(project)}</strong></div>
-        </div>
-        <div className="mobile-inline-actions mobile-project-quick-actions">
-          <button type="button" className="mobile-secondary-button" onClick={() => navigate(`/projecten/${projectId}/assemblies/nieuw`)}><PanelsTopLeft size={16} /> Nieuwe assembly</button>
-          <button type="button" className="mobile-secondary-button" onClick={() => navigate(`/projecten/${projectId}/bewerken`)}><Pencil size={16} /> Project bewerken</button>
-          <button type="button" className="mobile-secondary-button" onClick={openCeReport}><FileText size={16} /> CE-rapport PDF</button>
-          <button type="button" className="mobile-primary-button" onClick={() => navigate(`/projecten/${projectId}/lassen/nieuw`)}><Plus size={16} /> Las toevoegen</button>
-        </div>
-        <div className="mobile-action-grid">{actions.map((action) => { const Icon = action.icon; return <button key={action.label} type="button" className={`mobile-action-card mobile-action-card-${action.color}`} onClick={action.onClick}><Icon size={20} /><span>{action.label}</span></button>; })}</div>
-        <div className="mobile-inline-actions" style={{ marginTop: 16 }}>
-          <button type="button" className="mobile-danger-button" onClick={() => setConfirmDelete(true)} disabled={deleting}>
-            <Trash2 size={16} /> {deleting ? 'Verwijderen…' : 'Project verwijderen'}
-          </button>
-        </div>
-        <ConfirmDialog
-          open={confirmDelete}
-          title="Project verwijderen"
-          description={`Weet je zeker dat je "${project ? projectTitle(project) : 'dit project'}" wilt verwijderen? Alle gekoppelde lassen, inspecties en documenten worden ook verwijderd. Deze actie kan niet ongedaan worden gemaakt.`}
-          confirmLabel="Ja, verwijder project"
-          cancelLabel="Annuleren"
-          danger
-          onConfirm={handleDeleteProject}
-          onClose={() => setConfirmDelete(false)}
-        />
-      </> : null}
+      <ProjectTabs projectId={projectId} active="overzicht" />
+      <ResourceState
+        loading={project.isPending}
+        error={project.error}
+        onRetry={() => void project.refetch()}
+      />
+      {error ? <Message tone="error">{error}</Message> : null}
+      {project.data ? (
+        <>
+          <div className="wi-grid-3">
+            <Metric
+              label={support ? "Geregistreerde lassen" : "Lassen gecontroleerd"}
+              value={
+                support
+                  ? supportWelds.data?.total
+                  : aggregate.data
+                    ? `${assessed} / ${welds.length}`
+                    : undefined
+              }
+              note={
+                support
+                  ? "Open een inspectie voor de beoordeling"
+                  : aggregate.isError
+                    ? "Bron niet geladen"
+                    : "Expliciet beoordeelde controles"
+              }
+            />
+            <Metric
+              label="Dossieronderdelen"
+              value={
+                requirements
+                  ? `${requirements.filter((r) => r.satisfied).length} / ${requirements.length}`
+                  : undefined
+              }
+              note={
+                review.isError ? "Bron niet geladen" : "Aanwezige onderbouwing"
+              }
+            />
+            <Metric
+              label="Formele vrijgave"
+              value={
+                review.data ? reviewStatusLabel(review.data.status) : undefined
+              }
+              note={
+                review.data?.release
+                  ? "Vrijgave geregistreerd"
+                  : "Beoordeling blijft afzonderlijk"
+              }
+            />
+          </div>
+          <div className="wi-split">
+            <div className="wi-stack">
+              <h2>Eerstvolgende actie</h2>
+              {support ? (
+                <ActionLink
+                  to={`${base}/lassen`}
+                  title="Lassen en inspecties bekijken"
+                  detail="Registraties binnen deze meekijksessie"
+                />
+              ) : null}
+              <ResourceState
+                error={aggregate.error}
+                onRetry={() => void aggregate.refetch()}
+              />
+              {attention.length ? (
+                <div className="wi-table-wrap">
+                  <table className="wi-table">
+                    <thead>
+                      <tr>
+                        <th>Onderdeel</th>
+                        <th>Volgende stap</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attention.map((weld) => (
+                        <tr key={String(weld.id)}>
+                          <td>
+                            <Link to={`${base}/lassen/${weld.id}/inspectie`}>
+                              {weldNumber(weld as Weld)}
+                            </Link>
+                          </td>
+                          <td>
+                            <Link to={`${base}/lassen/${weld.id}/inspectie`}>
+                              Inspectie openen
+                            </Link>
+                          </td>
+                          <td>
+                            <InspectionStatus
+                              value={inspectionOutcomeForWeld(
+                                weld,
+                                inspections,
+                              )}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : aggregate.data ? (
+                <Message>
+                  {welds.length
+                    ? "De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap."
+                    : "Voeg de eerste las toe om het inspectiewerk te starten."}
+                </Message>
+              ) : null}
+              <ResourceState
+                error={review.error}
+                onRetry={() => void review.refetch()}
+              />
+              {review.data?.blockers.length ? (
+                <Card className="wi-panel">
+                  <h3>Open dossierpunten</h3>
+                  <div className="wi-action-list">
+                    {review.data.blockers.slice(0, 4).map((b, index) => (
+                      <ActionLink
+                        key={`${b.code}-${index}`}
+                        to={`${base}/ce-v2`}
+                        title={b.message}
+                        detail={b.section}
+                      />
+                    ))}
+                  </div>
+                </Card>
+              ) : null}
+            </div>
+            <Card className="wi-panel">
+              <h2>Projectgegevens</h2>
+              <DetailList
+                items={[
+                  ["Opdrachtgever", projectClient(project.data)],
+                  ["Uitvoeringsklasse", projectExecutionClass(project.data)],
+                  ["Projectnummer", projectCode(project.data)],
+                  ["Lascoördinator", project.data.coordinator_name],
+                ]}
+              />
+              <div className="wi-action-list" style={{ marginTop: 24 }}>
+                {!support ? (
+                  <ActionLink to={`${base}/documenten`} title="Documenten" />
+                ) : null}
+                <ActionLink to={`${base}/ce-v2`} title="CE-dossier" />
+                {!support ? (
+                  <ActionLink
+                    to={`${base}/ce-report`}
+                    title="Rapportvoorbeeld"
+                    detail="Concept totdat vrijgave is geregistreerd"
+                  />
+                ) : null}
+                <ActionLink to={`${base}/historie`} title="Historie" />
+              </div>
+            </Card>
+          </div>
+          <section id="onderdelen">
+            <Card className="wi-panel">
+              <div
+                className="wi-actions"
+                style={{ justifyContent: "space-between", marginBottom: 16 }}
+              >
+                <h2>Onderdelen / assemblies</h2>
+                {writable ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => navigate(`${base}/assemblies/nieuw`)}
+                  >
+                    <Plus size={16} /> Onderdeel toevoegen
+                  </Button>
+                ) : null}
+              </div>
+              {assemblyId && !support ? (
+                <>
+                  <ResourceState
+                    loading={focusedAssembly.isPending}
+                    error={focusedAssembly.error}
+                    onRetry={() => void focusedAssembly.refetch()}
+                  />
+                  {focusedAssembly.data ? (
+                    <Message>
+                      Geselecteerd onderdeel:{" "}
+                      <strong>
+                        {String(
+                          focusedAssembly.data.code ||
+                            focusedAssembly.data.name ||
+                            assemblyId,
+                        )}
+                      </strong>{" "}
+                      ·{" "}
+                      <Link to={`${base}/lassen?assembly=${assemblyId}`}>
+                        Lassen van dit onderdeel bekijken
+                      </Link>
+                    </Message>
+                  ) : null}
+                </>
+              ) : null}
+              <ResourceState
+                loading={assemblies.isPending}
+                error={assemblies.error}
+                onRetry={() => void assemblies.refetch()}
+              />
+              {assemblies.data?.items.length ? (
+                <>
+                  <div className="wi-table-wrap">
+                    <table className="wi-table">
+                      <thead>
+                        <tr>
+                          <th>Code</th>
+                          <th>Naam</th>
+                          <th>Tekening / revisie</th>
+                          <th>Lassen</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(assemblies.data.items.length > 20
+                          ? assemblies.data.items.slice(
+                              (assemblyPage - 1) * 20,
+                              assemblyPage * 20,
+                            )
+                          : assemblies.data.items
+                        ).map((row) => (
+                          <tr
+                            key={row.id}
+                            className={
+                              String(row.id) === assemblyId
+                                ? "wi-row-selected"
+                                : undefined
+                            }
+                          >
+                            <td>{String(row.code || row.id)}</td>
+                            <td>
+                              {String(
+                                row.name || row.title || "Niet vastgelegd",
+                              )}
+                            </td>
+                            <td>
+                              {String(row.drawing_no || "Niet vastgelegd")} ·{" "}
+                              {String(row.revision || "—")}
+                            </td>
+                            <td>
+                              <Link to={`${base}/lassen?assembly=${row.id}`}>
+                                Lassen bekijken
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="wi-pagination">
+                    <span>{assemblies.data.total} onderdelen</span>
+                    <div className="wi-actions">
+                      <Button
+                        variant="ghost"
+                        disabled={assemblyPage === 1}
+                        onClick={() => setAssemblyPage((p) => p - 1)}
+                      >
+                        Vorige
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={assemblyPage * 20 >= assemblies.data.total}
+                        onClick={() => setAssemblyPage((p) => p + 1)}
+                      >
+                        Volgende
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              ) : assemblies.data ? (
+                <p className="wi-muted">Nog geen onderdelen geregistreerd.</p>
+              ) : null}
+            </Card>
+          </section>
+          <div>
+            <Button
+              variant="ghost"
+              disabled={!writable}
+              onClick={() => setConfirm(true)}
+            >
+              <Trash2 size={16} /> Project verwijderen
+            </Button>
+          </div>
+        </>
+      ) : null}
+      <ConfirmDialog
+        open={confirm}
+        title="Project verwijderen"
+        description="Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt."
+        danger
+        confirmLabel={deleting ? "Verwijderen…" : "Project verwijderen"}
+        onConfirm={remove}
+        onClose={() => {
+          if (!deleting) setConfirm(false);
+        }}
+      />
     </MobilePageScaffold>
   );
 }

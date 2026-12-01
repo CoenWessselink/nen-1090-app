@@ -1,5 +1,10 @@
 import client from '@/api/client';
-import type { AuthRefreshResponse, ChangePasswordPayload, LoginPayload, LoginResponse } from '@/types/api';
+import type {
+  AuthRefreshResponse,
+  ChangePasswordPayload,
+  LoginPayload,
+  LoginResponse,
+} from '@/types/api';
 
 type AuthMessageResponse = {
   ok?: boolean;
@@ -17,7 +22,9 @@ type ActivateAccountPayload = {
 function normalizeUser(input: any, fallbackTenant = '') {
   return {
     email: String(input?.email || input?.username || ''),
-    role: String(input?.canonical_role || input?.role || input?.user_role || ''),
+    role: String(
+      input?.canonical_role || input?.role || input?.user_role || '',
+    ),
     tenant: String(input?.tenant || input?.tenant_name || fallbackTenant || ''),
     tenant_id: input?.tenant_id ?? input?.tenantId ?? '',
     name: String(input?.name || input?.full_name || input?.display_name || ''),
@@ -40,7 +47,8 @@ function normalizeLoginResponse(raw: any, fallbackTenant = ''): LoginResponse {
     raw?.data?.refreshToken ??
     undefined;
 
-  const userSource = raw?.user || raw?.data?.user || raw?.profile || raw?.me || raw;
+  const userSource =
+    raw?.user || raw?.data?.user || raw?.profile || raw?.me || raw;
   const user = normalizeUser(userSource, fallbackTenant);
 
   return {
@@ -60,7 +68,9 @@ export async function getMe() {
   return client.get<any>('/auth/me');
 }
 
-export async function refreshSession(refreshToken?: string | null): Promise<AuthRefreshResponse> {
+export async function refreshSession(
+  refreshToken?: string | null,
+): Promise<AuthRefreshResponse> {
   const body = refreshToken ? { refresh_token: refreshToken } : {};
   const raw = await client.post<any>('/auth/refresh', body);
   return normalizeLoginResponse(raw) as AuthRefreshResponse;
@@ -71,12 +81,26 @@ export async function refreshCentralSession(): Promise<AuthRefreshResponse> {
   return normalizeLoginResponse(raw) as AuthRefreshResponse;
 }
 
-export async function requestPasswordReset(payload: { email: string; tenant?: string }) {
-  return client.post<AuthMessageResponse>('/auth/forgot-password', { email: payload.email, tenant: payload.tenant || undefined });
+export async function requestPasswordReset(payload: {
+  email: string;
+  tenant?: string;
+}) {
+  return client.post<AuthMessageResponse>('/auth/forgot-password', {
+    email: payload.email,
+    tenant: payload.tenant || undefined,
+  });
 }
 
-export async function confirmPasswordReset(payload: { token: string; password: string }) {
-  return client.post<AuthMessageResponse>('/auth/reset-password', { token: payload.token, new_password: payload.password });
+export async function confirmPasswordReset(payload: {
+  token: string;
+  password: string;
+  confirm_password?: string;
+}) {
+  return client.post<AuthMessageResponse>('/auth/reset-password', {
+    token: payload.token,
+    new_password: payload.password,
+    confirm_password: payload.confirm_password,
+  });
 }
 
 export async function changePassword(payload: ChangePasswordPayload) {
@@ -92,9 +116,22 @@ export async function activateAccount(payload: ActivateAccountPayload) {
 }
 
 export async function validateActivationToken(token: string) {
-  return client.get<AuthMessageResponse>(`/auth/activate?token=${encodeURIComponent(token)}`);
+  return client.get<AuthMessageResponse>(
+    `/auth/activate?token=${encodeURIComponent(token)}`,
+  );
 }
 
 export async function resendActivation(email: string) {
-  return client.post<AuthMessageResponse>('/onboarding/resend-activation', { email });
+  return client.post<AuthMessageResponse>('/onboarding/resend-activation', {
+    email,
+  });
+}
+
+let logoutRequest: Promise<unknown> | null = null;
+export function logoutSession() {
+  if (!logoutRequest)
+    logoutRequest = client.post('/auth/logout', {}).finally(() => {
+      logoutRequest = null;
+    });
+  return logoutRequest;
 }

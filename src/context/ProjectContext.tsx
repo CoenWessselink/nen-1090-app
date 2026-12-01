@@ -1,6 +1,16 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-const STORAGE_KEY = 'nen1090.activeProject';
+import { getWorkspaceKey } from '@/app/session/workspace';
+function storageKey() {
+  return 'nen1090.activeProject.v2:' + getWorkspaceKey();
+}
 
 type ActiveProject = {
   id: string;
@@ -17,7 +27,9 @@ type ProjectContextValue = {
   clearProject: () => void;
 };
 
-const ProjectContext = createContext<ProjectContextValue | undefined>(undefined);
+const ProjectContext = createContext<ProjectContextValue | undefined>(
+  undefined,
+);
 
 function normalizeProjectId(value: unknown): string {
   if (value == null) return '';
@@ -50,7 +62,7 @@ function normalizeProject(project: ActiveProject | null): ActiveProject | null {
 function readInitialProject(): ActiveProject | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey());
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ActiveProject;
     return normalizeProject(parsed);
@@ -60,22 +72,28 @@ function readInitialProject(): ActiveProject | null {
 }
 
 export function ProjectProvider({ children }: PropsWithChildren) {
-  const [activeProject, setActiveProject] = useState<ActiveProject | null>(() => readInitialProject());
+  const [activeProject, setActiveProject] = useState<ActiveProject | null>(() =>
+    readInitialProject(),
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!activeProject) {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(storageKey());
       return;
     }
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(activeProject));
+    window.localStorage.setItem(storageKey(), JSON.stringify(activeProject));
   }, [activeProject]);
 
   const value = useMemo<ProjectContextValue>(
     () => ({
       activeProject,
       projectId: activeProject?.id ? String(activeProject.id) : '',
-      projectLabel: activeProject?.projectnummer || activeProject?.name || activeProject?.id || 'Geen project geselecteerd',
+      projectLabel:
+        activeProject?.projectnummer ||
+        activeProject?.name ||
+        activeProject?.id ||
+        'Geen project geselecteerd',
       hasProject: Boolean(activeProject?.id),
       setProject: (project) => setActiveProject(normalizeProject(project)),
       clearProject: () => setActiveProject(null),
@@ -83,11 +101,14 @@ export function ProjectProvider({ children }: PropsWithChildren) {
     [activeProject],
   );
 
-  return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;
+  return (
+    <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
+  );
 }
 
 export function useProjectContext() {
   const context = useContext(ProjectContext);
-  if (!context) throw new Error('useProjectContext must be used inside ProjectProvider');
+  if (!context)
+    throw new Error('useProjectContext must be used inside ProjectProvider');
   return context;
 }

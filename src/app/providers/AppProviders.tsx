@@ -1,21 +1,32 @@
-import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { PropsWithChildren, useState } from 'react';
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { PropsWithChildren, useEffect, useLayoutEffect, useMemo } from 'react';
 import { SessionProvider } from '@/app/session/SessionContext';
+import { useWorkspaceKey } from '@/app/session/workspace';
 import { ProjectProvider } from '@/context/ProjectContext';
 import { notifyApiError } from '@/lib/apiErrorHandler';
-
-export function AppProviders({ children }: PropsWithChildren) {
-  const [queryClient] = useState(
+import { ApiError } from '@/api/client';
+import { useUiStore } from '@/app/store/ui-store';
+function WorkspaceProviders({ children }: PropsWithChildren) {
+  const workspace = useWorkspaceKey();
+  const queryClient = useMemo(
     () =>
       new QueryClient({
         queryCache: new QueryCache({
-          onError: (error) => {
-            notifyApiError('Data laden mislukt', error);
-          },
+          onError: (error) => notifyApiError('Gegevens laden mislukt', error),
         }),
         defaultOptions: {
           queries: {
-            retry: 2,
+            meta: { workspace },
+            retry: (count, error) =>
+              !(
+                error instanceof ApiError &&
+                error.status >= 400 &&
+                error.status < 500
+              ) && count < 2,
             retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
             refetchOnWindowFocus: false,
             refetchOnReconnect: true,
@@ -25,19 +36,39 @@ export function AppProviders({ children }: PropsWithChildren) {
           },
           mutations: {
             networkMode: 'online',
-            onError: (error) => {
-              notifyApiError('Actie mislukt', error);
-            },
+            onError: (error) => notifyApiError('Actie mislukt', error),
           },
         },
+        // Each workspace owns its cache; a late response from another customer is never rendered here.
       }),
+    [workspace],
   );
-
+  useEffect(
+    () => () => {
+      void queryClient.cancelQueries();
+      queryClient.clear();
+    },
+    [queryClient],
+  );
+  useLayoutEffect(() => {
+    useUiStore.setState({
+      globalSearch: '',
+      notifications: [],
+      toasts: [],
+      notificationCenterOpen: false,
+      commandPaletteOpen: false,
+    });
+  }, [workspace]);
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider>
-        <ProjectProvider>{children}</ProjectProvider>
-      </SessionProvider>
+      <ProjectProvider key={workspace}>{children}</ProjectProvider>
     </QueryClientProvider>
+  );
+}
+export function AppProviders({ children }: PropsWithChildren) {
+  return (
+    <SessionProvider>
+      <WorkspaceProviders>{children}</WorkspaceProviders>
+    </SessionProvider>
   );
 }

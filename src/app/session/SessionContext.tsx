@@ -1,7 +1,16 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ApiError } from '@/api/client';
 import { getMe, refreshCentralSession } from '@/api/auth';
 import { cookieSessionMarker, useAuthStore } from '@/app/store/auth-store';
+import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
 import type { Role, SessionUser } from '@/types/domain';
 
 export type AccessPermission =
@@ -28,6 +37,7 @@ type SessionContextValue = {
   isAuthenticated: boolean;
   isImpersonating: boolean;
   isBootstrapping: boolean;
+  sessionError: string | null;
   impersonationTenantName?: string;
   hasRole: (roles: Array<Role | string>) => boolean;
   hasPermission: (permission: AccessPermission) => boolean;
@@ -38,18 +48,46 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 const AUTH_VALIDATE_TTL_MS = 5 * 60 * 1000;
 
 const superadminPermissions: AccessPermission[] = [
-  'dashboard.read', 'projects.read', 'projects.write', 'welds.read', 'welds.write', 'documents.read', 'documents.write',
-  'settings.read', 'settings.write', 'billing.read', 'billing.manage', 'tenants.read', 'tenants.impersonate',
+  'dashboard.read',
+  'projects.read',
+  'projects.write',
+  'welds.read',
+  'welds.write',
+  'documents.read',
+  'documents.write',
+  'settings.read',
+  'settings.write',
+  'billing.read',
+  'billing.manage',
+  'tenants.read',
+  'tenants.impersonate',
 ];
 
 const tenantOwnerPermissions: AccessPermission[] = [
-  'dashboard.read', 'projects.read', 'projects.write', 'welds.read', 'welds.write', 'documents.read', 'documents.write',
-  'settings.read', 'settings.write', 'billing.read', 'billing.manage',
+  'dashboard.read',
+  'projects.read',
+  'projects.write',
+  'welds.read',
+  'welds.write',
+  'documents.read',
+  'documents.write',
+  'settings.read',
+  'settings.write',
+  'billing.read',
+  'billing.manage',
 ];
 
 const tenantAdminPermissions: AccessPermission[] = [
-  'dashboard.read', 'projects.read', 'projects.write', 'welds.read', 'welds.write', 'documents.read', 'documents.write',
-  'settings.read', 'settings.write', 'billing.read',
+  'dashboard.read',
+  'projects.read',
+  'projects.write',
+  'welds.read',
+  'welds.write',
+  'documents.read',
+  'documents.write',
+  'settings.read',
+  'settings.write',
+  'billing.read',
 ];
 
 const permissionMap: Record<string, AccessPermission[]> = {
@@ -63,46 +101,111 @@ const permissionMap: Record<string, AccessPermission[]> = {
   ADMIN: tenantAdminPermissions,
   TENANTADMIN: tenantAdminPermissions,
   TENANT_ADMIN: tenantAdminPermissions,
-  TENANTUSER: ['dashboard.read', 'projects.read', 'welds.read', 'documents.read', 'settings.read'],
-  TENANT_USER: ['dashboard.read', 'projects.read', 'welds.read', 'documents.read', 'settings.read'],
-  PLANNER: ['dashboard.read', 'projects.read', 'projects.write', 'welds.read', 'welds.write', 'documents.read'],
-  INSPECTOR: ['dashboard.read', 'projects.read', 'welds.read', 'welds.write', 'documents.read', 'documents.write'],
+  TENANTUSER: [
+    'dashboard.read',
+    'projects.read',
+    'projects.write',
+    'welds.read',
+    'welds.write',
+    'documents.read',
+    'documents.write',
+    'settings.read',
+  ],
+  TENANT_USER: [
+    'dashboard.read',
+    'projects.read',
+    'projects.write',
+    'welds.read',
+    'welds.write',
+    'documents.read',
+    'documents.write',
+    'settings.read',
+  ],
+  PLANNER: [
+    'dashboard.read',
+    'projects.read',
+    'projects.write',
+    'welds.read',
+    'welds.write',
+    'documents.read',
+  ],
+  INSPECTOR: [
+    'dashboard.read',
+    'projects.read',
+    'welds.read',
+    'welds.write',
+    'documents.read',
+    'documents.write',
+  ],
   USER: ['dashboard.read', 'projects.read', 'welds.read', 'documents.read'],
   VIEWER: ['dashboard.read', 'projects.read', 'welds.read', 'documents.read'],
+  AUDITOR: [
+    'dashboard.read',
+    'projects.read',
+    'welds.read',
+    'documents.read',
+    'settings.read',
+  ],
+  QC: [
+    'dashboard.read',
+    'projects.read',
+    'welds.read',
+    'welds.write',
+    'documents.read',
+    'documents.write',
+    'settings.read',
+  ],
 };
 
 function normalizeRole(role?: string | null): string {
-  return String(role || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+  return String(role || '')
+    .replace(/[^a-zA-Z]/g, '')
+    .toUpperCase();
 }
 
 function isUnauthorized(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 401 || error.status === 403);
+  return (
+    error instanceof ApiError && (error.status === 401 || error.status === 403)
+  );
 }
 
 function normalizeMeUser(input: Record<string, unknown>): SessionUser {
   return {
     email: String(input?.email || ''),
     tenant: String(input?.tenant || input?.tenant_name || ''),
-    tenantId: (input?.tenantId as string | number | undefined) ?? (input?.tenant_id as string | number | undefined) ?? '',
+    tenantId:
+      (input?.tenantId as string | number | undefined) ??
+      (input?.tenant_id as string | number | undefined) ??
+      '',
     role: String(input?.canonical_role || input?.role || ''),
     name: String(input?.name || ''),
   };
 }
 
 function normalizeRefreshUser(input: unknown): SessionUser | null {
-  const record = input && typeof input === 'object' ? input as Record<string, unknown> : null;
-  const rawUser = record?.user && typeof record.user === 'object' ? record.user as Record<string, unknown> : null;
+  const record =
+    input && typeof input === 'object'
+      ? (input as Record<string, unknown>)
+      : null;
+  const rawUser =
+    record?.user && typeof record.user === 'object'
+      ? (record.user as Record<string, unknown>)
+      : null;
   if (!rawUser?.email) return null;
   return {
     email: String(rawUser.email || ''),
     tenant: String(rawUser.tenant || ''),
-    tenantId: rawUser.tenant_id as string | number | undefined ?? rawUser.tenantId as string | number | undefined ?? '',
+    tenantId:
+      (rawUser.tenant_id as string | number | undefined) ??
+      (rawUser.tenantId as string | number | undefined) ??
+      '',
     role: String(rawUser.role || rawUser.canonical_role || ''),
     name: String(rawUser.name || ''),
   };
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
+  const support = useSupportSessionStore((state) => state.session);
   const token = useAuthStore((state) => state.token);
   const refreshToken = useAuthStore((state) => state.refreshToken);
   const user = useAuthStore((state) => state.user);
@@ -110,7 +213,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const clearSession = useAuthStore((state) => state.clearSession);
   const setSession = useAuthStore((state) => state.setSession);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
-  const lastValidationRef = useRef<{ token: string; timestamp: number } | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
+  const lastValidationRef = useRef<{ token: string; timestamp: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -120,22 +226,43 @@ export function SessionProvider({ children }: PropsWithChildren) {
         const lastValidation = lastValidationRef.current;
         const now = Date.now();
 
-        if (token && user && lastValidation?.token === token && now - lastValidation.timestamp < AUTH_VALIDATE_TTL_MS) {
+        if (
+          token &&
+          user &&
+          lastValidation?.token === token &&
+          now - lastValidation.timestamp < AUTH_VALIDATE_TTL_MS
+        ) {
           if (!cancelled) setIsBootstrapping(false);
           return;
+        }
+
+        if (!cancelled) {
+          setIsBootstrapping(true);
+          setSessionError(null);
         }
 
         try {
           const me = await getMe();
           if (!cancelled) {
-            const normalizedUser = normalizeMeUser(me as Record<string, unknown>);
-            lastValidationRef.current = { token: cookieSessionMarker, timestamp: Date.now() };
+            const normalizedUser = normalizeMeUser(
+              me as Record<string, unknown>,
+            );
+            if (!normalizedUser.email || !normalizedUser.role)
+              throw new ApiError('De sessiegegevens zijn onvolledig.', 502);
+            lastValidationRef.current = {
+              token: cookieSessionMarker,
+              timestamp: Date.now(),
+            };
             setSession(cookieSessionMarker, normalizedUser, null);
           }
           return;
         } catch (error) {
           if (!isUnauthorized(error)) {
             console.error('Session bootstrap failed', error);
+            if (!cancelled)
+              setSessionError(
+                'De sessie kan momenteel niet worden gecontroleerd. Probeer het opnieuw.',
+              );
             return;
           }
         }
@@ -144,14 +271,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
           const refreshed = await refreshCentralSession();
           const refreshedUser = normalizeRefreshUser(refreshed);
           if (!cancelled && refreshedUser) {
-            lastValidationRef.current = { token: cookieSessionMarker, timestamp: Date.now() };
+            lastValidationRef.current = {
+              token: cookieSessionMarker,
+              timestamp: Date.now(),
+            };
             setSession(cookieSessionMarker, refreshedUser, null);
             return;
           }
           if (!cancelled) clearSession();
         } catch (refreshError) {
           if (!cancelled) {
-            console.error('Session refresh failed', refreshError);
+            if (!isUnauthorized(refreshError))
+              console.error('Session refresh failed', refreshError);
             clearSession();
           }
         }
@@ -172,26 +303,58 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const effectiveToken = token || null;
   const effectiveRefreshToken = refreshToken || null;
-  const effectiveUser = user || null;
+  const effectiveUser = useMemo(
+    () =>
+      user && support
+        ? { ...user, tenant: support.tenant_name, tenantId: support.tenant_id }
+        : user || null,
+    [user, support],
+  );
   const normalizedRole = normalizeRole(effectiveUser?.role);
-  const permissions = useMemo(() => permissionMap[normalizedRole] || [], [normalizedRole]);
+  const permissions = useMemo(
+    () => permissionMap[normalizedRole] || [],
+    [normalizedRole],
+  );
 
-  const value = useMemo<SessionContextValue>(() => ({
-    token: effectiveToken,
-    refreshToken: effectiveRefreshToken,
-    user: effectiveUser,
-    tenant: effectiveUser?.tenant,
-    role: effectiveUser?.role,
-    isAuthenticated: Boolean(effectiveUser && effectiveToken),
-    isImpersonating: Boolean(impersonation?.active),
-    isBootstrapping,
-    impersonationTenantName: impersonation?.tenantName,
-    hasRole: (roles) => roles.length === 0 || roles.some((role) => normalizeRole(String(role)) === normalizedRole),
-    hasPermission: (permission) => permissions.includes(permission),
-    clearSession,
-  }), [clearSession, effectiveRefreshToken, effectiveToken, effectiveUser, impersonation, isBootstrapping, normalizedRole, permissions]);
+  const value = useMemo<SessionContextValue>(
+    () => ({
+      token: effectiveToken,
+      refreshToken: effectiveRefreshToken,
+      user: effectiveUser,
+      tenant: effectiveUser?.tenant,
+      role: effectiveUser?.role,
+      isAuthenticated: Boolean(
+        effectiveUser && effectiveToken && !sessionError,
+      ),
+      isImpersonating: Boolean(impersonation?.active),
+      isBootstrapping,
+      sessionError,
+      impersonationTenantName: impersonation?.tenantName,
+      hasRole: (roles) =>
+        roles.length === 0 ||
+        roles.some((role) => normalizeRole(String(role)) === normalizedRole),
+      hasPermission: (permission) =>
+        permissions.includes(permission) &&
+        (!support || permission.endsWith('.read')),
+      clearSession,
+    }),
+    [
+      clearSession,
+      effectiveRefreshToken,
+      effectiveToken,
+      effectiveUser,
+      impersonation,
+      isBootstrapping,
+      sessionError,
+      normalizedRole,
+      permissions,
+      support,
+    ],
+  );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
 }
 
 export function useSession() {

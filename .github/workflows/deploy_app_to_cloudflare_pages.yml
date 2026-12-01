@@ -39,7 +39,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -54,6 +54,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Verify state, evidence and recovery behaviour
+        run: npm run test:unit
+
       - name: Build immutable Pages release
         env:
           VITE_MARKETING_BASE_URL: https://weldinspectpro.com
@@ -66,6 +69,12 @@ jobs:
           test -f release/index.html
           test -f release/_redirects
           test -d release/assets
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify public routes and session rejection
+        run: npm run test:smoke
 
       - name: Upload validated release
         uses: actions/upload-artifact@v4
@@ -81,6 +90,9 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Checkout release verifier
+        uses: actions/checkout@v4
+
       - name: Download validated release
         uses: actions/download-artifact@v4
         with:
@@ -109,11 +121,13 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify production app after deployment
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           for attempt in $(seq 1 12); do
-            if curl --fail --silent --show-error --max-time 20 https://app.weldinspectpro.com/ > /dev/null; then
-              echo "Production app is reachable."
+            if curl --fail --silent --show-error --max-time 20 "https://app.weldinspectpro.com/release.json?revision=${EXPECTED_SHA}" | node scripts/check-release.mjs; then
+              echo "The validated production app release is reachable."
               exit 0
             fi
             echo "Production verification attempt ${attempt}/12 failed; retrying in 10 seconds."

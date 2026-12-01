@@ -1,150 +1,95 @@
-import { RefreshCcw } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Card } from "@/components/ui/Card";
-import { InlineMessage } from "@/components/feedback/InlineMessage";
-import { useAuthStore } from "@/app/store/auth-store";
-import { useUiStore } from "@/app/store/ui-store";
-import { useCompanySettings, useInspectionTemplates, useMaterials, useSettings, useWeldCoordinators, useWelders, useWps } from "@/hooks/useSettings";
-import { MasterDataManager } from "@/features/instellingen/components/MasterDataManager";
-import { CompanySettingsCard } from "@/features/instellingen/components/CompanySettingsCard";
-import { InspectionTemplatesManager } from "@/features/instellingen/components/InspectionTemplatesManager";
-import { SettingsOverviewTiles } from "@/features/instellingen/components/SettingsOverviewTiles";
-import { MobilePageScaffold } from "@/features/mobile/MobilePageScaffold";
-
-type SettingsTab = "organisatie" | "masterdata";
-
-function displayText(value: unknown): string {
-  return String(value || "").trim();
-}
+import { useSearchParams, Link } from 'react-router-dom';
+import { Card } from '@/components/ui/Card';
+import { useSession } from '@/app/session/SessionContext';
+import {
+  useMaterials,
+  useWeldCoordinators,
+  useWelders,
+  useWps,
+} from '@/hooks/useSettings';
+import { MasterDataManager } from '@/features/instellingen/components/MasterDataManager';
+import { CompanySettingsCard } from '@/features/instellingen/components/CompanySettingsCard';
+import { InspectionTemplatesManager } from '@/features/instellingen/components/InspectionTemplatesManager';
+import {
+  MasterDataNav,
+  masterDataSections,
+  SettingsNav,
+  type MasterDataSection,
+} from '@/features/instellingen/components/SettingsNav';
+import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
 
 export function InstellingenPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [tab, setTab] = useState<SettingsTab>(searchParams.get("tab") === "organisatie" ? "organisatie" : "masterdata");
-  const [message, setMessage] = useState<string | null>(null);
-  const user = useAuthStore((state) => state.user);
-  const pushNotification = useUiStore((state) => state.pushNotification);
-
-  const backendSettings = useSettings();
-  const companySettings = useCompanySettings();
-  const wps = useWps();
-  const materials = useMaterials();
-  const welders = useWelders();
-  const weldCoordinators = useWeldCoordinators();
-  const inspectionTemplates = useInspectionTemplates();
-
-  useEffect(() => {
-    setTab(searchParams.get("tab") === "organisatie" ? "organisatie" : "masterdata");
-  }, [searchParams]);
-
-  const companyData = (companySettings.data || {}) as Record<string, unknown>;
-  const companyName =
-    displayText(companyData.company_name) ||
-    displayText(companyData.legal_name) ||
-    displayText(companyData.display_name) ||
-    displayText(companyData.name);
-  const companyTileName = companySettings.isLoading ? "Laden…" : companyName || "Organisatie";
-
-  const masterDataCount = useMemo(
-    () =>
-      (wps.data?.items || []).length +
-      (materials.data?.items || []).length +
-      (welders.data?.items || []).length +
-      (weldCoordinators.data?.items || []).length +
-      (inspectionTemplates.data?.items || []).length,
-    [inspectionTemplates.data?.items, materials.data?.items, weldCoordinators.data?.items, welders.data?.items, wps.data?.items],
+  const [params] = useSearchParams();
+  const organisation = params.get('tab') === 'organisatie';
+  const requested = params.get('section');
+  const section: MasterDataSection = masterDataSections.some(
+    (item) => item.key === requested,
+  )
+    ? (requested as MasterDataSection)
+    : 'wps';
+  const { user, role } = useSession();
+  const wps = useWps(!organisation && section === 'wps');
+  const materials = useMaterials(!organisation && section === 'materials');
+  const welders = useWelders(!organisation && section === 'welders');
+  const coordinators = useWeldCoordinators(
+    !organisation && section === 'weld-coordinators',
   );
-
-  const selectTab = (nextTab: SettingsTab) => {
-    setTab(nextTab);
-    if (nextTab === "organisatie") setSearchParams({ tab: "organisatie" });
-    else setSearchParams({});
-  };
-
-  const refreshAll = () => {
-    backendSettings.refetch();
-    companySettings.refetch();
-    wps.refetch();
-    materials.refetch();
-    welders.refetch();
-    weldCoordinators.refetch();
-    inspectionTemplates.refetch();
-
-    setMessage("Backend vernieuwd.");
-
-    pushNotification({
-      title: "Backend vernieuwd",
-      description: "Settings en masterdata opnieuw geladen.",
-      tone: "success",
-    });
-  };
-
+  const lists = { wps, materials, welders, 'weld-coordinators': coordinators };
+  const selected = section !== 'inspection-templates' ? lists[section] : null;
+  const title =
+    masterDataSections.find((item) => item.key === section)?.label ||
+    'Stamgegevens';
   return (
     <MobilePageScaffold
       title="Instellingen"
-      subtitle="Masterdata, organisatie en templates"
-      rightSlot={
-        <button type="button" className="mobile-icon-button" onClick={refreshAll} aria-label="Gegevens vernieuwen">
-          <RefreshCcw size={18} />
-        </button>
-      }
+      subtitle="Beheer de gegevens die je in projecten en inspecties gebruikt."
     >
-      <div className="settings-page" data-settings-page>
-        {message ? <InlineMessage tone="success">{message}</InlineMessage> : null}
-
-        <SettingsOverviewTiles
-          activeKey={tab}
-          masterDataCount={masterDataCount}
-          inspectionTemplateCount={(inspectionTemplates.data?.items || []).length}
-          companyName={companyTileName}
-          onSelect={(key) => {
-            if (key === "masterdata" || key === "organisatie") selectTab(key);
-          }}
-        />
-
-        {tab === "organisatie" ? (
-          <div className="content-grid-2 settings-sections">
+      <div className="settings-page wi-stack">
+        <SettingsNav active={organisation ? 'organisatie' : 'masterdata'} />
+        {organisation ? (
+          <div className="wi-grid-2 wi-settings-organisation">
             <CompanySettingsCard />
-
-            <Card className="settings-card">
-              <div className="section-title-row">
-                <h3>Tenant</h3>
-              </div>
-
-              <div className="detail-grid">
-                <div>
-                  <span>Gebruiker</span>
-                  <strong>{user?.email || "—"}</strong>
-                </div>
-
-                <div>
-                  <span>Tenant</span>
-                  <strong>{user?.tenant || "—"}</strong>
-                </div>
-
-                <div>
-                  <span>Bedrijfsnaam</span>
-                  <strong>{companyName || "Bedrijfsnaam instellen"}</strong>
-                </div>
-
-                <div>
-                  <span>Rol</span>
-                  <strong>{user?.role || "—"}</strong>
-                </div>
-              </div>
+            <Card>
+              <h2>Mijn account</h2>
+              <dl className="wi-details">
+                <dt>Naam</dt>
+                <dd>{user?.name || 'Niet ingevuld'}</dd>
+                <dt>E-mail</dt>
+                <dd>{user?.email || 'Onbekend'}</dd>
+                <dt>Organisatie</dt>
+                <dd>{user?.tenant || 'Onbekend'}</dd>
+                <dt>Rol</dt>
+                <dd>
+                  {String(role || 'Onbekend')
+                    .toLowerCase()
+                    .replace(/_/g, ' ')}
+                </dd>
+              </dl>
+              <Link className="btn btn-secondary" to="/change-password">
+                Wachtwoord wijzigen
+              </Link>
             </Card>
           </div>
-        ) : null}
-
-        {tab === "masterdata" ? (
-          <div className="settings-sections">
-            <MasterDataManager title="WPS" type="wps" rows={wps.data?.items || []} isLoading={wps.isLoading} isError={wps.isError} refetch={wps.refetch} />
-            <MasterDataManager title="Materialen" type="materials" rows={materials.data?.items || []} isLoading={materials.isLoading} isError={materials.isError} refetch={materials.refetch} />
-            <MasterDataManager title="Lassers" type="welders" rows={welders.data?.items || []} isLoading={welders.isLoading} isError={welders.isError} refetch={welders.refetch} />
-            <MasterDataManager title="Lascoördinatoren" type="weld-coordinators" rows={weldCoordinators.data?.items || []} isLoading={weldCoordinators.isLoading} isError={weldCoordinators.isError} refetch={weldCoordinators.refetch} />
-            <InspectionTemplatesManager />
+        ) : (
+          <div className="wi-settings-layout">
+            <MasterDataNav active={section} />
+            <div className="wi-settings-content">
+              {selected ? (
+                <MasterDataManager
+                  key={section}
+                  title={title}
+                  type={section}
+                  rows={selected.data?.items || []}
+                  isLoading={selected.isLoading}
+                  isError={selected.isError}
+                  refetch={selected.refetch}
+                />
+              ) : (
+                <InspectionTemplatesManager />
+              )}
+            </div>
           </div>
-        ) : null}
+        )}
       </div>
     </MobilePageScaffold>
   );
