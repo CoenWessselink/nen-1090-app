@@ -117,7 +117,9 @@ scheduled-job deployment.
 
 Deployment verification checks the immutable source revision, not merely an HTTP
 200 response: the app exposes `release.json`, and the container sets
-`APP_REVISION` for API readiness. CI-built artefacts are reused for deployment.
+`APP_REVISION` for API readiness. The frontend reuses the CI-validated release artefact for deployment. The API
+deployment builds its container image from the immutable source commit that
+passed API CI; it does not reuse a container image produced by that CI run.
 
 Local Chromium desktop/mobile-viewport verification is not a claim that physical
 iOS/Safari devices, production mail delivery or real payment-provider credentials
