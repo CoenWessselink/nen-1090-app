@@ -624,23 +624,23 @@ export function CustomerProfile({
       {latest && (
         <section className="wi-panel customer-panel-body">
           <h3>Vergelijk vóór opnieuw opslaan</h3>
-          <div className="customer-table-wrap">
+          <div className="customer-table-wrap customer-profile-comparison">
             <table className="wi-table">
               <thead>
                 <tr>
-                  <th>Veld</th>
-                  <th>Nu opgeslagen</th>
-                  <th>Uw formulier</th>
-                  <th>Te bewaren</th>
+                  <th scope="col">Veld</th>
+                  <th scope="col">Nu opgeslagen</th>
+                  <th scope="col">Uw formulier</th>
+                  <th scope="col">Te bewaren</th>
                 </tr>
               </thead>
               <tbody>
                 {comparison.map((entry) => (
                     <tr key={entry.field}>
-                      <th>{fieldLabel(entry.field)}</th>
-                      <td>{entry.saved ?? "Niet ingevuld"}</td>
-                      <td>{entry.local ?? "Niet ingevuld"}</td>
-                      <td>
+                      <th scope="row">{fieldLabel(entry.field)}</th>
+                      <td data-label="Nu opgeslagen">{entry.saved ?? "Niet ingevuld"}</td>
+                      <td data-label="Uw formulier">{entry.local ?? "Niet ingevuld"}</td>
+                      <td data-label="Te bewaren">
                         {entry.conflict ? (
                           <label className="wi-field">
                             <span className="sr-only">Te bewaren waarde voor {fieldLabel(entry.field)}</span>
