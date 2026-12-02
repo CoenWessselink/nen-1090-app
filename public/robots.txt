@@ -1,0 +1,5 @@
+# Allow crawling of the app shell so crawlers can see its noindex directive.
+# Access to project data remains controlled by authentication.
+User-agent: *
+Allow: /
+Disallow: /api/

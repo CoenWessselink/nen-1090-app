@@ -1,3 +1,8 @@
+# Authenticated app routes must not appear in public search results.
+# Cloudflare static headers do not modify API or report Function responses.
+/*
+  X-Robots-Tag: noindex, nofollow
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
