@@ -94,6 +94,45 @@ it('renders canonical 3/7 and 43% in the actual preview while inspections remain
   expect(chapter.queryByText(/Compliant|In control|Qualified/i)).not.toBeInTheDocument();
 });
 
+it.each([{}, null])('does not use the project customer as manufacturer when the company profile is empty: %j', async (company) => {
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({ ...aggregate, project: { ...aggregate.project, client_name: 'Klant B' } });
+  api.company.mockResolvedValue(company);
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const cover = within(container.querySelector('.rpt-cover') as HTMLElement);
+  expect(cover.getByRole('row', { name: /^Opdrachtgever \/ bedrijf/ })).toHaveTextContent('Klant B');
+  for (const row of screen.getAllByRole('row', { name: /^Bedrijf \/ fabrikant/ })) {
+    expect(within(row).getByRole('cell', { name: 'Niet vastgelegd', exact: true })).toBeVisible();
+    expect(row).not.toHaveTextContent('Klant B');
+  }
+});
+
+it('keeps the recorded manufacturer separate from the project customer', async () => {
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({ ...aggregate, project: { ...aggregate.project, client_name: 'Klant B' } });
+  api.company.mockResolvedValue({ company_name: 'Bedrijf A' });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const cover = within(container.querySelector('.rpt-cover') as HTMLElement);
+  expect(cover.getByRole('row', { name: /^Opdrachtgever \/ bedrijf/ })).toHaveTextContent('Klant B');
+  for (const row of screen.getAllByRole('row', { name: /^Bedrijf \/ fabrikant/ })) {
+    expect(within(row).getByRole('cell', { name: 'Bedrijf A', exact: true })).toBeVisible();
+    expect(row).not.toHaveTextContent('Klant B');
+  }
+});
+
+it('does not invent a project customer from the recorded manufacturer', async () => {
+  api.company.mockResolvedValue({ company_name: 'Bedrijf A' });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const cover = within(container.querySelector('.rpt-cover') as HTMLElement);
+  const customer = cover.getByRole('row', { name: /^Opdrachtgever \/ bedrijf/ });
+  expect(within(customer).getByRole('cell', { name: '—', exact: true })).toBeVisible();
+  expect(customer).not.toHaveTextContent('Bedrijf A');
+  expect(cover.getByRole('row', { name: /^Bedrijf \/ fabrikant/ })).toHaveTextContent('Bedrijf A');
+});
+
 it.each([undefined, []])('shows unknown dossier completeness when canonical requirements are missing or empty: %j', async (value) => {
   const { review } = fixture();
   api.review.mockResolvedValue({ ...review, requirements: value });

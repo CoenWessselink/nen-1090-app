@@ -480,13 +480,7 @@ function ReportPrintDocument() {
   const generatedBy = session?.user?.email || "system";
   const projName = project ? projectTitle(project) : "Project";
   const projCode = project ? projectCode(project) : projectId;
-  const projClient = project
-    ? projectClient(project)
-    : firstString(
-        companySettings,
-        ["company_name", "name", "tenant_name"],
-        "—",
-      );
+  const projClient = projectClient(project);
   const projExc = firstString(
     project as R | null,
     ["execution_class", "executieklasse", "exc_class"],
@@ -502,7 +496,7 @@ function ReportPrintDocument() {
       "tenant_name",
       "manufacturer_name",
     ],
-    projClient,
+    "Niet vastgelegd",
   );
   const tenantLogo = firstString(
     companySettings,
