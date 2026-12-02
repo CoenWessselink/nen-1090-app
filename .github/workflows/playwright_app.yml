@@ -31,7 +31,7 @@ jobs:
         run: npm run build
 
       - name: Run auth + routing smoke
-        run: npx playwright test tests/e2e/auth-routing-smoke.spec.ts tests/e2e/phase5-hardening-smoke.spec.ts --project=desktop-chromium
+        run: npx playwright test tests/e2e/auth-routing-smoke.spec.ts tests/e2e/phase5-hardening-smoke.spec.ts tests/e2e/mobile-navigation-layout.spec.ts --project=desktop-chromium
 
       - name: Upload Playwright report
         if: always()

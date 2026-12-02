@@ -10,6 +10,7 @@ import { useSupportSessionStore } from '@/features/superadmin/customers/supportS
 export function Topbar() {
   const {
     globalSearch,
+    sidebarOpen,
     setGlobalSearch,
     toggleSidebar,
     toggleNotificationCenter,
@@ -44,7 +45,12 @@ export function Topbar() {
         <button
           type="button"
           className="icon-button mobile-only"
-          onClick={toggleSidebar}
+          aria-controls="app-navigation"
+          aria-expanded={sidebarOpen}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            toggleSidebar();
+          }}
           aria-label="Navigatie openen"
         >
           <Menu size={20} />
