@@ -460,11 +460,25 @@ export async function downloadUrlAsBlob(
 
   const blob = await response.blob();
   const disposition = response.headers.get('content-disposition') || '';
-  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const match = disposition.match(
+    /(?:^|;)\s*filename\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^;]*))/i,
+  );
+  let filename = (match?.[1]?.replace(/\\(.)/g, '$1') ?? match?.[2])?.trim();
+  const extended = disposition.match(
+    /(?:^|;)\s*filename\*\s*=\s*UTF-8'[^']*'([^;]+)/i,
+  );
+  if (extended) {
+    try {
+      const decoded = decodeURIComponent(extended[1].trim());
+      if (decoded.trim()) filename = decoded;
+    } catch {
+      // A malformed extended name must not prevent downloading valid bytes.
+    }
+  }
 
   return {
     blob,
-    filename: match?.[1] || 'download',
+    filename: filename || 'download',
   };
 }
 

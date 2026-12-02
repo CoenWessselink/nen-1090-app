@@ -1,5 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CeReportPrintPage } from '@/features/ce-dossier/CeReportPrintPage';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
@@ -67,6 +67,35 @@ beforeEach(() => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
   vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
   vi.spyOn(window, 'print').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it('supplies the canonical print title from actual project and client fields with the captured Amsterdam date', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-01T23:30:00Z'));
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({
+    ...aggregate,
+    attachments: [],
+    project: { ...aggregate.project, name: 'Écluses Nord', client_name: 'Müller & Fils', code: 'WRONG-42' },
+  });
+  api.company.mockResolvedValue({ company_name: 'Fabricant A' });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const root = container.querySelector('.rpt-page-wrap');
+  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026');
+  expect(within(container.querySelector('.rpt-cover') as HTMLElement)
+    .getByRole('row', { name: /^Bedrijf \/ fabrikant/ })).toHaveTextContent('Fabricant A');
+
+  vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
+  fireEvent.click(screen.getByRole('button', { name: /Concept afdrukken/ }));
+  await waitFor(() => expect(window.print).toHaveBeenCalledTimes(1));
+  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026');
+  expect(within(container.querySelector('#audit-trail') as HTMLElement)
+    .getByRole('row', { name: /^Aangemaakt op/ })).toHaveTextContent('2026-12-01T23:30:00.000Z');
 });
 
 it('renders canonical 3/7 and 43% in the actual preview while inspections remain 0/2 and the dossier stays Concept', async () => {

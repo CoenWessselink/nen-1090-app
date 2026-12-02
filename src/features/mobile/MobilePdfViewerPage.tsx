@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -25,7 +25,7 @@ import { reviewStatusLabel } from "./workflowModel";
 const PDF_PREVIEW_TIMEOUT_MS = 120_000;
 
 export function MobilePdfViewerPage() {
-  const { projectId = "" } = useParams();
+  const { projectId = "", documentId = "" } = useParams();
   const support = useSupportReadScope();
   if (support)
     return (
@@ -39,15 +39,18 @@ export function MobilePdfViewerPage() {
         </Message>
       </MobilePageScaffold>
     );
-  return <PdfViewer />;
+  return <PdfViewer key={JSON.stringify([projectId, documentId])} />;
 }
 function PdfViewer() {
   const { projectId = "", documentId = "" } = useParams();
   const [reload, setReload] = useState(0);
+  const [refreshingReview, setRefreshingReview] = useState(false);
+  const reloadRequest = useRef(0);
   const [preview, setPreview] = useState<{
     url: string;
     type: string;
     blob: Blob;
+    filename: string;
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,7 +68,18 @@ function PdfViewer() {
     queryKey: ["project", projectId, "review"],
     queryFn: () => getDossierReview(projectId),
     enabled: !documentId,
+    refetchOnMount: "always",
   });
+  // Cached review data may describe an older source. Validate it once per
+  // viewer mount before starting the expensive force-GET. Later same-source
+  // background refetches must not interrupt an export already in progress.
+  const currentReview =
+    !refreshingReview && review.isFetchedAfterMount && review.isSuccess
+      ? review.data
+      : undefined;
+  const validatingReview =
+    !documentId && (refreshingReview || (!currentReview && review.isFetching));
+  const busy = loading || validatingReview;
   const title = documentId
     ? document.data
       ? fileLabel(document.data)
@@ -81,18 +95,26 @@ function PdfViewer() {
           document.data.uploaded_at,
         ])
       : ""
-    : review.data
+    : currentReview
       ? JSON.stringify([
           projectId,
-          review.data.revision,
-          review.data.status,
-          review.data.latest_review?.id,
-          review.data.release?.id,
+          currentReview.revision,
+          currentReview.source_hash,
+          currentReview.status,
+          currentReview.latest_review?.id,
+          currentReview.release?.id,
         ])
       : "";
   const mimeType = documentId
     ? String(document.data?.mime_type || "")
     : "application/pdf";
+  useEffect(
+    () => () => {
+      // Ignore a reload's metadata response after navigating to another viewer.
+      reloadRequest.current += 1;
+    },
+    [],
+  );
   useEffect(() => {
     let active = true;
     let url = "";
@@ -110,7 +132,9 @@ function PdfViewer() {
       .then(() => {
         if (!active) return undefined;
         return documentId
-          ? downloadDocument(documentId, { signal: controller.signal })
+          ? downloadDocument(documentId, { signal: controller.signal }).then(
+              (blob) => ({ blob, filename: "" }),
+            )
           : downloadUrlAsBlob(
               `/projects/${projectId}/exports/compliance/pdf?download=false&force=true`,
               {
@@ -118,15 +142,17 @@ function PdfViewer() {
                 timeoutMs: PDF_PREVIEW_TIMEOUT_MS,
                 signal: controller.signal,
               },
-            ).then((result) => result.blob);
+            );
       })
-      .then((blob) => {
-        if (!active || !blob) return;
+      .then((result) => {
+        if (!active || !result) return;
+        const { blob, filename } = result;
         url = URL.createObjectURL(blob);
         setPreview({
           url,
           type: blob.type || mimeType,
           blob,
+          filename,
         });
       })
       .catch((e) => {
@@ -152,13 +178,27 @@ function PdfViewer() {
       if (url) URL.revokeObjectURL(url);
     };
   }, [documentId, projectId, sourceKey, mimeType, reload]);
+  async function reloadPreview() {
+    if (documentId) {
+      setReload((value) => value + 1);
+      return;
+    }
+    const request = ++reloadRequest.current;
+    setRefreshingReview(true);
+    const result = await review.refetch({ cancelRefetch: false });
+    if (request !== reloadRequest.current) return;
+    // Keep source changes gated until metadata and the reload nonce can be
+    // committed together, otherwise one click can start two force-GETs.
+    if (result.isSuccess) setReload((value) => value + 1);
+    setRefreshingReview(false);
+  }
   function download() {
-    if (!preview) return;
+    if (!preview || !sourceKey) return;
     const anchor = window.document.createElement("a");
     anchor.href = preview.url;
     anchor.download = documentId
       ? title
-      : `Inspectierapport-${projectId}-${review.data?.status === "released" ? "vrijgegeven" : "concept"}.pdf`;
+      : preview.filename;
     anchor.click();
   }
   return (
@@ -178,28 +218,28 @@ function PdfViewer() {
         <>
           <Button
             variant="secondary"
-            disabled={loading}
-            onClick={() => setReload((value) => value + 1)}
+            disabled={busy}
+            onClick={reloadPreview}
           >
             Opnieuw laden
           </Button>
-          <Button disabled={!preview || loading} onClick={download}>
+          <Button disabled={!preview || busy || !sourceKey} onClick={download}>
             Downloaden
           </Button>
         </>
       }
     >
       <ResourceState
-        loading={documentId ? document.isPending : review.isPending}
+        loading={documentId ? document.isPending : review.isPending || validatingReview}
         error={documentId ? document.error : review.error}
         onRetry={() => (documentId ? document.refetch() : review.refetch())}
       />
-      {!documentId && review.data ? (
+      {!documentId && currentReview ? (
         <Message
-          tone={review.data.status === "released" ? "success" : "warning"}
+          tone={currentReview.status === "released" ? "success" : "warning"}
         >
-          <strong>{reviewStatusLabel(review.data.status)}</strong> ·{" "}
-          {review.data.status === "released"
+          <strong>{reviewStatusLabel(currentReview.status)}</strong> ·{" "}
+          {currentReview.status === "released"
             ? "Er is een formele vrijgave bij de actuele bron."
             : "Dit rapport is een concept. Open de beoordeling om het dossier te controleren en vrij te geven."}{" "}
           <Link to={`/projecten/${projectId}/ce-v2?tab=review`}>
@@ -210,7 +250,9 @@ function PdfViewer() {
       {error ? <Message tone="error">{error}</Message> : null}
       <div className="wi-split">
         <Card>
-          {loading ? (
+          {validatingReview ? (
+            <Message>De actuele rapportbron wordt gecontroleerd.</Message>
+          ) : loading ? (
             documentId ? (
               <ResourceState loading />
             ) : (
@@ -271,14 +313,14 @@ function PdfViewer() {
                     ],
                   ]
                 : [
-                    ["Status", reviewStatusLabel(review.data?.status)],
+                    ["Status", reviewStatusLabel(currentReview?.status)],
                     [
                       "Bronversie",
-                      review.data?.revision?.slice(0, 16) || "Onbekend",
+                      currentReview?.revision?.slice(0, 16) || "Onbekend",
                     ],
                     [
                       "Vrijgegeven door",
-                      review.data?.release?.actor_name || "Niet vrijgegeven",
+                      currentReview?.release?.actor_name || "Niet vrijgegeven",
                     ],
                   ]
             }

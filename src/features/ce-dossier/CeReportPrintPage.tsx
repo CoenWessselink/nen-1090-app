@@ -8,6 +8,7 @@ import {
 import { getCompanySettings } from "@/api/settings";
 import { getDossierReview } from "@/api/workflow";
 import { startCeReportPrintWhenReady } from "@/lib/ce-report-print-autostart";
+import { canonicalCeReportPdfFilename } from "@/lib/ce-report-pdf-title";
 import {
   dossierPayloadFromAggregate,
   attachmentsAsCeDocuments,
@@ -607,9 +608,13 @@ function ReportPrintDocument() {
     );
 
   const checklistRows = completeness.rows;
+  const pdfTitle = canonicalCeReportPdfFilename(
+    { name: project?.name, client_name: project?.client_name },
+    generatedAt,
+  )?.slice(0, -4);
 
   return (
-    <div className="rpt-page-wrap">
+    <div className="rpt-page-wrap" data-ce-report-pdf-title={pdfTitle}>
       <button
         type="button"
         className="rpt-print-btn"

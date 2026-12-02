@@ -1,5 +1,12 @@
 const CE_REPORT_TITLE_INSTALLED = '__wipCeReportPdfTitleInstalled__';
 const TITLE_RESTORE_DELAY_MS = 3000;
+const FILENAME_ENCODER = new TextEncoder();
+const REPORT_DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Amsterdam',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
 
 declare global {
   interface Window {
@@ -11,65 +18,51 @@ function isCeReportRoute() {
   return window.location.pathname.replace(/\/+$/, '').endsWith('/ce-report');
 }
 
-function stripControlCharacters(value: string) {
-  return Array.from(value).filter((character) => {
-    const codePoint = character.codePointAt(0);
-    return codePoint !== undefined && codePoint >= 32 && codePoint !== 127;
-  }).join('');
+function cleanFilenamePart(value: unknown, fallback: string) {
+  // Match report_filename.py, including Python's whitespace and Unicode rules.
+  let raw = (typeof value === 'string' ? value : '')
+    // eslint-disable-next-line no-control-regex -- Python treats these four ASCII separators as whitespace.
+    .replace(/^[\p{White_Space}\u001c-\u001f]+|[\p{White_Space}\u001c-\u001f]+$/gu, '')
+    .replace(/[\p{Cc}\p{Cf}\p{Cs}<>:"/\\|?*]/gu, '-')
+    .replace(/\p{White_Space}+/gu, ' ')
+    .replace(/^[ .]+|[ .]+$/g, '');
+  if (!/[\p{L}\p{N}]/u.test(raw)) raw = fallback;
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/.test(raw.split('.')[0].toUpperCase())) {
+    raw = `_${raw}`;
+  }
+  let result = '';
+  let bytes = 0;
+  for (const character of raw) {
+    const width = FILENAME_ENCODER.encode(character).length;
+    if (result.length + character.length > 90 || bytes + width > 110) break;
+    result += character;
+    bytes += width;
+  }
+  return result.replace(/[ .]+$/g, '') || fallback;
 }
 
-function cleanFilenamePart(value: string) {
-  return stripControlCharacters(value.normalize('NFKD'))
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[<>:"/\\|?*]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[. ]+$/g, '')
-    .replace(/\s/g, '-');
-}
-
-function nowStamp() {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}`;
-}
-
-function textOf(selector: string) {
-  return document.querySelector(selector)?.textContent?.trim() || '';
-}
-
-function readProjectName() {
-  const fromCover = textOf('.rpt-cover .rpt-cover-grid > div:first-child strong');
-  if (fromCover) return fromCover;
-
-  const heading = textOf('.rpt-cover h1');
-  return heading && heading !== 'Weld Compliance Report' ? heading : 'CE-rapport';
-}
-
-function readProjectNumber() {
-  const fromCoverSmall = textOf('.rpt-cover .rpt-cover-grid > div:first-child small');
-  const coverMatch = fromCoverSmall.match(/(?:project\s*(?:no\.?|number)\s*)?([A-Za-z0-9._-]+)/i);
-  if (coverMatch?.[1]) return coverMatch[1];
-
-  const fromHeader = textOf('.rpt-cover .rpt-header-center span') || textOf('.rpt-header-center span');
-  const headerMatch = fromHeader.match(/^\s*([A-Za-z0-9._-]+)\s*[·-]/);
-  if (headerMatch?.[1]) return headerMatch[1];
-
-  const pathMatch = window.location.pathname.match(/\/projecten\/([^/]+)\/ce-report\/?$/i);
-  return pathMatch?.[1] || 'project';
-}
-
-function buildCeReportPdfTitle() {
-  const projectName = cleanFilenamePart(readProjectName()) || 'CE-rapport';
-  const projectNumber = cleanFilenamePart(readProjectNumber()) || 'project';
-  return `${projectName}-${projectNumber}-${nowStamp()}`;
+export function canonicalCeReportPdfFilename(
+  project: { name?: unknown; client_name?: unknown } | null | undefined,
+  generatedAt: string,
+): string | null {
+  if (!generatedAt) return null;
+  // The report captures an ISO timestamp once when its source is loaded.
+  const generated = new Date(generatedAt);
+  if (Number.isNaN(generated.getTime())) return null;
+  const parts = REPORT_DATE_FORMAT.formatToParts(generated);
+  const date = ['day', 'month', 'year']
+    .map((type) => parts.find((part) => part.type === type)?.value)
+    .join('-');
+  const name = cleanFilenamePart(project?.name, 'Project zonder naam');
+  const client = cleanFilenamePart(project?.client_name, 'Opdrachtgever niet vastgelegd');
+  return `${name}-${client}-${date}.pdf`;
 }
 
 function applyCeReportPdfTitle() {
   if (!isCeReportRoute()) return null;
-  const title = buildCeReportPdfTitle();
+  const title = document.querySelector('.rpt-page-wrap')?.getAttribute('data-ce-report-pdf-title');
   if (!title) return null;
-  document.title = title;
+  if (document.title !== title) document.title = title;
   return title;
 }
 
@@ -99,6 +92,8 @@ export function installCeReportPdfTitle() {
 
   const observer = new MutationObserver(scheduleTitleRefresh);
   observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-ce-report-pdf-title'],
     childList: true,
     subtree: true,
   });
