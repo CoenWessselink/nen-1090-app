@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { useSession } from '@/app/session/SessionContext';
@@ -47,6 +48,10 @@ const platformItems = [
   },
 ];
 export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
+  const sidebarRef = useRef<HTMLElement>(null);
+  const [mobile, setMobile] = useState(() =>
+    window.matchMedia('(max-width: 1023px)').matches,
+  );
   const session = useSession();
   const supporting = useSupportSessionStore((state) => Boolean(state.session));
   const { pathname } = useLocation();
@@ -54,6 +59,71 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
   const close = () => setSidebarOpen(false);
   const canManagePlatform = session.hasRole(platformRoles);
   const platform = pathname.startsWith('/superadmin') && canManagePlatform;
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => {
+      setMobile(media.matches);
+      if (!media.matches) {
+        if (useUiStore.getState().sidebarOpen) {
+          sidebarRef.current?.querySelector<HTMLElement>('.sidebar-brand')?.focus({ preventScroll: true });
+        }
+        setSidebarOpen(false);
+      } else if (
+        !useUiStore.getState().sidebarOpen &&
+        // Hiding the desktop link may already have returned focus to body.
+        (sidebarRef.current?.contains(document.activeElement) ||
+          document.activeElement === document.body)
+      ) {
+        document.querySelector<HTMLElement>('.topbar [aria-controls="app-navigation"]')?.focus({ preventScroll: true });
+      }
+    };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [setSidebarOpen]);
+  useEffect(() => {
+    const sidebar = sidebarRef.current;
+    if (!sidebar || !mobile || !mobileOpen) return undefined;
+    const opener = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const content = sidebar.closest('.app-shell')?.querySelector<HTMLElement>('.shell-main');
+    const previousInert = content?.inert ?? false;
+    const previousOverflow = document.body.style.overflow;
+    if (content) content.inert = true;
+    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => {
+      sidebar.querySelector<HTMLElement>('.sidebar-close')?.focus({ preventScroll: true });
+    });
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSidebarOpen(false);
+      } else if (event.key === 'Tab') {
+        const controls = Array.from(sidebar.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)'));
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', keydown, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', keydown, true);
+      if (content) content.inert = previousInert;
+      document.body.style.overflow = previousOverflow;
+      // The mobile opener is hidden on desktop; keep focus in the visible sidebar.
+      if (window.matchMedia('(max-width: 1023px)').matches && opener?.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, [mobile, mobileOpen, setSidebarOpen]);
   return (
     <>
       <button
@@ -67,7 +137,11 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         aria-hidden={!mobileOpen}
       />
       <aside
+        ref={sidebarRef}
+        id="app-navigation"
         className={cn('sidebar', mobileOpen && 'sidebar-mobile-open')}
+        role={mobile && mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobile && mobileOpen ? true : undefined}
         aria-label={platform ? 'Platformnavigatie' : 'Werkomgeving'}
       >
         <NavLink

@@ -963,12 +963,14 @@ textarea {
   .wi-r01 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
+    visibility: hidden;
     transform: translateX(-100%);
     transition: transform 150ms ease;
     width: 246px;
     z-index: 100;
   }
   .wi-r01 .sidebar-mobile-open {
+    visibility: visible;
     transform: translateX(0);
   }
   .wi-r01 .sidebar-backdrop-open {

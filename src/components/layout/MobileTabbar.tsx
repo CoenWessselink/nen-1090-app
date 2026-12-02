@@ -6,17 +6,20 @@ import {
   Users,
 } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, matchPath, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { useUiStore } from '@/app/store/ui-store';
 import { useSession } from '@/app/session/SessionContext';
 export function MobileTabbar() {
   const navRef = useRef<HTMLElement>(null);
   const session = useSession();
+  const { pathname } = useLocation();
   const platform =
-    useLocation().pathname.startsWith('/superadmin') &&
+    pathname.startsWith('/superadmin') &&
     session.hasPermission('tenants.read');
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const sidebarOpen = useUiStore((s) => s.sidebarOpen);
+  const customerDetail = /^\/superadmin\/(tenant|commercial-governance)(?:\/|$)/.test(pathname);
   useLayoutEffect(() => {
     const nav = navRef.current;
     const shell = nav?.closest<HTMLElement>('.app-shell.wi-r01');
@@ -58,19 +61,31 @@ export function MobileTabbar() {
       className="mobile-tabbar"
       aria-label="Mobiele hoofdnavigatie"
     >
-      {items.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          className={({ isActive }) =>
-            cn('mobile-tab', isActive && 'mobile-tab-active')
-          }
-        >
-          <Icon size={20} />
-          <span>{label}</span>
-        </NavLink>
-      ))}
-      <button type="button" className="mobile-tab" onClick={toggleSidebar}>
+      {items.map(({ to, label, icon: Icon }) => {
+        const active = Boolean(matchPath({ path: to, end: false }, pathname)) ||
+          (to === '/superadmin/klanten' && customerDetail);
+        return (
+          <Link
+            key={to}
+            to={to}
+            className={cn('mobile-tab', active && 'mobile-tab-active')}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        className="mobile-tab"
+        aria-controls="app-navigation"
+        aria-expanded={sidebarOpen}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          toggleSidebar();
+        }}
+      >
         <Menu size={20} />
         <span>Meer</span>
       </button>

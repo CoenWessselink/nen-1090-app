@@ -105,6 +105,12 @@ status and action text and no horizontal scrolling required; desktop retains
 its table. The regression checks field bounds and every visible task link.
 The additional inset is a Chromium layout simulation, not a physical iPhone test.
 
+`mobile-navigation-layout.spec.ts` uses explicit loopback-only response fixtures
+to check closed/open drawer focus, the 1023/1024px breakpoint and complete long
+document headings with reachable actions at 320/390px. These layout checks are
+part of App Checks; they do not establish authentication or persistence. Unit
+checks keep the customer bottom tab active throughout customer dossier routes.
+
 Historical tests that only asserted a visible page body or used localStorage
 tokens are not evidence of authenticated functionality. The CE/customer workflow
 checks now target actual state transitions and the cross-repository HTTP suite.
