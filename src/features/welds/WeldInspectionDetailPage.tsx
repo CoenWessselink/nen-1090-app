@@ -75,11 +75,13 @@ function InspectionForm({
   const support = useSupportReadScope();
   const [params, setParams] = useSearchParams();
   const uploads = useUploadQueue();
+  const hasPendingUploads = uploads.pending > 0;
   const lock = useRef(false);
   const dirtyRef = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirtyRef.current && currentLocation.pathname !== nextLocation.pathname,
+      (dirtyRef.current || hasPendingUploads) &&
+      currentLocation.pathname !== nextLocation.pathname,
   );
   const project = useQuery({
     queryKey: ["project", projectId],
@@ -132,14 +134,14 @@ function InspectionForm({
     if (!run && query.data) applyRun(query.data);
   }, [query.data, run, applyRun]);
   useEffect(() => {
-    if (!dirty) return undefined;
+    if (!dirty && !hasPendingUploads) return undefined;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, hasPendingUploads]);
   const current =
     items.find((item) => criterionKey(item) === selected) || items[0];
   const completed = items.filter((item) =>
@@ -758,7 +760,7 @@ function InspectionForm({
       <ConfirmDialog
         open={blocker.state === "blocked"}
         title="Niet-opgeslagen inspectie"
-        description="Je hebt wijzigingen die nog niet zijn opgeslagen. Wil je deze pagina verlaten en de lokale wijzigingen weggooien?"
+        description="Bij verlaten gaan niet-opgeslagen wijzigingen en de lokale uploadselectie verloren. Reeds geüploade bestanden blijven bewaard. Wil je deze pagina verlaten?"
         confirmLabel="Verlaten zonder opslaan"
         danger
         onConfirm={() => {
