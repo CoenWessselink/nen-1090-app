@@ -128,6 +128,8 @@
 }
 .customer-tabs a,
 .customer-tabs button {
+  flex: 0 0 auto;
+  min-height: 44px;
   border: 0;
   background: transparent;
   padding: 12px 15px;
@@ -146,6 +148,7 @@
 }
 .customer-more summary {
   cursor: pointer;
+  min-height: 44px;
   padding: 12px 15px;
   color: #2864e8;
   list-style: none;
@@ -162,6 +165,8 @@
 }
 .customer-more-menu a {
   display: block;
+  min-height: 44px;
+  padding: 12px 15px;
 }
 .customer-tabbar {
   display: flex;
@@ -171,7 +176,14 @@
 }
 .customer-tabbar .customer-tabs {
   margin: 0;
+  min-width: 0;
   flex: 1;
+  border: 0;
+}
+.customer-tabbar > .customer-more {
+  flex: none;
+  margin: 0;
+  padding: 0;
   border: 0;
 }
 .customer-panel-heading {

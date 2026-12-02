@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const filename = 'Project_19432_Constructietekening_Overzicht_BeganeGrond_Revisie_R03.pdf';
+const customerId = '00000000-0000-4000-8000-000000000001';
 
 test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseURL).hostname)) {
@@ -15,6 +16,36 @@ test.beforeEach(async ({ page, baseURL }) => {
         email: 'mobile-layout@example.test', canonical_role: 'platform_admin',
         tenant_id: 'layout-tenant', tenant: 'Layout fixture', name: 'Layout test',
       } });
+    }
+    if (path === `/api/v1/superadmin/customers/${customerId}`) {
+      return route.fulfill({ json: {
+        ok: true,
+        customer: {
+          id: customerId, name: 'Voorbeeld Projectmanagement & Engineering',
+          status: 'active', access_mode: 'full_access', plan_code: null,
+          created_at: null, trial_ends_at: null, revision: 1,
+          contact_person: null, email: 'layout@example.test', users_count: 0,
+          active_users_count: 0, projects_count: 0, pending_invitations: 0, attention: [],
+        },
+        profile: {}, profile_conflicts: [], users: [],
+      } });
+    }
+    if (path === `/api/v1/superadmin/commercial/tenants/${customerId}/subscription`) {
+      return route.fulfill({ json: {
+        ok: true, subscription: { tenant_id: customerId, status: 'active', amount_cents: null, revision: 1 },
+      } });
+    }
+    if (path === `/api/v1/superadmin/commercial/tenants/${customerId}/limits`) {
+      return route.fulfill({ json: { ok: true, tenant_id: customerId, revision: 1, limits: [] } });
+    }
+    if (path === `/api/v1/superadmin/customers/${customerId}/mail`) {
+      return route.fulfill({ json: {
+        ok: true, runtime: { provider: null, configured: false, sender: null, status: null },
+        invitations: [], checked_at: '2026-12-02T12:00:00Z',
+      } });
+    }
+    if (path.startsWith('/api/v1/superadmin/')) {
+      return route.fulfill({ json: { ok: true, revision: 1, items: [], total: 0, limit: 25, offset: 0 } });
     }
     if (path === '/api/v1/documents/layout-document') {
       return route.fulfill({ json: {
@@ -118,5 +149,94 @@ test('long document filenames and both viewer actions remain inside the mobile h
       await button.click({ trial: true });
     }
     await page.screenshot({ path: testInfo.outputPath(`document-header-${width}.png`) });
+  }
+});
+
+test.describe('customer dossier tabs', () => {
+  test.use({ hasTouch: true });
+  for (const width of [320, 390, 1024]) {
+    test(`individual labels and touch targets remain reachable at ${width}px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/superadmin/tenant/${customerId}/profile`);
+      const nav = page.getByRole('navigation', { name: 'Klantdossier', exact: true });
+      const strip = nav.locator('.customer-tabs');
+      const more = nav.locator('.customer-more');
+      const summary = more.locator('summary');
+      await expect(nav).toBeVisible();
+      await nav.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: testInfo.outputPath(`customer-tabs-${width}.png`) });
+
+      const assertGeometry = async () => {
+        await expect.poll(() => strip.evaluate((element) =>
+          [...element.querySelectorAll('button')].every((button) => {
+            const box = button.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(button);
+            return box.width >= 44 && box.height >= 44 && [...text.getClientRects()].every((part) =>
+              part.left >= box.left - 1 && part.right <= box.right + 1,
+            );
+          }),
+        )).toBe(true);
+        await expect.poll(() => nav.evaluate((element) => {
+          const tabs = element.querySelector('.customer-tabs')!.getBoundingClientRect();
+          const details = element.querySelector('.customer-more')!.getBoundingClientRect();
+          return tabs.right <= details.left + 1 && Math.abs(tabs.top - details.top) <= 1
+            && details.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+        })).toBe(true);
+      };
+      await assertGeometry();
+
+      for (const [key, name] of [
+        ['overview', 'Overzicht'], ['users', 'Gebruikers'], ['subscription', 'Abonnement'],
+        ['invoices', 'Facturen'], ['usage', 'Gebruik'], ['history', 'Historie'],
+      ]) {
+        const tab = strip.getByRole('button', { name, exact: true });
+        await tab.scrollIntoViewIfNeeded();
+        await expect.poll(() => tab.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const clip = element.parentElement!.getBoundingClientRect();
+          return box.left >= clip.left - 1 && box.right <= clip.right + 1
+            && element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        })).toBe(true);
+        if (width < 1024) await tab.tap();
+        else await tab.click();
+        await expect(page).toHaveURL(new RegExp(`[?&]tab=${key}(?:&|$)`));
+        await expect(tab).toHaveAttribute('aria-current', 'page');
+        await assertGeometry();
+      }
+
+      // Focusing the first tab must scroll it back into view without changing
+      // the page's horizontal position. Enter selects it through the real UI.
+      const first = strip.getByRole('button', { name: 'Overzicht', exact: true });
+      await first.focus();
+      await expect(first).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(first).toHaveAttribute('aria-current', 'page');
+
+      for (const [key, name] of [
+        ['company', 'Bedrijfsgegevens'], ['features', 'Functies'], ['projects', 'Projecten'],
+        ['mail', 'Mailstatus'], ['support', 'Ondersteuning'],
+      ]) {
+        await summary.click();
+        const link = more.getByRole('link', { name, exact: true });
+        await expect(link).toBeVisible();
+        await expect.poll(() => link.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+        })).toBe(true);
+        if (width < 1024) await link.tap();
+        else await link.click();
+        await expect(page).toHaveURL(new RegExp(`[?&]tab=${key}(?:&|$)`));
+        await expect(more).not.toHaveAttribute('open');
+        await expect(summary).toHaveText(name);
+        await assertGeometry();
+      }
+      await first.focus();
+      await page.keyboard.press('Enter');
+      await expect(summary).toHaveText('Meer');
+      await expect(first).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await page.screenshot({ path: testInfo.outputPath(`customer-tabs-${width}-verified.png`) });
+    });
   }
 });
