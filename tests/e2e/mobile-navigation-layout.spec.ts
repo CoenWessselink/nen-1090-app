@@ -7,7 +7,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseURL).hostname)) {
     throw new Error('Mobile shell layout fixtures must only run on a local application.');
   }
-  // Explicit response fixtures for UI geometry/focus only. Authentication and
+  // Explicit local response fixtures for UI behavior. Authentication and
   // persistence remain covered by the separate real API/PostgreSQL suite.
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -57,6 +57,90 @@ test.beforeEach(async ({ page, baseURL }) => {
     }
     return route.fulfill({ json: { items: [], total: 0, page: 1, limit: 25 } });
   });
+});
+
+test('report download keeps its filename and the print route stays reachable with compact preview controls', async ({ page }, testInfo) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
+  await page.addInitScript(() => {
+    const state = window as Window & { fixturePrintTitles: string[] };
+    state.fixturePrintTitles = [];
+    window.print = () => { state.fixturePrintTitles.push(document.title); };
+  });
+  const reportFilename = 'Test final-Tasche-02-12-2026.pdf';
+  const review = {
+    project_id: 'report-fixture', revision: 'a'.repeat(64), source_hash: 'a'.repeat(64),
+    status: 'draft', requirements: [], blockers: [], latest_review: null, release: null,
+  };
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R >>',
+    '<< /Length 0 >>\nstream\n\nendstream',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((value, index) => {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += `${index + 1} 0 obj\n${value}\nendobj\n`;
+  });
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 5\n0000000000 65535 f \n${offsets.slice(1).map((value) => `${String(value).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  let pdfRequests = 0;
+  await page.route('**/api/v1/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/ce/review')) return route.fulfill({ json: review });
+    if (path.endsWith('/ce-aggregate')) return route.fulfill({ json: {
+      project: { id: 'report-fixture', name: 'Test final', client_name: 'Tasche', execution_class: 'EXC3' },
+      source_hash: review.source_hash, review_state: review,
+      attachments: [], welds: [], inspections: [], materials: [], wps: [], welders: [],
+    } });
+    if (path.endsWith('/settings/company')) return route.fulfill({ json: { company_name: 'Andere fabrikant' } });
+    if (path.endsWith('/exports/compliance/pdf')) {
+      pdfRequests += 1;
+      return route.fulfill({ body: Buffer.from(pdf), headers: {
+        'content-type': 'application/pdf',
+        'content-disposition': `inline; filename="${reportFilename}"; filename*=UTF-8''${encodeURIComponent(reportFilename)}`,
+      } });
+    }
+    return route.fallback();
+  });
+  await page.goto('/projecten/report-fixture/pdf-viewer');
+  const download = page.getByRole('button', { name: 'Downloaden', exact: true });
+  const reload = page.getByRole('button', { name: 'Opnieuw laden', exact: true });
+  const printView = page.getByRole('link', { name: 'Afdrukweergave', exact: true });
+  await expect(download).toBeEnabled();
+  await expect(page.getByTitle('Voorbeeld Las- en inspectierapport')).toHaveAttribute('src', /#toolbar=0&navpanes=0&view=FitH$/);
+  await expect(printView).toHaveAttribute('href', '/projecten/report-fixture/ce-report');
+  expect(pdfRequests).toBe(1);
+  for (const width of [320, 390, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const action of [printView, reload, download]) {
+      await expect.poll(() => action.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const minimumHeight = innerWidth < 1024 ? 44 : 40;
+        return rect.height >= minimumHeight && rect.left >= 0 && rect.right <= innerWidth && element.contains(
+          document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2),
+        );
+      })).toBe(true);
+      await action.click({ trial: true });
+    }
+    await page.screenshot({ path: testInfo.outputPath(`report-actions-${width}.png`) });
+  }
+  const pendingDownload = page.waitForEvent('download');
+  await download.click();
+  expect((await pendingDownload).suggestedFilename()).toBe(reportFilename);
+  expect(pdfRequests).toBe(1);
+  await reload.click();
+  await expect(download).toBeEnabled();
+  expect(pdfRequests).toBe(2);
+  await printView.click();
+  await expect(page).toHaveURL(/\/projecten\/report-fixture\/ce-report$/);
+  await expect(page).toHaveTitle(reportFilename.slice(0, -4));
+  await page.getByRole('button', { name: /Concept afdrukken/ }).click();
+  await expect.poll(() => page.evaluate(() => (window as Window & { fixturePrintTitles: string[] }).fixturePrintTitles)).toEqual([reportFilename.slice(0, -4)]);
+  expect(pdfRequests).toBe(2);
+  // This proves app actions and print handoff, not a native OS print dialog.
+  // Native PDF toolbar visibility is separately checked in full Chrome.
 });
 
 test('mobile drawer excludes hidden controls, traps focus and restores the actual opener', async ({ page }) => {
