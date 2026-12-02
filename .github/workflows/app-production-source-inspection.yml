@@ -1,0 +1,25 @@
+name: WeldInspectPro read-only app source identity inspection
+on:
+  push:
+    branches: [codex/app-single-production-publisher-20261202]
+    paths: [.github/workflows/app-production-source-inspection.yml, scripts/inspect_app_production_source.py]
+permissions:
+  contents: read
+concurrency:
+  group: weldinspect-app-production-publisher-fix
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'CoenWessselink/nen-1090-app' && github.ref == 'refs/heads/codex/app-single-production-publisher-20261202' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read only public project and historical deployment source identifiers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python3 -B scripts/inspect_app_production_source.py
