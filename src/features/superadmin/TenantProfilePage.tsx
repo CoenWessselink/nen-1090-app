@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   Link,
   useLocation,
@@ -15,7 +15,7 @@ import {
   getTenantSubscription,
 } from "@/api/superadminCommercialGovernance";
 import { Button } from "@/components/ui/Button";
-import { CustomerBadge, Metric, State } from "./customers/customer-ui";
+import { CustomerBadge, Metric, Notice, State } from "./customers/customer-ui";
 import {
   CustomerUsers,
   AddUserDialog,
@@ -50,7 +50,7 @@ export default function TenantProfilePage() {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const cache = useQueryClient();
-  const [addingUser, setAddingUser] = useState(false);
+  const [addingUser, setAddingUser] = useState<string | null>(null);
   const requested = params.get("tab") || "overview";
   const tab = [...mainTabs, ...moreTabs].some(([key]) => key === requested)
     ? requested
@@ -92,6 +92,7 @@ export default function TenantProfilePage() {
       cache.invalidateQueries({ queryKey: ["customer-limits", tenantId] }),
       cache.invalidateQueries({ queryKey: ["customer-features", tenantId] }),
       cache.invalidateQueries({ queryKey: ["customer-audit", tenantId] }),
+      cache.invalidateQueries({ queryKey: ["customer-mail", tenantId] }),
     ]);
   }
   const select = (value: string) =>
@@ -99,7 +100,7 @@ export default function TenantProfilePage() {
       const next = new URLSearchParams(current);
       next.set("tab", value);
       return next;
-    });
+    }, { state: location.state });
   const customer = dossier.data?.customer;
   const back =
     typeof location.state?.customerList === "string"
@@ -112,11 +113,21 @@ export default function TenantProfilePage() {
       </Link>
       <State
         loading={dossier.isPending}
-        error={dossier.error}
+        error={dossier.data ? null : dossier.error}
         onRetry={() => void dossier.refetch()}
       >
         {customer && dossier.data && (
-          <>
+          <Fragment key={tenantId}>
+            <Notice error={dossier.error} />
+            {dossier.error && (
+              <Button
+                variant="secondary"
+                disabled={dossier.isFetching}
+                onClick={() => void dossier.refetch()}
+              >
+                Gegevens opnieuw ophalen
+              </Button>
+            )}
             <div className="customer-heading">
               <div>
                 <h1>{customer.name}</h1>
@@ -125,7 +136,7 @@ export default function TenantProfilePage() {
                 </p>
                 <CustomerBadge status={customer.status} />
               </div>
-              <Button onClick={() => setAddingUser(true)}>
+              <Button onClick={() => setAddingUser(tenantId)}>
                 <UserPlus size={17} /> Voeg gebruiker toe
               </Button>
             </div>
@@ -230,7 +241,7 @@ export default function TenantProfilePage() {
             {tab === "users" && (
               <CustomerUsers
                 dossier={dossier.data}
-                onInvite={() => setAddingUser(true)}
+                onInvite={() => setAddingUser(tenantId)}
                 onRefresh={refresh}
               />
             )}
@@ -309,14 +320,15 @@ export default function TenantProfilePage() {
                 tenantName={customer.name}
               />
             )}
-            {addingUser && (
+            {addingUser === tenantId && (
               <AddUserDialog
+                key={tenantId}
                 dossier={dossier.data}
-                onClose={() => setAddingUser(false)}
+                onClose={() => setAddingUser(null)}
                 onRefresh={refresh}
               />
             )}
-          </>
+          </Fragment>
         )}
       </State>
     </main>

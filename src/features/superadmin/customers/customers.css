@@ -349,3 +349,63 @@
     margin: 0 -4px;
   }
 }
+
+@media (max-width: 640px) {
+  .customer-profile-comparison {
+    margin: 0;
+  }
+  .customer-profile-comparison .wi-table,
+  .customer-profile-comparison tbody,
+  .customer-profile-comparison tr,
+  .customer-profile-comparison th,
+  .customer-profile-comparison td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .customer-profile-comparison thead,
+  .customer-profile-comparison .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .customer-profile-comparison tbody {
+    display: grid;
+    gap: 12px;
+  }
+  .customer-profile-comparison tbody tr {
+    border: 1px solid #d9e3ec;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .customer-profile-comparison tbody th,
+  .customer-profile-comparison td {
+    padding: 12px;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .customer-profile-comparison tbody th {
+    color: #10283f;
+    font-size: 13px;
+  }
+  .customer-profile-comparison td + td {
+    border-top: 1px solid #e8edf2;
+  }
+  .customer-profile-comparison td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 5px;
+    color: #60748a;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .customer-profile-comparison select {
+    width: 100%;
+    min-width: 0;
+  }
+}

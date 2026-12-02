@@ -13,6 +13,7 @@ import { AddUserDialog } from "@/features/superadmin/customers/CustomerPanels";
 import {
   addCustomerUser,
   sendCustomerInvitation,
+  invitationDeliveryMessage,
   type CustomerDossier,
 } from "@/api/superadminCustomers";
 import BillingSuccessPage from "@/features/billing/BillingSuccessPage";
@@ -169,6 +170,31 @@ describe("Customer actions", () => {
     expect(screen.getByLabelText("Naam")).toHaveValue("Behoud deze naam");
     expect(screen.getByLabelText("Reden")).toHaveValue("Nieuwe medewerker");
     expect(sendCustomerInvitation).not.toHaveBeenCalled();
+  });
+  it("keeps a successfully added user visible when the separate invitation request fails", async () => {
+    vi.mocked(addCustomerUser).mockResolvedValueOnce({
+      ok: true, user_id: userId, invitation_id: userId, existing_account: false, revision: 5,
+    });
+    vi.mocked(sendCustomerInvitation).mockRejectedValueOnce(new Error("Mailverbinding onderbroken"));
+    const refresh = vi.fn().mockResolvedValue(undefined);
+    const actor = userEvent.setup();
+    render(<AddUserDialog dossier={dossier} onClose={vi.fn()} onRefresh={refresh} />);
+    await actor.type(screen.getByLabelText("Naam"), "Nieuwe medewerker");
+    await actor.type(screen.getByLabelText("E-mailadres"), "new@example.com");
+    await actor.type(screen.getByLabelText("Reden"), "Toegang na aanvraag");
+    await actor.click(screen.getByRole("checkbox", { name: "Uitnodiging na toevoegen versturen" }));
+    await actor.click(screen.getByRole("button", { name: "Gebruiker toevoegen", exact: true }));
+    await screen.findByText("Gebruiker toegevoegd; verzending is niet bevestigd. Volg dit op in de gebruikerslijst.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Mailverbinding onderbroken");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(addCustomerUser).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Gebruiker toevoegen", exact: true })).not.toBeInTheDocument();
+  });
+  it("distinguishes a superseded invitation from a provider failure or confirmed current delivery", () => {
+    expect(invitationDeliveryMessage({ sent: false, superseded: true, message: "Een nieuwere uitnodiging is actief." })).toBe("Een nieuwere uitnodiging is actief.");
+    expect(invitationDeliveryMessage({ sent: false, superseded: true })).toContain("intussen gewijzigd");
+    expect(invitationDeliveryMessage({ sent: false })).toContain("niet bevestigd");
+    expect(invitationDeliveryMessage({ sent: true })).toBe("Uitnodiging verstuurd.");
   });
   it("never treats an old active subscription as proof that a new payment succeeded", async () => {
     vi.mocked(getTenantBillingStatus).mockResolvedValue({

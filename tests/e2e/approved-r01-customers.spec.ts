@@ -89,6 +89,36 @@ test('create customer, preserve profile, activate invited admin without sending 
   await page
     .getByRole('textbox', { name: 'Reden', exact: true })
     .fill('E2E: bedrijfsgegevens opslaan en heropenen.');
+  await page.getByRole('button', { name: 'Gebruikers', exact: true }).click();
+  const leaveDialog = page.getByRole('dialog', { name: 'Niet-opgeslagen bedrijfsgegevens' });
+  await expect(leaveDialog).toBeVisible();
+  await leaveDialog.getByRole('button', { name: 'Verder bewerken' }).click();
+  await expect(page.getByRole('textbox', { name: 'Handelsnaam', exact: true })).toHaveValue('E2E Werknaam');
+
+  // A second authenticated tab changes both the same field and an unrelated
+  // field. The first operator must resolve the conflict without reverting it.
+  const colleague = await page.context().newPage();
+  await colleague.goto(`/superadmin/tenant/${customerId}/profile?tab=company`);
+  await colleague.getByRole('textbox', { name: 'Handelsnaam', exact: true }).fill('E2E Collega werknaam');
+  await colleague.getByText('Factuurgegevens', { exact: true }).click();
+  await colleague.getByRole('textbox', { name: 'Plaats', exact: true }).fill('Hengelo');
+  await colleague.getByRole('textbox', { name: 'Reden', exact: true }).fill('E2E: gelijktijdige wijziging door collega.');
+  await colleague.getByRole('button', { name: 'Gegevens opslaan', exact: true }).click();
+  await expect(colleague.getByText('Bedrijfsgegevens opgeslagen.', { exact: true })).toBeVisible();
+  await colleague.close();
+
+  const rejected = page.waitForResponse((response) =>
+    response.url().endsWith(`/customers/${customerId}/profile`) && response.request().method() === 'PATCH');
+  await page.getByRole('button', { name: 'Gegevens opslaan', exact: true }).click();
+  expect((await rejected).status()).toBe(409);
+  await page.getByRole('button', { name: 'Actuele gegevens ophalen en vergelijken' }).click();
+  const compare = page.getByRole('button', { name: 'Vergelijking gecontroleerd' });
+  await expect(compare).toBeDisabled();
+  await page.getByLabel('Te bewaren waarde voor Handelsnaam').selectOption('local');
+  await compare.click();
+  await expect(page.getByRole('textbox', { name: 'Handelsnaam', exact: true })).toHaveValue('E2E Werknaam');
+  await page.getByText('Factuurgegevens', { exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Plaats', exact: true })).toHaveValue('Hengelo');
   const profileSaved = page.waitForResponse(
     (response) =>
       response.url().endsWith(`/customers/${customerId}/profile`) &&
@@ -102,6 +132,8 @@ test('create customer, preserve profile, activate invited admin without sending 
   await expect(
     page.getByRole('textbox', { name: 'Handelsnaam', exact: true }),
   ).toHaveValue('E2E Werknaam');
+  await page.getByText('Factuurgegevens', { exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Plaats', exact: true })).toHaveValue('Hengelo');
   await page.goto(`/superadmin/tenant/${customerId}/profile?tab=users`);
   await page.getByText('Acties', { exact: true }).click();
   await page
