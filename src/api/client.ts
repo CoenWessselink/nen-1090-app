@@ -207,9 +207,11 @@ async function refreshAuth(): Promise<boolean> {
       credentials: 'include',
       headers: (() => {
         const h = new Headers();
+        h.set('Content-Type', 'application/json');
         h.set('X-Request-Id', newRequestId());
         return h;
       })(),
+      body: '{}',
     })
       .then((response) => response.ok)
       .catch(() => false)
@@ -234,11 +236,14 @@ async function fetchWithTimeout(
   const controller = new AbortController();
   const requestInit = stripApiOnlyInit(init);
   const timeoutMs = Math.max(1_000, init?.timeoutMs ?? API_REQUEST_TIMEOUT);
+  let timedOut = false;
 
   const abort = () => controller.abort(init?.signal?.reason);
   if (init?.signal?.aborted) abort();
   else init?.signal?.addEventListener('abort', abort, { once: true });
   const timeout = window.setTimeout(() => {
+    if (controller.signal.aborted) return;
+    timedOut = true;
     controller.abort();
   }, timeoutMs);
 
@@ -247,6 +252,20 @@ async function fetchWithTimeout(
       ...requestInit,
       signal: controller.signal,
     });
+  } catch (error) {
+    // Caller cancellations retain their original reason and abort semantics.
+    if (!timedOut) throw error;
+    const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes(
+      (init?.method || 'GET').toUpperCase(),
+    );
+    throw new ApiError(
+      readOnly
+        ? 'De server reageert niet op tijd. Probeer het over een moment opnieuw.'
+        : 'De server reageert niet op tijd. Controleer eerst of je wijziging is opgeslagen.',
+      0, // A client deadline has no HTTP response status.
+      { code: 'REQUEST_TIMEOUT' },
+      new Headers(requestInit?.headers).get('X-Request-Id'),
+    );
   } finally {
     clearTimeout(timeout);
     init?.signal?.removeEventListener('abort', abort);
