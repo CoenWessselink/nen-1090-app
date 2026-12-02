@@ -73,7 +73,7 @@ export async function deleteAttachment(attachmentId: string | number) {
   });
 }
 
-export async function downloadDocument(documentId: string | number): Promise<Blob> {
-  const { blob } = await downloadUrlAsBlob(`/documents/${documentId}/download`);
+export async function downloadDocument(documentId: string | number, options?: { signal?: AbortSignal }): Promise<Blob> {
+  const { blob } = await downloadUrlAsBlob(`/documents/${documentId}/download`, options);
   return blob;
 }

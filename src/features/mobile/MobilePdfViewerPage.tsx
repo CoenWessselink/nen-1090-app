@@ -6,7 +6,7 @@ import {
   getDocument,
   getDocumentVersions,
 } from "@/api/documents";
-import { downloadUrlAsBlob } from "@/api/client";
+import { ApiError, downloadUrlAsBlob } from "@/api/client";
 import { getDossierReview } from "@/api/workflow";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -21,6 +21,8 @@ import {
   useSupportReadScope,
 } from "./WorkflowUI";
 import { reviewStatusLabel } from "./workflowModel";
+
+const PDF_PREVIEW_TIMEOUT_MS = 120_000;
 
 export function MobilePdfViewerPage() {
   const { projectId = "" } = useParams();
@@ -69,51 +71,87 @@ function PdfViewer() {
       ? fileLabel(document.data)
       : "Document"
     : "Las- en inspectierapport";
+  const sourceKey = documentId
+    ? document.data
+      ? JSON.stringify([
+          documentId,
+          document.data.version,
+          document.data.revision,
+          document.data.updated_at,
+          document.data.uploaded_at,
+        ])
+      : ""
+    : review.data
+      ? JSON.stringify([
+          projectId,
+          review.data.revision,
+          review.data.status,
+          review.data.latest_review?.id,
+          review.data.release?.id,
+        ])
+      : "";
+  const mimeType = documentId
+    ? String(document.data?.mime_type || "")
+    : "application/pdf";
   useEffect(() => {
     let active = true;
     let url = "";
+    const controller = new AbortController();
     setLoading(true);
     setError("");
     setPreview(null);
-    if (documentId && !document.data) {
+    if (!sourceKey) {
       setLoading(false);
       return undefined;
     }
-    if (!documentId && !review.data) {
-      setLoading(false);
-      return undefined;
-    }
-    const request = documentId
-      ? downloadDocument(documentId)
-      : downloadUrlAsBlob(
-          `/projects/${projectId}/exports/compliance/pdf?download=false&force=true`,
-        ).then((result) => result.blob);
-    request
+    // Let an immediate effect cleanup cancel before a force-GET is dispatched.
+    // In particular, StrictMode's setup probe must not create another export.
+    Promise.resolve()
+      .then(() => {
+        if (!active) return undefined;
+        return documentId
+          ? downloadDocument(documentId, { signal: controller.signal })
+          : downloadUrlAsBlob(
+              `/projects/${projectId}/exports/compliance/pdf?download=false&force=true`,
+              {
+                method: "GET",
+                timeoutMs: PDF_PREVIEW_TIMEOUT_MS,
+                signal: controller.signal,
+              },
+            ).then((result) => result.blob);
+      })
       .then((blob) => {
-        if (!active) return;
+        if (!active || !blob) return;
         url = URL.createObjectURL(blob);
         setPreview({
           url,
-          type:
-            blob.type ||
-            (documentId
-              ? String(document.data?.mime_type || "")
-              : "application/pdf"),
+          type: blob.type || mimeType,
           blob,
         });
       })
       .catch((e) => {
-        if (active)
-          setError(e instanceof Error ? e.message : "Voorbeeld laden mislukt.");
+        if (!active || controller.signal.aborted) return;
+        const reportTimedOut =
+          !documentId &&
+          e instanceof ApiError &&
+          (e.details as { code?: string } | undefined)?.code === "REQUEST_TIMEOUT";
+        setError(
+          reportTimedOut
+            ? "Het rapport is niet binnen 2 minuten ontvangen. De verwerking op de server kan doorgaan. Wacht even voordat je opnieuw laadt."
+            : e instanceof Error
+              ? e.message
+              : "Voorbeeld laden mislukt.",
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [documentId, projectId, document.data, review.data, reload]);
+  }, [documentId, projectId, sourceKey, mimeType, reload]);
   function download() {
     if (!preview) return;
     const anchor = window.document.createElement("a");
@@ -173,7 +211,13 @@ function PdfViewer() {
       <div className="wi-split">
         <Card>
           {loading ? (
-            <ResourceState loading />
+            documentId ? (
+              <ResourceState loading />
+            ) : (
+              <Message>
+                Het rapport wordt opgebouwd. Dit kan bij grote projecten even duren.
+              </Message>
+            )
           ) : preview ? (
             preview.type.includes("pdf") ||
             (!preview.type && title.toLowerCase().endsWith(".pdf")) ? (

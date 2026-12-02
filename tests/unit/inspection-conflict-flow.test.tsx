@@ -1,7 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { lazy } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { withRouteErrorBoundaries } from "@/app/router/RouteErrorBoundary";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn() }));
 vi.mock("@/hooks/useAccess", () => ({ useAccess: () => true }));
@@ -41,6 +43,8 @@ const original = {
   ],
 };
 it("retains local evidence on 409, explicitly compares revisions, and blocks leaving unsaved edits", async () => {
+  const loadList = vi.fn(async () => { throw new TypeError('Failed to fetch dynamically imported module: /assets/old-list.js'); });
+  const MissingList = lazy(loadList);
   api.read
     .mockResolvedValueOnce(original)
     .mockResolvedValueOnce({
@@ -64,13 +68,13 @@ it("retains local evidence on 409, explicitly compares revisions, and blocks lea
     });
   api.save.mockRejectedValue(new ApiError("Revision conflict", 409));
   const router = createMemoryRouter(
-    [
+    withRouteErrorBoundaries([
       {
         path: "/projecten/:projectId/lassen/:weldId/inspectie",
         element: <WeldInspectionDetailPage />,
       },
-      { path: "/projecten/:projectId/lassen", element: <h1>Lasoverzicht</h1> },
-    ],
+      { path: "/projecten/:projectId/lassen", element: <MissingList /> },
+    ]),
     { initialEntries: ["/projecten/p/lassen/w/inspectie"] },
   );
   const client = new QueryClient({
@@ -121,4 +125,5 @@ it("retains local evidence on 409, explicitly compares revisions, and blocks lea
     "Mijn waarneming",
   );
   expect(api.save).toHaveBeenCalledTimes(1);
+  expect(loadList).not.toHaveBeenCalled();
 });
