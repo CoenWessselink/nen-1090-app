@@ -343,8 +343,9 @@ export function buildListPath(path: string, params?: QueryParams): string {
 export async function listRequest<T = unknown>(
   path: string,
   params?: QueryParams,
+  init?: Pick<RequestInit, 'signal'>,
 ): Promise<T> {
-  return apiRequest<T>(buildListPath(path, params));
+  return apiRequest<T>(buildListPath(path, params), init);
 }
 
 /**

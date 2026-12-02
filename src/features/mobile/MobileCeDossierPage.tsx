@@ -126,6 +126,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
         acknowledged_sections: acknowledged,
       });
       cache.setQueryData(["project", projectId, "review"], next);
+      await cache.invalidateQueries({ queryKey: ["projects", "overview"] });
       setReason("");
       setMessage(
         decision === "approved"
@@ -166,6 +167,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
         reason: releaseReason.trim(),
       });
       cache.setQueryData(["project", projectId, "review"], next);
+      await cache.invalidateQueries({ queryKey: ["projects", "overview"] });
       setReleaseOpen(false);
       setReleaseReason("");
       setMessage(

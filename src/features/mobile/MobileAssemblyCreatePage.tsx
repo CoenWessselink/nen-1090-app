@@ -43,6 +43,7 @@ export function MobileAssemblyCreatePage() {
       await qc.invalidateQueries({
         queryKey: ["project", projectId, "assemblies"],
       });
+      await qc.invalidateQueries({ queryKey: ["projects", "overview"] });
       navigate(`/projecten/${projectId}/overzicht`, { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Onderdeel aanmaken mislukt.");

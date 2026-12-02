@@ -73,6 +73,7 @@ export function MobileWeldsPage() {
       await deleteWeld(projectId, String(selected.id));
       setSelected(null);
       await cache.invalidateQueries({ queryKey: ["project-welds", projectId] });
+      await cache.invalidateQueries({ queryKey: ["projects", "overview"] });
     } catch (e) {
       setError(normalizeApiError(e, "Las verwijderen mislukt."));
     } finally {

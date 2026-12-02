@@ -10,7 +10,8 @@ import { useUiStore } from '@/app/store/ui-store';
 import { LoadingState } from '@/components/feedback/LoadingState';
 const scrollPositions = new Map<string, number>();
 export function AppShell({ children }: PropsWithChildren) {
-  const { sidebarOpen, setSidebarOpen } = useUiStore();
+  const sidebarOpen = useUiStore((state) => state.sidebarOpen);
+  const setSidebarOpen = useUiStore((state) => state.setSidebarOpen);
   const location = useLocation();
   const route = location.pathname + location.search;
   useEffect(() => {

@@ -166,6 +166,16 @@ export type BillingPayment = EntityBase & {
   paid_at?: string;
 };
 
+export type ProjectListSummary = {
+  inspections: { total: number; assessed: number; rejected: number };
+  dossier: {
+    status: 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'released';
+    review_is_current: boolean;
+    blockers_count: number;
+    revision: string;
+  };
+};
+
 export type Project = EntityBase & {
   id: string;
   name?: string;
@@ -184,6 +194,7 @@ export type Project = EntityBase & {
   end_date?: string;
   coordinator_id?: string;
   coordinator_name?: string;
+  summary?: ProjectListSummary;
 };
 
 export type Assembly = EntityBase & {

@@ -5,6 +5,7 @@ export async function invalidateProjectWorkflow(
   projectId: string,
 ) {
   await Promise.all([
+    cache.invalidateQueries({ queryKey: ["projects", "overview"] }),
     cache.invalidateQueries({ queryKey: ["project", projectId] }),
     cache.invalidateQueries({ queryKey: ["project-welds", projectId] }),
     cache.invalidateQueries({ queryKey: ["project-documents", projectId] }),
