@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, RefreshCw } from "lucide-react";
-import { getWorkQueue } from "@/api/workflow";
+import { ChevronRight, Plus, RefreshCw } from "lucide-react";
+import { getWorkQueue, type WorkItem } from "@/api/workflow";
 import { getDashboardSummary } from "@/api/dashboard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,6 +17,20 @@ import {
 } from "./WorkflowUI";
 import { workItemPath } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
+
+function WorkQueueStatus({ item }: { item: WorkItem }) {
+  return item.weld_id ? (
+    <InspectionStatus value={item.status} />
+  ) : (
+    <span>
+      {item.status === "released"
+        ? "Vrijgegeven"
+        : item.status === "draft"
+          ? "Concept"
+          : "Actie nodig"}
+    </span>
+  );
+}
 
 export function MobileDashboardPage() {
   const navigate = useNavigate();
@@ -34,6 +48,15 @@ export function MobileDashboardPage() {
   });
   const counts = queue.data?.counts;
   const last = queue.data?.last_saved_inspection;
+  const tasks = (queue.data?.items || []).map((item) => ({
+    item,
+    to:
+      support && !item.weld_id
+        ? `/projecten/${item.project_id}/overzicht`
+        : workItemPath(item),
+    action: support ? "Bekijken" : item.next_action || "Bekijken",
+    project: item.project_name || item.project_number || item.project_id,
+  }));
   return (
     <MobilePageScaffold
       title="Werkoverzicht"
@@ -94,65 +117,57 @@ export function MobileDashboardPage() {
           <div className="wi-split">
             <div>
               <h2>Vandaag aandacht nodig</h2>
-              {queue.data?.items.length ? (
-                <div className="wi-table-wrap">
-                  <table className="wi-table">
-                    <thead>
-                      <tr>
-                        <th>Project / las</th>
-                        <th>Volgende stap</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {queue.data.items.map((item) => (
-                        <tr key={item.id}>
-                          <td>
-                            <Link
-                              to={
-                                support && !item.weld_id
-                                  ? `/projecten/${item.project_id}/overzicht`
-                                  : workItemPath(item)
-                              }
-                            >
-                              {item.title}
-                            </Link>
-                            <small>
-                              {item.project_name ||
-                                item.project_number ||
-                                item.project_id}
-                            </small>
-                          </td>
-                          <td>
-                            <Link
-                              to={
-                                support && !item.weld_id
-                                  ? `/projecten/${item.project_id}/overzicht`
-                                  : workItemPath(item)
-                              }
-                            >
-                              {support
-                                ? "Bekijken"
-                                : item.next_action || "Bekijken"}
-                            </Link>
-                          </td>
-                          <td>
-                            {item.weld_id ? (
-                              <InspectionStatus value={item.status} />
-                            ) : (
-                              <span>
-                                {item.status === "released"
-                                  ? "Vrijgegeven"
-                                  : item.status === "draft"
-                                    ? "Concept"
-                                    : "Actie nodig"}
-                              </span>
-                            )}
-                          </td>
+              {tasks.length ? (
+                <div className="wi-work-queue">
+                  <div className="wi-table-wrap wi-work-queue-table">
+                    <table className="wi-table">
+                      <thead>
+                        <tr>
+                          <th>Project / las</th>
+                          <th>Volgende stap</th>
+                          <th>Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {tasks.map(({ item, to, action, project }) => (
+                          <tr key={item.id}>
+                            <td>
+                              <Link to={to}>{item.title}</Link>
+                              <small>{project}</small>
+                            </td>
+                            <td>
+                              <Link to={to}>{action}</Link>
+                            </td>
+                            <td>
+                              <WorkQueueStatus item={item} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul
+                    className="wi-work-task-list"
+                    role="list"
+                    aria-label="Taken die aandacht nodig hebben"
+                  >
+                    {tasks.map(({ item, to, action, project }) => (
+                      <li key={item.id} className="wi-work-task">
+                        <div className="wi-work-task-title">
+                          <Link to={to}>{item.title}</Link>
+                          <p className="wi-work-task-project">{project}</p>
+                        </div>
+                        <div className="wi-work-task-status">
+                          <span className="wi-work-task-label">Status</span>
+                          <WorkQueueStatus item={item} />
+                        </div>
+                        <Link className="wi-work-task-action" to={to}>
+                          <span>{action}</span>
+                          <ChevronRight size={16} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ) : (
                 <ResourceState empty="Geen open taken gevonden.">

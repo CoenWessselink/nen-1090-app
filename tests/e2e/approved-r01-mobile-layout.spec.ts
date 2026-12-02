@@ -76,6 +76,70 @@ async function assertAtScrollPositions(page: Page) {
     .click({ trial: true });
 }
 
+async function assertMobileWorkQueueReachable(page: Page) {
+  const queue = page.getByRole('list', {
+    name: 'Taken die aandacht nodig hebben',
+  });
+  await expect(queue).toBeVisible();
+  await expect(page.locator('.wi-work-queue-table')).toBeHidden();
+  await expect(
+    queue.getByRole('link', { name: 'E2E-MOBIEL-001', exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() => queue.evaluate((list) => {
+      const bounds = list.getBoundingClientRect();
+      const tasks = [...list.querySelectorAll('.wi-work-task')];
+      const fields = [...list.querySelectorAll(
+        'a, .wi-work-task-project, .wi-work-task-status',
+      )];
+      return {
+        listWithinViewport: bounds.left >= 0 && bounds.right <= innerWidth,
+        noHorizontalScrollNeeded:
+          list.scrollWidth <= list.clientWidth + 1 &&
+          tasks.every((task) => task.scrollWidth <= task.clientWidth + 1),
+        completeFieldBounds: fields.every((field) => {
+          const card = field.closest('.wi-work-task')!.getBoundingClientRect();
+          const fieldBounds = field.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(field);
+          return fieldBounds.left >= card.left &&
+            fieldBounds.right <= card.right &&
+            [...range.getClientRects()].every((rect) =>
+              rect.left >= card.left && rect.right <= card.right,
+            );
+        }),
+      };
+    }))
+    .toEqual({
+      listWithinViewport: true,
+      noHorizontalScrollNeeded: true,
+      completeFieldBounds: true,
+    });
+
+  for (const task of await queue.getByRole('listitem').all()) {
+    await expect(task.locator('.wi-work-task-status')).not.toHaveText('Status');
+    for (const link of await task.getByRole('link').all()) {
+      await link.evaluate((element) => element.scrollIntoView({
+        block: 'center',
+        inline: 'nearest',
+        behavior: 'instant',
+      }));
+      await expect.poll(() => link.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const topbar = document.querySelector('.topbar')!.getBoundingClientRect();
+        const nav = document.querySelector('.mobile-tabbar')!.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= innerWidth &&
+          bounds.top >= topbar.bottom && bounds.bottom <= nav.top &&
+          element.contains(document.elementFromPoint(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2,
+          ));
+      })).toBe(true);
+      await link.click({ trial: true });
+    }
+  }
+}
+
 test('mobile navigation leaves persisted inspection controls and final page content reachable', async ({
   page,
 }, testInfo) => {
@@ -185,6 +249,15 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     }),
   ).toBeVisible();
   await page.waitForLoadState('networkidle');
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    await test.step(`complete work queue and reachable actions at ${viewport.width}px`, async () => {
+      await page.setViewportSize(viewport);
+      await assertMobileWorkQueueReachable(page);
+    });
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: testInfo.outputPath('mobile-work-overview-390.png'),
@@ -206,6 +279,10 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     .toBe(true);
 
   await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator('.wi-work-queue-table')).toBeVisible();
+  await expect(page.getByRole('list', {
+    name: 'Taken die aandacht nodig hebben',
+  })).toBeHidden();
   await page.goto(inspectionRoute);
   await expect(page.getByText('Opgeslagen versie', { exact: true })).toBeVisible();
   await expect(

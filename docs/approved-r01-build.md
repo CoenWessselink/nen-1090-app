@@ -100,6 +100,9 @@ The mobile layout regression also checks the actual saved-inspection buttons
 above the navigation at 320, 390, 950 and 1023 pixels, including multiple scroll
 positions and navigation height changes without a window resize. It checks
 pointer hit-testing, last-content reachability and unchanged stored revisions.
+At 320 and 390 pixels the work queue uses task cards, with complete project,
+status and action text and no horizontal scrolling required; desktop retains
+its table. The regression checks field bounds and every visible task link.
 The additional inset is a Chromium layout simulation, not a physical iPhone test.
 
 Historical tests that only asserted a visible page body or used localStorage

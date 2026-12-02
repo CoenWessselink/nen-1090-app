@@ -508,6 +508,65 @@
 .wi-workflow-body .wi-mobile-criterion-select {
   display: none;
 }
+.wi-workflow-body .wi-work-task-list {
+  display: none;
+}
+@media (max-width: 760px) {
+  .wi-workflow-body .wi-work-queue-table {
+    display: none;
+  }
+  .wi-workflow-body .wi-work-task-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wi-workflow-body .wi-work-task {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #d9e3ec;
+    border-radius: 8px;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+  .wi-workflow-body .wi-work-task a {
+    color: #2864e8;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .wi-workflow-body .wi-work-task-project {
+    margin: 5px 0 0;
+    color: #5f7185;
+    font-size: 12px;
+  }
+  .wi-workflow-body .wi-work-task-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wi-workflow-body .wi-work-task-label {
+    color: #5f7185;
+    font-size: 12px;
+  }
+  .wi-workflow-body .wi-work-task-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #d9e3ec;
+    border-radius: 6px;
+    background: #edf3ff;
+  }
+  .wi-workflow-body .wi-work-task-action svg {
+    flex-shrink: 0;
+  }
+}
 @media (max-width: 600px) {
   .wi-workflow-body .wi-grid-4,
   .wi-workflow-body .wi-inspection-metrics {
