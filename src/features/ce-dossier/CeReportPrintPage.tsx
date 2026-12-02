@@ -13,8 +13,6 @@ import {
   attachmentsAsCeDocuments,
 } from "@/utils/ceAggregateView";
 import {
-  normalizeChecklist,
-  summarizeChecklist,
   projectTitle,
   projectCode,
   projectClient,
@@ -47,6 +45,7 @@ import {
   sourceHash as actualSourceHash,
 } from "./reportEvidence";
 import { inspectionResultLabel } from "@/features/welds/inspectionEvidence";
+import { reportCompleteness } from "./reportCompleteness";
 import "./ce-report-print.css";
 import "./ce-report-print-parity.css";
 import "./ce-report-print-cover-fix.css";
@@ -436,21 +435,15 @@ function ReportPrintDocument() {
     }
   }, [loading, error, assetError, aggregate]);
 
-  const checklist = useMemo(
-    () => normalizeChecklist(payload?.checklist),
-    [payload],
+  const completeness = useMemo(
+    () => reportCompleteness((aggregate as unknown as R | null)?.review_state),
+    [aggregate],
   );
-  const summary = useMemo(() => summarizeChecklist(checklist), [checklist]);
-  const score = Math.max(
-    0,
-    Math.min(
-      100,
-      Number(
-        payload?.score ??
-          (summary.total ? pct(summary.complete, summary.total) : 0),
-      ),
-    ),
-  );
+  const score = completeness.percentage;
+  const completenessLabel = score === null ? "Niet vastgesteld" : `${score}%`;
+  const completenessRatio = completeness.total
+    ? `${completeness.satisfied} van ${completeness.total} onderbouwd`
+    : "Geen dossieronderbouwing aangeleverd";
 
   const welds = useMemo(() => (aggregate?.welds || []) as R[], [aggregate]);
   const inspections = useMemo(
@@ -619,53 +612,7 @@ function ReportPrintDocument() {
       </div>
     );
 
-  const checklistRows = [
-    {
-      label: "Projectgegevens",
-      status: project ? "Aanwezig" : "Ontbreekt",
-      detail: "Projectbron geladen; volledigheid is geen goedkeuring.",
-    },
-    {
-      label: "WPS references",
-      status: wpsRows.length ? "Aanwezig" : "Ontbreekt",
-      detail: `${wpsRows.length} WPS references; see individual approval status.`,
-    },
-    {
-      label: "Material traceability references",
-      status: materials.length ? "Aanwezig" : "Ontbreekt",
-      detail: `${materials.length} material references; see individual approval status.`,
-    },
-    {
-      label: "Inspection coverage",
-      status:
-        evidence.inspected === evidence.total && evidence.total > 0
-          ? "Vastgelegd"
-          : "Onvolledig",
-      detail: `${evidence.inspected}/${evidence.total} welds have a current assessed inspection; ${evidence.nonconform} non-compliant.`,
-    },
-    {
-      label: "Photos available",
-      status: photoDocuments.length ? "Aanwezig" : "Ontbreekt",
-      detail: `${photoDocuments.length} photo evidence items`,
-    },
-    {
-      label: "Attachments available",
-      status: documents.length ? "Aanwezig" : "Ontbreekt",
-      detail: `${documents.length} attachment records`,
-    },
-    {
-      label: "Documentbijlagen",
-      status: documentAppendixRows.length ? "Aanwezig" : "Geen documenten",
-      detail: `${documentAppendixRows.length} PDF/other document appendix entries`,
-    },
-    {
-      label: "Beoordeling en vrijgave",
-      status: evidence.released ? "Vrijgegeven" : "Niet vrijgegeven",
-      detail: evidence.released
-        ? "De vastgelegde beoordeling en vrijgave horen bij deze bronhash."
-        : "Voor deze bronversie is geen formele vrijgave vastgesteld. Dit rapport is een concept.",
-    },
-  ];
+  const checklistRows = completeness.rows;
 
   return (
     <div className="rpt-page-wrap">
@@ -718,9 +665,9 @@ function ReportPrintDocument() {
             </div>
             <div>
               <span>VOLLEDIGHEID</span>
-              <strong>{score}%</strong>
+              <strong>{completenessLabel}</strong>
               <small>
-                Volledigheid; vrijgave wordt afzonderlijk beoordeeld
+                {completenessRatio}; vrijgave wordt afzonderlijk beoordeeld
               </small>
             </div>
           </div>
@@ -809,8 +756,8 @@ function ReportPrintDocument() {
             </div>
             <div className="rpt-kpi">
               <span>DOSSIER</span>
-              <strong>{score}%</strong>
-              <small>{100 - score}% nog aan te vullen</small>
+              <strong>{completenessLabel}</strong>
+              <small>{completenessRatio}</small>
             </div>
             <div className="rpt-kpi">
               <span>LASSEN</span>
@@ -829,13 +776,15 @@ function ReportPrintDocument() {
           <div className="rpt-score-bar-row">
             <div>
               <span>Volledigheid</span>
-              <div className="rpt-score-bar">
-                <span style={{ width: `${score}%` }} />
-              </div>
-              <strong>{score}%</strong>
+              {score !== null ? (
+                <div className="rpt-score-bar">
+                  <span style={{ width: `${score}%` }} />
+                </div>
+              ) : null}
+              <strong>{completenessLabel}</strong>
             </div>
             <div>
-              <span>Inspecties</span>
+              <span>Beoordeelde lassen</span>
               <div className="rpt-score-bar">
                 <span
                   style={{
@@ -843,7 +792,7 @@ function ReportPrintDocument() {
                   }}
                 />
               </div>
-              <strong>{pct(evidence.inspected, evidence.total)}%</strong>
+              <strong>{evidence.total ? `${evidence.inspected}/${evidence.total}` : "Geen lassen"}</strong>
             </div>
           </div>
           <table className="rpt-table">
@@ -984,7 +933,7 @@ function ReportPrintDocument() {
         <div className="rpt-body">
           <h2>3. Volledigheid dossier</h2>
           <div className="rpt-checklist-score">
-            Volledigheid dossier <strong>{score}%</strong>
+            Volledigheid dossier <strong>{completenessLabel}</strong> · {completenessRatio}
           </div>
           <table className="rpt-table">
             <thead>
@@ -996,14 +945,13 @@ function ReportPrintDocument() {
             </thead>
             <tbody>
               {checklistRows.map((row) => (
-                <tr key={row.label}>
+                <tr key={row.key}>
                   <td>{row.label}</td>
                   <td
                     className={
-                      row.status === "Vrijgegeven"
+                      row.status === "Onderbouwd"
                         ? "rpt-status-green"
-                        : row.status === "Ontbreekt" ||
-                            row.status === "Onvolledig"
+                        : row.status === "Aanvulling nodig"
                           ? "rpt-status-red"
                           : "rpt-status-blue"
                     }
@@ -1013,6 +961,11 @@ function ReportPrintDocument() {
                   <td>{row.detail}</td>
                 </tr>
               ))}
+              {!checklistRows.length ? (
+                <tr>
+                  <td colSpan={3}>De dossieronderbouwing is niet vastgesteld. Er zijn geen beoordeelbare dossieronderdelen aangeleverd.</td>
+                </tr>
+              ) : null}
               <RenderInspectionCompletenessRow
                 welds={welds}
                 inspections={inspections}
