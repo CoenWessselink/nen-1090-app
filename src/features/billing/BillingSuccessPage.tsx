@@ -1,72 +1,139 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getTenantBillingStatus, getBillingPaymentStatus } from '@/api/billing';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  getBillingPaymentStatus,
+  refreshBillingPaymentStatus,
+  type BillingCheckoutResponse,
+} from "@/api/billing";
+import { Button } from "@/components/ui/Button";
+import { Notice, money } from "@/features/superadmin/customers/customer-ui";
 
 export default function BillingSuccessPage() {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
-  const paymentId = params.get('payment_id');
-  const [message, setMessage] = useState('Betaling wordt verwerkt...');
-  const [attempts, setAttempts] = useState(0);
-
+  const paymentId = params.get("payment_id");
+  const [payment, setPayment] = useState<BillingCheckoutResponse | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    let cancelled = false;
-    let count = 0;
-
-    const check = async () => {
-      count++;
-      setAttempts(count);
+    mounted.current = true;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let checks = 0;
+    async function check() {
+      if (!paymentId) return;
       try {
-        if (paymentId) {
-          const payment = await getBillingPaymentStatus(paymentId);
-          if (String((payment as any)?.status || '').toLowerCase() === 'paid') {
-            setMessage('Betaling bevestigd. Je wordt doorgestuurd naar het dashboard.');
-            setTimeout(() => navigate('/dashboard', { replace: true }), 900);
-            return;
-          }
-        }
-        const billing = await getTenantBillingStatus();
-        const status = String((billing as any)?.subscription?.status || (billing as any)?.tenant_status || '').toLowerCase();
-        if (status === 'active') {
-          setMessage('Abonnement actief. Je wordt doorgestuurd naar het dashboard.');
-          setTimeout(() => navigate('/dashboard', { replace: true }), 900);
+        const result = await getBillingPaymentStatus(paymentId);
+        if (!alive) return;
+        setPayment(result);
+        setError(null);
+        if (
+          [
+            "paid",
+            "payment_confirmed",
+            "failed",
+            "canceled",
+            "expired",
+            "reconciliation_required",
+          ].includes(result.status)
+        )
           return;
-        }
-        setMessage('Wachten op Mollie bevestiging...');
-      } catch {
-        setMessage('Status wordt opnieuw gecontroleerd...');
+      } catch (failure) {
+        if (alive) setError(failure);
       }
-      if (!cancelled && count < 20) setTimeout(check, 2000);
-      if (!cancelled && count >= 20) setMessage('Betaling wordt nog verwerkt. Controleer later je billingstatus.');
-    };
-
-    check();
+      checks += 1;
+      if (alive && checks < 15) timer = setTimeout(() => void check(), 3000);
+      else if (alive) setTimedOut(true);
+    }
+    void check();
     return () => {
-      cancelled = true;
+      alive = false;
+      mounted.current = false;
+      if (timer) clearTimeout(timer);
     };
-  }, [navigate, paymentId]);
-
+  }, [paymentId]);
+  async function refresh() {
+    if (!paymentId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await refreshBillingPaymentStatus(paymentId);
+      if (mounted.current) setPayment(result);
+    } catch (failure) {
+      if (mounted.current) setError(failure);
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  }
+  const paid =
+    payment?.status === "paid" || payment?.status === "payment_confirmed";
+  const failed = ["failed", "canceled", "expired"].includes(
+    payment?.status || "",
+  );
+  const title = !paymentId
+    ? "Betaalreferentie ontbreekt"
+    : paid
+      ? "Betaling bevestigd"
+      : failed
+        ? "Betaling niet voltooid"
+        : "Betaling controleren";
   return (
-    <MobilePageScaffold title="Betaling" subtitle="Mollie checkout">
-      <main className="billing-success-page">
-        <section className="billing-success-card">
-          <span className="billing-eyebrow">Mollie checkout</span>
-          <h1>Betaling verwerken</h1>
-          <p>{message}</p>
-          <div className="billing-success-progress">
-            <span style={{ width: `${Math.min((attempts / 20) * 100, 100)}%` }} />
-          </div>
-          <div className="billing-action-row">
-            <button type="button" onClick={() => navigate('/dashboard')}>
-              Naar dashboard
-            </button>
-            <button type="button" className="billing-secondary-button" onClick={() => navigate('/billing')}>
-              Terug naar billing
-            </button>
-          </div>
-        </section>
-      </main>
-    </MobilePageScaffold>
+    <main className="wi-page" data-page="payment-status">
+      <section className="wi-panel customer-panel-body">
+        <h1>{title}</h1>
+        <Notice error={error} />
+        {!paymentId ? (
+          <p>
+            Deze pagina bevat geen betaalreferentie. Controleer uw facturen; een
+            actief abonnement is geen bevestiging van een nieuwe betaling.
+          </p>
+        ) : (
+          <>
+            {payment && (
+              <p>
+                {money(payment.amount_cents, payment.currency)} ·{" "}
+                {payment.seats} gebruikersplaatsen ·{" "}
+                {payment.billing_cycle === "monthly"
+                  ? "maandelijks"
+                  : "jaarlijks"}
+              </p>
+            )}
+            <p role="status">
+              {paid
+                ? payment?.provider_subscription_ready
+                  ? "De betaalprovider heeft de betaling bevestigd. De factuur en terugkerende betaalafspraak zijn vastgelegd."
+                  : "De betaling is bevestigd. De terugkerende betaalafspraak vraagt nog controle; start geen tweede betaling."
+                : failed
+                  ? "De betaalprovider heeft deze betaling niet voltooid. Uw bestaande gegevens blijven bewaard."
+                  : payment?.status === "reconciliation_required"
+                    ? "De reactie van de betaalprovider moet worden gecontroleerd. Neem contact op met uw beheerder en start geen tweede betaling."
+                    : timedOut
+                      ? "Er is nog geen definitieve bevestiging. U kunt de status opnieuw opvragen of later terugkomen."
+                      : "We wachten op de bevestiging van de betaalprovider."}
+            </p>
+            {!paid && !failed && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => void refresh()}
+              >
+                {busy
+                  ? "Controleren…"
+                  : "Status bij betaalprovider controleren"}
+              </Button>
+            )}
+          </>
+        )}
+        <div className="customer-actions">
+          <Link className="customer-link" to="/billing">
+            Abonnement en facturen
+          </Link>
+          <Link className="customer-link" to="/dashboard">
+            Naar dashboard
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

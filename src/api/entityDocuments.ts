@@ -3,7 +3,7 @@ import { listMasterDataAttachments, uploadMasterDataAttachment } from '@/api/mas
 import { listWelderCertificates, uploadWelderCertificate } from '@/api/welders';
 import { listWeldCoordinatorCertificates, uploadWeldCoordinatorCertificate } from '@/api/weldCoordinatorAttachments';
 
-export type EntityDocumentScope = 'welder' | 'wps' | 'weld-coordinator';
+export type EntityDocumentScope = 'welder' | 'wps' | 'material' | 'weld-coordinator';
 
 export type EntityDocument = {
   id: string;
@@ -34,8 +34,8 @@ export const listEntityDocuments = async (scopeType: EntityDocumentScope, entity
     const payload = await listWelderCertificates(entityId);
     return normalizeDocuments(payload as EntityDocumentListResponse);
   }
-  if (scopeType === 'wps') {
-    const payload = await listMasterDataAttachments('wps', entityId);
+  if (scopeType === 'wps' || scopeType === 'material') {
+    const payload = await listMasterDataAttachments(scopeType === 'material' ? 'materials' : 'wps', entityId);
     return normalizeDocuments(payload as EntityDocumentListResponse);
   }
   if (scopeType === 'weld-coordinator') {
@@ -45,36 +45,23 @@ export const listEntityDocuments = async (scopeType: EntityDocumentScope, entity
   return [];
 };
 
-export const uploadEntityDocuments = async (
-  scopeType: EntityDocumentScope,
-  entityId: string,
-  files: File[] | FileList,
-  _kind = 'document',
-) => {
+export class EntityUploadError extends Error {
+  constructor(message: string, public remainingFiles: File[], public completed: number) { super(message); this.name = 'EntityUploadError'; }
+}
+export const uploadEntityDocuments = async (scopeType: EntityDocumentScope, entityId: string, files: File[] | FileList, _kind = 'document') => {
   const fileList = Array.from(files);
-  try {
-    if (scopeType === 'welder') {
-      for (const file of fileList) {
-        await uploadWelderCertificate(entityId, file);
-      }
-      return normalizeDocuments((await listWelderCertificates(entityId)) as EntityDocumentListResponse);
+  for (let index = 0; index < fileList.length; index += 1) {
+    try {
+      const file = fileList[index];
+      if (scopeType === 'welder') await uploadWelderCertificate(entityId, file);
+      else if (scopeType === 'weld-coordinator') await uploadWeldCoordinatorCertificate(entityId, file);
+      else await uploadMasterDataAttachment(scopeType === 'material' ? 'materials' : 'wps', entityId, file);
+    } catch (error) {
+      throw new EntityUploadError(`${index} van ${fileList.length} bestanden opgeslagen. ${error instanceof Error ? error.message : 'Upload mislukt.'}`, fileList.slice(index), index);
     }
-    if (scopeType === 'wps') {
-      for (const file of fileList) {
-        await uploadMasterDataAttachment('wps', entityId, file);
-      }
-      return normalizeDocuments((await listMasterDataAttachments('wps', entityId)) as EntityDocumentListResponse);
-    }
-    if (scopeType === 'weld-coordinator') {
-      for (const file of fileList) {
-        await uploadWeldCoordinatorCertificate(entityId, file);
-      }
-      return normalizeDocuments((await listWeldCoordinatorCertificates(entityId)) as EntityDocumentListResponse);
-    }
-    return [];
-  } catch (error) {
-    throw error instanceof Error ? error : new Error('Upload mislukt.');
   }
+  // Uploaded files are authoritative even if the following list refresh fails.
+  return { completed: fileList.length };
 };
 
 export const deleteEntityDocument = (documentId: string) =>

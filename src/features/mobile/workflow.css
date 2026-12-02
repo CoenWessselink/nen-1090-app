@@ -1,0 +1,613 @@
+.wi-workflow-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.wi-workflow-header h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  color: #10283f;
+  margin: 0 0 8px;
+  font-weight: 750;
+}
+.wi-workflow-header p {
+  margin: 0;
+  color: #5f7185;
+  line-height: 1.5;
+}
+.wi-workflow-header .wi-back {
+  padding: 0 0 12px;
+  min-height: 24px;
+  font-size: 13px;
+}
+.wi-workflow-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.wi-workflow-body h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+  color: #10283f;
+}
+.wi-workflow-body h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+.wi-workflow-body .wi-muted {
+  color: #5f7185;
+}
+.wi-workflow-body .wi-stat {
+  padding: 20px;
+}
+.wi-stat-label {
+  color: #5f7185;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wi-stat-value {
+  font-size: 28px;
+  font-weight: 750;
+  color: #2864e8;
+  margin: 10px 0;
+}
+.wi-stat-note {
+  color: #5f7185;
+  font-size: 12px;
+}
+.wi-workflow-body .wi-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.wi-workflow-body .wi-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.wi-workflow-body .wi-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.wi-workflow-body .wi-span-full {
+  grid-column: 1/-1;
+}
+.wi-workflow-body .wi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5f7185;
+}
+.wi-workflow-body .wi-field input,
+.wi-workflow-body .wi-field select,
+.wi-workflow-body .wi-field textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #d9e3ec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+  color: #172b40;
+}
+.wi-workflow-body .wi-field small {
+  font-weight: 400;
+  line-height: 1.5;
+}
+.wi-workflow-body .wi-field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.wi-workflow-body .wi-field input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+}
+.wi-workflow-body .wi-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wi-workflow-body .wi-toolbar > .wi-field {
+  flex: 1;
+  min-width: 170px;
+}
+.wi-workflow-body .wi-table-wrap {
+  overflow: auto;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  background: #fff;
+}
+.wi-workflow-body .wi-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.wi-workflow-body .wi-table th {
+  background: #f3f6fa;
+  color: #5f7185;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.wi-workflow-body .wi-table td,
+.wi-workflow-body .wi-table th {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e6edf3;
+  vertical-align: middle;
+}
+.wi-workflow-body .wi-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.wi-workflow-body .wi-table tbody tr:nth-child(even) {
+  background: #fafcfe;
+}
+.wi-workflow-body .wi-table a {
+  color: #2864e8;
+  font-weight: 650;
+  text-decoration: none;
+}
+.wi-workflow-body .wi-table small {
+  display: block;
+  color: #5f7185;
+  margin-top: 5px;
+}
+.wi-workflow-body .wi-state {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+.wi-workflow-body .wi-alert {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #e9f0ff;
+  color: #254f9c;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wi-workflow-body .wi-alert-error {
+  background: #fdebec;
+  color: #a93235;
+}
+.wi-workflow-body .wi-alert-success {
+  background: #e3f3eb;
+  color: #137e6a;
+}
+.wi-workflow-body .wi-alert-warning {
+  background: #fff2d8;
+  color: #8b520a;
+}
+.wi-workflow-body .wi-detail-list {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  gap: 14px;
+  margin: 0;
+}
+.wi-workflow-body .wi-detail-list dt {
+  color: #5f7185;
+  font-size: 13px;
+}
+.wi-workflow-body .wi-detail-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.wi-workflow-body .wi-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #d9e3ec;
+  overflow: auto;
+  align-items: center;
+}
+.wi-workflow-body .wi-tabs > a,
+.wi-workflow-body .wi-tabs > button {
+  padding: 12px 14px;
+  color: #5f7185;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+  text-decoration: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wi-workflow-body .wi-tabs .active,
+.wi-workflow-body .wi-tabs [aria-selected="true"] {
+  color: #2864e8;
+  border-bottom-color: #2864e8;
+  font-weight: 650;
+}
+.wi-workflow-body .wi-sticky-actions {
+  position: sticky;
+  bottom: var(--wi-mobile-nav-height, 0px);
+  background: #fff;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  z-index: 5;
+  align-items: center;
+}
+.wi-workflow-body .wi-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wi-workflow-body .wi-action-item {
+  padding: 14px;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b40;
+  text-decoration: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.wi-workflow-body .wi-action-item strong {
+  display: block;
+}
+.wi-workflow-body .wi-action-item small {
+  display: block;
+  margin-top: 5px;
+  color: #5f7185;
+}
+.wi-workflow-body .wi-file-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #2864e8;
+}
+.wi-workflow-body .wi-photo {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: #f3f6fa;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+}
+.wi-workflow-body .wi-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #d9e3ec;
+}
+.wi-workflow-body .wi-file-row:last-child {
+  border-bottom: 0;
+}
+.wi-workflow-body .wi-file-row strong {
+  overflow-wrap: anywhere;
+}
+.wi-workflow-body .wi-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wi-workflow-body .wi-criterion {
+  width: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #172b40;
+  font: inherit;
+  cursor: pointer;
+}
+.wi-workflow-body .wi-criterion[aria-pressed="true"] {
+  border-color: #2864e8;
+  box-shadow: 0 0 0 1px #2864e8;
+}
+.wi-workflow-body .wi-criterion small {
+  display: block;
+  margin-top: 5px;
+  color: #5f7185;
+}
+.wi-workflow-body .wi-result-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wi-workflow-body .wi-result-buttons button[aria-pressed="true"] {
+  outline: 2px solid #2864e8;
+  outline-offset: 2px;
+}
+.wi-workflow-body .wi-progress {
+  height: 6px;
+  border-radius: 4px;
+  background: #eaf0f5;
+  overflow: hidden;
+}
+.wi-workflow-body .wi-progress > span {
+  display: block;
+  height: 100%;
+  background: #2864e8;
+}
+.wi-workflow-body .wi-preview {
+  height: min(75vh, 900px);
+  min-height: 420px;
+  width: 100%;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  background: #eaf0f5;
+}
+.wi-workflow-body .wi-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.wi-workflow-body .wi-checkbox input {
+  margin-top: 4px;
+}
+.wi-workflow-body .wi-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #5f7185;
+  font-size: 13px;
+}
+.wi-workflow-body .wi-report-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wi-workflow-body details.wi-details {
+  display: block;
+}
+.wi-workflow-body details.wi-details > summary {
+  cursor: pointer;
+  color: #2864e8;
+  font-weight: 650;
+  padding: 8px 0;
+}
+.wi-workflow-body .wi-file-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #d9e3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b40;
+  font-weight: 650;
+}
+.wi-workflow-body .wi-file-picker:focus-within {
+  outline: 2px solid #2864e8;
+  outline-offset: 2px;
+}
+.wi-workflow-body .wi-file-picker:has(input:disabled) {
+  opacity: 0.55;
+}
+.wi-workflow-body .wi-file-picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wi-workflow-body .wi-details[open] > summary {
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .wi-workflow-body .wi-split {
+    grid-template-columns: 1fr;
+  }
+  .wi-workflow-header {
+    gap: 12px;
+  }
+  .wi-workflow-header h1 {
+    font-size: 24px;
+  }
+  .wi-workflow-header > .wi-actions {
+    max-width: 50%;
+  }
+  .wi-workflow-body .wi-table {
+    min-width: 640px;
+  }
+  .wi-workflow-body .wi-field input,
+  .wi-workflow-body .wi-field select,
+  .wi-workflow-body .wi-field textarea {
+    font-size: 16px;
+  }
+  .wi-workflow-body .wi-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .wi-workflow-body .wi-criterion {
+    min-height: 64px;
+  }
+  .wi-workflow-body .wi-preview {
+    min-height: 420px;
+  }
+}
+.wi-workflow-body .wi-inspection-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr);
+  gap: 20px;
+  align-items: start;
+}
+.wi-workflow-body .wi-inspection-layout .wi-criteria {
+  margin-top: 20px;
+}
+.wi-workflow-body .wi-inspection-layout .card {
+  min-width: 0;
+}
+.wi-workflow-body .wi-inspection-layout .wi-criterion {
+  padding: 12px;
+  flex-wrap: wrap;
+}
+.wi-workflow-body .wi-stack > .card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wi-workflow-body .wi-stack > .card h2,
+.wi-workflow-body .wi-stack > .card h3 {
+  margin: 0;
+}
+.wi-workflow-body .wi-form-grid {
+  margin: 16px 0;
+}
+.wi-workflow-body .wi-file-row .wi-actions {
+  flex-wrap: wrap;
+}
+.wi-workflow-body .wi-criterion[aria-pressed="true"] {
+  background: #edf3ff;
+}
+@media (max-width: 900px) {
+  .wi-workflow-body .wi-inspection-layout {
+    grid-template-columns: 1fr;
+  }
+  .wi-workflow-body .wi-inspection-layout > .card .wi-criteria {
+    max-height: 300px;
+    overflow: auto;
+  }
+  .wi-workflow-body .wi-inspection-layout .wi-criterion {
+    min-height: 56px;
+  }
+  .wi-workflow-body .wi-sticky-actions {
+    flex-wrap: wrap;
+  }
+}
+.wi-workflow-body .wi-row-selected {
+  outline: 2px solid #2864e8;
+  outline-offset: -2px;
+  background: #edf3ff !important;
+}
+.wi-workflow-body .wi-mobile-criterion-select {
+  display: none;
+}
+.wi-workflow-body .wi-work-task-list {
+  display: none;
+}
+@media (max-width: 760px) {
+  .wi-workflow-body .wi-work-queue-table {
+    display: none;
+  }
+  .wi-workflow-body .wi-work-task-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wi-workflow-body .wi-work-task {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #d9e3ec;
+    border-radius: 8px;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+  .wi-workflow-body .wi-work-task a {
+    color: #2864e8;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .wi-workflow-body .wi-work-task-project {
+    margin: 5px 0 0;
+    color: #5f7185;
+    font-size: 12px;
+  }
+  .wi-workflow-body .wi-work-task-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wi-workflow-body .wi-work-task-label {
+    color: #5f7185;
+    font-size: 12px;
+  }
+  .wi-workflow-body .wi-work-task-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #d9e3ec;
+    border-radius: 6px;
+    background: #edf3ff;
+  }
+  .wi-workflow-body .wi-work-task-action svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 600px) {
+  .wi-workflow-body .wi-grid-4,
+  .wi-workflow-body .wi-inspection-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .wi-workflow-body .wi-stat {
+    padding: 14px;
+  }
+  .wi-workflow-body .wi-stat-value {
+    font-size: 23px;
+    margin: 8px 0;
+  }
+  .wi-workflow-body .wi-stat-note {
+    font-size: 11px;
+  }
+  .wi-workflow-body .wi-inspection-metrics > .wi-stat:last-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 4px 10px;
+    align-items: center;
+  }
+  .wi-workflow-body
+    .wi-inspection-metrics
+    > .wi-stat:last-child
+    .wi-stat-value {
+    font-size: 17px;
+    margin: 0;
+    text-align: right;
+  }
+  .wi-workflow-body .wi-inspection-metrics > .wi-stat:last-child .wi-stat-note {
+    grid-column: 1/-1;
+  }
+  .wi-workflow-body .wi-mobile-criterion-select {
+    display: flex;
+  }
+  .wi-workflow-body .wi-desktop-criteria {
+    display: none;
+  }
+  .wi-workflow-body .wi-inspection-layout > .card {
+    padding: 14px;
+  }
+}

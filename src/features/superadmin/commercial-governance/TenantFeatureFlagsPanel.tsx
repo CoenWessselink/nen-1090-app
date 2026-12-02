@@ -1,49 +1,170 @@
-import { useState } from 'react';
-import { updateTenantFeatureFlag, type TenantFeatureFlag } from '@/api/superadminCommercialGovernance';
+import { useState } from "react";
+import {
+  updateTenantFeatureFlag,
+  resetTenantFeatureFlag,
+  type TenantFeatureSummary,
+  type TenantFeatureFlag,
+} from "@/api/superadminCommercialGovernance";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Modal } from "@/components/modal/Modal";
+import { Notice, ReasonField } from "../customers/customer-ui";
 
-function sourceTone(s: string) { if (s === 'tenant_override') return 'warning'; if (s === 'plan') return 'neutral'; return 'neutral'; }
-
-export function TenantFeatureFlagsPanel({ tenantId, features, onRefresh }: { tenantId: string; features: TenantFeatureFlag[]; onRefresh: () => void }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  async function toggle(key: string, current: boolean) {
-    setBusy(key); setErr(null);
-    try { await updateTenantFeatureFlag(tenantId, key, !current); onRefresh(); }
-    catch (e) { setErr(e instanceof Error ? e.message : 'Toggle mislukt.'); }
-    finally { setBusy(null); }
+export function TenantFeatureFlagsPanel({
+  tenantId,
+  tenantName,
+  features,
+  onRefresh,
+}: {
+  tenantId: string;
+  tenantName?: string;
+  features: TenantFeatureSummary;
+  onRefresh: () => void | Promise<unknown>;
+}) {
+  const [editing, setEditing] = useState<TenantFeatureFlag | null>(null);
+  const [reset, setReset] = useState(false);
+  const [reason, setReason] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [message, setMessage] = useState("");
+  function open(item: TenantFeatureFlag, clear = false) {
+    setEditing(item);
+    setReset(clear);
+    setReason("");
+    setError(null);
+    setRevision(features.revision);
   }
-
-  const grouped = new Map<string, TenantFeatureFlag[]>();
-  features.forEach((f) => { const cat = f.category || 'Overig'; if (!grouped.has(cat)) grouped.set(cat, []); grouped.get(cat)!.push(f); });
-
+  async function save() {
+    if (!editing) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (reset)
+        await resetTenantFeatureFlag(
+          tenantId,
+          editing.feature_key,
+          reason,
+          revision,
+        );
+      else
+        await updateTenantFeatureFlag(
+          tenantId,
+          editing.feature_key,
+          !editing.enabled,
+          reason,
+          revision,
+        );
+      setEditing(null);
+      setMessage("Functie-instelling opgeslagen.");
+      await onRefresh();
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <div className="cg-section">
-      <h3>Feature Flags</h3>
-      {err ? <div className="cg-alert cg-alert-danger">{err}</div> : null}
-      {Array.from(grouped.entries()).map(([category, flags]) => (
-        <div key={category} className="cg-flag-group">
-          <h4>{category}</h4>
-          {flags.map((f) => (
-            <div key={f.feature_key} className="cg-flag-row">
-              <div className="cg-flag-info">
-                <strong>{f.name}</strong>
-                <span className={`cg-badge cg-badge-${sourceTone(f.source)}`}>{f.source}</span>
-              </div>
-              <button
-                type="button"
-                className={`cg-toggle${f.enabled ? ' is-on' : ''}`}
-                onClick={() => toggle(f.feature_key, f.enabled)}
-                disabled={busy === f.feature_key}
-                aria-label={`${f.name} ${f.enabled ? 'uit' : 'aan'}zetten`}
-              >
-                <span className="cg-toggle-knob" />
-              </button>
-            </div>
-          ))}
+    <section className="wi-panel customer-panel-body">
+      <h2>Functies</h2>
+      <p>De effectieve keuze en de herkomst van iedere instelling.</p>
+      <Notice message={message} />
+      <div className="customer-table-wrap">
+        <table className="wi-table">
+          <thead>
+            <tr>
+              <th>Functie</th>
+              <th>Keuze</th>
+              <th>Herkomst</th>
+              <th>Actie</th>
+            </tr>
+          </thead>
+          <tbody>
+            {features.items.map((item) => (
+              <tr key={item.feature_key}>
+                <td>
+                  <strong>{item.name}</strong>
+                  <p className="customer-subtle">
+                    {item.enforcement === "enforced"
+                      ? "Technisch gehandhaafd op de gekoppelde routes."
+                      : "Opgeslagen instelling; technische handhaving nog niet overal bevestigd."}
+                    {item.reason && ` ${item.reason}`}
+                  </p>
+                </td>
+                <td>
+                  <Badge
+                    tone={
+                      item.source === "unknown"
+                        ? "neutral"
+                        : item.enabled
+                          ? "success"
+                          : "neutral"
+                    }
+                  >
+                    {item.source === "unknown"
+                      ? "Onbekend"
+                      : item.enabled
+                        ? "Aan"
+                        : "Uit"}
+                  </Badge>
+                </td>
+                <td>
+                  {
+                    {
+                      plan: "Abonnement",
+                      default: "Platforminstelling",
+                      tenant_override: "Klantafspraak",
+                      unknown: "Onbekend",
+                    }[item.source]
+                  }
+                </td>
+                <td>
+                  <Button variant="ghost" onClick={() => open(item)}>
+                    Wijzigen
+                  </Button>
+                  {item.source === "tenant_override" && (
+                    <Button variant="ghost" onClick={() => open(item, true)}>
+                      Abonnement volgen
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!features.items.length && <p>Geen functies in de catalogus.</p>}
+      <Modal
+        open={!!editing}
+        onClose={() => {
+          if (!busy) setEditing(null);
+        }}
+        title={`Functie wijzigen · ${tenantName || tenantId}`}
+      >
+        <Notice error={error} />
+        <h3>{editing?.name}</h3>
+        <p>
+          {reset
+            ? "De klantafspraak wordt verwijderd. De instelling van het abonnement of platform geldt daarna."
+            : `Huidig: ${editing?.enabled ? "aan" : "uit"}. Voorgesteld: ${editing?.enabled ? "uit" : "aan"}.`}
+        </p>
+        <ReasonField value={reason} onChange={setReason} />
+        <div className="customer-actions">
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setEditing(null)}
+          >
+            Annuleren
+          </Button>
+          <Button
+            disabled={busy || reason.trim().length < 3}
+            onClick={() => void save()}
+          >
+            {busy ? "Opslaan…" : "Wijziging bevestigen"}
+          </Button>
         </div>
-      ))}
-      {!features.length && <div className="cg-empty">Geen feature flags beschikbaar.</div>}
-    </div>
+      </Modal>
+    </section>
   );
 }

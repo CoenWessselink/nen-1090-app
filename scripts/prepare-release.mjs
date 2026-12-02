@@ -58,5 +58,10 @@ if (fs.existsSync(headersFile)) {
   fs.copyFileSync(headersFile, path.join(releaseDir, '_headers'));
 }
 copyDir(publicAppDir, path.join(releaseDir, 'app'));
+fs.writeFileSync(path.join(releaseDir, 'release.json'), JSON.stringify({
+  revision: process.env.VITE_COMMIT_SHA || 'development',
+  design: 'WeldInspectPro-R01',
+  built_at: new Date().toISOString(),
+}) + '\n');
 
 console.log('prepare-release.mjs: release preparation OK');

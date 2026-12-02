@@ -1,43 +1,49 @@
 import { useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { login } from '@/api/auth';
+import { ApiError } from '@/api/client';
 import { useAuthStore } from '@/app/store/auth-store';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { InlineMessage } from '@/components/feedback/InlineMessage';
-import { SiteNavbar } from '@/components/layout/SiteNavbar';
-import { getFriendlyAuthErrorMessage, normalizeAuthRedirectTarget } from '@/features/auth/auth-utils';
-import './login-premium.css';
+import {
+  getFriendlyAuthErrorMessage,
+  normalizeAuthRedirectTarget,
+} from '@/features/auth/auth-utils';
+import { PublicAuthShell } from './PublicAuthShell';
 
-const MARKETING_HOME_URL = 'https://weldinspectpro.com/';
-const MARKETING_PRICING_URL = 'https://weldinspectpro.com/#pricing';
-
+type TenantChoice = { id: string; name: string; display_name?: string };
 export default function LoginPage() {
   const location = useLocation();
   const setSession = useAuthStore((state) => state.setSession);
-
   const from = (location.state as { from?: string } | null)?.from;
-  const query = useMemo(() => new URLSearchParams(location.search), [location.search]);
-
+  const query = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search],
+  );
   const [tenant, setTenant] = useState(() => query.get('tenant') || '');
   const [email, setEmail] = useState(() => query.get('email') || '');
   const [password, setPassword] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [choices, setChoices] = useState<TenantChoice[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
-
     try {
-      const response = await login({ email: email.trim(), password, tenant: tenant.trim() || undefined });
-
-      if (!response.access_token || !response.user?.email) {
-        throw new Error('Invalid API login response.');
-      }
-
+      const response = await login({
+        email: email.trim(),
+        password,
+        tenant: tenant.trim() || undefined,
+      });
+      if (!response.access_token || !response.user?.email)
+        throw new Error(
+          'Aanmelden kon niet worden bevestigd. Probeer opnieuw.',
+        );
       setSession(
         response.access_token,
         {
@@ -49,64 +55,110 @@ export default function LoginPage() {
         },
         response.refresh_token || null,
       );
-
+      setPassword('');
       window.location.replace(normalizeAuthRedirectTarget(from));
     } catch (requestError) {
+      if (requestError instanceof ApiError) {
+        const body = requestError.details as
+          { detail?: { code?: string; tenants?: TenantChoice[] } } | undefined;
+        if (
+          body?.detail?.code === 'TENANT_SELECTION_REQUIRED' &&
+          Array.isArray(body.detail.tenants)
+        ) {
+          setChoices(body.detail.tenants);
+          setError('Kies de organisatie waarin je wilt werken.');
+          return;
+        }
+      }
       setError(getFriendlyAuthErrorMessage(requestError, 'Inloggen mislukt.'));
     } finally {
       setSubmitting(false);
     }
   }
-
   return (
-    <div className="auth-layout auth-layout-premium">
-      <SiteNavbar variant="public" />
-
-      <main className="auth-premium-main">
-        <Card className="auth-card auth-card-premium">
-          <div>
-            <div className="eyebrow auth-norm-pill">Nederland · EN 1090 · ISO 3834 · CE dossier</div>
-            <h1>Login</h1>
-            <p>Log in met je e-mailadres. Je tenant wordt automatisch geselecteerd.</p>
-          </div>
-
-          {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
-
-          <form className="form-grid auth-form-premium" onSubmit={handleSubmit}>
-            <label className="auth-field auth-field-email">
-              <span>E-mail</span>
-              <Input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
+    <PublicAuthShell>
+      <h1>Inloggen</h1>
+      <p className="wi-auth-intro">Log in en ga verder waar je gebleven was.</p>
+      {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
+      <form onSubmit={handleSubmit}>
+        <label>
+          <span>E-mail</span>
+          <Input
+            name="email"
+            type="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setChoices([]);
+            }}
+            autoComplete="email"
+            required
+          />
+        </label>
+        <label>
+          <span>Wachtwoord</span>
+          <span className="wi-password-field">
+            <Input
+              name="password"
+              type={visible ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              aria-label={visible ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </span>
+        </label>
+        {choices.length ? (
+          <label>
+            <span>Organisatie</span>
+            <select
+              name="tenant"
+              value={tenant}
+              onChange={(e) => setTenant(e.target.value)}
+              required
+            >
+              <option value="">Kies je organisatie</option>
+              {choices.map((t) => (
+                <option key={t.id} value={t.name}>
+                  {t.display_name || t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <div className="wi-auth-links">
+          <Link to="/forgot-password">Wachtwoord vergeten?</Link>
+        </div>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Bezig met inloggen…' : 'Inloggen'}
+        </Button>
+        {!choices.length ? (
+          <details className="wi-auth-tenant" open={tenant ? true : undefined}>
+            <summary>Andere organisatie selecteren</summary>
+            <label>
+              <span>Organisatienaam (optioneel)</span>
+              <Input
+                name="tenant"
+                value={tenant}
+                onChange={(event) => setTenant(event.target.value)}
+                autoComplete="organization"
+                placeholder="Automatisch kiezen"
+              />
             </label>
-
-            <label className="auth-field auth-field-password">
-              <span>Wachtwoord</span>
-              <Input name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
-            </label>
-
-            <label className="auth-field auth-field-tenant">
-              <span>Tenant (optioneel)</span>
-              <Input name="tenant" value={tenant} onChange={(event) => setTenant(event.target.value)} autoComplete="organization" placeholder="Leeg laten voor automatische selectie" />
-            </label>
-
-            <div className="auth-forgot-row">
-              <Link to="/forgot-password">Wachtwoord vergeten?</Link>
-            </div>
-
-            <Button className="auth-login-button" type="submit" disabled={submitting}>
-              {submitting ? 'Inloggen...' : 'Login'} <span aria-hidden="true">→</span>
-            </Button>
-          </form>
-
-          <div className="auth-divider"><span>of</span></div>
-          <a className="auth-pricing-link" href={MARKETING_PRICING_URL}>
-            <span aria-hidden="true">↗</span>
-            <span><strong>Bekijk platform</strong><small>Terug naar WeldInspect Pro</small></span>
-          </a>
-          <a className="auth-home-link" href={MARKETING_HOME_URL}>Naar marketing homepage</a>
-        </Card>
-
-        <div className="auth-security-note">◇ Secure access <span>·</span> Enterprise grade</div>
-      </main>
-    </div>
+          </details>
+        ) : null}
+      </form>
+      <p className="wi-auth-note">
+        Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere
+        organisaties kies je waar je verdergaat.
+      </p>
+    </PublicAuthShell>
   );
 }

@@ -1,352 +1,324 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { getPlatformMailStatus, sendPlatformMailTest } from '@/api/platform';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { InlineMessage } from '@/components/feedback/InlineMessage';
+import { useState } from "react";
 import {
-  useTenantAudit,
-  useTenantBillingPanel,
-  useTenantDetail,
-  useTenantProfile,
-  useTenantSecurityOverview,
-  useTenantUsers,
-  useUpdateTenantProfile,
-} from '@/hooks/useTenantAdmin';
-import { useTenantBillingActions, useTenantInvoices } from '@/hooks/usePlatformBilling';
-import type { TenantProfile } from '@/types/domain';
-import type { PlatformMailTestResponse } from '@/api/enterpriseTypes';
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, UserPlus } from "lucide-react";
+import { getCustomer } from "@/api/superadminCustomers";
+import {
+  getGovernanceAuditLog,
+  getTenantFeatureFlags,
+  getTenantLimits,
+  getTenantSubscription,
+} from "@/api/superadminCommercialGovernance";
+import { Button } from "@/components/ui/Button";
+import { CustomerBadge, Metric, State } from "./customers/customer-ui";
+import {
+  CustomerUsers,
+  AddUserDialog,
+  CustomerProfile,
+  CustomerProjects,
+  CustomerMail,
+  CustomerSupport,
+} from "./customers/CustomerPanels";
+import { TenantSubscriptionPanel } from "./commercial-governance/TenantSubscriptionPanel";
+import { TenantLimitsPanel } from "./commercial-governance/TenantLimitsPanel";
+import { TenantFeatureFlagsPanel } from "./commercial-governance/TenantFeatureFlagsPanel";
+import { GovernanceAuditLog } from "./commercial-governance/GovernanceAuditLog";
+import { CustomerInvoices } from "./invoices/InvoiceManagerPage";
 
-const EMPTY_PROFILE: TenantProfile = {
-  tenant_id: '',
-  company_name: '',
-  trade_name: '',
-  address_line_1: '',
-  address_line_2: '',
-  postcode: '',
-  city: '',
-  country: 'Nederland',
-  phone: '',
-  company_email: '',
-  website: '',
-  chamber_of_commerce: '',
-  vat_number: '',
-  iban: '',
-  bic: '',
-  contact_person: '',
-  billing_email: '',
-  administration_email: '',
-  g_account: '',
-  payroll_tax_number: '',
-  sbi_code: '',
-  sector_or_cao: '',
-  insurance_or_certification: '',
-  wka_status: '',
-  wka_notes: '',
-};
-
-function value(v: unknown, fallback = '—') {
-  return v === undefined || v === null || v === '' ? fallback : String(v);
-}
-
-function moneyFromCents(v: unknown) {
-  const cents = Number(v || 0);
-  if (!Number.isFinite(cents)) return '—';
-  return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(cents / 100);
-}
-
-function statusColor(ok: boolean) {
-  return ok ? '#15803d' : '#b91c1c';
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card>
-      <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2>
-      </div>
-      {children}
-    </Card>
-  );
-}
-
-function Field({ label, value: fieldValue, onChange, multiline = false }: { label: string; value: string; onChange?: (value: string) => void; multiline?: boolean }) {
-  return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
-      {multiline ? (
-        <textarea value={fieldValue} onChange={(event) => onChange?.(event.target.value)} rows={4} className="textarea-field" />
-      ) : (
-        <input value={fieldValue} onChange={(event) => onChange?.(event.target.value)} style={{ minHeight: 40, padding: '10px 12px', borderRadius: 10, border: '1px solid #d7dce5' }} />
-      )}
-    </label>
-  );
-}
-
+const mainTabs = [
+  ["overview", "Overzicht"],
+  ["users", "Gebruikers"],
+  ["subscription", "Abonnement"],
+  ["invoices", "Facturen"],
+  ["usage", "Gebruik"],
+  ["history", "Historie"],
+];
+const moreTabs = [
+  ["company", "Bedrijfsgegevens"],
+  ["features", "Functies"],
+  ["projects", "Projecten"],
+  ["mail", "Mailstatus"],
+  ["support", "Ondersteuning"],
+];
 export default function TenantProfilePage() {
-  const { tenantId = '' } = useParams();
-  const tenantDetail = useTenantDetail(tenantId, Boolean(tenantId));
-  const tenantProfile = useTenantProfile(tenantId, Boolean(tenantId));
-  const tenantUsers = useTenantUsers(tenantId, Boolean(tenantId));
-  const tenantAudit = useTenantAudit(tenantId, Boolean(tenantId));
-  const tenantBilling = useTenantBillingPanel(tenantId, Boolean(tenantId));
-  const tenantSecurity = useTenantSecurityOverview(tenantId, Boolean(tenantId));
-  const tenantInvoices = useTenantInvoices(tenantId);
-  const billingActions = useTenantBillingActions(tenantId);
-  const updateMutation = useUpdateTenantProfile(tenantId);
-
-  const mailStatus = useQuery({
-    queryKey: ['platform-mail-status'],
-    queryFn: getPlatformMailStatus,
+  const { tenantId = "" } = useParams();
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const cache = useQueryClient();
+  const [addingUser, setAddingUser] = useState(false);
+  const requested = params.get("tab") || "overview";
+  const tab = [...mainTabs, ...moreTabs].some(([key]) => key === requested)
+    ? requested
+    : "overview";
+  const dossier = useQuery({
+    queryKey: ["customer", tenantId],
+    queryFn: () => getCustomer(tenantId),
+    enabled: !!tenantId,
   });
-
-  const mailTest = useMutation({
-    mutationFn: (to: string) => sendPlatformMailTest(to),
+  const audit = useQuery({
+    queryKey: ["customer-audit", tenantId],
+    queryFn: () => getGovernanceAuditLog({ tenant_id: tenantId }),
+    enabled: !!tenantId && ["overview", "history"].includes(tab),
   });
-
-  const [form, setForm] = useState<TenantProfile>(EMPTY_PROFILE);
-  const [message, setMessage] = useState<string | null>(null);
-  const [mailTestTo, setMailTestTo] = useState('');
-  const [mailTestResult, setMailTestResult] = useState<PlatformMailTestResponse | null>(null);
-
-  useEffect(() => {
-    if (tenantProfile.data) {
-      setForm({ ...EMPTY_PROFILE, ...(tenantProfile.data as TenantProfile), tenant_id: tenantId });
-    }
-  }, [tenantProfile.data, tenantId]);
-
-  useEffect(() => {
-    const email = String(form.company_email || form.billing_email || form.administration_email || '').trim();
-    if (email && !mailTestTo) setMailTestTo(email);
-  }, [form.company_email, form.billing_email, form.administration_email, mailTestTo]);
-
-  const users = tenantUsers.data?.items || [];
-  const auditItems = tenantAudit.data?.items || [];
-  const invoices = tenantInvoices.data?.items || [];
-  const billing = useMemo(() => tenantBilling.data || {}, [tenantBilling.data]);
-  const security = useMemo(() => tenantSecurity.data || {}, [tenantSecurity.data]);
-  const mailConfigured = Boolean(mailStatus.data?.configured);
-
-  function setField<K extends keyof TenantProfile>(key: K, newValue: string) {
-    setForm((prev) => ({ ...prev, [key]: newValue }));
+  const subscription = useQuery({
+    queryKey: ["customer-subscription", tenantId],
+    queryFn: () => getTenantSubscription(tenantId),
+    enabled: !!tenantId && tab === "subscription",
+  });
+  const limits = useQuery({
+    queryKey: ["customer-limits", tenantId],
+    queryFn: () => getTenantLimits(tenantId),
+    enabled: !!tenantId && tab === "usage",
+  });
+  const features = useQuery({
+    queryKey: ["customer-features", tenantId],
+    queryFn: () => getTenantFeatureFlags(tenantId),
+    enabled: !!tenantId && tab === "features",
+  });
+  async function refresh() {
+    await Promise.all([
+      cache.invalidateQueries({ queryKey: ["customer", tenantId] }),
+      cache.invalidateQueries({ queryKey: ["customers"] }),
+      cache.invalidateQueries({ queryKey: ["customers-attention"] }),
+      cache.invalidateQueries({ queryKey: ["commercial-overview"] }),
+      cache.invalidateQueries({
+        queryKey: ["customer-subscription", tenantId],
+      }),
+      cache.invalidateQueries({ queryKey: ["customer-limits", tenantId] }),
+      cache.invalidateQueries({ queryKey: ["customer-features", tenantId] }),
+      cache.invalidateQueries({ queryKey: ["customer-audit", tenantId] }),
+    ]);
   }
-
-  async function handleSave() {
-    try {
-      setMessage(null);
-      await updateMutation.mutateAsync(form);
-      setMessage('Tenant 360 opgeslagen.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Opslaan mislukt.');
-    }
-  }
-
-  async function handleCreateInvoice() {
-    try {
-      setMessage(null);
-      await billingActions.createInvoice.mutateAsync({
-        totaal_cents: 15000,
-        btw_cents: 3150,
-        status: 'concept',
-        notes: 'Tenant 360 basisfactuur',
-        lines: [
-          {
-            omschrijving: 'Abonnement basis',
-            aantal: 1,
-            stukprijs_cents: 15000,
-            totaal_cents: 15000,
-          },
-        ],
-      });
-      setMessage('Factuur aangemaakt.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Factuur aanmaken mislukt.');
-    }
-  }
-
-  async function handleSendInvoice(invoiceId: string) {
-    try {
-      setMessage(null);
-      await billingActions.sendInvoice.mutateAsync(invoiceId);
-      setMessage('Factuur verstuurd.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Factuur versturen mislukt.');
-    }
-  }
-
-  async function handleCreditInvoice(invoiceId: string) {
-    try {
-      setMessage(null);
-      await billingActions.creditInvoice.mutateAsync({ invoiceId, payload: { reason: 'Credit via Tenant 360' } });
-      setMessage('Creditfactuur aangemaakt.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Creditfactuur aanmaken mislukt.');
-    }
-  }
-
-  async function handleMailTest() {
-    if (!mailTestTo.trim()) {
-      setMailTestResult({ ok: false, error: 'Vul eerst een test e-mailadres in.' });
-      return;
-    }
-    setMailTestResult(null);
-    try {
-      const result = await mailTest.mutateAsync(mailTestTo.trim());
-      setMailTestResult(result);
-    } catch (error) {
-      setMailTestResult({ ok: false, error: error instanceof Error ? error.message : 'Testmail versturen mislukt.' });
-    }
-  }
-
-  if (!tenantId) {
-    return <div style={{ padding: 24 }}>Geen tenant geselecteerd.</div>;
-  }
-
+  const select = (value: string) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("tab", value);
+      return next;
+    });
+  const customer = dossier.data?.customer;
+  const back =
+    typeof location.state?.customerList === "string"
+      ? location.state.customerList
+      : "/superadmin/klanten";
   return (
-    <MobilePageScaffold
-      title={value(tenantDetail.data?.name, tenantId)}
-      subtitle="Tenant 360 · profiel, billing, audit"
-      backTo="/superadmin"
-    >
-      <div className="tenant-profile-page" style={{ display: 'grid', gap: 20 }}>
-      {message ? <InlineMessage tone={message.toLowerCase().includes('mislukt') ? 'danger' : 'success'}>{message}</InlineMessage> : null}
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
-        <Card><strong>Status</strong><div>{value(tenantDetail.data?.status || billing.subscription_status)}</div></Card>
-        <Card><strong>Access</strong><div>{value(security.access_mode || billing.access_mode)}</div></Card>
-        <Card><strong>Users</strong><div>{users.length}</div></Card>
-        <Card><strong>Openstaand</strong><div>{moneyFromCents(billing.balance_due_cents || billing.outstanding_cents)}</div></Card>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 20 }}>
-        <Section title="Bedrijfsgegevens & contact">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-            <Field label="Bedrijfsnaam" value={String(form.company_name || '')} onChange={(v) => setField('company_name', v)} />
-            <Field label="Handelsnaam" value={String(form.trade_name || '')} onChange={(v) => setField('trade_name', v)} />
-            <Field label="Adres" value={String(form.address_line_1 || '')} onChange={(v) => setField('address_line_1', v)} />
-            <Field label="Adresregel 2" value={String(form.address_line_2 || '')} onChange={(v) => setField('address_line_2', v)} />
-            <Field label="Postcode" value={String(form.postcode || '')} onChange={(v) => setField('postcode', v)} />
-            <Field label="Plaats" value={String(form.city || '')} onChange={(v) => setField('city', v)} />
-            <Field label="Land" value={String(form.country || '')} onChange={(v) => setField('country', v)} />
-            <Field label="Telefoon" value={String(form.phone || '')} onChange={(v) => setField('phone', v)} />
-            <Field label="Contactpersoon" value={String(form.contact_person || '')} onChange={(v) => setField('contact_person', v)} />
-            <Field label="Bedrijf e-mail" value={String(form.company_email || '')} onChange={(v) => setField('company_email', v)} />
-            <Field label="Factuur e-mail" value={String(form.billing_email || '')} onChange={(v) => setField('billing_email', v)} />
-            <Field label="Administratie e-mail" value={String(form.administration_email || '')} onChange={(v) => setField('administration_email', v)} />
-            <Field label="Website" value={String(form.website || '')} onChange={(v) => setField('website', v)} />
-            <Field label="KVK" value={String(form.chamber_of_commerce || '')} onChange={(v) => setField('chamber_of_commerce', v)} />
-            <Field label="BTW" value={String(form.vat_number || '')} onChange={(v) => setField('vat_number', v)} />
-            <Field label="IBAN" value={String(form.iban || '')} onChange={(v) => setField('iban', v)} />
-            <Field label="BIC" value={String(form.bic || '')} onChange={(v) => setField('bic', v)} />
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Button onClick={handleSave} disabled={updateMutation.isPending}>{updateMutation.isPending ? 'Opslaan...' : 'Opslaan'}</Button>
-          </div>
-        </Section>
-
-        <Section title="WKA & compliance">
-          <div style={{ display: 'grid', gap: 12 }}>
-            <Field label="G-rekening" value={String(form.g_account || '')} onChange={(v) => setField('g_account', v)} />
-            <Field label="Loonheffingennummer" value={String(form.payroll_tax_number || '')} onChange={(v) => setField('payroll_tax_number', v)} />
-            <Field label="SBI code" value={String(form.sbi_code || '')} onChange={(v) => setField('sbi_code', v)} />
-            <Field label="Sector / CAO" value={String(form.sector_or_cao || '')} onChange={(v) => setField('sector_or_cao', v)} />
-            <Field label="Verzekering / certificering" value={String(form.insurance_or_certification || '')} onChange={(v) => setField('insurance_or_certification', v)} />
-            <Field label="WKA status" value={String(form.wka_status || '')} onChange={(v) => setField('wka_status', v)} />
-            <Field label="WKA notities" value={String(form.wka_notes || '')} onChange={(v) => setField('wka_notes', v)} multiline />
-          </div>
-        </Section>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        <Section title="Mailstatus">
-          <div style={{ display: 'grid', gap: 10 }}>
-            {mailStatus.isError ? <InlineMessage tone="danger">Mailstatus kon niet worden opgehaald.</InlineMessage> : null}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+    <main className="wi-page" data-page="customer-dossier">
+      <Link to={back} className="customer-link">
+        <ArrowLeft size={15} /> Terug naar klanten
+      </Link>
+      <State
+        loading={dossier.isPending}
+        error={dossier.error}
+        onRetry={() => void dossier.refetch()}
+      >
+        {customer && dossier.data && (
+          <>
+            <div className="customer-heading">
               <div>
-                <strong style={{ color: statusColor(mailConfigured) }}>{mailConfigured ? 'Live mail actief' : 'Mail niet live'}</strong>
-                <div style={{ color: '#637083', fontSize: 13 }}>{value(mailStatus.data?.mode_description)}</div>
+                <h1>{customer.name}</h1>
+                <p className="customer-subtle">
+                  {customer.id} · {customer.email || "Geen contactadres"}
+                </p>
+                <CustomerBadge status={customer.status} />
               </div>
-              <span style={{ borderRadius: 999, padding: '6px 10px', background: mailConfigured ? '#dcfce7' : '#fee2e2', color: statusColor(mailConfigured), fontWeight: 700, fontSize: 12 }}>
-                {value(mailStatus.data?.provider, 'preview')}
-              </span>
+              <Button onClick={() => setAddingUser(true)}>
+                <UserPlus size={17} /> Voeg gebruiker toe
+              </Button>
             </div>
-            <div><strong>Afzender:</strong> {value(mailStatus.data?.sender)}</div>
-            <div><strong>SMTP host:</strong> {value(mailStatus.data?.smtp_host)}</div>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>Test e-mailadres</span>
-              <input value={mailTestTo} onChange={(event) => setMailTestTo(event.target.value)} style={{ minHeight: 40, padding: '10px 12px', borderRadius: 10, border: '1px solid #d7dce5' }} placeholder="naam@bedrijf.nl" />
-            </label>
-            <div>
-              <Button onClick={handleMailTest} disabled={mailTest.isPending}>{mailTest.isPending ? 'Testmail versturen...' : 'Verstuur testmail'}</Button>
-            </div>
-            {mailTestResult ? (
-              <InlineMessage tone={mailTestResult.ok ? 'success' : 'danger'}>
-                {mailTestResult.ok ? 'Testmail succesvol verzonden.' : `Testmail niet verzonden: ${value(mailTestResult.error, 'onbekende fout')}`}
-                {mailTestResult.mode ? <div>Mode: {String(mailTestResult.mode)}</div> : null}
-                {mailTestResult.outbox_path ? <div>Preview: {String(mailTestResult.outbox_path)}</div> : null}
-              </InlineMessage>
-            ) : null}
-          </div>
-        </Section>
-
-        <Section title="Billing">
-          <div style={{ display: 'grid', gap: 8 }}>
-            <div><strong>Subscription status:</strong> {value(billing.subscription_status || billing.status)}</div>
-            <div><strong>Seats:</strong> {value(billing.seats_purchased || billing.seats, '0')}</div>
-            <div><strong>Valid until:</strong> {value(billing.valid_until || billing.current_period_end)}</div>
-            <div><strong>Openstaand:</strong> {moneyFromCents(billing.balance_due_cents || billing.outstanding_cents)}</div>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Button onClick={handleCreateInvoice} disabled={billingActions.createInvoice.isPending}>{billingActions.createInvoice.isPending ? 'Aanmaken...' : 'Create invoice'}</Button>
-          </div>
-        </Section>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        <Section title="Gebruikers">
-          <div style={{ display: 'grid', gap: 10 }}>
-            {users.length ? users.map((user) => (
-              <div key={String(user.user_id || user.id)} style={{ border: '1px solid #e3e8ef', borderRadius: 10, padding: 12 }}>
-                <div><strong>{value(user.email)}</strong></div>
-                <div>Rol: {value(user.role)}</div>
-                <div>Actief: {String(Boolean(user.is_active))}</div>
+            <nav className="customer-tabbar" aria-label="Klantdossier">
+              <div className="customer-tabs">
+                {mainTabs.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={tab === key ? "active" : ""}
+                    aria-current={tab === key ? "page" : undefined}
+                    onClick={() => select(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
-            )) : <div>Geen gebruikers gevonden.</div>}
-          </div>
-        </Section>
-
-        <Section title="Audit & historie">
-          <div style={{ display: 'grid', gap: 10 }}>
-            {auditItems.length ? auditItems.slice(0, 10).map((item, index) => (
-              <div key={String(item.id || index)} style={{ border: '1px solid #e3e8ef', borderRadius: 10, padding: 12 }}>
-                <div><strong>{value(item.action)}</strong></div>
-                <div>Entity: {value(item.entity)}</div>
-                <div>Datum: {value(item.created_at)}</div>
-              </div>
-            )) : <div>Geen auditregels beschikbaar.</div>}
-          </div>
-        </Section>
-      </div>
-
-      <Section title="Facturen">
-        <div style={{ display: 'grid', gap: 10 }}>
-          {invoices.length ? invoices.map((invoice) => (
-            <div key={String(invoice.id)} style={{ border: '1px solid #e3e8ef', borderRadius: 10, padding: 12, display: 'grid', gap: 8 }}>
-              <div><strong>{value(invoice.number || invoice.invoice_number, String(invoice.id))}</strong></div>
-              <div>Status: {value(invoice.status)}</div>
-              <div>Totaal: {moneyFromCents(invoice.total_cents)}</div>
-              <div>PDF: {value(invoice.pdf_url)}</div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <Button variant="secondary" onClick={() => handleSendInvoice(String(invoice.id))} disabled={billingActions.sendInvoice.isPending}>Send invoice</Button>
-                <Button variant="secondary" onClick={() => handleCreditInvoice(String(invoice.id))} disabled={billingActions.creditInvoice.isPending}>Credit</Button>
-              </div>
-            </div>
-          )) : <div>Nog geen facturen.</div>}
-        </div>
-      </Section>
-      </div>
-    </MobilePageScaffold>
+              <details className="customer-more">
+                <summary>
+                  {moreTabs.find(([key]) => key === tab)?.[1] || "Meer"}
+                </summary>
+                <div className="customer-more-menu">
+                  {moreTabs.map(([key, label]) => (
+                    <Link
+                      key={key}
+                      to={`?tab=${key}`}
+                      state={location.state}
+                      className={tab === key ? "active" : ""}
+                      onClick={(event) =>
+                        event.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open")
+                      }
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            </nav>
+            {tab === "overview" && (
+              <>
+                <div className="wi-grid-3">
+                  <Metric
+                    label="Toegang"
+                    value={<CustomerBadge status={customer.status} />}
+                    note={
+                      customer.access_mode === "read_only"
+                        ? "Alleen lezen"
+                        : customer.access_mode === "full_access"
+                          ? "Toegang actief"
+                          : customer.access_mode || "Niet beschikbaar"
+                    }
+                  />
+                  <Metric
+                    label="Abonnement"
+                    value={customer.plan_code || "Niet beschikbaar"}
+                    note={`${customer.active_users_count} actieve gebruikers`}
+                  />
+                  <Metric
+                    label="Contactpersoon"
+                    value={customer.contact_person || "Nog niet ingevuld"}
+                    note={customer.email || "Geen e-mailadres"}
+                  />
+                </div>
+                <section className="wi-panel customer-panel-body">
+                  <div className="customer-panel-heading">
+                    <h2>Aandacht nodig</h2>
+                    <Button variant="ghost" onClick={() => select("company")}>
+                      Bedrijfsgegevens
+                    </Button>
+                  </div>
+                  {customer.attention.length ? (
+                    <ul className="customer-action-list">
+                      {customer.attention.map((item) => (
+                        <li key={item.key}>
+                          <span>{item.label}</span>
+                          <Button
+                            variant="secondary"
+                            onClick={() => select(item.tab)}
+                          >
+                            Bekijken
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>Geen openstaande aandachtspunten.</p>
+                  )}
+                </section>
+                <State
+                  loading={audit.isPending}
+                  error={audit.error}
+                  onRetry={() => void audit.refetch()}
+                >
+                  {audit.data && (
+                    <GovernanceAuditLog events={audit.data} compact />
+                  )}
+                </State>
+              </>
+            )}
+            {tab === "users" && (
+              <CustomerUsers
+                dossier={dossier.data}
+                onInvite={() => setAddingUser(true)}
+                onRefresh={refresh}
+              />
+            )}
+            {tab === "subscription" && (
+              <State
+                loading={subscription.isPending}
+                error={subscription.error}
+                onRetry={() => void subscription.refetch()}
+              >
+                {subscription.data && (
+                  <TenantSubscriptionPanel
+                    tenantId={tenantId}
+                    tenantName={customer.name}
+                    subscription={subscription.data}
+                    onRefresh={refresh}
+                  />
+                )}
+              </State>
+            )}
+            {tab === "usage" && (
+              <State
+                loading={limits.isPending}
+                error={limits.error}
+                onRetry={() => void limits.refetch()}
+              >
+                {limits.data && (
+                  <TenantLimitsPanel
+                    tenantId={tenantId}
+                    tenantName={customer.name}
+                    limits={limits.data}
+                    onRefresh={refresh}
+                  />
+                )}
+              </State>
+            )}
+            {tab === "features" && (
+              <State
+                loading={features.isPending}
+                error={features.error}
+                onRetry={() => void features.refetch()}
+              >
+                {features.data && (
+                  <TenantFeatureFlagsPanel
+                    tenantId={tenantId}
+                    tenantName={customer.name}
+                    features={features.data}
+                    onRefresh={refresh}
+                  />
+                )}
+              </State>
+            )}
+            {tab === "history" && (
+              <State
+                loading={audit.isPending}
+                error={audit.error}
+                onRetry={() => void audit.refetch()}
+              >
+                {audit.data && <GovernanceAuditLog events={audit.data} />}
+              </State>
+            )}
+            {tab === "company" && (
+              <CustomerProfile
+                key={tenantId}
+                dossier={dossier.data}
+                onRefresh={refresh}
+              />
+            )}
+            {tab === "projects" && <CustomerProjects customer={customer} />}
+            {tab === "mail" && <CustomerMail customer={customer} />}
+            {tab === "support" && (
+              <CustomerSupport customer={customer} onRefresh={refresh} />
+            )}
+            {tab === "invoices" && (
+              <CustomerInvoices
+                tenantId={tenantId}
+                tenantName={customer.name}
+              />
+            )}
+            {addingUser && (
+              <AddUserDialog
+                dossier={dossier.data}
+                onClose={() => setAddingUser(false)}
+                onRefresh={refresh}
+              />
+            )}
+          </>
+        )}
+      </State>
+    </main>
   );
 }

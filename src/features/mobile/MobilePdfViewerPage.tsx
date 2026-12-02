@@ -1,158 +1,278 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText, RefreshCw } from 'lucide-react';
-import { useParams } from 'react-router-dom';
-import { downloadDocument, getDocument, getProjectDocuments } from '@/api/documents';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { openDownloadUrl, openProtectedPdfPreview } from '@/utils/download';
-import { documentPreviewUrl, formatValue, normalizeApiError } from '@/features/mobile/mobile-utils';
-import type { CeDocument } from '@/types/domain';
-
-function weldCompliancePdfUrl(projectId: string, download = false, force = true, bust = 0) {
-  const nonce = bust || Date.now();
-  return `/api/v1/projects/${projectId}/exports/compliance/pdf?download=${download ? 'true' : 'false'}&force=${force ? 'true' : 'false'}&_=${nonce}`;
-}
-
-function weldComplianceFilename(projectId: string) {
-  return `Weld-Compliance-Report-${projectId}-${new Date().toISOString().slice(0, 10)}.pdf`;
-}
-
-function documentTitle(document: CeDocument | null | undefined) {
-  return formatValue(document?.filename || document?.uploaded_filename || document?.title || document?.name, 'Document');
-}
-
-async function resolveProjectDocument(projectId: string, documentId: string): Promise<CeDocument | null> {
-  try {
-    return (await getDocument(documentId)) as CeDocument;
-  } catch {
-    const response = await getProjectDocuments(projectId, { page: 1, limit: 100 });
-    const items = Array.isArray(response?.items) ? response.items : [];
-    return (items.find((item) => String(item.id) === String(documentId)) as CeDocument | undefined) || null;
-  }
-}
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import {
+  downloadDocument,
+  getDocument,
+  getDocumentVersions,
+} from "@/api/documents";
+import { downloadUrlAsBlob } from "@/api/client";
+import { getDossierReview } from "@/api/workflow";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import {
+  DetailList,
+  Message,
+  ResourceState,
+  dateTime,
+  fileLabel,
+  useSupportReadScope,
+} from "./WorkflowUI";
+import { reviewStatusLabel } from "./workflowModel";
 
 export function MobilePdfViewerPage() {
-  const { projectId = '', documentId = '' } = useParams();
-  const [pdfDocument, setPdfDocument] = useState<CeDocument | null>(null);
-  const [loading, setLoading] = useState(Boolean(documentId));
-  const [creating, setCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-
+  const { projectId = "" } = useParams();
+  const support = useSupportReadScope();
+  if (support)
+    return (
+      <MobilePageScaffold
+        title="Bestandsvoorbeeld"
+        backTo={`/projecten/${projectId}/overzicht`}
+      >
+        <Message>
+          Bestanden openen valt buiten deze meekijksessie. De projectgegevens en
+          dossierbeoordeling blijven beschikbaar.
+        </Message>
+      </MobilePageScaffold>
+    );
+  return <PdfViewer />;
+}
+function PdfViewer() {
+  const { projectId = "", documentId = "" } = useParams();
+  const [reload, setReload] = useState(0);
+  const [preview, setPreview] = useState<{
+    url: string;
+    type: string;
+    blob: Blob;
+  } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const document = useQuery({
+    queryKey: ["document", documentId],
+    queryFn: () => getDocument(documentId),
+    enabled: Boolean(documentId),
+  });
+  const versions = useQuery({
+    queryKey: ["document-versions", documentId],
+    queryFn: () => getDocumentVersions(documentId),
+    enabled: Boolean(documentId),
+  });
+  const review = useQuery({
+    queryKey: ["project", projectId, "review"],
+    queryFn: () => getDossierReview(projectId),
+    enabled: !documentId,
+  });
+  const title = documentId
+    ? document.data
+      ? fileLabel(document.data)
+      : "Document"
+    : "Las- en inspectierapport";
   useEffect(() => {
-    if (!documentId) return undefined;
     let active = true;
+    let url = "";
     setLoading(true);
-    resolveProjectDocument(projectId, documentId)
-      .then((result) => {
+    setError("");
+    setPreview(null);
+    if (documentId && !document.data) {
+      setLoading(false);
+      return undefined;
+    }
+    if (!documentId && !review.data) {
+      setLoading(false);
+      return undefined;
+    }
+    const request = documentId
+      ? downloadDocument(documentId)
+      : downloadUrlAsBlob(
+          `/projects/${projectId}/exports/compliance/pdf?download=false&force=true`,
+        ).then((result) => result.blob);
+    request
+      .then((blob) => {
         if (!active) return;
-        setPdfDocument(result || null);
-        setError(result ? null : 'Document kon niet worden gevonden.');
+        url = URL.createObjectURL(blob);
+        setPreview({
+          url,
+          type:
+            blob.type ||
+            (documentId
+              ? String(document.data?.mime_type || "")
+              : "application/pdf"),
+          blob,
+        });
       })
-      .catch((err) => {
-        if (!active) return;
-        setError(normalizeApiError(err, 'Document kon niet worden geladen.'));
+      .catch((e) => {
+        if (active)
+          setError(e instanceof Error ? e.message : "Voorbeeld laden mislukt.");
       })
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
+      if (url) URL.revokeObjectURL(url);
     };
-  }, [documentId, projectId]);
-
-  const displayTitle = useMemo(() => {
-    if (documentId) return documentTitle(pdfDocument);
-    return 'Weld Compliance Report';
-  }, [documentId, pdfDocument]);
-
-  const sourcePath = useMemo(() => {
-    if (documentId) return pdfDocument ? documentPreviewUrl(projectId, pdfDocument) : '';
-    return weldCompliancePdfUrl(projectId, false, true, reloadKey);
-  }, [pdfDocument, documentId, projectId, reloadKey]);
-
-  useEffect(() => {
-    let active = true;
-    let objectUrl = '';
-    if (!sourcePath) {
-      setPreviewUrl('');
-      return undefined;
-    }
-    setCreating(!documentId);
-    openProtectedPdfPreview(sourcePath)
-      .then((url) => {
-        if (!active) {
-          if (url.startsWith('blob:')) URL.revokeObjectURL(url);
-          return;
-        }
-        objectUrl = url.startsWith('blob:') ? url : '';
-        setPreviewUrl(url);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setPreviewUrl('');
-        setError(normalizeApiError(err, documentId ? 'Document preview kon niet worden geladen.' : 'Weld Compliance Report kon niet worden geladen.'));
-      })
-      .finally(() => {
-        if (active) setCreating(false);
-      });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [sourcePath, documentId]);
-
-  async function handleDownload() {
-    if (documentId) {
-      const blob = await downloadDocument(documentId);
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = documentTitle(pdfDocument);
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
-      return;
-    }
-
-    try {
-      setCreating(true);
-      await openDownloadUrl(weldCompliancePdfUrl(projectId, true, true), weldComplianceFilename(projectId));
-    } catch (err) {
-      setError(normalizeApiError(err, 'PDF download mislukt.'));
-    } finally {
-      setCreating(false);
-    }
+  }, [documentId, projectId, document.data, review.data, reload]);
+  function download() {
+    if (!preview) return;
+    const anchor = window.document.createElement("a");
+    anchor.href = preview.url;
+    anchor.download = documentId
+      ? title
+      : `Inspectierapport-${projectId}-${review.data?.status === "released" ? "vrijgegeven" : "concept"}.pdf`;
+    anchor.click();
   }
-
-  function regenerate() {
-    setReloadKey((value) => value + 1);
-  }
-
   return (
-    <MobilePageScaffold title={displayTitle} backTo={documentId ? `/projecten/${projectId}/documenten` : `/projecten/${projectId}/overzicht`}>
-      {loading ? <div className="mobile-state-card">Document laden…</div> : null}
-      {error ? <div className="mobile-state-card mobile-state-card-error">{error}</div> : null}
-      {!loading && (
-        <div className="mobile-pdf-viewer-card">
-          <div className="mobile-pdf-toolbar">
-            <div className="mobile-pdf-toolbar-left"><FileText size={16} /><span>{displayTitle}</span></div>
-            <div className="mobile-pdf-toolbar-right">
-              {!documentId ? <button type="button" className="mobile-icon-button" onClick={regenerate} aria-label="Create PDF" disabled={creating}><RefreshCw size={16} /></button> : null}
-              <button type="button" className="mobile-icon-button" onClick={handleDownload} aria-label="Download document" disabled={creating}><Download size={16} /></button>
-            </div>
-          </div>
-          {creating && !previewUrl ? <div className="mobile-state-card">Weld Compliance Report maken…</div> : null}
-          {previewUrl ? <iframe className="mobile-pdf-frame" src={previewUrl} title={`${displayTitle} preview`} /> : !creating ? <div className="mobile-state-card">Geen preview beschikbaar.</div> : null}
-          {!documentId ? (
-            <button type="button" className="mobile-primary-button" disabled={creating} onClick={handleDownload}>
-              <Download size={16} /> {creating ? 'PDF maken…' : 'Download PDF'}
-            </button>
-          ) : null}
-        </div>
-      )}
+    <MobilePageScaffold
+      title={title}
+      subtitle={
+        documentId
+          ? "Bestand, versie en herkomst"
+          : "Rapport op basis van de actuele projectgegevens"
+      }
+      backTo={
+        documentId
+          ? `/projecten/${projectId}/documenten`
+          : `/projecten/${projectId}/ce-v2`
+      }
+      rightSlot={
+        <>
+          <Button
+            variant="secondary"
+            disabled={loading}
+            onClick={() => setReload((value) => value + 1)}
+          >
+            Opnieuw laden
+          </Button>
+          <Button disabled={!preview || loading} onClick={download}>
+            Downloaden
+          </Button>
+        </>
+      }
+    >
+      <ResourceState
+        loading={documentId ? document.isPending : review.isPending}
+        error={documentId ? document.error : review.error}
+        onRetry={() => (documentId ? document.refetch() : review.refetch())}
+      />
+      {!documentId && review.data ? (
+        <Message
+          tone={review.data.status === "released" ? "success" : "warning"}
+        >
+          <strong>{reviewStatusLabel(review.data.status)}</strong> ·{" "}
+          {review.data.status === "released"
+            ? "Er is een formele vrijgave bij de actuele bron."
+            : "Dit rapport is een concept. Open de beoordeling om het dossier te controleren en vrij te geven."}{" "}
+          <Link to={`/projecten/${projectId}/ce-v2?tab=review`}>
+            Beoordeling openen
+          </Link>
+        </Message>
+      ) : null}
+      {error ? <Message tone="error">{error}</Message> : null}
+      <div className="wi-split">
+        <Card>
+          {loading ? (
+            <ResourceState loading />
+          ) : preview ? (
+            preview.type.includes("pdf") ||
+            (!preview.type && title.toLowerCase().endsWith(".pdf")) ? (
+              <iframe
+                className="wi-preview"
+                src={preview.url}
+                title={`Voorbeeld ${title}`}
+              />
+            ) : preview.type.startsWith("image/") ? (
+              <img className="wi-photo" src={preview.url} alt={title} />
+            ) : (
+              <Message>
+                Dit bestand kan niet in de browser worden weergegeven. Download
+                het om het in de juiste toepassing te openen.
+              </Message>
+            )
+          ) : (
+            <p className="wi-muted">Er is geen geladen voorbeeld.</p>
+          )}
+        </Card>
+        <Card>
+          <h2>{documentId ? "Documentgegevens" : "Rapportgegevens"}</h2>
+          <DetailList
+            items={
+              documentId
+                ? [
+                    ["Bestandsnaam", title],
+                    [
+                      "Type",
+                      String(
+                        document.data?.document_type ||
+                          document.data?.mime_type ||
+                          "Onbekend",
+                      ),
+                    ],
+                    [
+                      "Versie",
+                      String(
+                        document.data?.version ||
+                          document.data?.revision ||
+                          "Niet vastgelegd",
+                      ),
+                    ],
+                    [
+                      "Gewijzigd",
+                      dateTime(
+                        document.data?.updated_at ||
+                          document.data?.created_at ||
+                          document.data?.uploaded_at,
+                      ),
+                    ],
+                  ]
+                : [
+                    ["Status", reviewStatusLabel(review.data?.status)],
+                    [
+                      "Bronversie",
+                      review.data?.revision?.slice(0, 16) || "Onbekend",
+                    ],
+                    [
+                      "Vrijgegeven door",
+                      review.data?.release?.actor_name || "Niet vrijgegeven",
+                    ],
+                  ]
+            }
+          />
+          {documentId ? (
+            <>
+              <h3>Versiehistorie</h3>
+              <ResourceState
+                loading={versions.isPending}
+                error={versions.error}
+                onRetry={() => versions.refetch()}
+                empty={
+                  !versions.data?.items?.length
+                    ? "Geen versiehistorie beschikbaar."
+                    : undefined
+                }
+              >
+                {versions.data?.items?.map((row, index) => (
+                  <div className="wi-file-row" key={String(row.id || index)}>
+                    <span>
+                      {String(
+                        row.version ||
+                          row.revision ||
+                          "Versienummer niet vastgelegd",
+                      )}
+                    </span>
+                    <Badge>{dateTime(row.created_at || row.uploaded_at)}</Badge>
+                  </div>
+                ))}
+              </ResourceState>
+            </>
+          ) : (
+            <Link to={`/projecten/${projectId}/ce-report`}>
+              Volledig CE-rapport openen
+            </Link>
+          )}
+        </Card>
+      </div>
     </MobilePageScaffold>
   );
 }

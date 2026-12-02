@@ -1,187 +1,465 @@
-import { apiRequest, listRequest } from '@/api/client';
+import { z } from "zod";
+import { apiRequest } from "@/api/client";
 
-type R = Record<string, unknown>;
-function s(v: unknown, fb = '') { return v == null ? fb : String(v); }
-function n(v: unknown, fb = 0) { const x = Number(v); return Number.isFinite(x) ? x : fb; }
+const record = z.record(z.unknown());
+const nullableText = z.string().nullable().optional();
+const money = z.number().int().nonnegative().nullable();
+const revision = z.number().int().nonnegative();
+const planSchema = z.object({
+  code: z.string().min(1),
+  name: z.string(),
+  description: z.string().nullable().optional(),
+  is_active: z.boolean(),
+  price_monthly_cents: money,
+  price_yearly_cents: money,
+  currency: z.string(),
+  limits_json: record,
+  features_json: record,
+  sort_order: z.number(),
+});
+const subscriptionSchema = z
+  .object({
+    tenant_id: z.string().min(1),
+    plan_code: nullableText,
+    plan_name: nullableText,
+    status: z.string().min(1),
+    billing_provider: nullableText,
+    provider_customer_id: nullableText,
+    provider_subscription_id: nullableText,
+    trial_started_at: nullableText,
+    trial_ends_at: nullableText,
+    current_period_start: nullableText,
+    current_period_end: nullableText,
+    cancelled_at: nullableText,
+    suspended_at: nullableText,
+    grace_until: nullableText,
+    currency: nullableText,
+    amount_cents: money,
+    interval: nullableText,
+    notes: nullableText,
+    created_at: nullableText,
+    updated_at: nullableText,
+    revision,
+    pricing_source: nullableText,
+    provider_sync_required: z.boolean().optional(),
+    seats: z.number().int().positive().nullable().optional(),
+    access_mode: nullableText,
+    cancel_at_period_end: z.boolean().optional(),
+    pending_change: z
+      .object({
+        id: z.string().uuid(),
+        action: z.string(),
+        status: z.string(),
+        reason: z.string(),
+        effective_at: z.string(),
+        target: record,
+        error_code: z.string().nullable(),
+      })
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
+const limitSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  limit: z.number().nonnegative().nullable(),
+  used: z.number().nonnegative().nullable(),
+  unlimited: z.boolean(),
+  source: z.enum(["plan", "tenant_override", "unknown"]),
+  status: z.enum(["ok", "warning", "exceeded", "unavailable"]),
+  reason: nullableText,
+  enforcement: z.enum(["enforced", "configured_only"]).optional(),
+});
+const featureSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  description: nullableText,
+  default_enabled: z.boolean(),
+  category: z.string(),
+  is_active: z.boolean(),
+});
+const tenantFeatureSchema = z.object({
+  feature_key: z.string(),
+  name: z.string(),
+  category: z.string(),
+  enabled: z.boolean(),
+  source: z.enum(["default", "plan", "tenant_override", "unknown"]),
+  enforcement: z.enum(["enforced", "configured_only"]).optional(),
+  reason: nullableText,
+});
+const auditSchema = z.object({
+  id: z.string(),
+  tenant_id: nullableText,
+  actor_user_id: nullableText,
+  actor_email: nullableText,
+  actor_role: nullableText,
+  action: z.string(),
+  entity_type: nullableText,
+  entity_id: nullableText,
+  reason: nullableText,
+  before_json: record.nullable(),
+  after_json: record.nullable(),
+  request_id: nullableText,
+  created_at: z.string(),
+});
+const limitsSchema = z.object({
+  ok: z.literal(true),
+  tenant_id: z.string(),
+  plan_code: nullableText,
+  revision,
+  limits: z.array(limitSchema),
+});
+const featuresSchema = z.object({
+  ok: z.literal(true),
+  revision,
+  items: z.array(tenantFeatureSchema),
+});
+const overviewSchema = z.object({
+  ok: z.literal(true),
+  active_tenants: z.number().int().nonnegative(),
+  trial_tenants: z.number().int().nonnegative(),
+  suspended_tenants: z.number().int().nonnegative(),
+  past_due_tenants: z.number().int().nonnegative(),
+  mrr_cents: money,
+  exceeded_limits: z.number().int().nonnegative().nullable(),
+  active_impersonations: z.number().int().nonnegative().nullable(),
+  feature_overrides: z.number().int().nonnegative().nullable(),
+  unavailable_metrics: z.record(z.string()),
+  generated_at: z.string(),
+});
 
-// ── Types ──
+export type PlanDefinition = z.infer<typeof planSchema>;
+export type TenantSubscription = z.infer<typeof subscriptionSchema>;
+export type TenantLimitRow = z.infer<typeof limitSchema>;
+export type TenantLimitSummary = z.infer<typeof limitsSchema>;
+export type FeatureFlag = z.infer<typeof featureSchema>;
+export type TenantFeatureFlag = z.infer<typeof tenantFeatureSchema>;
+export type TenantFeatureSummary = z.infer<typeof featuresSchema>;
+export type GovernanceAuditEvent = z.infer<typeof auditSchema>;
+export type CommercialOverview = z.infer<typeof overviewSchema>;
+export type SubscriptionChange = {
+  plan_code: string;
+  status: string;
+  billing_cycle: "monthly" | "yearly";
+  price_override_cents: number | null;
+  reason: string;
+  expected_revision: number;
+  seats?: number;
+  effective_at?: string | null;
+  sync_provider?: boolean;
+};
 
-export type PlanDefinition = { code: string; name: string; description: string; is_active: boolean; price_monthly_cents: number; price_yearly_cents: number; currency: string; limits_json: R; features_json: R; sort_order: number };
-export type TenantSubscription = { tenant_id: string; plan_code: string; plan_name: string; status: string; billing_provider: string; provider_customer_id: string; provider_subscription_id: string; trial_started_at: string | null; trial_ends_at: string | null; current_period_start: string | null; current_period_end: string | null; cancelled_at: string | null; suspended_at: string | null; grace_until: string | null; currency: string; amount_cents: number; interval: string; notes: string; created_at: string; updated_at: string };
-export type TenantLimitRow = { key: string; label: string; limit: number; used: number; unlimited: boolean; source: 'plan' | 'tenant_override'; status: 'ok' | 'warning' | 'exceeded' };
-export type TenantLimitSummary = { tenant_id: string; plan_code: string; limits: TenantLimitRow[] };
-export type FeatureFlag = { key: string; name: string; description: string; default_enabled: boolean; category: string; is_active: boolean };
-export type TenantFeatureFlag = { feature_key: string; enabled: boolean; source: 'default' | 'plan' | 'tenant_override'; name: string; category: string };
-export type ImpersonationSession = { id: string; actor_user_id: string; actor_email: string; target_user_id: string; target_email: string; tenant_id: string; tenant_name: string; reason: string; started_at: string; expires_at: string; stopped_at: string | null; status: string };
-export type GovernanceAuditEvent = { id: string; tenant_id: string; actor_email: string; actor_role: string; action: string; entity_type: string; entity_id: string; reason: string; before_json: R | null; after_json: R | null; request_id: string; created_at: string };
-export type CommercialOverview = { active_tenants: number; trial_tenants: number; suspended_tenants: number; past_due_tenants: number; mrr_cents: number; exceeded_limits: number; active_impersonations: number; feature_overrides: number };
-
-// ── Commercial overview ──
+function parse<T>(schema: z.ZodType<T>, value: unknown, subject: string): T {
+  const result = schema.safeParse(value);
+  if (!result.success)
+    throw new Error(
+      `${subject}: het antwoord van de server is onvolledig of heeft een onjuist formaat. Vernieuw de gegevens; wijzigingen zijn niet bevestigd.`,
+    );
+  return result.data;
+}
+function id(value: string) {
+  if (!value?.trim()) throw new Error("Bedrijf of instelling ontbreekt.");
+  return encodeURIComponent(value);
+}
+function auditReason(value: string) {
+  const reason = value.trim();
+  if (reason.length < 3)
+    throw new Error("Vul een reden van minimaal 3 tekens in.");
+  return reason;
+}
+function checkedRevision(value: number) {
+  return revision.parse(value);
+}
+async function mutate(
+  path: string,
+  method: string,
+  payload: Record<string, unknown>,
+) {
+  const result = await apiRequest<unknown>(path, {
+    method,
+    body: JSON.stringify(payload),
+  });
+  return parse(
+    z.object({ ok: z.literal(true) }).passthrough(),
+    result,
+    "Wijziging",
+  );
+}
 
 export async function getCommercialOverview(): Promise<CommercialOverview> {
-  try { return await apiRequest<CommercialOverview>('/superadmin/commercial/overview'); } catch { /* fall through */ }
-  const tenants = await listRequest<R[]>('/platform/tenants', { limit: 500 }).catch(() => []);
-  const rows = Array.isArray(tenants) ? tenants : ((tenants as R).items as R[] || []);
-  return {
-    active_tenants: rows.filter((t) => s(t.status) === 'active').length,
-    trial_tenants: rows.filter((t) => s(t.status) === 'trial' || s(t.status) === 'trialing').length,
-    suspended_tenants: rows.filter((t) => s(t.status) === 'suspended').length,
-    past_due_tenants: rows.filter((t) => s(t.status) === 'past_due').length,
-    mrr_cents: 0, exceeded_limits: 0, active_impersonations: 0, feature_overrides: 0,
-  };
+  return parse(
+    overviewSchema,
+    await apiRequest("/superadmin/commercial/overview"),
+    "Commercieel overzicht",
+  );
 }
-
-// ── Plans ──
-
 export async function getPlans(): Promise<PlanDefinition[]> {
-  try {
-    const r = await apiRequest<{ items?: PlanDefinition[] } | PlanDefinition[]>('/superadmin/commercial/plans');
-    if (Array.isArray(r)) return r;
-    if ((r as R).items) return (r as { items: PlanDefinition[] }).items;
-  } catch { /* fall through */ }
-  try {
-    const r = await apiRequest<{ items?: PlanDefinition[] } | PlanDefinition[]>('/platform/billing/plans');
-    if (Array.isArray(r)) return r;
-    if ((r as R).items) return (r as { items: PlanDefinition[] }).items;
-  } catch { /* fall through */ }
-  return [
-    { code: 'trial', name: 'Trial', description: '14 dagen gratis', is_active: true, price_monthly_cents: 0, price_yearly_cents: 0, currency: 'EUR', limits_json: {}, features_json: {}, sort_order: 1 },
-    { code: 'professional', name: 'Professional', description: 'Volledige toegang', is_active: true, price_monthly_cents: 5900, price_yearly_cents: 59290, currency: 'EUR', limits_json: {}, features_json: {}, sort_order: 2 },
-    { code: 'enterprise', name: 'Enterprise', description: 'Op maat', is_active: true, price_monthly_cents: 0, price_yearly_cents: 0, currency: 'EUR', limits_json: {}, features_json: {}, sort_order: 3 },
-  ];
+  return parse(
+    z.object({ ok: z.literal(true), items: z.array(planSchema) }),
+    await apiRequest("/superadmin/commercial/plans"),
+    "Abonnementen",
+  ).items;
 }
-
-// ── Tenant subscription ──
-
-export async function getTenantSubscription(tenantId: string): Promise<TenantSubscription> {
-  if (!tenantId) throw new Error('Tenant ID ontbreekt.');
-  try { return await apiRequest<TenantSubscription>(`/superadmin/commercial/tenants/${tenantId}/subscription`); } catch { /* fall through */ }
-
-  let t: R = {};
-  try { t = await apiRequest<R>(`/platform/tenants/${tenantId}`); } catch { /* */ }
-  let sa: R = {};
-  try {
-    const all = await apiRequest<{ tenants?: R[] }>('/superadmin/tenants?limit=250');
-    sa = (all.tenants || []).find((row) => s(row.id) === tenantId) || {};
-  } catch { /* */ }
-
-  const merged = { ...t, ...sa };
-  const plan = s(merged.plan || merged.subscription_plan || (s(merged.status) === 'trial' ? 'trial' : 'professional'));
-  return {
-    tenant_id: s(merged.id || tenantId), plan_code: plan, plan_name: plan.charAt(0).toUpperCase() + plan.slice(1),
-    status: s(merged.status || merged.mollie_subscription_status || 'active'),
-    billing_provider: s(merged.billing_provider || 'none'),
-    provider_customer_id: s(merged.mollie_customer_id), provider_subscription_id: s(merged.mollie_subscription_id),
-    trial_started_at: null, trial_ends_at: s(merged.trial_until || merged.trial_ends_at) || null,
-    current_period_start: null, current_period_end: null,
-    cancelled_at: null, suspended_at: null, grace_until: s(merged.valid_until) || null,
-    currency: 'EUR', amount_cents: n(merged.price_per_seat_year_cents || merged.price_per_seat_month_cents),
-    interval: n(merged.price_per_seat_year_cents) > 0 ? 'yearly' : 'monthly',
-    notes: '', created_at: s(merged.created_at), updated_at: s(merged.updated_at || merged.created_at),
-  };
+export async function getTenantSubscription(
+  tenantId: string,
+): Promise<TenantSubscription> {
+  const result = parse(
+    z.object({ ok: z.literal(true), subscription: subscriptionSchema }),
+    await apiRequest(
+      `/superadmin/commercial/tenants/${id(tenantId)}/subscription`,
+    ),
+    "Abonnement",
+  );
+  if (result.subscription.tenant_id !== tenantId)
+    throw new Error("De abonnementsgegevens horen bij een ander bedrijf.");
+  return result.subscription;
 }
-
-export async function updateTenantSubscription(tenantId: string, payload: Partial<TenantSubscription>): Promise<TenantSubscription> {
-  try { return await apiRequest<TenantSubscription>(`/superadmin/commercial/tenants/${tenantId}/subscription`, { method: 'PATCH', body: JSON.stringify(payload) }); }
-  catch { return getTenantSubscription(tenantId); }
+export async function updateTenantSubscription(
+  tenantId: string,
+  payload: SubscriptionChange,
+): Promise<TenantSubscription> {
+  const result = parse(
+    z.object({ ok: z.literal(true), subscription: subscriptionSchema }),
+    await apiRequest(
+      `/superadmin/commercial/tenants/${id(tenantId)}/subscription`,
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          ...payload,
+          reason: auditReason(payload.reason),
+          expected_revision: checkedRevision(payload.expected_revision),
+        }),
+      },
+    ),
+    "Abonnement wijzigen",
+  );
+  if (result.subscription.tenant_id !== tenantId)
+    throw new Error("De bevestiging hoort bij een ander bedrijf.");
+  return result.subscription;
 }
-
-export async function extendTrial(tenantId: string, days: number, reason: string): Promise<void> {
-  await apiRequest(`/superadmin/commercial/tenants/${tenantId}/extend-trial`, { method: 'POST', body: JSON.stringify({ days, reason }) });
+export async function previewSubscriptionChange(
+  tenantId: string,
+  payload: SubscriptionChange,
+) {
+  return parse(
+    z.object({
+      ok: z.literal(true),
+      provider_change: z.boolean(),
+      before_amount_cents: money,
+      after_amount_cents: money,
+      currency: z.string(),
+      vat_percent: z.number().nullable(),
+      generated_at: z.string(),
+    }),
+    await apiRequest(
+      `/superadmin/commercial/tenants/${id(tenantId)}/subscription-preview`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+    "Betaalafspraak controleren",
+  );
 }
-
-export async function suspendTenant(tenantId: string, reason: string): Promise<void> {
-  try { await apiRequest(`/superadmin/commercial/tenants/${tenantId}/suspend`, { method: 'POST', body: JSON.stringify({ reason }) }); }
-  catch { await apiRequest(`/superadmin/tenants/${tenantId}/suspend`, { method: 'POST', body: JSON.stringify({ reason }) }); }
+export async function cancelScheduledSubscriptionChange(
+  tenantId: string,
+  changeId: string,
+  reason: string,
+  expectedRevision: number,
+) {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/subscription-changes/${id(changeId)}`,
+    "DELETE",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-export async function reactivateTenant(tenantId: string, reason: string): Promise<void> {
-  try { await apiRequest(`/superadmin/commercial/tenants/${tenantId}/reactivate`, { method: 'POST', body: JSON.stringify({ reason }) }); }
-  catch { await apiRequest(`/superadmin/tenants/${tenantId}/activate`, { method: 'POST', body: JSON.stringify({ reason }) }); }
+export async function retryScheduledSubscriptionChange(
+  tenantId: string,
+  changeId: string,
+  reason: string,
+  expectedRevision: number,
+) {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/subscription-changes/${id(changeId)}/retry`,
+    "POST",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-export async function cancelTenant(tenantId: string, reason: string): Promise<void> {
-  await apiRequest(`/superadmin/commercial/tenants/${tenantId}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) });
+export async function cancelProviderSubscription(
+  tenantId: string,
+  reason: string,
+  expectedRevision: number,
+) {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/cancel-provider-subscription`,
+    "POST",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-// ── Limits ──
-
-export async function getTenantLimits(tenantId: string): Promise<TenantLimitSummary> {
-  if (!tenantId) throw new Error('Tenant ID ontbreekt.');
-  try { return await apiRequest<TenantLimitSummary>(`/superadmin/commercial/tenants/${tenantId}/limits`); } catch { /* fall through */ }
-  const t = await apiRequest<R>(`/platform/tenants/${tenantId}`).catch(() => ({} as R));
-  const limits: TenantLimitRow[] = [
-    { key: 'max_users', label: 'Users', limit: n(t.seats_purchased, 10), used: n(t.users_count ?? t.user_count), unlimited: false, source: 'plan', status: 'ok' },
-    { key: 'max_projects', label: 'Projects', limit: 50, used: n(t.projects_count ?? t.project_count), unlimited: false, source: 'plan', status: 'ok' },
-    { key: 'max_welds', label: 'Welds', limit: 500, used: n(t.welds_count ?? t.weld_count), unlimited: false, source: 'plan', status: 'ok' },
-    { key: 'max_storage_mb', label: 'Storage (MB)', limit: 5000, used: 0, unlimited: false, source: 'plan', status: 'ok' },
-    { key: 'max_pdf_exports', label: 'PDF exports/maand', limit: 100, used: 0, unlimited: false, source: 'plan', status: 'ok' },
-  ];
-  limits.forEach((l) => { const pct = l.limit ? (l.used / l.limit) * 100 : 0; l.status = pct >= 100 ? 'exceeded' : pct >= 80 ? 'warning' : 'ok'; });
-  return { tenant_id: s(t.id || tenantId), plan_code: s(t.plan || 'trial'), limits };
+export async function extendTrial(
+  tenantId: string,
+  days: number,
+  reason: string,
+  expectedRevision: number,
+): Promise<void> {
+  if (!Number.isInteger(days) || days < 1 || days > 365)
+    throw new Error("Kies 1 tot en met 365 hele dagen.");
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/extend-trial`,
+    "POST",
+    {
+      days,
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-export async function updateTenantLimit(tenantId: string, limitKey: string, payload: { limit?: number; unlimited?: boolean }): Promise<void> {
-  await apiRequest(`/superadmin/commercial/tenants/${tenantId}/limits/${limitKey}`, { method: 'PATCH', body: JSON.stringify(payload) });
+async function lifecycle(
+  tenantId: string,
+  action: "suspend" | "reactivate" | "cancel",
+  reason: string,
+  expectedRevision: number,
+) {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/${action}`,
+    "POST",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
+export const suspendTenant = (
+  tenantId: string,
+  reason: string,
+  expectedRevision: number,
+) => lifecycle(tenantId, "suspend", reason, expectedRevision);
+export const reactivateTenant = (
+  tenantId: string,
+  reason: string,
+  expectedRevision: number,
+) => lifecycle(tenantId, "reactivate", reason, expectedRevision);
+export const cancelTenant = (
+  tenantId: string,
+  reason: string,
+  expectedRevision: number,
+) => lifecycle(tenantId, "cancel", reason, expectedRevision);
 
-export async function resetTenantLimit(tenantId: string, limitKey: string): Promise<void> {
-  await apiRequest(`/superadmin/commercial/tenants/${tenantId}/limits/${limitKey}`, { method: 'DELETE' });
+export async function getTenantLimits(
+  tenantId: string,
+): Promise<TenantLimitSummary> {
+  const result = parse(
+    limitsSchema,
+    await apiRequest(`/superadmin/commercial/tenants/${id(tenantId)}/limits`),
+    "Limieten",
+  );
+  if (result.tenant_id !== tenantId)
+    throw new Error("De limieten horen bij een ander bedrijf.");
+  return result;
 }
-
-// ── Feature flags ──
-
-const DEFAULT_FLAGS: FeatureFlag[] = [
-  { key: 'ce_dossier', name: 'CE Dossier', description: 'CE dossier management', default_enabled: true, category: 'Core', is_active: true },
-  { key: 'pdf_export', name: 'PDF Export', description: 'CE rapport PDF generatie', default_enabled: true, category: 'Core', is_active: true },
-  { key: 'weld_photo_uploads', name: 'Foto uploads', description: 'Foto evidence bij lassen', default_enabled: true, category: 'Core', is_active: true },
-  { key: 'advanced_reports', name: 'Geavanceerde rapportages', description: 'Uitgebreide rapporten en analyses', default_enabled: false, category: 'Premium', is_active: true },
-  { key: 'api_access', name: 'API Access', description: 'REST API integratie', default_enabled: false, category: 'Premium', is_active: true },
-  { key: 'billing_portal', name: 'Billing Portal', description: 'Self-service facturatie', default_enabled: true, category: 'Billing', is_active: true },
-  { key: 'mobile_inspection', name: 'Mobiele inspectie', description: 'Mobiel inspectieformulier', default_enabled: true, category: 'Core', is_active: true },
-  { key: 'support_impersonation_allowed', name: 'Support impersonatie', description: 'Superadmin mag als deze tenant inloggen', default_enabled: true, category: 'Governance', is_active: true },
-];
-
+export async function updateTenantLimit(
+  tenantId: string,
+  limitKey: string,
+  payload: {
+    limit?: number;
+    unlimited?: boolean;
+    reason: string;
+    expected_revision: number;
+  },
+): Promise<void> {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/limits/${id(limitKey)}`,
+    "PATCH",
+    {
+      ...payload,
+      reason: auditReason(payload.reason),
+      expected_revision: checkedRevision(payload.expected_revision),
+    },
+  );
+}
+export async function resetTenantLimit(
+  tenantId: string,
+  limitKey: string,
+  reason: string,
+  expectedRevision: number,
+): Promise<void> {
+  await mutate(
+    `/superadmin/commercial/tenants/${id(tenantId)}/limits/${id(limitKey)}`,
+    "DELETE",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
+}
 export async function getFeatureFlags(): Promise<FeatureFlag[]> {
-  try { const r = await apiRequest<{ items?: FeatureFlag[] } | FeatureFlag[]>('/superadmin/governance/features'); return Array.isArray(r) ? r : (r as { items: FeatureFlag[] }).items || []; } catch { return DEFAULT_FLAGS; }
+  return parse(
+    z.object({ ok: z.literal(true), items: z.array(featureSchema) }),
+    await apiRequest("/superadmin/governance/feature-flags"),
+    "Functies",
+  ).items;
 }
-
-export async function getTenantFeatureFlags(tenantId: string): Promise<TenantFeatureFlag[]> {
-  if (!tenantId) return DEFAULT_FLAGS.map((f) => ({ feature_key: f.key, enabled: f.default_enabled, source: 'default' as const, name: f.name, category: f.category }));
-  try { const r = await apiRequest<{ items?: TenantFeatureFlag[] } | TenantFeatureFlag[]>(`/superadmin/governance/tenants/${tenantId}/features`); return Array.isArray(r) ? r : (r as { items: TenantFeatureFlag[] }).items || []; }
-  catch { return DEFAULT_FLAGS.map((f) => ({ feature_key: f.key, enabled: f.default_enabled, source: 'default' as const, name: f.name, category: f.category })); }
+export async function getTenantFeatureFlags(
+  tenantId: string,
+): Promise<TenantFeatureSummary> {
+  return parse(
+    featuresSchema,
+    await apiRequest(
+      `/superadmin/governance/tenants/${id(tenantId)}/feature-flags`,
+    ),
+    "Functie-instellingen",
+  );
 }
-
-export async function updateTenantFeatureFlag(tenantId: string, featureKey: string, enabled: boolean): Promise<void> {
-  await apiRequest(`/superadmin/governance/tenants/${tenantId}/features/${featureKey}`, { method: 'PATCH', body: JSON.stringify({ enabled }) });
+export async function updateTenantFeatureFlag(
+  tenantId: string,
+  featureKey: string,
+  enabled: boolean,
+  reason: string,
+  expectedRevision: number,
+): Promise<void> {
+  await mutate(
+    `/superadmin/governance/tenants/${id(tenantId)}/feature-flags/${id(featureKey)}`,
+    "PUT",
+    {
+      enabled,
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-export async function resetTenantFeatureFlag(tenantId: string, featureKey: string): Promise<void> {
-  await apiRequest(`/superadmin/governance/tenants/${tenantId}/features/${featureKey}`, { method: 'DELETE' });
+export async function resetTenantFeatureFlag(
+  tenantId: string,
+  featureKey: string,
+  reason: string,
+  expectedRevision: number,
+): Promise<void> {
+  await mutate(
+    `/superadmin/governance/tenants/${id(tenantId)}/feature-flags/${id(featureKey)}`,
+    "DELETE",
+    {
+      reason: auditReason(reason),
+      expected_revision: checkedRevision(expectedRevision),
+    },
+  );
 }
-
-// ── Impersonation ──
-
-export async function startImpersonation(tenantId: string, userId: string, reason: string): Promise<ImpersonationSession> {
-  return apiRequest<ImpersonationSession>('/superadmin/impersonation/start', { method: 'POST', body: JSON.stringify({ tenant_id: tenantId, user_id: userId, reason }) });
-}
-
-export async function stopImpersonation(): Promise<void> {
-  await apiRequest('/superadmin/impersonation/stop', { method: 'POST' });
-}
-
-export async function getImpersonationSessions(): Promise<ImpersonationSession[]> {
-  try { const r = await apiRequest<{ items?: ImpersonationSession[] } | ImpersonationSession[]>('/superadmin/impersonation/sessions'); return Array.isArray(r) ? r : (r as { items: ImpersonationSession[] }).items || []; }
-  catch { return []; }
-}
-
-// ── Governance audit ──
-
-export async function getGovernanceAuditLog(params?: { tenant_id?: string; action?: string; limit?: number }): Promise<GovernanceAuditEvent[]> {
-  const sp = new URLSearchParams();
-  if (params?.tenant_id) sp.set('tenant_id', params.tenant_id);
-  if (params?.action) sp.set('action', params.action);
-  sp.set('limit', String(params?.limit || 100));
-  try { const r = await apiRequest<{ items?: GovernanceAuditEvent[] } | GovernanceAuditEvent[]>(`/superadmin/governance/audit-log?${sp}`); return Array.isArray(r) ? r : (r as { items: GovernanceAuditEvent[] }).items || []; }
-  catch { return []; }
+export async function getGovernanceAuditLog(params?: {
+  tenant_id?: string;
+  action?: string;
+  limit?: number;
+}): Promise<GovernanceAuditEvent[]> {
+  const query = new URLSearchParams();
+  if (params?.tenant_id) query.set("tenant_id", params.tenant_id);
+  if (params?.action) query.set("action", params.action);
+  query.set("limit", String(params?.limit ?? 100));
+  return parse(
+    z.object({ ok: z.literal(true), items: z.array(auditSchema) }),
+    await apiRequest(`/superadmin/governance/audit?${query}`),
+    "Wijzigingshistorie",
+  ).items;
 }

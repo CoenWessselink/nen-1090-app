@@ -1,12 +1,18 @@
 import { runtimeTrace } from '@/utils/runtimeTracing';
 import { env } from '@/lib/env';
+import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
 
 export class ApiError extends Error {
   status: number;
   details?: unknown;
   requestId?: string | null;
 
-  constructor(message: string, status = 500, details?: unknown, requestId?: string | null) {
+  constructor(
+    message: string,
+    status = 500,
+    details?: unknown,
+    requestId?: string | null,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -55,7 +61,7 @@ function buildBasePath(path: string): string {
   return trimmed ? `${root}/${trimmed}` : `${root}/`;
 }
 
-function buildHeaders(init?: RequestInit): Headers {
+function buildHeaders(init?: RequestInit, path?: string): Headers {
   const headers = new Headers(init?.headers || {});
 
   if (!headers.has('Accept')) {
@@ -66,10 +72,44 @@ function buildHeaders(init?: RequestInit): Headers {
     headers.set('X-Request-Id', newRequestId());
   }
 
-  if (init?.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
+  if (
+    init?.body &&
+    !(init.body instanceof FormData) &&
+    !headers.has('Content-Type')
+  ) {
     headers.set('Content-Type', 'application/json');
   }
 
+  if (path) {
+    const requestUrl = new URL(buildBasePath(path), window.location.origin);
+    const backendUrl = new URL(apiRoot(), window.location.origin);
+    const apiPath = requestUrl.pathname.replace(/^\/api\/v1(?=\/|$)/, '');
+    const support = useSupportSessionStore.getState().session;
+    if (
+      support &&
+      requestUrl.origin === backendUrl.origin &&
+      !/^\/(auth|superadmin|platform|billing|public|health)(\/|$)/.test(apiPath)
+    ) {
+      if (
+        !Number.isFinite(Date.parse(support.expires_at)) ||
+        Date.parse(support.expires_at) <= Date.now()
+      )
+        throw new ApiError(
+          'De meekijksessie is verlopen. Ga terug naar het klantdossier.',
+          403,
+        );
+      if (
+        !['GET', 'HEAD', 'OPTIONS'].includes(
+          (init?.method || 'GET').toUpperCase(),
+        )
+      )
+        throw new ApiError(
+          'Deze meekijksessie is alleen-lezen. Beëindig de sessie om verder te werken.',
+          403,
+        );
+      headers.set('X-Support-Session', support.id);
+    }
+  }
   return headers;
 }
 
@@ -111,7 +151,32 @@ async function parseResponse<T>(response: Response): Promise<T> {
       response.headers.get('x-correlation-id') ||
       null;
 
-    throw new ApiError(response.statusText || 'API request failed', response.status, details, requestId);
+    const body =
+      details && typeof details === 'object'
+        ? (details as Record<string, unknown>)
+        : null;
+    const detail = body?.detail;
+    const detailRecord =
+      detail && typeof detail === 'object' && !Array.isArray(detail)
+        ? (detail as Record<string, unknown>)
+        : null;
+    const reported =
+      detailRecord?.message ??
+      (typeof detail === 'string' ? detail : null) ??
+      body?.message;
+    const fallback =
+      response.status === 409
+        ? 'De gegevens zijn intussen gewijzigd. Vernieuw het scherm voordat je opnieuw opslaat.'
+        : response.status === 403
+          ? 'Je hebt geen toegang tot deze handeling.'
+          : response.status === 401
+            ? 'Je sessie is verlopen. Log opnieuw in.'
+            : response.status === 422
+              ? 'Controleer de ingevulde gegevens.'
+              : 'De server kon deze aanvraag niet uitvoeren.';
+    const message =
+      typeof reported === 'string' && reported.trim() ? reported : fallback;
+    throw new ApiError(message, response.status, details, requestId);
   }
 
   if (response.status === 204) {
@@ -162,11 +227,17 @@ function stripApiOnlyInit(init?: ApiRequestInit): RequestInit | undefined {
   return requestInit;
 }
 
-async function fetchWithTimeout(input: RequestInfo | URL, init?: ApiRequestInit): Promise<Response> {
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init?: ApiRequestInit,
+): Promise<Response> {
   const controller = new AbortController();
   const requestInit = stripApiOnlyInit(init);
   const timeoutMs = Math.max(1_000, init?.timeoutMs ?? API_REQUEST_TIMEOUT);
 
+  const abort = () => controller.abort(init?.signal?.reason);
+  if (init?.signal?.aborted) abort();
+  else init?.signal?.addEventListener('abort', abort, { once: true });
   const timeout = window.setTimeout(() => {
     controller.abort();
   }, timeoutMs);
@@ -178,6 +249,7 @@ async function fetchWithTimeout(input: RequestInfo | URL, init?: ApiRequestInit)
     });
   } finally {
     clearTimeout(timeout);
+    init?.signal?.removeEventListener('abort', abort);
   }
 }
 
@@ -196,11 +268,12 @@ export async function apiRequest<T = unknown>(
     });
   }
 
+  const requestHeaders = buildHeaders(init, path);
   const executeRequest = () =>
     fetchWithTimeout(buildBasePath(path), {
       credentials: 'include',
       ...init,
-      headers: buildHeaders(init),
+      headers: requestHeaders,
     });
 
   let response = await executeRequest();
@@ -248,7 +321,10 @@ export function buildListPath(path: string, params?: QueryParams): string {
   return `${url.pathname}${url.search}`;
 }
 
-export async function listRequest<T = unknown>(path: string, params?: QueryParams): Promise<T> {
+export async function listRequest<T = unknown>(
+  path: string,
+  params?: QueryParams,
+): Promise<T> {
   return apiRequest<T>(buildListPath(path, params));
 }
 
@@ -286,7 +362,10 @@ export async function firstSuccessfulListRequest<T = unknown>(
   return null;
 }
 
-export async function optionalRequest<T = unknown>(paths: string[], init?: ApiRequestInit): Promise<T> {
+export async function optionalRequest<T = unknown>(
+  paths: string[],
+  init?: ApiRequestInit,
+): Promise<T> {
   runtimeTrace('OPTIONAL_REQUEST_STARTED', {
     candidateCount: paths.length,
     canonicalPath: paths[0] || null,
@@ -303,10 +382,15 @@ export async function optionalRequest<T = unknown>(paths: string[], init?: ApiRe
     try {
       const result = await apiRequest<T>(path, init);
 
-      runtimeTrace(index === 0 ? 'OPTIONAL_REQUEST_CANONICAL_SUCCESS' : 'OPTIONAL_REQUEST_FALLBACK_SUCCESS', {
-        path,
-        index,
-      });
+      runtimeTrace(
+        index === 0
+          ? 'OPTIONAL_REQUEST_CANONICAL_SUCCESS'
+          : 'OPTIONAL_REQUEST_FALLBACK_SUCCESS',
+        {
+          path,
+          index,
+        },
+      );
 
       return result;
     } catch (error) {
@@ -319,10 +403,15 @@ export async function optionalRequest<T = unknown>(paths: string[], init?: ApiRe
     }
   }
 
-  throw lastError instanceof Error ? lastError : new ApiError('No optional request succeeded');
+  throw lastError instanceof Error
+    ? lastError
+    : new ApiError('No optional request succeeded');
 }
 
-export async function downloadRequest(path: string, init?: ApiRequestInit): Promise<Blob> {
+export async function downloadRequest(
+  path: string,
+  init?: ApiRequestInit,
+): Promise<Blob> {
   return apiRequest<Blob>(path, init);
 }
 
@@ -333,7 +422,7 @@ export async function downloadUrlAsBlob(
   const response = await fetchWithTimeout(buildBasePath(path), {
     credentials: 'include',
     ...init,
-    headers: buildHeaders(init),
+    headers: buildHeaders(init, path),
   });
 
   if (!response.ok) {
@@ -342,7 +431,12 @@ export async function downloadUrlAsBlob(
       response.headers.get('X-Request-Id') ||
       response.headers.get('x-correlation-id') ||
       null;
-    throw new ApiError('Download failed', response.status, undefined, requestId);
+    throw new ApiError(
+      'Download failed',
+      response.status,
+      undefined,
+      requestId,
+    );
   }
 
   const blob = await response.blob();
@@ -391,24 +485,40 @@ export async function openProtectedFile(
 }
 
 const client = {
-  get: <T = unknown>(path: string, init?: ApiRequestInit) => apiRequest<T>(path, { ...init, method: 'GET' }),
+  get: <T = unknown>(path: string, init?: ApiRequestInit) =>
+    apiRequest<T>(path, { ...init, method: 'GET' }),
   post: <T = unknown>(path: string, body?: unknown, init?: ApiRequestInit) =>
     apiRequest<T>(path, {
       ...init,
       method: 'POST',
-      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+      body:
+        body instanceof FormData
+          ? body
+          : body
+            ? JSON.stringify(body)
+            : undefined,
     }),
   put: <T = unknown>(path: string, body?: unknown, init?: ApiRequestInit) =>
     apiRequest<T>(path, {
       ...init,
       method: 'PUT',
-      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+      body:
+        body instanceof FormData
+          ? body
+          : body
+            ? JSON.stringify(body)
+            : undefined,
     }),
   patch: <T = unknown>(path: string, body?: unknown, init?: ApiRequestInit) =>
     apiRequest<T>(path, {
       ...init,
       method: 'PATCH',
-      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+      body:
+        body instanceof FormData
+          ? body
+          : body
+            ? JSON.stringify(body)
+            : undefined,
     }),
   delete: <T = unknown>(path: string, init?: ApiRequestInit) =>
     apiRequest<T>(path, { ...init, method: 'DELETE' }),

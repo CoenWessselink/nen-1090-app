@@ -1,43 +1,174 @@
-import { NavLink } from 'react-router-dom';
-import { appRouteMeta } from '@/app/router/routes';
+import {
+  ArrowLeftRight,
+  Building2,
+  CircleHelp,
+  CreditCard,
+  FileCheck2,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Users,
+  X,
+} from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { useSession } from '@/app/session/SessionContext';
 import { useUiStore } from '@/app/store/ui-store';
-
+import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
+const platformRoles = [
+  'SUPERADMIN',
+  'SUPER_ADMIN',
+  'PLATFORM_ADMIN',
+  'PLATFORMADMIN',
+  'platform_admin',
+  'superadmin',
+];
+const workItems = [
+  { path: '/dashboard', label: 'Overzicht', icon: LayoutDashboard, end: true },
+  { path: '/projecten', label: 'Projecten', icon: FolderKanban, end: false },
+  { path: '/rapportage', label: 'Rapportages', icon: FileCheck2, end: false },
+  { path: '/settings-v2', label: 'Instellingen', icon: Settings, end: false },
+];
+const platformItems = [
+  { path: '/superadmin', label: 'Overzicht', icon: LayoutDashboard, end: true },
+  { path: '/superadmin/klanten', label: 'Klanten', icon: Users, end: false },
+  {
+    path: '/superadmin/invoices',
+    label: 'Facturatie',
+    icon: CreditCard,
+    end: false,
+  },
+  {
+    path: '/superadmin/control-center',
+    label: 'Systeem',
+    icon: Settings,
+    end: false,
+  },
+];
 export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
   const session = useSession();
+  const supporting = useSupportSessionStore((state) => Boolean(state.session));
+  const { pathname } = useLocation();
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen);
-  const visibleItems = appRouteMeta.filter((item) => item.showInSidebar && (!item.roles || session.hasRole(item.roles)));
-
+  const close = () => setSidebarOpen(false);
+  const canManagePlatform = session.hasRole(platformRoles);
+  const platform = pathname.startsWith('/superadmin') && canManagePlatform;
   return (
     <>
-      <div className={cn('sidebar-backdrop', mobileOpen && 'sidebar-backdrop-open')} onClick={() => setSidebarOpen(false)} aria-hidden={!mobileOpen} />
-      <aside className={cn('sidebar', mobileOpen && 'sidebar-mobile-open')}>
-        <div className="sidebar-brand">
-          <div className="brand-mark">WP</div>
-          <div>
-            <div className="brand-title">WeldInspect Pro</div>
-            <div className="brand-subtitle">Lasinspectie software</div>
-          </div>
-        </div>
+      <button
+        className={cn(
+          'sidebar-backdrop',
+          mobileOpen && 'sidebar-backdrop-open',
+        )}
+        onClick={close}
+        tabIndex={mobileOpen ? 0 : -1}
+        aria-label="Navigatie sluiten"
+        aria-hidden={!mobileOpen}
+      />
+      <aside
+        className={cn('sidebar', mobileOpen && 'sidebar-mobile-open')}
+        aria-label={platform ? 'Platformnavigatie' : 'Werkomgeving'}
+      >
+        <NavLink
+          to={platform ? '/superadmin' : '/dashboard'}
+          className="sidebar-brand"
+          onClick={close}
+        >
+          <span className="brand-mark" aria-hidden="true">
+            W
+          </span>
+          <span>
+            <strong className="brand-title">WeldInspect</strong>
+            <span className="brand-subtitle">Pro</span>
+          </span>
+        </NavLink>
+        <button
+          className="sidebar-close mobile-only"
+          onClick={close}
+          aria-label="Menu sluiten"
+        >
+          <X size={20} />
+        </button>
+        <p className="sidebar-section-label">
+          {platform ? 'Platform' : 'Werkomgeving'}
+        </p>
         <nav className="sidebar-nav">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) => cn('sidebar-link', isActive && 'sidebar-link-active')}
-                onClick={() => {
-                  if (window.innerWidth < 1024) setSidebarOpen(false);
-                }}
-              >
-                {Icon ? <Icon size={18} /> : null}
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
+          {(platform && canManagePlatform
+            ? platformItems
+            : workItems.filter(
+                (item) =>
+                  !supporting ||
+                  ['/dashboard', '/projecten'].includes(item.path),
+              )
+          ).map(({ path, label, icon: Icon, end }) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={end}
+              onClick={close}
+              className={({ isActive }) =>
+                cn(
+                  'sidebar-link',
+                  (isActive ||
+                    (path === '/superadmin/klanten' &&
+                      /\/superadmin\/(tenant|commercial-governance)/.test(
+                        pathname,
+                      )) ||
+                    (path === '/settings-v2' &&
+                      (/^\/instellingen/.test(pathname) ||
+                        pathname === '/billing'))) &&
+                    'sidebar-link-active',
+                )
+              }
+            >
+              <Icon size={19} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
+        <div className="sidebar-footer">
+          {canManagePlatform ? (
+            <NavLink
+              className="sidebar-secondary-link"
+              to={platform ? '/dashboard' : '/superadmin'}
+              onClick={close}
+            >
+              <ArrowLeftRight size={17} />
+              {platform ? 'Naar werkruimte' : 'Platformbeheer'}
+            </NavLink>
+          ) : (
+            <NavLink
+              className="sidebar-secondary-link"
+              to="/help"
+              onClick={close}
+            >
+              <CircleHelp size={17} />
+              Help & ondersteuning
+            </NavLink>
+          )}
+          <div className="sidebar-account">
+            <Building2 size={17} />
+            <span>
+              <strong>
+                {platform
+                  ? 'Platformbeheer'
+                  : session.user?.tenant || 'Mijn organisatie'}
+              </strong>
+              <small>
+                {session.user?.name || session.user?.email || 'Mijn account'}
+              </small>
+            </span>
+          </div>
+          <NavLink
+            className="sidebar-secondary-link sidebar-logout"
+            to="/logout"
+            onClick={close}
+          >
+            <LogOut size={15} />
+            Uitloggen
+          </NavLink>
+        </div>
       </aside>
     </>
   );

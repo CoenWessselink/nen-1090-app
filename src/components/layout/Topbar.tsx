@@ -1,121 +1,106 @@
-import { Bell, LogOut, Menu, Plus, Search } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getCompanySettings } from '@/api/settings';
+import { Bell, Menu, Search, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useUiStore } from '@/app/store/ui-store';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useSession } from '@/app/session/SessionContext';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { SearchResultsPopover } from '@/components/search/SearchResultsPopover';
-
-function companyDisplayName(settings: Record<string, unknown> | null, fallback: string) {
-  if (!settings) return fallback;
-  for (const key of ['display_name', 'company_name', 'legal_name', 'name', 'tenant_name', 'manufacturer_name']) {
-    const value = settings[key];
-    if (value !== null && value !== undefined && String(value).trim()) return String(value).trim();
-  }
-  return fallback;
-}
-
+import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
 export function Topbar() {
-  const navigate = useNavigate();
-
   const {
     globalSearch,
     setGlobalSearch,
     toggleSidebar,
     toggleNotificationCenter,
     notifications,
-    pushNotification,
-    requestCreateProject,
   } = useUiStore();
-
   const session = useSession();
-  const tenantFallback = session.user?.tenant || 'unknown tenant';
-  const [tenantCompanyName, setTenantCompanyName] = useState(tenantFallback);
+  const supportId = useSupportSessionStore((state) => state.session?.id);
+  const location = useLocation();
+  const platform =
+    location.pathname.startsWith('/superadmin') &&
+    session.hasPermission('tenants.read');
+  const search = useRef<HTMLInputElement>(null);
   const unreadCount = notifications.filter((item) => !item.read).length;
-
-  const refreshCompanyName = useCallback(async () => {
-    try {
-      const settings = await getCompanySettings();
-      setTenantCompanyName(companyDisplayName(settings, tenantFallback));
-    } catch {
-      setTenantCompanyName(tenantFallback);
-    }
-  }, [tenantFallback]);
-
   useEffect(() => {
-    setTenantCompanyName(tenantFallback);
-    void refreshCompanyName();
-
-    const onWindowFocus = () => {
-      void refreshCompanyName();
+    setGlobalSearch('');
+  }, [location.pathname, supportId, setGlobalSearch]);
+  useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        search.current?.focus();
+      }
+      if (event.key === 'Escape') setGlobalSearch('');
     };
-
-    window.addEventListener('focus', onWindowFocus);
-    return () => window.removeEventListener('focus', onWindowFocus);
-  }, [refreshCompanyName, tenantFallback]);
-
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [setGlobalSearch]);
+  const name = session.user?.name || session.user?.email || 'Account';
   return (
     <header className="topbar-shell">
       <div className="topbar topbar-main">
-        <button className="icon-button mobile-only" onClick={toggleSidebar} aria-label="Open navigation">
-          <Menu size={18} />
+        <button
+          type="button"
+          className="icon-button mobile-only"
+          onClick={toggleSidebar}
+          aria-label="Navigatie openen"
+        >
+          <Menu size={20} />
         </button>
-
-        <div className="search-shell search-shell-with-results">
-          <Search size={16} />
-          <Input
-            value={globalSearch}
-            onChange={(event) => setGlobalSearch(event.target.value)}
-            placeholder="Search projects, welds, CE dossiers and inspections"
-          />
-          <SearchResultsPopover />
+        <div className="topbar-context">
+          <Breadcrumbs />
         </div>
-
-        <div className="topbar-actions">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              navigate('/projecten');
-              requestCreateProject();
-              pushNotification({
-                title: 'New Project',
-                description: 'Enterprise project wizard opened.',
-                tone: 'info',
-              });
-            }}
-          >
-            <Plus size={16} />
-            <span className="button-label-desktop">New</span>
-          </Button>
-
-          <button className="icon-button has-badge" aria-label="Notifications" onClick={toggleNotificationCenter}>
-            <Bell size={18} />
-            {unreadCount ? <span className="icon-badge">{unreadCount}</span> : null}
-          </button>
-
-          <div className="profile-pill">
-            <strong>{session.user?.email || 'Not logged in'}</strong>
-            <span>{`${tenantCompanyName} · ${session.user?.role || 'no role'}`}</span>
+        {!supportId ? (
+          <div className="search-shell search-shell-with-results">
+            <Search size={16} aria-hidden="true" />
+            <Input
+              ref={search}
+              value={globalSearch}
+              onChange={(event) => setGlobalSearch(event.target.value)}
+              placeholder={platform ? 'Zoek klanten…' : 'Zoeken…'}
+              aria-label={
+                platform
+                  ? 'Zoek klanten'
+                  : 'Zoek projecten, lassen en documenten'
+              }
+              autoComplete="off"
+            />
+            {globalSearch ? (
+              <button
+                className="icon-button"
+                type="button"
+                onClick={() => setGlobalSearch('')}
+                aria-label="Zoekopdracht wissen"
+              >
+                <X size={14} />
+              </button>
+            ) : (
+              <kbd aria-hidden="true">⌘ K</kbd>
+            )}
+            <SearchResultsPopover />
           </div>
-
+        ) : null}
+        <div className="topbar-actions">
           <button
-            className="icon-button desktop-only"
             type="button"
-            aria-label="Logout"
-            onClick={() => {
-              navigate('/logout');
-            }}
+            className="icon-button has-badge"
+            aria-label={
+              'Meldingen' +
+              (unreadCount ? ', ' + unreadCount + ' ongelezen' : '')
+            }
+            onClick={toggleNotificationCenter}
           >
-            <LogOut size={18} />
+            <Bell size={19} />
+            {unreadCount ? (
+              <span className="icon-badge">{unreadCount}</span>
+            ) : null}
           </button>
+          <span className="wi-avatar" title={name} aria-label={name}>
+            {name.slice(0, 2).toUpperCase()}
+          </span>
         </div>
-      </div>
-
-      <div className="topbar-breadcrumb-row">
-        <Breadcrumbs />
       </div>
     </header>
   );

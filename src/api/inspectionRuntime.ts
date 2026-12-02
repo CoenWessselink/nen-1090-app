@@ -1,245 +1,435 @@
-import { apiRequest, listRequest } from '@/api/client';
-import { getNormTemplate, getNormTemplates, saveWeldInspection as saveCanonicalWeldInspection, type InspectionTemplate, type InspectionTemplateItem, type InspectionTemplateSection, type WeldInspectionRun } from '@/api/norms';
+import { ApiError, apiRequest, listRequest } from "@/api/client";
+import {
+  getNormTemplate,
+  type InspectionTemplateItem,
+  type InspectionTemplateSection,
+  type WeldInspectionRun,
+} from "@/api/norms";
+import {
+  inspectionOverall,
+  inspectionResultForApi,
+  normalizeInspectionResult,
+} from "@/features/welds/inspectionEvidence";
 
 type RuntimeRecord = Record<string, unknown>;
 
+export type EvidenceInspectionItem = InspectionTemplateItem & {
+  criterion_key?: string;
+  evidence_attachment_ids?: string[];
+  unit?: string;
+};
+export type EvidenceInspectionSection = Omit<
+  InspectionTemplateSection,
+  "items"
+> & { items?: EvidenceInspectionItem[] };
+export type EvidenceInspectionRun = Omit<
+  WeldInspectionRun,
+  "sections" | "results"
+> & {
+  sections?: EvidenceInspectionSection[];
+  results?: EvidenceInspectionItem[];
+  inspector?: unknown;
+  inspected_at?: string;
+  updated_at?: string;
+  repairs?: Array<Record<string, unknown>>;
+  findings?: Array<Record<string, unknown>>;
+  persisted: boolean;
+  revision: string | null;
+};
+
 function asRecord(payload: unknown): RuntimeRecord {
-  return payload && typeof payload === 'object' && !Array.isArray(payload) ? payload as RuntimeRecord : {};
+  return payload && typeof payload === "object" && !Array.isArray(payload)
+    ? (payload as RuntimeRecord)
+    : {};
 }
 
 function asArray<T>(payload: unknown): T[] {
   if (Array.isArray(payload)) return payload as T[];
   const record = asRecord(payload);
-  if (Array.isArray(record.items)) return record.items as T[];
-  if (Array.isArray(record.data)) return record.data as T[];
-  if (Array.isArray(record.results)) return record.results as T[];
-  if (Array.isArray(record.checks)) return record.checks as T[];
+  for (const key of ["items", "data", "results", "checks"]) {
+    if (Array.isArray(record[key])) return record[key] as T[];
+  }
   return [];
 }
 
-function normalizeExc(value: unknown): string {
-  const raw = String(value || '').trim().toUpperCase().replace(/\s+/g, '');
-  return raw.match(/EXC[1-4]/)?.[0] || 'EXC2';
+function flag(value: unknown, fallback = false): boolean {
+  if (value === true || value === 1 || value === "true") return true;
+  if (value === false || value === 0 || value === "false") return false;
+  return fallback;
 }
 
-function normalizeResult(value: unknown): string {
-  const raw = String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
-  if (['conform', 'compliant', 'ok', 'approved'].includes(raw)) return 'conform';
-  if (['not_conform', 'non_conform', 'defect', 'rejected', 'repair_required'].includes(raw)) return 'not_conform';
-  if (['not_applicable', 'na', 'n_a'].includes(raw)) return 'not_applicable';
-  return 'in_control';
-}
-
-function normalizeItem(raw: RuntimeRecord, index: number): InspectionTemplateItem {
-  const code = String(raw.code || raw.item_code || raw.template_item_code || raw.criterion_key || `CHECK_${index + 1}`);
+function normalizeItem(
+  raw: RuntimeRecord,
+  index: number,
+  fromTemplate = false,
+): EvidenceInspectionItem {
+  const code = String(
+    raw.code ||
+      raw.item_code ||
+      raw.template_item_code ||
+      raw.criterion_key ||
+      `CHECK_${index + 1}`,
+  );
   const label = String(raw.label || raw.title || raw.criterion_key || code);
   const rule = asRecord(raw.acceptance_rule_json);
   return {
+    ...raw,
     id: String(raw.id || code),
+    criterion_key: String(
+      raw.criterion_key ||
+        `${raw.section_code || raw.group_key || raw.category || "inspection"}:${code}`,
+    ),
+    evidence_attachment_ids: fromTemplate
+      ? []
+      : asArray<string>(raw.evidence_attachment_ids).map(String),
+    unit: String(raw.unit || ""),
     code,
     label,
     title: label,
-    group: String(raw.group || raw.section_name || raw.group_key || raw.category || 'Inspectie'),
-    section_code: String(raw.section_code || raw.group_key || raw.category || 'inspectie'),
-    norm_reference: String(raw.norm_reference || raw.norm || raw.norm_code || 'EN 1090 / ISO 3834 / ISO 5817'),
-    required: Boolean(raw.required ?? true),
-    allow_na: Boolean(raw.allow_na ?? true),
-    requires_photo: Boolean(raw.requires_photo ?? rule.requires_photo ?? false),
-    requires_document: Boolean(raw.requires_document ?? rule.requires_document ?? false),
-    blocks_release: Boolean(raw.blocks_release ?? rule.blocks_ce_release ?? false),
-    result: normalizeResult(raw.result || raw.status || raw.default_status || raw.default_value || 'conform'),
-    comment: String(raw.comment || raw.remark || ''),
+    group: String(
+      raw.group ||
+        raw.section_name ||
+        raw.group_key ||
+        raw.category ||
+        "Inspection",
+    ),
+    section_code: String(
+      raw.section_code || raw.group_key || raw.category || "inspection",
+    ),
+    norm_reference: String(
+      raw.norm_reference || raw.norm || raw.norm_code || "",
+    ),
+    required: flag(raw.required, true),
+    allow_na: flag(raw.allow_na),
+    requires_photo: flag(raw.requires_photo ?? rule.requires_photo),
+    requires_document: flag(raw.requires_document ?? rule.requires_document),
+    requires_comment_on_fail: flag(raw.requires_comment_on_fail),
+    blocks_release: flag(raw.blocks_release ?? rule.blocks_ce_release, true),
+    result: fromTemplate
+      ? "uninspected"
+      : normalizeInspectionResult(raw.result ?? raw.status),
+    measured_value:
+      fromTemplate || raw.measured_value == null
+        ? ""
+        : String(raw.measured_value),
+    comment: fromTemplate ? "" : String(raw.comment ?? raw.remark ?? ""),
   };
 }
 
-function sectionsFromItems(items: InspectionTemplateItem[], fallbackName = 'Inspectie'): InspectionTemplateSection[] {
-  const grouped = new Map<string, InspectionTemplateSection>();
+function sectionsFromItems(
+  items: EvidenceInspectionItem[],
+  fallbackName = "Inspection",
+): EvidenceInspectionSection[] {
+  const grouped = new Map<string, EvidenceInspectionSection>();
   items.forEach((item) => {
-    const code = String(item.section_code || item.group || fallbackName).replace(/\s+/g, '_').toUpperCase();
-    if (!grouped.has(code)) grouped.set(code, { id: code, code, name: String(item.group || fallbackName), phase: 'Inspection', items: [] });
+    const code = String(item.section_code || item.group || fallbackName);
+    if (!grouped.has(code))
+      grouped.set(code, {
+        id: code,
+        code,
+        name: String(item.group || fallbackName),
+        phase: "Inspection",
+        items: [],
+      });
     grouped.get(code)!.items!.push(item);
   });
-  return Array.from(grouped.values()).filter((section) => (section.items || []).length > 0);
+  return Array.from(grouped.values());
 }
 
-function hasChecks(run: WeldInspectionRun): boolean {
-  return Boolean((run.sections || []).some((section) => (section.items || []).length > 0) || (run.results || []).length > 0);
+function assertIdentity(
+  record: RuntimeRecord,
+  projectId: string | undefined,
+  weldId: string,
+) {
+  if (
+    (record.project_id &&
+      projectId &&
+      String(record.project_id) !== projectId) ||
+    (record.weld_id && String(record.weld_id) !== weldId)
+  ) {
+    throw new Error(
+      "Deze inspectie hoort bij een andere las of project. Open de geselecteerde las opnieuw.",
+    );
+  }
 }
 
-function normalizeInspectionPayload(payload: unknown, projectId: string | undefined, weldId: string): WeldInspectionRun {
-  const record = Array.isArray(payload) ? asRecord(payload[0]) : asRecord(payload);
-  if (!Object.keys(record).length) return emptyRun(projectId, weldId);
-  const backendSections = Array.isArray(record.sections) ? record.sections as InspectionTemplateSection[] : [];
-  const sectionsWithItems = backendSections.filter((section) => (section.items || []).length > 0);
-  const checks = sectionsWithItems.length ? [] : asArray<RuntimeRecord>(record.checks || record.results || record.items);
+/** Preserve persisted evidence and revision; never merge an older browser copy. */
+export function normalizeInspectionPayload(
+  payload: unknown,
+  projectId: string | undefined,
+  weldId: string,
+): EvidenceInspectionRun | null {
+  if (Array.isArray(payload) && payload.length > 1)
+    throw new Error(
+      "De server gaf meerdere actuele inspecties terug. Open de las opnieuw.",
+    );
+  const record = Array.isArray(payload)
+    ? asRecord(payload[0])
+    : asRecord(payload);
+  if (!Object.keys(record).length) return null;
+  assertIdentity(record, projectId, weldId);
+  const backendSections = asArray<RuntimeRecord>(record.sections);
+  const checks = asArray<RuntimeRecord>(
+    record.checks ?? record.results ?? record.items,
+  );
+  const sectionsWithItems = backendSections.filter(
+    (section) => asArray(section.items).length > 0,
+  );
   const sections = sectionsWithItems.length
-    ? sectionsWithItems.map((section) => ({ ...section, items: (section.items || []).map((item, index) => ({ ...item, result: normalizeResult(item.result || 'conform'), id: item.id || `${section.code}-${index}` })) }))
-    : sectionsFromItems(checks.map(normalizeItem), String(record.template_name || record.norm_template || 'Inspectie'));
+    ? sectionsWithItems.map((section) => ({
+        ...section,
+        code: String(section.code || section.id || "inspection"),
+        name: String(section.name || section.code || "Inspection"),
+        items: asArray<RuntimeRecord>(section.items).map((item, index) => {
+          const code = String(
+            item.code ||
+              item.item_code ||
+              item.template_item_code ||
+              item.criterion_key ||
+              "",
+          );
+          const candidates = checks.filter(
+            (check) =>
+              String(
+                check.code ||
+                  check.item_code ||
+                  check.template_item_code ||
+                  check.criterion_key ||
+                  "",
+              ) === code,
+          );
+          const saved =
+            candidates.find(
+              (check) =>
+                String(check.section_code || check.group_key || "") ===
+                String(section.code || ""),
+            ) || (candidates.length === 1 ? candidates[0] : undefined);
+          return normalizeItem(
+            {
+              ...item,
+              ...saved,
+              section_code: section.code,
+              group: section.name,
+            },
+            index,
+            record.persisted === false,
+          );
+        }),
+      }))
+    : sectionsFromItems(
+        checks.map((item, index) =>
+          normalizeItem(item, index, record.persisted === false),
+        ),
+        String(record.template_name || "Inspection"),
+      );
   const results = sections.flatMap((section) => section.items || []);
   return {
-    id: String(record.id || `draft-${weldId}`),
-    project_id: String(record.project_id || projectId || ''),
+    ...record,
+    id: record.id ? String(record.id) : undefined,
+    project_id: String(record.project_id || projectId || ""),
     weld_id: String(record.weld_id || weldId),
-    template_id: String(record.template_id || record.inspection_template_id || ''),
-    template_name: String(record.template_name || record.norm_template || record.norm_name || ''),
-    template_code: String(record.template_code || ''),
-    template_version: typeof record.template_version === 'string' || typeof record.template_version === 'number' ? record.template_version : undefined,
-    norm_name: String(record.norm_name || record.template_name || record.norm_template || ''),
-    status: normalizeResult(record.status || record.overall_status || 'in_control'),
-    overall_result: normalizeResult(record.overall_result || record.overall_status || record.status || 'in_control'),
-    notes: String(record.notes || record.remarks || ''),
+    template_id: String(
+      record.template_id || record.inspection_template_id || "",
+    ),
+    template_name: String(
+      record.template_name || record.norm_template || record.norm_name || "",
+    ),
+    template_code: String(record.template_code || ""),
+    template_version:
+      typeof record.template_version === "string" ||
+      typeof record.template_version === "number"
+        ? record.template_version
+        : undefined,
+    norm_name: String(
+      record.norm_name || record.template_name || record.norm_template || "",
+    ),
+    status: normalizeInspectionResult(record.status ?? record.overall_status),
+    overall_result: inspectionOverall(results),
+    notes: String(record.notes ?? record.remarks ?? ""),
     sections,
     results,
-    history: [],
-    attachments: [],
+    history: asArray<RuntimeRecord>(record.history),
+    attachments: asArray<RuntimeRecord>(record.attachments),
+    persisted: flag(
+      record.persisted,
+      Boolean(record.id && !String(record.id).startsWith("draft-")),
+    ),
+    revision: typeof record.revision === "string" ? record.revision : null,
   };
 }
 
-function runFromTemplate(template: InspectionTemplate | RuntimeRecord, projectId: string | undefined, weldId: string): WeldInspectionRun {
-  const record = asRecord(template);
-  const templateSections = Array.isArray(record.sections) ? record.sections as RuntimeRecord[] : [];
-  const rawItems = templateSections.length
-    ? templateSections.flatMap((section) => asArray<RuntimeRecord>(section.items).map((item) => ({ ...item, group: section.name, section_code: section.code })))
-    : asArray<RuntimeRecord>(record.items_json || record.items);
-  const items = rawItems.map((item, index) => normalizeItem(asRecord(item), index));
-  const sections = sectionsFromItems(items, String(record.name || 'Inspectie'));
+function emptyRun(
+  projectId: string | undefined,
+  weldId: string,
+): EvidenceInspectionRun {
   return {
-    id: `draft-${weldId}`,
     project_id: projectId,
     weld_id: weldId,
-    template_id: String(record.id || ''),
-    template_name: String(record.name || record.code || 'Inspectietemplate'),
-    template_code: String(record.code || ''),
-    template_version: typeof record.version === 'string' || typeof record.version === 'number' ? record.version : undefined,
-    norm_name: String(record.name || record.code || 'Inspectietemplate'),
-    status: 'draft',
-    overall_result: 'conform',
-    notes: '',
-    sections,
-    results: items,
+    status: "uninspected",
+    overall_result: "uninspected",
+    notes: "",
+    sections: [],
+    results: [],
     history: [],
     attachments: [],
+    persisted: false,
+    revision: null,
   };
 }
 
-function emptyRun(projectId: string | undefined, weldId: string): WeldInspectionRun {
-  return { id: `draft-${weldId}`, project_id: projectId, weld_id: weldId, status: 'draft', overall_result: 'in_control', notes: '', sections: [], results: [], history: [], attachments: [] };
-}
-
-const CACHE_PREFIX = 'weldinspect:inspection:';
-
-function cacheKey(projectId: string | undefined, weldId: string) {
-  return `${CACHE_PREFIX}${projectId || 'none'}:${weldId}`;
-}
-
-function cacheResults(projectId: string | undefined, weldId: string, run: WeldInspectionRun) {
-  try {
-    const items = (run.sections || []).flatMap((s) => (s.items || []).map((item) => ({ code: item.code, result: item.result, comment: item.comment })));
-    if (!items.length) return;
-    sessionStorage.setItem(cacheKey(projectId, weldId), JSON.stringify({ notes: run.notes, status: run.status, overall_result: run.overall_result, items, ts: Date.now() }));
-  } catch { /* quota */ }
-}
-
-function loadCachedResults(projectId: string | undefined, weldId: string): Record<string, { result: string; comment: string }> | null {
-  try {
-    const raw = sessionStorage.getItem(cacheKey(projectId, weldId));
-    if (!raw) return null;
-    const cached = JSON.parse(raw) as { items?: Array<{ code: string; result: string; comment: string }>; ts?: number };
-    if (!cached.items?.length) return null;
-    if (cached.ts && Date.now() - cached.ts > 24 * 60 * 60 * 1000) return null;
-    const map: Record<string, { result: string; comment: string }> = {};
-    for (const item of cached.items) map[item.code] = { result: item.result, comment: item.comment };
-    return map;
-  } catch { return null; }
-}
-
-function mergeRunWithCache(run: WeldInspectionRun, projectId: string | undefined, weldId: string): WeldInspectionRun {
-  const cached = loadCachedResults(projectId, weldId);
-  if (!cached) return run;
-  let merged = false;
-  const sections = (run.sections || []).map((section) => ({
-    ...section,
-    items: (section.items || []).map((item) => {
-      const saved = cached[item.code];
-      if (saved && saved.result !== item.result) { merged = true; return { ...item, result: saved.result, comment: saved.comment || item.comment }; }
-      return item;
-    }),
-  }));
-  if (!merged) return run;
-  const results = sections.flatMap((s) => s.items || []);
-  return { ...run, sections, results };
-}
-
-async function settingsTemplates(): Promise<RuntimeRecord[]> {
-  try {
-    return asArray<RuntimeRecord>(await listRequest('/settings/inspection-templates'));
-  } catch {
-    return [];
-  }
-}
-
-async function templateById(templateId: string): Promise<RuntimeRecord | InspectionTemplate | null> {
-  if (!templateId) return null;
-  const direct = await getNormTemplate(templateId).catch(() => null);
-  if (direct && hasChecks(runFromTemplate(direct, undefined, 'probe'))) return direct;
-  const settings = await settingsTemplates();
-  return settings.find((template) => String(template.id) === templateId || String(template.code) === templateId) || null;
-}
-
-async function fallbackFromTemplate(projectId: string | undefined, weldId: string): Promise<WeldInspectionRun> {
+async function exactTemplateDraft(
+  projectId: string | undefined,
+  weldId: string,
+): Promise<EvidenceInspectionRun> {
   if (!projectId) return emptyRun(projectId, weldId);
+  const [weld, project] = await Promise.all([
+    apiRequest<RuntimeRecord>(`/projects/${projectId}/welds/${weldId}`),
+    apiRequest<RuntimeRecord>(`/projects/${projectId}`),
+  ]);
+  const templateId = String(
+    weld.runtime_template_id ||
+      weld.template_id ||
+      weld.inspection_template_id ||
+      weld.default_template_id ||
+      project.template_id ||
+      project.inspection_template_id ||
+      project.default_template_id ||
+      "",
+  ).trim();
+  if (!templateId) return emptyRun(projectId, weldId);
+  let template: RuntimeRecord | null = null;
   try {
-    const weld: RuntimeRecord = await apiRequest<RuntimeRecord>(`/projects/${projectId}/welds/${weldId}`).catch((): RuntimeRecord => ({}));
-    const project: RuntimeRecord = await apiRequest<RuntimeRecord>(`/projects/${projectId}`).catch((): RuntimeRecord => ({}));
-    const templateId = String(weld.template_id || weld.inspection_template_id || weld.default_template_id || project.template_id || project.inspection_template_id || project.default_template_id || '').trim();
-    if (templateId) {
-      const template = await templateById(templateId);
-      if (template) {
-        const run = runFromTemplate(template, projectId, weldId);
-        if (hasChecks(run)) return run;
-      }
-    }
-    const exc = normalizeExc(weld.execution_class || weld.exc_class || project.execution_class || project.exc_class || project.default_execution_class);
-    const settings = await settingsTemplates();
-    const settingsMatch = settings.find((item) => normalizeExc(item.exc_class || item.profile_code || item.code || item.name) === exc)
-      || settings.find((item) => String(item.code || item.name || '').toUpperCase().includes(exc));
-    if (settingsMatch) {
-      const run = runFromTemplate(settingsMatch, projectId, weldId);
-      if (hasChecks(run)) return run;
-    }
-    const templates = await getNormTemplates({}).catch((): InspectionTemplate[] => []);
-    const template = templates.find((item) => normalizeExc(item.exc_class || item.profile_code || item.code || item.name) === exc)
-      || templates.find((item) => String(item.code || item.name || '').toUpperCase().includes(exc))
-      || templates.find((item) => hasChecks(runFromTemplate(item, projectId, weldId)));
-    if (template) {
-      const run = runFromTemplate(template, projectId, weldId);
-      if (hasChecks(run)) return run;
-    }
-    return emptyRun(projectId, weldId);
-  } catch {
-    return emptyRun(projectId, weldId);
+    template = asRecord(await getNormTemplate(templateId));
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    // Older tenants keep the explicitly linked template in settings. Match its
+    // identity exactly; never substitute by EXC or by the first available row.
+    const settings = asArray<RuntimeRecord>(
+      await listRequest("/settings/inspection-templates"),
+    );
+    template =
+      settings.find(
+        (row) =>
+          String(row.id) === templateId || String(row.code) === templateId,
+      ) || null;
   }
+  if (!template || !Object.keys(template).length)
+    throw new Error(
+      "Het gekoppelde inspectietemplate is niet beschikbaar. Herstel de koppeling voordat je de inspectie vastlegt.",
+    );
+  const templateSections = asArray<RuntimeRecord>(template.sections);
+  const rawItems = templateSections.length
+    ? templateSections.flatMap((section) =>
+        asArray<RuntimeRecord>(section.items).map((item) => ({
+          ...item,
+          group: section.name,
+          section_code: section.code,
+        })),
+      )
+    : asArray<RuntimeRecord>(template.items_json ?? template.items);
+  const results = rawItems.map((item, index) =>
+    normalizeItem(item, index, true),
+  );
+  return {
+    ...emptyRun(projectId, weldId),
+    template_id: String(template.id || templateId),
+    template_name: String(template.name || template.code || ""),
+    template_code: String(template.code || ""),
+    template_version:
+      typeof template.version === "string" ||
+      typeof template.version === "number"
+        ? template.version
+        : undefined,
+    norm_name: String(template.name || template.code || ""),
+    sections: sectionsFromItems(results, String(template.name || "Inspection")),
+    results,
+  };
 }
 
-export async function getSafeWeldInspection(projectIdOrWeldId: string, maybeWeldId?: string): Promise<WeldInspectionRun> {
+export async function getSafeWeldInspection(
+  projectIdOrWeldId: string,
+  maybeWeldId?: string,
+  options: { allowTemplateLookup?: boolean } = {},
+): Promise<EvidenceInspectionRun> {
   const projectId = maybeWeldId ? projectIdOrWeldId : undefined;
   const weldId = maybeWeldId || projectIdOrWeldId;
-  const path = projectId ? `/projects/${projectId}/welds/${weldId}/inspection` : `/welds/${weldId}/inspection`;
+  const path = projectId
+    ? `/projects/${projectId}/welds/${weldId}/inspection`
+    : `/welds/${weldId}/inspection`;
+  let payload: unknown;
   try {
-    const normalized = normalizeInspectionPayload(await apiRequest<unknown>(path), projectId, weldId);
-    if (hasChecks(normalized)) return mergeRunWithCache(normalized, projectId, weldId);
-    const fromTemplate = await fallbackFromTemplate(projectId, weldId);
-    return mergeRunWithCache(fromTemplate, projectId, weldId);
-  } catch {
-    const fromTemplate = await fallbackFromTemplate(projectId, weldId);
-    return mergeRunWithCache(fromTemplate, projectId, weldId);
+    payload = await apiRequest<unknown>(path);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    return options.allowTemplateLookup === false
+      ? emptyRun(projectId, weldId)
+      : exactTemplateDraft(projectId, weldId);
   }
+  const run = normalizeInspectionPayload(payload, projectId, weldId);
+  if (run) return run;
+  return options.allowTemplateLookup === false
+    ? emptyRun(projectId, weldId)
+    : exactTemplateDraft(projectId, weldId);
 }
 
-export async function saveSafeWeldInspection(projectIdOrWeldId: string, weldIdOrPayload: string | Record<string, unknown>, maybePayload?: Record<string, unknown>) {
-  const result = await saveCanonicalWeldInspection(projectIdOrWeldId, weldIdOrPayload, maybePayload);
-  const projectId = typeof weldIdOrPayload === 'string' ? projectIdOrWeldId : undefined;
-  const weldId = typeof weldIdOrPayload === 'string' ? weldIdOrPayload : projectIdOrWeldId;
-  cacheResults(projectId, weldId, result);
-  return result;
+export async function saveSafeWeldInspection(
+  projectIdOrWeldId: string,
+  weldIdOrPayload: string | RuntimeRecord,
+  maybePayload?: RuntimeRecord,
+): Promise<EvidenceInspectionRun> {
+  const projectId =
+    typeof weldIdOrPayload === "string" ? projectIdOrWeldId : undefined;
+  const weldId =
+    typeof weldIdOrPayload === "string" ? weldIdOrPayload : projectIdOrWeldId;
+  const payload =
+    (typeof weldIdOrPayload === "string" ? maybePayload : weldIdOrPayload) ||
+    {};
+  if (!Object.prototype.hasOwnProperty.call(payload, "expected_revision"))
+    throw new Error(
+      "De inspectieversie ontbreekt. Laad de actuele inspectie voordat je opslaat.",
+    );
+  const rows = asArray<RuntimeRecord>(payload.results ?? payload.checks);
+  if (!rows.length)
+    throw new Error(
+      "Er zijn geen controlepunten. Koppel eerst een inspectietemplate.",
+    );
+  const overall = inspectionResultForApi(inspectionOverall(rows));
+  const results = rows.map((row) => {
+    const result = normalizeInspectionResult(row.result ?? row.status);
+    if (result === "not_applicable" && !flag(row.allow_na))
+      throw new Error("N.v.t. is niet toegestaan voor dit controlepunt.");
+    return {
+      ...row,
+      criterion_key:
+        row.criterion_key ||
+        `${row.section_code || "inspection"}:${row.item_code || row.code}`,
+      item_code: row.item_code || row.code,
+      result: inspectionResultForApi(result),
+      status: inspectionResultForApi(result),
+      approved: result === "conform",
+      applicable: result !== "not_applicable",
+    };
+  });
+  const body = {
+    ...payload,
+    checks: results,
+    results,
+    weld_id: weldId,
+    status: overall,
+    overall_status: overall,
+    result: overall,
+  };
+  const path = projectId
+    ? `/projects/${projectId}/welds/${weldId}/inspection`
+    : `/welds/${weldId}/inspection`;
+  const saved = await apiRequest<unknown>(path, {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+  const run = normalizeInspectionPayload(saved, projectId, weldId);
+  if (!run?.persisted)
+    throw new Error(
+      "De server heeft het opslaan niet bevestigd. Laad de actuele inspectie voordat je opnieuw opslaat.",
+    );
+  return run;
 }

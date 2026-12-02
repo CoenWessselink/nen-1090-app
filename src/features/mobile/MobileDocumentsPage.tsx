@@ -1,237 +1,453 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Download, Eye, FileText, Library, Upload, X } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { createProjectDocument, downloadDocument, getProjectDocuments } from '@/api/documents';
-import { getCeDocuments } from '@/api/ce';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { formatFileSize, formatValue } from '@/features/mobile/mobile-utils';
-import type { CeDocument } from '@/types/domain';
+import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
+import { useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import {
+  createProjectDocument,
+  downloadDocument,
+  getProjectDocuments,
+} from "@/api/documents";
+import { getProject } from "@/api/projects";
+import { getCeDocuments } from "@/api/ce";
+import { useAccess } from "@/hooks/useAccess";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { Modal } from "@/components/modal/Modal";
+import { documentEvidence } from "@/features/ce-dossier/reportEvidence";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import {
+  Message,
+  ProjectTabs,
+  ResourceState,
+  dateTime,
+  fileLabel,
+  useSupportReadScope,
+} from "./WorkflowUI";
+import { UploadQueuePanel } from "./UploadQueuePanel";
+import { useUploadQueue } from "./uploadQueue";
 
-type LibDoc = Record<string, unknown> & { id?: string; title?: string; filename?: string; name?: string; mime_type?: string };
-
-function docName(d: LibDoc | CeDocument) {
-  return String((d as any).filename || (d as any).uploaded_filename || (d as any).title || (d as any).name || 'Document');
-}
-
+type Row = Record<string, unknown>;
+const rowsOf = (value: unknown): Row[] =>
+  Array.isArray(value)
+    ? value
+    : value && typeof value === "object" && Array.isArray((value as Row).items)
+      ? ((value as Row).items as Row[])
+      : [];
 export function MobileDocumentsPage() {
-  const navigate = useNavigate();
-  const { projectId = '' } = useParams();
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const [documents, setDocuments] = useState<CeDocument[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  const [showLibrary, setShowLibrary] = useState(false);
-  const [libraryDocs, setLibraryDocs] = useState<LibDoc[]>([]);
-  const [libraryLoading, setLibraryLoading] = useState(false);
-  const [selectedLibIds, setSelectedLibIds] = useState<Set<string>>(new Set());
-  const [linking, setLinking] = useState(false);
-
-  const loadDocuments = useCallback(async () => {
-    const response = await getProjectDocuments(projectId, { page: 1, limit: 50 });
-    setDocuments(Array.isArray(response?.items) ? response.items : []);
-  }, [projectId]);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    loadDocuments()
-      .then(() => { if (active) setError(null); })
-      .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Documenten konden niet worden geladen.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [loadDocuments]);
-
-  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-    setUploading(true);
-    setError(null);
-    setSuccess(null);
-    let uploaded = 0;
+  const { projectId = "" } = useParams();
+  const support = useSupportReadScope();
+  if (support)
+    return (
+      <MobilePageScaffold
+        title="Documenten"
+        backTo={`/projecten/${projectId}/overzicht`}
+      >
+        <ProjectTabs projectId={projectId} active="documenten" />
+        <Message>
+          Documenten vallen buiten deze meekijksessie. Je kunt de
+          projectgegevens en inspecties bekijken.
+        </Message>
+      </MobilePageScaffold>
+    );
+  return <ProjectDocuments key={projectId} projectId={projectId} />;
+}
+function ProjectDocuments({ projectId }: { projectId: string }) {
+  const cache = useQueryClient();
+  const writable = useAccess("documents.write");
+  const lock = useRef(false);
+  const uploads = useUploadQueue();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryPage, setLibraryPage] = useState(1);
+  const [librarySearch, setLibrarySearch] = useState("");
+  const [selected, setSelected] = useState<Map<string, Row>>(new Map());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [kind, setKind] = useState("document");
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+  });
+  const documents = useQuery({
+    queryKey: ["project-documents", projectId, page],
+    queryFn: () => getProjectDocuments(projectId, { page, limit: 25 }),
+  });
+  const library = useQuery({
+    queryKey: ["document-library", libraryPage, librarySearch],
+    queryFn: () =>
+      getCeDocuments({ page: libraryPage, limit: 25, search: librarySearch }),
+    enabled: libraryOpen,
+  });
+  const rows = rowsOf(documents.data);
+  const visible = rows.filter((item) =>
+    fileLabel(item).toLowerCase().includes(search.toLowerCase()),
+  );
+  const total = documents.data?.total ?? rows.length;
+  async function upload() {
+    if (!writable || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setSuccess("");
     try {
-      for (const file of files) {
-        setUploadProgress(`Uploaden ${uploaded + 1} / ${files.length}: ${file.name}`);
-        const payload = new FormData();
-        payload.append('file', file);
-        payload.append('files', file);
-        payload.append('title', file.name);
-        payload.append('filename', file.name);
-        await createProjectDocument(projectId, payload);
-        uploaded++;
-      }
-      await loadDocuments();
-      setSuccess(`${uploaded} ${uploaded === 1 ? 'document' : 'documenten'} geüpload.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : `Upload mislukt bij bestand ${uploaded + 1}.`);
+      const done = await uploads.run((file) => {
+        const body = new FormData();
+        body.append("file", file);
+        body.append("title", file.name);
+        body.append("document_type", kind);
+        return createProjectDocument(projectId, body);
+      });
+      await invalidateProjectWorkflow(cache, projectId);
+      if (done) setSuccess("Alle geselecteerde documenten zijn opgeslagen.");
+      else
+        setError(
+          "Niet alle bestanden zijn opgeslagen. Herhaal de mislukte uploads hieronder.",
+        );
     } finally {
-      setUploading(false);
-      setUploadProgress('');
-      if (inputRef.current) inputRef.current.value = '';
+      lock.current = false;
+      setBusy(false);
     }
   }
-
-  async function openLibrary() {
-    setShowLibrary(true);
-    setLibraryLoading(true);
-    setSelectedLibIds(new Set());
+  async function link() {
+    if (!writable || lock.current || !selected.size) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    const pending = new Map(selected);
+    let count = 0;
     try {
-      const response = await getCeDocuments({ page: 1, limit: 100 });
-      const items = Array.isArray(response) ? response : Array.isArray((response as any)?.items) ? (response as any).items : [];
-      const projectDocIds = new Set(documents.map(d => String(d.id)));
-      setLibraryDocs(items.filter((d: LibDoc) => !projectDocIds.has(String(d.id || ''))));
-    } catch {
-      setLibraryDocs([]);
-    } finally {
-      setLibraryLoading(false);
-    }
-  }
-
-  function toggleLibDoc(id: string) {
-    setSelectedLibIds(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
-  }
-
-  async function linkSelectedDocs() {
-    if (!selectedLibIds.size) return;
-    setLinking(true);
-    setError(null);
-    setSuccess(null);
-    let linked = 0;
-    try {
-      for (const docId of selectedLibIds) {
-        const doc = libraryDocs.find(d => String(d.id) === docId);
+      for (const [id, row] of selected) {
         await createProjectDocument(projectId, {
-          document_id: docId,
-          title: doc ? docName(doc) : docId,
-          source: 'library',
+          document_id: id,
+          title: fileLabel(row),
+          source: "library",
         });
-        linked++;
+        pending.delete(id);
+        setSelected(new Map(pending));
+        count++;
       }
-      await loadDocuments();
-      setShowLibrary(false);
-      setSuccess(`${linked} ${linked === 1 ? 'document' : 'documenten'} gekoppeld vanuit bibliotheek.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Koppelen mislukt.');
+      setLibraryOpen(false);
+      setSuccess(`${count} documenten gekoppeld aan dit project.`);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Koppelen mislukt. De resterende selectie blijft behouden.",
+      );
     } finally {
-      setLinking(false);
+      await invalidateProjectWorkflow(cache, projectId);
+      lock.current = false;
+      setBusy(false);
     }
   }
-
-  async function handleDownload(documentId: string | number, filename: string) {
-    const blob = await downloadDocument(documentId);
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename || 'document';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+  async function download(row: Row) {
+    setError("");
+    try {
+      const blob = await downloadDocument(String(row.id));
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = fileLabel(row);
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Download mislukt.");
+    }
   }
-
   return (
-    <MobilePageScaffold title="Documenten" backTo={`/projecten/${projectId}/overzicht`}>
-      <div className="mobile-toolbar-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <input ref={inputRef} type="file" multiple hidden onChange={handleUpload} />
-          <button type="button" className="mobile-primary-button" style={{ flex: '1 1 140px' }} onClick={() => inputRef.current?.click()} disabled={uploading}>
-            <Upload size={16} /> {uploading ? uploadProgress || 'Uploaden…' : 'Bestanden uploaden'}
-          </button>
-          <button type="button" className="mobile-secondary-button" style={{ flex: '1 1 140px' }} onClick={openLibrary} disabled={uploading}>
-            <Library size={16} /> Uit bibliotheek
-          </button>
-        </div>
-        <small style={{ color: '#64748b' }}>Upload nieuwe bestanden of koppel bestaande documenten uit de bibliotheek.</small>
-      </div>
-
-      {success ? <div className="mobile-inline-alert is-success">{success}</div> : null}
-      {loading ? <div className="mobile-state-card">Documenten laden…</div> : null}
-      {error ? <div className="mobile-state-card mobile-state-card-error">{error}</div> : null}
-
-      {/* Library picker */}
-      {showLibrary && (
-        <div className="mobile-list-card" style={{ border: '2px solid #2563eb', borderRadius: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Library size={16} /> Documentbibliotheek</strong>
-            <button type="button" className="mobile-icon-ghost-button" onClick={() => setShowLibrary(false)} aria-label="Sluiten"><X size={16} /></button>
+    <MobilePageScaffold
+      title="Documenten"
+      subtitle={String(project.data?.name || "Documenten bij het project")}
+      backTo={`/projecten/${projectId}/overzicht`}
+      rightSlot={
+        writable ? (
+          <Button
+            variant="secondary"
+            disabled={!writable}
+            onClick={() => setLibraryOpen(true)}
+          >
+            Uit bibliotheek koppelen
+          </Button>
+        ) : null
+      }
+    >
+      <ProjectTabs projectId={projectId} active="documenten" />
+      {error ? <Message tone="error">{error}</Message> : null}
+      {success ? <Message tone="success">{success}</Message> : null}
+      {writable ? (
+        <Card>
+          <div className="wi-toolbar">
+            <label className="wi-field">
+              Documenttype
+              <select
+                value={kind}
+                disabled={busy || uploads.pending > 0}
+                onChange={(e) => setKind(e.target.value)}
+              >
+                <option value="document">Overig document</option>
+                <option value="drawing">Tekening</option>
+                <option value="material_certificate">
+                  Materiaalcertificaat
+                </option>
+                <option value="wps">WPS</option>
+                <option value="wpqr">WPQR</option>
+                <option value="welder_certificate">Lassercertificaat</option>
+                <option value="inspection_report">Inspectierapport</option>
+              </select>
+            </label>
+            <div>
+              <Button
+                disabled={!writable || busy || !uploads.pending}
+                onClick={upload}
+              >
+                {busy
+                  ? "Uploaden…"
+                  : uploads.entries.some((item) => item.state === "failed")
+                    ? "Mislukte uploads hervatten"
+                    : "Geselecteerde bestanden uploaden"}
+              </Button>
+            </div>
           </div>
-          {libraryLoading ? <div className="mobile-state-card">Bibliotheek laden…</div> : (
-            <>
-              {libraryDocs.length ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 300, overflowY: 'auto' }}>
-                  {libraryDocs.map((doc) => {
-                    const id = String(doc.id || '');
-                    const selected = selectedLibIds.has(id);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => toggleLibDoc(id)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
-                          border: `1.5px solid ${selected ? '#2563eb' : '#e2e8f0'}`,
-                          borderRadius: 10, background: selected ? '#eff6ff' : '#fff',
-                          cursor: 'pointer', textAlign: 'left', width: '100%',
-                          fontFamily: 'inherit', fontSize: 13,
-                        }}
+          <UploadQueuePanel
+            entries={uploads.entries}
+            onAdd={uploads.add}
+            onRemove={uploads.remove}
+            busy={busy || !writable}
+          />
+        </Card>
+      ) : null}
+      <label className="wi-field">
+        Zoeken op deze pagina
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Bestandsnaam"
+        />
+      </label>
+      <ResourceState
+        loading={documents.isPending}
+        error={documents.error}
+        onRetry={() => documents.refetch()}
+        empty={
+          !visible.length
+            ? "Geen documenten op deze pagina gevonden."
+            : undefined
+        }
+      >
+        <div className="wi-table-wrap">
+          <table className="wi-table">
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Type / versie</th>
+                <th>Beoordeling</th>
+                <th>Gewijzigd</th>
+                <th>Acties</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => {
+                const evidence = documentEvidence(row);
+                return (
+                  <tr key={String(row.id)}>
+                    <td>
+                      <Link
+                        to={`/projecten/${projectId}/documenten/${row.id}/viewer`}
                       >
-                        <span style={{
-                          width: 20, height: 20, borderRadius: 4, border: `1.5px solid ${selected ? '#2563eb' : '#cbd5e1'}`,
-                          background: selected ? '#2563eb' : '#fff', display: 'grid', placeItems: 'center', flexShrink: 0,
-                        }}>
-                          {selected ? <Check size={12} color="#fff" /> : null}
-                        </span>
-                        <FileText size={14} style={{ color: '#64748b', flexShrink: 0 }} />
-                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{docName(doc)}</span>
-                      </button>
+                        {fileLabel(row)}
+                      </Link>
+                      <small>
+                        {row.size_bytes
+                          ? `${Math.ceil(Number(row.size_bytes) / 1024)} kB`
+                          : "Grootte onbekend"}
+                      </small>
+                    </td>
+                    <td>
+                      {String(row.document_type || row.type || "Document")}
+                      <small>
+                        {row.version || row.revision
+                          ? `Versie ${row.version || row.revision}`
+                          : "Versie niet vastgelegd"}
+                      </small>
+                    </td>
+                    <td>
+                      <Badge
+                        tone={
+                          evidence.verified
+                            ? "success"
+                            : evidence.tone === "red"
+                              ? "danger"
+                              : "neutral"
+                        }
+                      >
+                        {evidence.label}
+                      </Badge>
+                    </td>
+                    <td>
+                      {dateTime(
+                        row.updated_at || row.uploaded_at || row.created_at,
+                      )}
+                    </td>
+                    <td>
+                      <div className="wi-actions">
+                        <Link
+                          to={`/projecten/${projectId}/documenten/${row.id}/viewer`}
+                        >
+                          Bekijken
+                        </Link>
+                        <Button variant="ghost" onClick={() => download(row)}>
+                          Downloaden
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </ResourceState>
+      <div className="wi-pagination">
+        <span>
+          {total} documenten · pagina {page}
+        </span>
+        <div className="wi-actions">
+          <Button
+            variant="secondary"
+            disabled={page === 1}
+            onClick={() => setPage((value) => value - 1)}
+          >
+            Vorige
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={page * 25 >= total}
+            onClick={() => setPage((value) => value + 1)}
+          >
+            Volgende
+          </Button>
+        </div>
+      </div>
+      <Modal
+        open={libraryOpen}
+        onClose={() => !busy && setLibraryOpen(false)}
+        title="Documenten uit bibliotheek"
+        size="large"
+      >
+        <div className="wi-workflow-body">
+          <p>
+            Koppel bestaande documenten aan{" "}
+            {String(project.data?.name || "dit project")}.
+          </p>
+          {error ? <Message tone="error">{error}</Message> : null}
+          <label className="wi-field">
+            Zoeken in de bibliotheek
+            <Input
+              value={librarySearch}
+              onChange={(e) => {
+                setLibrarySearch(e.target.value);
+                setLibraryPage(1);
+              }}
+            />
+          </label>
+          <ResourceState
+            loading={library.isPending}
+            error={library.error}
+            onRetry={() => library.refetch()}
+            empty={
+              !rowsOf(library.data).length
+                ? "Geen documenten beschikbaar."
+                : undefined
+            }
+          >
+            <div className="wi-table-wrap">
+              <table className="wi-table">
+                <thead>
+                  <tr>
+                    <th>Selectie</th>
+                    <th>Document</th>
+                    <th>Type</th>
+                    <th>Versie</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rowsOf(library.data).map((row) => {
+                    const id = String(row.id);
+                    const linked = rows.some((item) => String(item.id) === id);
+                    return (
+                      <tr key={id}>
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={`${fileLabel(row)} selecteren`}
+                            disabled={linked || busy}
+                            checked={selected.has(id)}
+                            onChange={(e) =>
+                              setSelected((current) => {
+                                const next = new Map(current);
+                                if (e.target.checked) next.set(id, row);
+                                else next.delete(id);
+                                return next;
+                              })
+                            }
+                          />
+                        </td>
+                        <td>
+                          {fileLabel(row)}
+                          {linked ? <small>Al gekoppeld</small> : null}
+                        </td>
+                        <td>{String(row.document_type || row.type || "—")}</td>
+                        <td>
+                          {String(row.version || row.revision || "Onbekend")}
+                        </td>
+                      </tr>
                     );
                   })}
-                </div>
-              ) : <div className="mobile-state-card">Geen documenten beschikbaar in de bibliotheek.</div>}
-              {libraryDocs.length > 0 && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                  <button type="button" className="mobile-primary-button" style={{ flex: 1 }} onClick={linkSelectedDocs} disabled={!selectedLibIds.size || linking}>
-                    {linking ? 'Koppelen…' : `${selectedLibIds.size || 0} ${selectedLibIds.size === 1 ? 'document' : 'documenten'} koppelen`}
-                  </button>
-                  <button type="button" className="mobile-secondary-button" onClick={() => setShowLibrary(false)}>Annuleren</button>
-                </div>
-              )}
-            </>
-          )}
+                </tbody>
+              </table>
+            </div>
+          </ResourceState>
+          <div className="wi-pagination">
+            <Button
+              variant="secondary"
+              disabled={libraryPage === 1}
+              onClick={() => setLibraryPage((value) => value - 1)}
+            >
+              Vorige
+            </Button>
+            <span>Pagina {libraryPage}</span>
+            <Button
+              variant="secondary"
+              disabled={
+                libraryPage * 25 >=
+                Number(library.data?.total || rowsOf(library.data).length)
+              }
+              onClick={() => setLibraryPage((value) => value + 1)}
+            >
+              Volgende
+            </Button>
+          </div>
+          <div className="wi-actions">
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setLibraryOpen(false)}
+            >
+              Annuleren
+            </Button>
+            <Button
+              disabled={!writable || busy || !selected.size}
+              onClick={link}
+            >
+              {busy ? "Koppelen…" : `${selected.size} documenten koppelen`}
+            </Button>
+          </div>
         </div>
-      )}
-
-      {!loading ? (
-        <div className="mobile-list-stack">
-          {documents.map((document) => {
-            const filename = formatValue(document.filename || document.uploaded_filename || document.title, 'Document');
-            return (
-              <div key={String(document.id)} className="mobile-list-card">
-                <div className="mobile-list-card-head">
-                  <strong>{filename}</strong>
-                </div>
-                <span className="mobile-list-card-meta">{formatFileSize(document.size_bytes)}</span>
-                <div className="mobile-inline-actions">
-                  <button type="button" className="mobile-secondary-button" onClick={() => navigate(`/projecten/${projectId}/documenten/${document.id}/viewer`)}>
-                    <Eye size={16} /> Bekijken
-                  </button>
-                  <button type="button" className="mobile-primary-button" onClick={() => handleDownload(document.id, filename)}>
-                    <Download size={16} /> Downloaden
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-          {!documents.length ? <div className="mobile-state-card">Nog geen documenten beschikbaar.</div> : null}
-        </div>
-      ) : null}
+      </Modal>
     </MobilePageScaffold>
   );
 }

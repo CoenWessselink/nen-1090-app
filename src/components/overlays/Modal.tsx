@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { PropsWithChildren, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -23,7 +23,21 @@ type DragState = {
   originY: number;
 };
 
-export function Modal({ open, onClose, title, size = 'medium', children }: PropsWithChildren<{ open: boolean; onClose: () => void; title: string; size?: ModalSize }>) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  size = 'medium',
+  children,
+}: PropsWithChildren<{
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  size?: ModalSize;
+}>) {
+  const titleId = useId();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const panelRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<DragState | null>(null);
@@ -47,14 +61,58 @@ export function Modal({ open, onClose, title, size = 'medium', children }: Props
   }, [open]);
 
   useEffect(() => {
-    if (!open) return undefined;
-
+    if (!open || !portalHost) return undefined;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
+    const panel = panelRef.current;
+    const focusable = () =>
+      Array.from(
+        panel?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
+        ) || [],
+      ).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    const frame = window.requestAnimationFrame(() => {
+      // A user can already have selected a field before this frame runs.
+      // Preserve that choice so opening the dialog cannot interrupt typing.
+      if (!panel?.contains(document.activeElement))
+        (focusable()[0] || panel)?.focus();
+    });
+    const keydown = (event: KeyboardEvent) => {
+      const dialogs = document.querySelectorAll('[data-wi-dialog]');
+      if (dialogs[dialogs.length - 1] !== panel) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeRef.current();
+      }
+      if (event.key === 'Tab') {
+        const elements = focusable();
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (!first) {
+          event.preventDefault();
+          panel?.focus();
+        } else if (
+          event.shiftKey &&
+          (document.activeElement === first || document.activeElement === panel)
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
-  }, [open]);
+    document.addEventListener('keydown', keydown, true);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', keydown, true);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [open, portalHost]);
 
   useEffect(() => {
     if (!open || size === 'fullscreen') return undefined;
@@ -62,7 +120,9 @@ export function Modal({ open, onClose, title, size = 'medium', children }: Props
     const getBounds = () => {
       if (typeof window === 'undefined') return { x: 0, y: 0 };
       const panelWidth = panelRef.current?.offsetWidth || modalWidths[size];
-      const panelHeight = panelRef.current?.offsetHeight || Math.min(window.innerHeight - 48, 720);
+      const panelHeight =
+        panelRef.current?.offsetHeight ||
+        Math.min(window.innerHeight - 48, 720);
       return {
         x: Math.max(0, Math.floor((window.innerWidth - panelWidth) / 2) - 24),
         y: Math.max(0, Math.floor((window.innerHeight - panelHeight) / 2) - 24),
@@ -105,7 +165,9 @@ export function Modal({ open, onClose, title, size = 'medium', children }: Props
       }));
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: false });
+    window.addEventListener('pointermove', handlePointerMove, {
+      passive: false,
+    });
     window.addEventListener('pointerup', stopDragging);
     window.addEventListener('pointercancel', stopDragging);
     window.addEventListener('blur', stopDragging);
@@ -124,19 +186,33 @@ export function Modal({ open, onClose, title, size = 'medium', children }: Props
   if (!open || !portalHost) return null;
 
   const modal = (
-    <div className="overlay-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+    <div className="overlay-backdrop" onClick={onClose}>
       <div
         ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        data-wi-dialog
         className={`modal-panel modal-${size}`}
         onClick={(event) => event.stopPropagation()}
-        style={size === 'fullscreen' ? undefined : { transform: `translate(${offset.x}px, ${offset.y}px)` }}
+        style={
+          size === 'fullscreen'
+            ? undefined
+            : { transform: `translate(${offset.x}px, ${offset.y}px)` }
+        }
       >
         <div
           ref={headerRef}
           className={`overlay-header ${size === 'fullscreen' ? '' : 'overlay-header-draggable'}`.trim()}
           onPointerDown={(event) => {
             if (size === 'fullscreen') return;
-            if ((event.target as HTMLElement).closest('button, input, select, textarea, a, [role="button"]')) return;
+            if (
+              (event.target as HTMLElement).closest(
+                'button, input, select, textarea, a, [role="button"]',
+              )
+            )
+              return;
             dragStateRef.current = {
               active: true,
               pointerId: event.pointerId,
@@ -151,10 +227,14 @@ export function Modal({ open, onClose, title, size = 'medium', children }: Props
           }}
         >
           <div>
-            <h3>{title}</h3>
-            {size !== 'fullscreen' ? <div className="list-subtle">Versleep dit venster via de kopregel.</div> : null}
+            <h3 id={titleId}>{title}</h3>
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Sluiten">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Sluiten"
+          >
             <X size={16} />
           </button>
         </div>

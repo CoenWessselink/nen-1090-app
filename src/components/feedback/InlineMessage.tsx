@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
-export type Tone = 'neutral' | 'success' | 'danger' | 'error' | 'info' | 'warning';
+export type Tone =
+  'neutral' | 'success' | 'danger' | 'error' | 'info' | 'warning';
 
-const map: Record<Tone,string> = {
+const map: Record<Tone, string> = {
   neutral: 'inline-neutral',
   success: 'inline-success',
   danger: 'inline-danger',
@@ -11,11 +12,21 @@ const map: Record<Tone,string> = {
   warning: 'inline-warning',
 };
 
-export function InlineMessage({ tone='neutral', children }:{
+export function InlineMessage({
+  tone = 'neutral',
+  children,
+}: {
   tone?: Tone;
   children: ReactNode;
 }) {
-  return <div className={map[tone] || map.neutral}>{children}</div>;
+  return (
+    <div
+      className={`inline-message ${map[tone] || map.neutral}`}
+      role={tone === 'danger' || tone === 'error' ? 'alert' : 'status'}
+    >
+      {children}
+    </div>
+  );
 }
 
 export default InlineMessage;

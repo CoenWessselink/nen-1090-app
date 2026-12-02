@@ -1,76 +1,415 @@
-
-import { Building2, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { InlineMessage } from '@/components/feedback/InlineMessage';
-import { useCompanySettings, useUpdateCompanySettings, useUploadCompanyLogo } from '@/hooks/useSettings';
-
+import { ErrorState } from '@/components/feedback/ErrorState';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { useAccess } from '@/hooks/useAccess';
+import { ApiError, downloadUrlAsBlob } from '@/api/client';
+import {
+  useCompanySettings,
+  useUpdateCompanySettings,
+  useUploadCompanyLogo,
+} from '@/hooks/useSettings';
+const fields = [
+  ['company_name', 'Bedrijfsnaam', 'text'],
+  ['contact_person', 'Contactpersoon', 'text'],
+  ['address_line_1', 'Adres', 'text'],
+  ['address_line_2', 'Adresaanvulling', 'text'],
+  ['postal_code', 'Postcode', 'text'],
+  ['city', 'Plaats', 'text'],
+  ['country', 'Land', 'text'],
+  ['phone', 'Telefoon', 'tel'],
+  ['email', 'E-mail', 'email'],
+  ['billing_email', 'E-mailadres voor facturen', 'email'],
+  ['website', 'Website', 'text'],
+  ['kvk_number', 'KvK-nummer', 'text'],
+  ['vat_number', 'Btw-nummer', 'text'],
+] as const;
 export function CompanySettingsCard() {
   const company = useCompanySettings();
   const updateMutation = useUpdateCompanySettings();
   const uploadMutation = useUploadCompanyLogo();
-  const [message, setMessage] = useState<string | null>(null);
-  const data = (company.data || {}) as Record<string, unknown>;
+  const canWrite = useAccess('settings.write');
+  const [message, setMessage] = useState<{
+    text: string;
+    error: boolean;
+  } | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
-
-  const value = (key: string) => String((draft[key] ?? data[key] ?? '') || '');
-
-  async function save() {
-    await updateMutation.mutateAsync({
-      company_name: value('company_name'),
-      address_line_1: value('address_line_1'),
-      address_line_2: value('address_line_2'),
-      postal_code: value('postal_code'),
-      city: value('city'),
-      country: value('country'),
-      phone: value('phone'),
-      email: value('email'),
-      website: value('website'),
-      kvk_number: value('kvk_number'),
-      vat_number: value('vat_number'),
-    });
-    setMessage('Bedrijfsgegevens opgeslagen.');
+  const [base, setBase] = useState<Record<string, unknown> | null>(null);
+  const [comparison, setComparison] = useState<Record<string, unknown> | null>(
+    null,
+  );
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const [stale, setStale] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState(false);
+  const [logoAttempt, setLogoAttempt] = useState(0);
+  const data = (company.data || {}) as Record<string, unknown>;
+  const logoPath =
+    typeof data.logo_download_url === 'string' ? data.logo_download_url : '';
+  useEffect(() => {
+    setLogoUrl(null);
+    setLogoError(false);
+    if (!logoPath) return undefined;
+    const controller = new AbortController();
+    let objectUrl: string | null = null;
+    void downloadUrlAsBlob(logoPath, { signal: controller.signal })
+      .then(({ blob }) => {
+        if (!controller.signal.aborted) {
+          objectUrl = URL.createObjectURL(blob);
+          setLogoUrl(objectUrl);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLogoError(true);
+      });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [logoPath, logoAttempt]);
+  const snapshot = base || data;
+  const value = (key: string) => String(draft[key] ?? snapshot[key] ?? '');
+  type ProfileConflict = {
+    field: string;
+    profile_value: string | null;
+    legacy_value: string | null;
+  };
+  const conflicts = (
+    Array.isArray(snapshot.profile_conflicts) ? snapshot.profile_conflicts : []
+  ) as ProfileConflict[];
+  const formKey = (key: string) =>
+    key === 'company_email'
+      ? 'email'
+      : key === 'chamber_of_commerce'
+        ? 'kvk_number'
+        : key;
+  function edit(key: string, next: string) {
+    setBase((current) => current || data);
+    setDraft((current) => ({ ...current, [key]: next }));
   }
-
-  async function handleLogo(file: File) {
-    await uploadMutation.mutateAsync(file);
-    setMessage('Logo opgeslagen.');
+  async function compareLatest() {
+    const result = await company.refetch();
+    if (result.isError || !result.data) {
+      setMessage({
+        text: 'Actuele gegevens konden niet worden geladen. Je invoer blijft bewaard.',
+        error: true,
+      });
+      return;
+    }
+    const latest = result.data as Record<string, unknown>;
+    setComparison(latest);
+    setChoices(
+      Object.fromEntries(
+        fields.map(([key]) => [
+          key,
+          draft[key] === undefined ? String(latest[key] ?? '') : value(key),
+        ]),
+      ),
+    );
   }
-
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (!canWrite || updateMutation.isPending) return;
+    setMessage(null);
+    try {
+      await updateMutation.mutateAsync({
+        ...Object.fromEntries(fields.map(([key]) => [key, value(key).trim()])),
+        expected_revision: snapshot.revision,
+        reason: 'Bedrijfsgegevens bijgewerkt via organisatie-instellingen',
+        confirm_profile_conflicts: confirmed,
+      });
+      setDraft({});
+      setBase(null);
+      setComparison(null);
+      setStale(false);
+      setConfirmed(false);
+      setMessage({ text: 'Bedrijfsgegevens opgeslagen.', error: false });
+    } catch (error) {
+      setStale(error instanceof ApiError && error.status === 409);
+      setMessage({
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Opslaan is niet gelukt. Je wijzigingen blijven staan.',
+        error: true,
+      });
+    }
+  }
+  async function upload(file: File) {
+    if (!canWrite) return;
+    setMessage(null);
+    try {
+      await uploadMutation.mutateAsync(file);
+      setMessage({ text: 'Logo opgeslagen.', error: false });
+    } catch (error) {
+      setMessage({
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Het logo is niet opgeslagen. Probeer opnieuw.',
+        error: true,
+      });
+    }
+  }
+  if (company.isLoading) return <LoadingState label="Organisatie laden…" />;
+  if (company.isError)
+    return (
+      <ErrorState
+        title="Organisatie niet geladen"
+        description="Probeer de bedrijfsgegevens opnieuw op te halen."
+        onRetry={() => void company.refetch()}
+      />
+    );
   return (
     <Card>
-      <div className="section-title-row"><h3><Building2 size={18} /> Bedrijf</h3></div>
-      {message ? <InlineMessage tone="success">{message}</InlineMessage> : null}
-      <div className="form-grid">
-        <label><span>Bedrijfsnaam</span><Input value={value('company_name')} onChange={(event) => setDraft((prev) => ({ ...prev, company_name: event.target.value }))} /></label>
-        <label><span>Adresregel 1</span><Input value={value('address_line_1')} onChange={(event) => setDraft((prev) => ({ ...prev, address_line_1: event.target.value }))} /></label>
-        <label><span>Adresregel 2</span><Input value={value('address_line_2')} onChange={(event) => setDraft((prev) => ({ ...prev, address_line_2: event.target.value }))} /></label>
-        <label><span>Postcode</span><Input value={value('postal_code')} onChange={(event) => setDraft((prev) => ({ ...prev, postal_code: event.target.value }))} /></label>
-        <label><span>Plaats</span><Input value={value('city')} onChange={(event) => setDraft((prev) => ({ ...prev, city: event.target.value }))} /></label>
-        <label><span>Land</span><Input value={value('country')} onChange={(event) => setDraft((prev) => ({ ...prev, country: event.target.value }))} /></label>
-        <label><span>Telefoon</span><Input value={value('phone')} onChange={(event) => setDraft((prev) => ({ ...prev, phone: event.target.value }))} /></label>
-        <label><span>E-mail</span><Input value={value('email')} onChange={(event) => setDraft((prev) => ({ ...prev, email: event.target.value }))} /></label>
-        <label><span>Website</span><Input value={value('website')} onChange={(event) => setDraft((prev) => ({ ...prev, website: event.target.value }))} /></label>
-        <label><span>KvK</span><Input value={value('kvk_number')} onChange={(event) => setDraft((prev) => ({ ...prev, kvk_number: event.target.value }))} /></label>
-        <label><span>BTW</span><Input value={value('vat_number')} onChange={(event) => setDraft((prev) => ({ ...prev, vat_number: event.target.value }))} /></label>
-      </div>
-      <div className="stack-actions" style={{ marginTop: 16 }}>
-        <label className="buttonlike-file">
-          <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void handleLogo(file);
-          }} />
-          <span><Upload size={16} /> Logo uploaden</span>
-        </label>
-        <Button onClick={() => void save()} disabled={updateMutation.isPending}>{updateMutation.isPending ? 'Opslaan...' : 'Opslaan'}</Button>
-      </div>
-      {data.logo_download_url ? (
-        <div style={{ marginTop: 12 }}>
-          <img src={String(data.logo_download_url)} alt="Logo" style={{ maxHeight: 72, maxWidth: 180, objectFit: 'contain' }} />
-        </div>
+      <h2>Bedrijfsgegevens</h2>
+      <p className="list-subtle">
+        Dezelfde bedrijfsgegevens worden gebruikt in je klantdossier, facturatie
+        en rapporten.
+      </p>
+      {message ? (
+        <InlineMessage tone={message.error ? 'danger' : 'success'}>
+          {message.text}
+        </InlineMessage>
       ) : null}
+      {!canWrite ? (
+        <InlineMessage tone="neutral">
+          Je kunt deze gegevens bekijken. Wijzigen is voorbehouden aan een
+          beheerder.
+        </InlineMessage>
+      ) : null}
+      {stale && !comparison ? (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => void compareLatest()}
+        >
+          Actuele gegevens vergelijken
+        </Button>
+      ) : null}
+      {comparison ? (
+        <section className="wi-panel">
+          <h3>Controleer de gewijzigde gegevens</h3>
+          <p>
+            Je invoer is bewaard. Kies per verschil welke waarde je wilt
+            gebruiken.
+          </p>
+          <div className="responsive-table-wrap">
+            <table className="wi-table">
+              <thead>
+                <tr>
+                  <th>Gegeven</th>
+                  <th>Jouw invoer</th>
+                  <th>Actueel opgeslagen</th>
+                  <th>Gebruiken</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fields
+                  .filter(
+                    ([key]) => value(key) !== String(comparison[key] ?? ''),
+                  )
+                  .map(([key, label]) => (
+                    <tr key={key}>
+                      <th>{label}</th>
+                      <td>{value(key) || 'Leeg'}</td>
+                      <td>{String(comparison[key] ?? '') || 'Leeg'}</td>
+                      <td>
+                        <select
+                          aria-label={`${label} na vergelijking`}
+                          value={
+                            choices[key] === String(comparison[key] ?? '')
+                              ? 'server'
+                              : 'local'
+                          }
+                          onChange={(event) =>
+                            setChoices((previous) => ({
+                              ...previous,
+                              [key]:
+                                event.target.value === 'server'
+                                  ? String(comparison[key] ?? '')
+                                  : value(key),
+                            }))
+                          }
+                        >
+                          <option value="server">Actuele waarde</option>
+                          <option value="local">Mijn invoer</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <Button
+            type="button"
+            onClick={() => {
+              setBase(comparison);
+              setDraft(choices);
+              setComparison(null);
+              setStale(false);
+              setMessage(null);
+              setConfirmed(false);
+            }}
+          >
+            Verder met gekozen waarden
+          </Button>
+        </section>
+      ) : null}
+      {conflicts.length ? (
+        <section className="wi-panel">
+          <h3>Controleer bestaande verschillen</h3>
+          <p>
+            Er waren verschillende bedrijfsgegevens opgeslagen. Het klantdossier
+            is de basis; hieronder blijven de andere waarden beschikbaar ter
+            vergelijking.
+          </p>
+          <div className="responsive-table-wrap">
+            <table className="wi-table">
+              <thead>
+                <tr>
+                  <th>Gegeven</th>
+                  <th>Klantdossier</th>
+                  <th>Eerdere organisatiegegevens</th>
+                  <th>Keuze</th>
+                </tr>
+              </thead>
+              <tbody>
+                {conflicts.map((conflict) => (
+                  <tr key={conflict.field}>
+                    <th>
+                      {fields.find(
+                        ([key]) => key === formKey(conflict.field),
+                      )?.[1] || conflict.field}
+                    </th>
+                    <td>{conflict.profile_value || 'Leeg'}</td>
+                    <td>{conflict.legacy_value || 'Leeg'}</td>
+                    <td>
+                      {canWrite &&
+                      fields.some(
+                        ([key]) => key === formKey(conflict.field),
+                      ) ? (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() =>
+                            edit(
+                              formKey(conflict.field),
+                              conflict.legacy_value || '',
+                            )
+                          }
+                        >
+                          Eerdere waarde overnemen
+                        </Button>
+                      ) : (
+                        'Controleer in klantdossier'
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {canWrite ? (
+            <label className="wi-actions">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(event) => setConfirmed(event.target.checked)}
+              />{' '}
+              Ik heb deze verschillen gecontroleerd en bevestig de hieronder
+              ingevulde gegevens.
+            </label>
+          ) : null}
+        </section>
+      ) : null}
+      <form onSubmit={save}>
+        <div className="wi-form-fields">
+          {fields.map(([key, label, type]) => (
+            <label
+              key={key}
+              className={key === 'company_name' ? 'wi-field-wide' : undefined}
+            >
+              <span>{label}</span>
+              <Input
+                type={type}
+                required={key === 'company_name'}
+                value={value(key)}
+                disabled={!canWrite}
+                onChange={(event) => edit(key, event.target.value)}
+              />
+            </label>
+          ))}
+        </div>
+        <div className="wi-editor-footer">
+          <Button
+            type="submit"
+            disabled={
+              !canWrite ||
+              updateMutation.isPending ||
+              !Number.isInteger(snapshot.revision) ||
+              stale ||
+              !!comparison ||
+              (conflicts.length > 0 && !confirmed) ||
+              (!Object.keys(draft).length && !confirmed)
+            }
+          >
+            {updateMutation.isPending ? 'Opslaan…' : 'Wijzigingen opslaan'}
+          </Button>
+        </div>
+      </form>
+      <hr />
+      <div className="wi-logo-settings">
+        <h3>Bedrijfslogo</h3>
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt="Huidig bedrijfslogo"
+            style={{
+              maxHeight: 80,
+              maxWidth: 200,
+              objectFit: 'contain',
+              marginBottom: 15,
+            }}
+          />
+        ) : logoError ? (
+          <InlineMessage tone="warning">
+            Het logo kon niet worden geladen.{' '}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setLogoAttempt((value) => value + 1)}
+            >
+              Opnieuw proberen
+            </Button>
+          </InlineMessage>
+        ) : logoPath ? (
+          <p className="list-subtle">Logo laden…</p>
+        ) : (
+          <p className="list-subtle">Er is nog geen logo toegevoegd.</p>
+        )}
+        <label className="btn btn-secondary">
+          <Upload size={16} />
+          {uploadMutation.isPending ? 'Uploaden…' : 'Logo kiezen'}
+          <input
+            type="file"
+            aria-label="Bedrijfslogo uploaden"
+            accept="image/png,image/jpeg,image/webp"
+            disabled={!canWrite || uploadMutation.isPending}
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void upload(file);
+              event.target.value = '';
+            }}
+          />
+        </label>
+      </div>
     </Card>
   );
 }

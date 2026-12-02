@@ -1,54 +1,23 @@
-name: Superadmin Billing Smoke
+name: Customer and Billing Contracts
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
-    branches: [ main ]
-    paths:
-      - "src/features/superadmin/**"
-      - "src/features/billing/**"
-      - "src/api/platform.ts"
-      - "src/api/billing.ts"
-      - "src/hooks/useTenantAdmin.ts"
-      - "src/hooks/useBilling.ts"
-      - "tests/e2e/superadmin-billing-lifecycle.spec.ts"
-      - "playwright.config.ts"
-      - ".github/workflows/superadmin-billing-smoke.yml"
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
-  smoke:
+  customer-billing-contracts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
           cache: npm
-          cache-dependency-path: package-lock.json
-
-      - name: Install
-        run: npm ci
-
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Build
-        env:
-          VITE_STRICT_AUTH_LOCAL: 'true'
-        run: npm run build
-
-      - name: Run superadmin billing smoke
-        env:
-          PLAYWRIGHT_HOST: 127.0.0.1
-          PLAYWRIGHT_PORT: 4173
-        run: npx playwright test tests/e2e/superadmin-billing-lifecycle.spec.ts --project=desktop-chromium
-
-      - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: superadmin-billing-smoke-report
-          path: |
-            playwright-report
-            test-results
+      - run: npm ci
+      - name: Verify reviewed prices, consent, recovery and customer isolation
+        run: npx vitest run tests/unit/customer-commercial-contracts.test.tsx tests/unit/support-session-client.test.ts
+      # API CI Production separately executes actual customer creation,
+      # activation and read-only support against PostgreSQL and HTTP cookies.

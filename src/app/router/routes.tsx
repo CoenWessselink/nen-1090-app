@@ -1,5 +1,12 @@
-import { Building2, CreditCard, FileCheck2, FolderKanban, LayoutDashboard, Settings } from 'lucide-react';
-import { Navigate, useParams } from 'react-router-dom';
+import {
+  Building2,
+  CreditCard,
+  FileCheck2,
+  FolderKanban,
+  LayoutDashboard,
+  Settings,
+} from 'lucide-react';
+import { Navigate, useParams, useLocation } from 'react-router-dom';
 import { AppShell } from '@/app/layout/AppShell';
 import { ProtectedRoute } from '@/app/router/ProtectedRoute';
 import { RoleGuard } from '@/app/router/RoleGuard';
@@ -27,40 +34,141 @@ import {
   CeReportPrintPage,
   NormsSettingsPage,
   ResetPasswordPage,
-  SuperadminControlCenter,
+  SuperadminPage,
+  CustomersPage,
+  ProjectHistoryPage,
+  HelpPage,
   SuperadminControlCenterPage,
   SuperadminCommercialGovernancePage,
   InvoiceManagerPage,
+  InvoiceDetailPage,
   InvoicePdfPage,
   TenantProfilePage,
   WeldInspectionDetailPage,
 } from '@/app/router/lazyPages';
+import { NotFoundPage } from '@/components/feedback/NotFoundPage';
 import LoginPage from '@/features/auth/LoginPage';
+
+function PreserveQueryRedirect({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={to + search + hash} replace />;
+}
 
 function CeDossierRedirect() {
   const { projectId } = useParams<{ projectId: string }>();
   return <Navigate to={`/projecten/${projectId}/ce-v2`} replace />;
 }
 
-const ROLES = ['SUPERADMIN', 'SUPER_ADMIN', 'ADMIN', 'PLATFORM_ADMIN', 'PLATFORMADMIN', 'platform_admin', 'superadmin'];
+// Platform administration is intentionally limited to platform roles. Tenant
+// ADMIN/TENANT_ADMIN users manage only their own tenant and must never reach
+// platform-wide routes or navigation.
+export const PLATFORM_ADMIN_ROLES = [
+  'SUPERADMIN',
+  'SUPER_ADMIN',
+  'PLATFORM_ADMIN',
+  'PLATFORMADMIN',
+  'platform_admin',
+  'superadmin',
+] as const;
+
 export const appRouteMeta = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, description: 'Dashboard', showInSidebar: true, keywords: ['dashboard', 'home'] },
-  { path: '/projecten', label: 'Projecten', icon: FolderKanban, description: 'Projecten', showInSidebar: true, keywords: ['projecten', 'projects', 'project'] },
-  { path: '/rapportage', label: 'Rapportages', icon: FileCheck2, description: 'Rapportages', showInSidebar: true, keywords: ['rapportage', 'reports', 'ce'] },
-  { path: '/settings-v2', label: 'Instellingen', icon: Settings, description: 'Instellingen', showInSidebar: true, keywords: ['instellingen', 'settings', 'v2'] },
-  { path: '/billing', label: 'Facturatie', icon: CreditCard, description: 'Facturatie', showInSidebar: true, keywords: ['billing', 'facturatie', 'mollie'] },
-  { path: '/superadmin', label: 'Superadmin', icon: Building2, description: 'Platformbeheer', roles: ROLES, showInSidebar: true, keywords: ['superadmin', 'platformbeheer', 'tenant'] },
+  {
+    path: '/dashboard',
+    label: 'Overzicht',
+    icon: LayoutDashboard,
+    description: 'Mijn werk en aandachtspunten',
+    showInSidebar: true,
+    keywords: ['dashboard', 'home'],
+  },
+  {
+    path: '/projecten',
+    label: 'Projecten',
+    icon: FolderKanban,
+    description: 'Projecten',
+    showInSidebar: true,
+    keywords: ['projecten', 'projects', 'project'],
+  },
+  {
+    path: '/rapportage',
+    label: 'Rapportages',
+    icon: FileCheck2,
+    description: 'Rapportages',
+    showInSidebar: true,
+    keywords: ['rapportage', 'reports', 'ce'],
+  },
+  {
+    path: '/settings-v2',
+    label: 'Instellingen',
+    icon: Settings,
+    description: 'Instellingen',
+    showInSidebar: true,
+    keywords: ['instellingen', 'settings', 'v2'],
+  },
+  {
+    path: '/billing',
+    label: 'Abonnement',
+    icon: CreditCard,
+    description: 'Mijn abonnement en facturen',
+    showInSidebar: true,
+    keywords: ['billing', 'facturatie', 'mollie'],
+  },
+  {
+    path: '/superadmin/klanten',
+    label: 'Klanten',
+    icon: Building2,
+    description: 'Klantbeheer en klantdossiers',
+    roles: [...PLATFORM_ADMIN_ROLES],
+    showInSidebar: false,
+    keywords: ['klant', 'bedrijf', 'organisatie'],
+  },
+  {
+    path: '/superadmin/invoices',
+    label: 'Facturatie',
+    icon: CreditCard,
+    description: 'Facturen voor klanten',
+    roles: [...PLATFORM_ADMIN_ROLES],
+    showInSidebar: false,
+    keywords: ['factuur', 'facturen'],
+  },
+  {
+    path: '/superadmin/control-center',
+    label: 'Systeem',
+    icon: Settings,
+    description: 'Platformstatus, fouten en onboarding',
+    roles: [...PLATFORM_ADMIN_ROLES],
+    showInSidebar: false,
+    keywords: ['systeem', 'fout', 'status'],
+  },
+  {
+    path: '/superadmin',
+    label: 'Superadmin',
+    icon: Building2,
+    description: 'Platformbeheer',
+    roles: [...PLATFORM_ADMIN_ROLES],
+    showInSidebar: true,
+    keywords: ['superadmin', 'platformbeheer', 'tenant'],
+  },
 ];
 
 export const routerConfig = [
   { path: '/login', element: <LoginPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
-  { path: '/set-password', element: <Navigate to="/activate-account" replace /> },
+  {
+    path: '/set-password',
+    element: <PreserveQueryRedirect to="/activate-account" />,
+  },
   { path: '/activate-account', element: <ActivateAccountPage /> },
   { path: '/activate', element: <ActivateAccountPage /> },
   { path: '/logout', element: <LogoutPage /> },
-  { path: '/change-password', element: <ChangePasswordPage /> },
+  {
+    path: '/change-password',
+    element: (
+      <ProtectedRoute>
+        <ChangePasswordPage />
+      </ProtectedRoute>
+    ),
+  },
   { path: '/billing/success', element: <BillingSuccessPage /> },
   {
     path: '/',
@@ -75,31 +183,86 @@ export const routerConfig = [
       { path: 'projecten', element: <MobileProjectsPage /> },
       { path: 'projects', element: <Navigate to="/projecten" replace /> },
       { path: 'projecten/nieuw', element: <MobileProjectCreatePage /> },
-      { path: 'projecten/:projectId', element: <Navigate to="overzicht" replace /> },
-      { path: 'projecten/:projectId/overzicht', element: <MobileProject360Page /> },
-      { path: 'projecten/:projectId/bewerken', element: <MobileProjectCreatePage /> },
-      { path: 'projecten/:projectId/assemblies', element: <Navigate to="nieuw" replace /> },
-      { path: 'projecten/:projectId/assemblies/nieuw', element: <MobileAssemblyCreatePage /> },
+      {
+        path: 'projecten/:projectId',
+        element: <Navigate to="overzicht" replace />,
+      },
+      {
+        path: 'projecten/:projectId/overzicht',
+        element: <MobileProject360Page />,
+      },
+      {
+        path: 'projecten/:projectId/historie',
+        element: <ProjectHistoryPage />,
+      },
+      {
+        path: 'projecten/:projectId/bewerken',
+        element: <MobileProjectCreatePage />,
+      },
+      {
+        path: 'projecten/:projectId/assemblies',
+        element: <Navigate to="nieuw" replace />,
+      },
+      {
+        path: 'projecten/:projectId/assemblies/nieuw',
+        element: <MobileAssemblyCreatePage />,
+      },
       { path: 'projecten/:projectId/lassen', element: <MobileWeldsPage /> },
-      { path: 'projecten/:projectId/lascontrole', element: <Navigate to="../lassen" replace /> },
-      { path: 'projecten/:projectId/lassen/nieuw', element: <MobileWeldCreatePage /> },
+      {
+        path: 'projecten/:projectId/lascontrole',
+        element: <Navigate to="../lassen" replace />,
+      },
+      {
+        path: 'projecten/:projectId/lassen/nieuw',
+        element: <MobileWeldCreatePage />,
+      },
       { path: 'lassen/nieuw', element: <MobileWeldCreatePage /> },
-      { path: 'projecten/:projectId/lassen/:weldId', element: <Navigate to="inspectie" replace /> },
-      { path: 'projecten/:projectId/lassen/:weldId/bewerken', element: <MobileWeldEditPage /> },
-      { path: 'projecten/:projectId/lassen/:weldId/inspectie', element: <WeldInspectionDetailPage /> },
-      { path: 'projecten/:projectId/documenten', element: <MobileDocumentsPage /> },
-      { path: 'projecten/:projectId/documenten/:documentId/viewer', element: <MobilePdfViewerPage /> },
-      { path: 'projecten/:projectId/ce-dossier', element: <CeDossierRedirect /> },
+      {
+        path: 'projecten/:projectId/lassen/:weldId',
+        element: <Navigate to="inspectie" replace />,
+      },
+      {
+        path: 'projecten/:projectId/lassen/:weldId/bewerken',
+        element: <MobileWeldEditPage />,
+      },
+      {
+        path: 'projecten/:projectId/lassen/:weldId/inspectie',
+        element: <WeldInspectionDetailPage />,
+      },
+      {
+        path: 'projecten/:projectId/documenten',
+        element: <MobileDocumentsPage />,
+      },
+      {
+        path: 'projecten/:projectId/documenten/:documentId/viewer',
+        element: <MobilePdfViewerPage />,
+      },
+      {
+        path: 'projecten/:projectId/ce-dossier',
+        element: <CeDossierRedirect />,
+      },
       { path: 'projecten/:projectId/ce-v2', element: <MobileCeDossierPage /> },
-      { path: 'projecten/:projectId/ce-report', element: <CeReportPrintPage /> },
-      { path: 'projecten/:projectId/pdf-viewer', element: <MobilePdfViewerPage /> },
+      {
+        path: 'projecten/:projectId/ce-report',
+        element: <CeReportPrintPage />,
+      },
+      {
+        path: 'projecten/:projectId/pdf-viewer',
+        element: <MobilePdfViewerPage />,
+      },
       { path: 'lascontrole', element: <Navigate to="/projecten" replace /> },
       { path: 'planning', element: <Navigate to="/projecten" replace /> },
       { path: 'ce-dossier', element: <Navigate to="/projecten" replace /> },
       { path: 'rapportage', element: <MobileRapportagePage /> },
       { path: 'reports', element: <Navigate to="/rapportage" replace /> },
-      { path: 'instellingen', element: <Navigate to="/settings-v2" replace /> },
-      { path: 'settings', element: <Navigate to="/settings-v2" replace /> },
+      {
+        path: 'instellingen',
+        element: <PreserveQueryRedirect to="/settings-v2" />,
+      },
+      {
+        path: 'settings',
+        element: <PreserveQueryRedirect to="/settings-v2" />,
+      },
       { path: 'settings-v2', element: <InstellingenPage /> },
       { path: 'instellingen/templates', element: <InspectionTemplatesPage /> },
       { path: 'instellingen/normeringen', element: <NormsSettingsPage /> },
@@ -107,8 +270,17 @@ export const routerConfig = [
       {
         path: 'superadmin',
         element: (
-          <RoleGuard allow={ROLES}>
-            <SuperadminControlCenter />
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
+            <SuperadminPage />
+          </RoleGuard>
+        ),
+      },
+      { path: 'help', element: <HelpPage /> },
+      {
+        path: 'superadmin/klanten',
+        element: (
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
+            <CustomersPage />
           </RoleGuard>
         ),
       },
@@ -116,7 +288,7 @@ export const routerConfig = [
       {
         path: 'superadmin/control-center',
         element: (
-          <RoleGuard allow={ROLES}>
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
             <SuperadminControlCenterPage />
           </RoleGuard>
         ),
@@ -124,7 +296,7 @@ export const routerConfig = [
       {
         path: 'superadmin/commercial-governance',
         element: (
-          <RoleGuard allow={ROLES}>
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
             <SuperadminCommercialGovernancePage />
           </RoleGuard>
         ),
@@ -132,15 +304,23 @@ export const routerConfig = [
       {
         path: 'superadmin/invoices',
         element: (
-          <RoleGuard allow={ROLES}>
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
             <InvoiceManagerPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'superadmin/invoices/:invoiceId',
+        element: (
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
+            <InvoiceDetailPage />
           </RoleGuard>
         ),
       },
       {
         path: 'superadmin/invoices/:invoiceId/pdf',
         element: (
-          <RoleGuard allow={ROLES}>
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
             <InvoicePdfPage />
           </RoleGuard>
         ),
@@ -148,12 +328,12 @@ export const routerConfig = [
       {
         path: 'superadmin/tenant/:tenantId/profile',
         element: (
-          <RoleGuard allow={ROLES}>
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
             <TenantProfilePage />
           </RoleGuard>
         ),
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '*', element: <Navigate to="/dashboard" replace /> },
 ];

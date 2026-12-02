@@ -1,118 +1,366 @@
-import { useCallback, useEffect, useState } from 'react';
-import { RefreshCcw, Shield } from 'lucide-react';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { getSuperadminHealth, getSuperadminTenants, getTenant360, getSuperadminErrors, getSuperadminOnboarding, type PlatformHealth, type SuperadminTenantSummary, type Tenant360, type SuperadminErrorRow, type OnboardingRow } from '@/api/superadminControlCenter';
-import { SuperadminHealthCards } from './SuperadminHealthCards';
-import { SuperadminTenantTable } from './SuperadminTenantTable';
-import { Tenant360Drawer } from './Tenant360Drawer';
-import { SuperadminErrorCenter } from './SuperadminErrorCenter';
-import { SuperadminOnboardingCenter } from './SuperadminOnboardingCenter';
-import './superadmin-control-center.css';
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  getSuperadminHealth,
+  getSuperadminErrors,
+  getSuperadminOnboarding,
+} from "@/api/superadminControlCenter";
+import { getGovernanceAuditLog } from "@/api/superadminCommercialGovernance";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
+import { State, Metric, date } from "../customers/customer-ui";
+import { GovernanceAuditLog } from "../commercial-governance/GovernanceAuditLog";
 
-type Tab = 'health' | 'tenants' | 'errors' | 'onboarding';
-
+const tabs = [
+  ["health", "Gezondheid"],
+  ["errors", "Meldingen"],
+  ["onboarding", "Activatie"],
+  ["audit", "Historie"],
+];
 export function SuperadminControlCenterPage() {
-  const [activeTab, setActiveTab] = useState<Tab>('health');
-  const [health, setHealth] = useState<PlatformHealth | null>(null);
-  const [tenants, setTenants] = useState<SuperadminTenantSummary[]>([]);
-  const [errors, setErrors] = useState<SuperadminErrorRow[]>([]);
-  const [onboarding, setOnboarding] = useState<OnboardingRow[]>([]);
-  const [tenant360, setTenant360] = useState<Tenant360 | null>(null);
-  const [tenant360Open, setTenant360Open] = useState(false);
-  const [tenant360Loading, setTenant360Loading] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState('');
-
-  const loadAll = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const [h, t, e, o] = await Promise.all([
-        getSuperadminHealth().catch(() => null),
-        getSuperadminTenants().catch(() => []),
-        getSuperadminErrors().catch(() => []),
-        getSuperadminOnboarding().catch(() => []),
-      ]);
-      setHealth(h);
-      setTenants(t);
-      setErrors(e);
-      setOnboarding(o);
-      setLastUpdated(new Date().toLocaleTimeString('nl-NL'));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Control Center kon niet worden geladen.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { void loadAll(); }, [loadAll]);
-
-  async function openTenant360(tenantId: string) {
-    setTenant360Open(true);
-    setTenant360Loading(true);
-    setTenant360(null);
-    try {
-      const data = await getTenant360(tenantId);
-      setTenant360(data);
-    } catch { setTenant360(null); }
-    finally { setTenant360Loading(false); }
-  }
-
-  const tabs: Array<{ key: Tab; label: string; count?: number }> = [
-    { key: 'health', label: 'Platform Health' },
-    { key: 'tenants', label: 'Tenants', count: tenants.length },
-    { key: 'errors', label: 'Errors', count: errors.length },
-    { key: 'onboarding', label: 'Onboarding', count: onboarding.filter((r) => r.status === 'pending_activation').length },
-  ];
-
+  const [params, setParams] = useSearchParams();
+  const tab = tabs.some(([key]) => key === params.get("tab"))
+    ? params.get("tab")!
+    : "health";
+  const [search, setSearch] = useState("");
+  const [unresolved, setUnresolved] = useState(true);
+  const health = useQuery({
+    queryKey: ["platform-health"],
+    queryFn: getSuperadminHealth,
+    enabled: tab === "health",
+  });
+  const errors = useQuery({
+    queryKey: ["platform-errors"],
+    queryFn: getSuperadminErrors,
+    enabled: tab === "errors",
+  });
+  const onboarding = useQuery({
+    queryKey: ["platform-onboarding"],
+    queryFn: getSuperadminOnboarding,
+    enabled: tab === "onboarding",
+  });
+  const audit = useQuery({
+    queryKey: ["platform-audit"],
+    queryFn: () => getGovernanceAuditLog({ limit: 100 }),
+    enabled: tab === "audit",
+  });
+  const current =
+    tab === "health"
+      ? health
+      : tab === "errors"
+        ? errors
+        : tab === "onboarding"
+          ? onboarding
+          : audit;
+  const records = errors.data?.filter(
+    (item) =>
+      (!unresolved || !item.resolved) &&
+      `${item.tenant_name} ${item.path} ${item.message}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+  );
+  const statusLabel = (state: string) =>
+    ({
+      healthy: "Gezond gemeten",
+      reachable: "Bereikbaar",
+      authenticated: "Sessie gecontroleerd",
+      configured: "Geconfigureerd",
+      not_configured: "Niet geconfigureerd",
+      unknown: "Niet vastgesteld",
+      down: "Niet bereikbaar",
+      degraded: "Controle vereist",
+    })[state] || state;
   return (
-    <MobilePageScaffold
-      title="Control Center"
-      subtitle="Platform health, tenants, errors en onboarding"
-      rightSlot={
-        <button type="button" className="mobile-icon-button" onClick={loadAll} disabled={loading} aria-label="Vernieuwen">
-          <RefreshCcw size={18} />
-        </button>
-      }
-    >
-      <div className="sacc-page">
-        <div className="sacc-header-bar">
-          <div className="sacc-header-title">
-            <Shield size={20} />
-            <div>
-              <strong>Superadmin Control Center</strong>
-              {lastUpdated ? <small>Laatst bijgewerkt: {lastUpdated}</small> : null}
-            </div>
+    <main className="wi-page" data-page="platform-status">
+      <PageHeader
+        title="Platformstatus"
+        description="Technisch beheer staat apart van het dagelijkse klantwerk."
+      >
+        <Button
+          variant="secondary"
+          disabled={current.isFetching}
+          onClick={() => void current.refetch()}
+        >
+          Opnieuw controleren
+        </Button>
+      </PageHeader>
+      <nav className="customer-tabs" aria-label="Platformstatus">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={tab === key ? "active" : ""}
+            onClick={() => setParams({ tab: key })}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      {tab === "health" && (
+        <State
+          loading={health.isPending}
+          error={health.error}
+          onRetry={() => void health.refetch()}
+        >
+          {health.data && (
+            <>
+              <section className="wi-panel customer-panel-body">
+                <h2>Beschikbaarheid</h2>
+                <p className="customer-subtle">
+                  Gecontroleerd {date(health.data.api.current_time, true)}.
+                  Configuratie en bewezen werking zijn afzonderlijke controles.
+                </p>
+                <div className="customer-table-wrap">
+                  <table className="wi-table">
+                    <thead>
+                      <tr>
+                        <th>Onderdeel</th>
+                        <th>Status</th>
+                        <th>Betekenis</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        [
+                          "API",
+                          health.data.api.status,
+                          "Deze API-aanvraag heeft een antwoord ontvangen.",
+                        ],
+                        [
+                          "Database",
+                          health.data.database.status,
+                          health.data.database.latency_ms == null
+                            ? "Geen succesvolle meetwaarde."
+                            : `Leescontrole in ${health.data.database.latency_ms} ms.`,
+                        ],
+                        [
+                          "Aanmelding",
+                          health.data.auth.status,
+                          "De huidige beheersessie is gecontroleerd.",
+                        ],
+                        [
+                          "Maildienst",
+                          health.data.mail.status,
+                          `Provider: ${health.data.mail.provider}. Verzending wordt per bericht bevestigd.`,
+                        ],
+                        [
+                          "Opslag",
+                          health.data.storage.status,
+                          "Een uploadtest is een afzonderlijke controle.",
+                        ],
+                      ].map(([label, state, meaning]) => (
+                        <tr key={label}>
+                          <td>{label}</td>
+                          <td>
+                            <Badge
+                              tone={
+                                [
+                                  "healthy",
+                                  "reachable",
+                                  "authenticated",
+                                ].includes(state)
+                                  ? "success"
+                                  : state === "down"
+                                    ? "danger"
+                                    : "neutral"
+                              }
+                            >
+                              {statusLabel(state)}
+                            </Badge>
+                          </td>
+                          <td>{meaning}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <div className="wi-grid-4">
+                <Metric label="Klanten" value={health.data.counts.tenants} />
+                <Metric label="Gebruikers" value={health.data.counts.users} />
+                <Metric label="Projecten" value={health.data.counts.projects} />
+                <Metric
+                  label="Meldingen afgelopen 24 uur"
+                  value={health.data.recent.errors_24h}
+                />
+              </div>
+              {health.data.unavailable_metrics && (
+                <details className="wi-panel customer-panel-body">
+                  <summary>Niet beschikbare metingen</summary>
+                  <ul>
+                    {Object.entries(health.data.unavailable_metrics).map(
+                      ([key, reason]) => (
+                        <li key={key}>{reason}</li>
+                      ),
+                    )}
+                  </ul>
+                </details>
+              )}
+            </>
+          )}
+        </State>
+      )}
+      {tab === "errors" && (
+        <>
+          <div className="customer-toolbar">
+            <label className="wi-field">
+              Zoeken
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Klant, onderdeel of melding"
+              />
+            </label>
+            <label className="customer-checkbox">
+              <input
+                type="checkbox"
+                checked={unresolved}
+                onChange={(event) => setUnresolved(event.target.checked)}
+              />{" "}
+              Alleen onopgelost
+            </label>
           </div>
-        </div>
-
-        {error ? <div className="sacc-alert sacc-alert-danger">{error}</div> : null}
-
-        <div className="sacc-nav-tabs">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              className={`sacc-nav-tab${activeTab === tab.key ? ' is-active' : ''}`}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              {tab.label}
-              {tab.count !== undefined ? <span className="sacc-tab-count">{tab.count}</span> : null}
-            </button>
-          ))}
-        </div>
-
-        {loading && !health ? <div className="sacc-state">Control Center laden…</div> : null}
-
-        {activeTab === 'health' && <SuperadminHealthCards health={health} />}
-        {activeTab === 'tenants' && <SuperadminTenantTable tenants={tenants} onOpen360={openTenant360} />}
-        {activeTab === 'errors' && <SuperadminErrorCenter errors={errors} />}
-        {activeTab === 'onboarding' && <SuperadminOnboardingCenter rows={onboarding} onRefresh={loadAll} />}
-
-        <Tenant360Drawer open={tenant360Open} data={tenant360} loading={tenant360Loading} onClose={() => setTenant360Open(false)} />
-      </div>
-    </MobilePageScaffold>
+          <State
+            loading={errors.isPending}
+            error={errors.error}
+            onRetry={() => void errors.refetch()}
+          >
+            {records && (
+              <section className="wi-panel customer-panel-body">
+                <div className="customer-table-wrap">
+                  <table className="wi-table">
+                    <thead>
+                      <tr>
+                        <th>Tijd</th>
+                        <th>Klant</th>
+                        <th>Melding</th>
+                        <th>Onderdeel</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {records.map((item) => (
+                        <tr key={item.id}>
+                          <td>{date(item.created_at, true)}</td>
+                          <td>
+                            {item.tenant_id ? (
+                              <Link
+                                to={`/superadmin/tenant/${item.tenant_id}/profile`}
+                              >
+                                {item.tenant_name || item.tenant_id.slice(0, 8)}
+                              </Link>
+                            ) : (
+                              "Niet gekoppeld"
+                            )}
+                          </td>
+                          <td>
+                            {item.message || "Geen fouttekst geregistreerd"}
+                          </td>
+                          <td>
+                            {item.method} {item.path}
+                          </td>
+                          <td>
+                            {item.status_code || "Niet vastgelegd"} ·{" "}
+                            {item.resolved ? "Opgelost" : "Open"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {records.length === 0 && (
+                  <p>Geen meldingen gevonden in de geladen selectie.</p>
+                )}
+                <p className="customer-subtle">
+                  De meest recente 100 geregistreerde meldingen.
+                </p>
+              </section>
+            )}
+          </State>
+        </>
+      )}
+      {tab === "onboarding" && (
+        <State
+          loading={onboarding.isPending}
+          error={onboarding.error}
+          onRetry={() => void onboarding.refetch()}
+        >
+          {onboarding.data && (
+            <section className="wi-panel customer-panel-body">
+              <h2>Accountactivatie</h2>
+              <div className="customer-table-wrap">
+                <table className="wi-table">
+                  <thead>
+                    <tr>
+                      <th>Klant</th>
+                      <th>Gebruiker</th>
+                      <th>Aangemaakt</th>
+                      <th>Account</th>
+                      <th>Actie</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {onboarding.data.map((item) => (
+                      <tr key={`${item.tenant_id}-${item.user_id}`}>
+                        <td>{item.tenant_name}</td>
+                        <td>
+                          <strong>{item.name || item.email}</strong>
+                          <p>{item.email}</p>
+                        </td>
+                        <td>{date(item.created_at)}</td>
+                        <td>
+                          <Badge
+                            tone={
+                              item.status === "activated"
+                                ? "success"
+                                : "warning"
+                            }
+                          >
+                            {item.status === "activated"
+                              ? "Actief"
+                              : item.status === "pending_activation"
+                                ? "Wacht op activatie"
+                                : item.status}
+                          </Badge>
+                        </td>
+                        <td>
+                          <Link
+                            className="customer-link"
+                            to={`/superadmin/tenant/${item.tenant_id}/profile?tab=users`}
+                          >
+                            Activatie beheren
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {onboarding.data.length === 0 && (
+                <p>Geen activatiegegevens gevonden.</p>
+              )}
+              <p className="customer-subtle">
+                Uitnodiging versturen, link maken en handmatige activatie
+                gebeuren in het klantdossier, met de juiste klantcontext en
+                reden.
+              </p>
+            </section>
+          )}
+        </State>
+      )}
+      {tab === "audit" && (
+        <State
+          loading={audit.isPending}
+          error={audit.error}
+          onRetry={() => void audit.refetch()}
+        >
+          {audit.data && <GovernanceAuditLog events={audit.data} />}
+        </State>
+      )}
+    </main>
   );
 }
-
 export default SuperadminControlCenterPage;

@@ -25,13 +25,17 @@ type UiState = {
   setCommandPaletteOpen: (open: boolean) => void;
   toggleNotificationCenter: () => void;
   closeNotificationCenter: () => void;
-  pushNotification: (item: Omit<NotificationItem, 'id' | 'createdAt' | 'read'>) => void;
+  pushNotification: (
+    item: Omit<NotificationItem, 'id' | 'createdAt' | 'read'>,
+  ) => void;
   dismissToast: (id: string) => void;
   markNotificationRead: (id: string) => void;
   requestCreateProject: () => void;
 };
 
-function createNotification(item: Omit<NotificationItem, 'id' | 'createdAt' | 'read'>): NotificationItem {
+function createNotification(
+  item: Omit<NotificationItem, 'id' | 'createdAt' | 'read'>,
+): NotificationItem {
   return {
     ...item,
     id: crypto.randomUUID(),
@@ -41,7 +45,7 @@ function createNotification(item: Omit<NotificationItem, 'id' | 'createdAt' | 'r
 }
 
 export const useUiStore = create<UiState>((set) => ({
-  sidebarOpen: true,
+  sidebarOpen: false,
   globalSearch: '',
   commandPaletteOpen: false,
   notificationCenterOpen: false,
@@ -54,19 +58,28 @@ export const useUiStore = create<UiState>((set) => ({
   openCommandPalette: () => set({ commandPaletteOpen: true }),
   closeCommandPalette: () => set({ commandPaletteOpen: false }),
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
-  toggleNotificationCenter: () => set((state) => ({ notificationCenterOpen: !state.notificationCenterOpen })),
+  toggleNotificationCenter: () =>
+    set((state) => ({ notificationCenterOpen: !state.notificationCenterOpen })),
   closeNotificationCenter: () => set({ notificationCenterOpen: false }),
-  pushNotification: (item) => set((state) => {
-    const notification = createNotification(item);
-    return {
-      notifications: [notification, ...state.notifications],
-      toasts: [notification, ...state.toasts].slice(0, 5),
-    };
-  }),
-  dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((item) => item.id !== id) })),
-  markNotificationRead: (id) => set((state) => ({
-    notifications: state.notifications.map((item) => item.id === id ? { ...item, read: true } : item),
-    toasts: state.toasts.filter((item) => item.id !== id),
-  })),
-  requestCreateProject: () => set((state) => ({ createProjectRequestNonce: state.createProjectRequestNonce + 1 })),
+  pushNotification: (item) =>
+    set((state) => {
+      const notification = createNotification(item);
+      return {
+        notifications: [notification, ...state.notifications],
+        toasts: [notification, ...state.toasts].slice(0, 5),
+      };
+    }),
+  dismissToast: (id) =>
+    set((state) => ({ toasts: state.toasts.filter((item) => item.id !== id) })),
+  markNotificationRead: (id) =>
+    set((state) => ({
+      notifications: state.notifications.map((item) =>
+        item.id === id ? { ...item, read: true } : item,
+      ),
+      toasts: state.toasts.filter((item) => item.id !== id),
+    })),
+  requestCreateProject: () =>
+    set((state) => ({
+      createProjectRequestNonce: state.createProjectRequestNonce + 1,
+    })),
 }));

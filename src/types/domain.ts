@@ -296,6 +296,7 @@ export type DashboardSummary = Record<string, unknown> & {
 };
 
 export type GlobalSearchResponse = Record<string, unknown> & {
+  assemblies?: Array<Record<string, unknown>>;
   projects?: Project[];
   welds?: Weld[];
   inspections?: Inspection[];

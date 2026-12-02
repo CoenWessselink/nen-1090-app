@@ -1,264 +1,409 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, CircleAlert, Pencil, Plus, Search, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { deleteProject, getProjectWelds, getProjects } from '@/api/projects';
-import { ConfirmDialog } from '@/components/confirm-dialog/ConfirmDialog';
-import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
-import { APP_REFRESH_EVENT, formatValue, normalizeApiError, normalizeWeldStatus, projectCode, projectExecutionClass, projectTitle } from '@/features/mobile/mobile-utils';
-import type { Project, Weld } from '@/types/domain';
+import { useAccess } from "@/hooks/useAccess";
+import { useState, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { deleteProject, getProjectWelds, getProjects } from "@/api/projects";
+import { getDossierReview } from "@/api/workflow";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
+import { MobilePageScaffold } from "./MobilePageScaffold";
+import { Message, ResourceState } from "./WorkflowUI";
+import {
+  projectClient,
+  projectCode,
+  projectExecutionClass,
+  projectTitle,
+} from "./mobile-utils";
+import { reviewStatusLabel, weldSummary } from "./workflowModel";
+import type { Project } from "@/types/domain";
+import "./project-list.css";
 
-type ProjectRuntimeStatus = {
-  status: 'conform' | 'in_control' | 'not_conform' | 'open';
-  label: string;
-  toneClass: string;
-  countLabel: string;
-};
-
-type ProjectStatusMap = Record<string, ProjectRuntimeStatus>;
-
-function weldRuntimeStatus(weld: Weld) {
-  return normalizeWeldStatus(
-    (weld as Record<string, unknown>).inspection_status
-    || (weld as Record<string, unknown>).overall_status
-    || (weld as Record<string, unknown>).overall_result
-    || weld.result
-    || weld.status
-    || (weld as Record<string, unknown>).vt_status
-    || (weld as Record<string, unknown>).ndo_status,
+const PROJECT_STATUSES = [
+  { value: "concept", label: "Concept" },
+  { value: "in_controle", label: "In controle" },
+  { value: "niet_conform", label: "Niet conform" },
+  { value: "conform", label: "Conform" },
+];
+const SMALL_SCREEN = "(max-width: 760px)";
+function subscribeSmallScreen(onChange: () => void) {
+  const media = window.matchMedia(SMALL_SCREEN);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function readSmallScreen() {
+  return window.matchMedia(SMALL_SCREEN).matches;
+}
+function projectStatusLabel(value?: string) {
+  return (
+    PROJECT_STATUSES.find((item) => item.value === value)?.label ||
+    value ||
+    "Onbekend"
   );
 }
 
-function deriveProjectStatus(welds: Weld[] | undefined): ProjectRuntimeStatus {
-  const rows = Array.isArray(welds) ? welds : [];
-  const total = rows.length;
-  if (!total) {
-    return { status: 'open', label: 'In control', toneClass: 'mobile-pill-info', countLabel: '0 lassen' };
-  }
-  const statuses = rows.map(weldRuntimeStatus);
-  const nonCompliant = statuses.filter((status) => status === 'not_conform').length;
-  const compliant = statuses.filter((status) => status === 'conform').length;
-  if (nonCompliant > 0) {
-    return { status: 'not_conform', label: 'Non-compliant', toneClass: 'mobile-pill-danger', countLabel: `${nonCompliant}/${total} aandacht` };
-  }
-  if (compliant === total) {
-    return { status: 'conform', label: 'Compliant', toneClass: 'mobile-pill-success', countLabel: `${compliant}/${total} compliant` };
-  }
-  return { status: 'in_control', label: 'In control', toneClass: 'mobile-pill-info', countLabel: `${compliant}/${total} compliant` };
+function ProjectProgress({ projectId }: { projectId: string }) {
+  const welds = useQuery({
+    queryKey: ["project", projectId, "weld-progress"],
+    queryFn: () => getProjectWelds(projectId, { page: 1, limit: 100 }),
+    staleTime: 30_000,
+  });
+  if (welds.isPending) return <span>Wordt geladen…</span>;
+  if (welds.isError)
+    return <span title="Lasgegevens niet geladen">Niet beschikbaar</span>;
+  const summary = weldSummary(welds.data.items, welds.data.total);
+  return (
+    <>
+      <span className="wi-count">
+        {summary.complete
+          ? `${summary.assessed} / ${summary.total}`
+          : `Minstens ${summary.assessed} / ${summary.total}`}
+      </span>
+      <small>
+        {summary.rejected
+          ? `${summary.rejected} afwijking(en)`
+          : summary.total
+            ? "Expliciet beoordeeld"
+            : "Nog geen lassen"}
+      </small>
+    </>
+  );
 }
-
-function statusIcon(status: ProjectRuntimeStatus['status']) {
-  if (status === 'conform') return <CheckCircle2 size={14} />;
-  if (status === 'not_conform') return <CircleAlert size={14} />;
-  return <ShieldCheck size={14} />;
-}
-
-export function MobileProjectsPage() {
-  const navigate = useNavigate();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [projectStatuses, setProjectStatuses] = useState<ProjectStatusMap>({});
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const loadProjectStatuses = useCallback(async (rows: Project[]) => {
-    const entries = await Promise.all(rows.map(async (project) => {
-      const id = String(project.id);
-      try {
-        const response = await getProjectWelds(id, { page: 1, limit: 100 });
-        return [id, deriveProjectStatus(response.items || [])] as const;
-      } catch {
-        const fallback = normalizeWeldStatus((project as Record<string, unknown>).status);
-        return [id, deriveProjectStatus([{ status: fallback } as Weld])] as const;
+function ProjectRelease({ projectId }: { projectId: string }) {
+  const review = useQuery({
+    queryKey: ["project", projectId, "review"],
+    queryFn: () => getDossierReview(projectId),
+    staleTime: 30_000,
+  });
+  return (
+    <Badge
+      tone={
+        review.data?.status === "released"
+          ? "success"
+          : review.data?.status === "changes_requested"
+            ? "warning"
+            : "neutral"
       }
-    }));
-    setProjectStatuses(Object.fromEntries(entries));
-  }, []);
-
-  const loadProjects = useCallback((background = false) => {
-    let active = true;
-    if (background) setRefreshing(true);
-    else setLoading(true);
-    getProjects({ page: 1, limit: 50 })
-      .then((response) => {
-        if (!active) return;
-        const rows = Array.isArray(response?.items) ? response.items : [];
-        setProjects(rows);
-        setError(null);
-        void loadProjectStatuses(rows);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(normalizeApiError(err, 'Projecten konden niet worden geladen.'));
-      })
-      .finally(() => {
-        if (!active) return;
-        if (background) setRefreshing(false);
-        else setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [loadProjectStatuses]);
-
-  useEffect(() => loadProjects(false), [loadProjects]);
-
-  useEffect(() => {
-    const reload = () => loadProjects(true);
-    window.addEventListener(APP_REFRESH_EVENT, reload as EventListener);
-    return () => {
-      window.removeEventListener(APP_REFRESH_EVENT, reload as EventListener);
-    };
-  }, [loadProjects]);
-
-  async function handleDeleteProject() {
-    if (!projectToDelete) return;
-    const id = String(projectToDelete.id);
-    setDeletingId(id);
-    try {
-      await deleteProject(id);
-      setProjects((current) => current.filter((p) => String(p.id) !== id));
-      setProjectStatuses((current) => {
-        const next = { ...current };
-        delete next[id];
+    >
+      {review.isPending
+        ? "Laden…"
+        : review.isError
+          ? "Niet beschikbaar"
+          : reviewStatusLabel(review.data?.status)}
+    </Badge>
+  );
+}
+export function MobileProjectsPage() {
+  const writable = useAccess("projects.write");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") || "";
+  const status = params.get("status") || "";
+  const pageValue = Number(params.get("page"));
+  const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
+  const view = params.get("view") === "cards" ? "cards" : "table";
+  const smallScreen = useSyncExternalStore(
+    subscribeSmallScreen,
+    readSmallScreen,
+    () => false,
+  );
+  const cardView = smallScreen || view === "cards";
+  const [target, setTarget] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const projects = useQuery({
+    queryKey: ["projects", search, status, page],
+    queryFn: () =>
+      getProjects({ search, status: status || undefined, page, limit: 20 }),
+  });
+  const returnTo = location.pathname + location.search;
+  function updateFilters(
+    values: Record<string, string | null>,
+    options: { resetPage?: boolean; replace?: boolean } = {},
+  ) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(values)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        if (options.resetPage) next.delete("page");
         return next;
-      });
-      setProjectToDelete(null);
-    } catch (err) {
-      setError(normalizeApiError(err, 'Project kon niet worden verwijderd.'));
+      },
+      { replace: options.replace || false },
+    );
+  }
+  function projectIdentity(project: Project) {
+    return (
+      <div className="project-list-identity">
+        <Link to={`/projecten/${project.id}/overzicht`} state={{ returnTo }}>
+          {projectCode(project)} · {projectTitle(project)}
+        </Link>
+        <small>
+          {projectExecutionClass(project)} · Projectstatus:{" "}
+          {projectStatusLabel(project.status)}
+          {project.is_example || project.is_demo ? " · Voorbeeldproject" : ""}
+        </small>
+      </div>
+    );
+  }
+  function projectActions(project: Project) {
+    return (
+      <div className="wi-actions project-list-actions">
+        <Link to={`/projecten/${project.id}/lassen`} state={{ returnTo }}>
+          Lassen openen
+        </Link>
+        {writable ? (
+          <>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                navigate(`/projecten/${project.id}/bewerken`, {
+                  state: { returnTo },
+                })
+              }
+              aria-label={`Bewerk ${projectTitle(project)}`}
+            >
+              <Pencil size={16} />
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setTarget(project)}
+              aria-label={`Verwijder ${projectTitle(project)}`}
+            >
+              <Trash2 size={16} />
+            </Button>
+          </>
+        ) : null}
+      </div>
+    );
+  }
+  async function remove() {
+    if (!writable || !target || deleting) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteProject(target.id);
+      setTarget(null);
+      if (projects.data?.items.length === 1 && page > 1)
+        updateFilters({ page: String(page - 1) });
+      else await projects.refetch();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Project verwijderen mislukt.");
     } finally {
-      setDeletingId(null);
+      setDeleting(false);
     }
   }
-
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    if (!needle) return projects;
-    return projects.filter((project) => JSON.stringify(project).toLowerCase().includes(needle));
-  }, [projects, search]);
-
   return (
     <MobilePageScaffold
       title="Projecten"
-      subtitle="Project overzicht"
+      subtitle="Overzicht met behoud van filters en selectie."
       rightSlot={
-        <button className="mobile-icon-button" type="button" aria-label="Nieuw project" onClick={() => navigate('/projecten/nieuw')}>
-          <Plus size={18} />
-        </button>
+        writable ? (
+          <Button
+            onClick={() =>
+              navigate("/projecten/nieuw", { state: { returnTo } })
+            }
+          >
+            <Plus size={16} /> Nieuw project
+          </Button>
+        ) : null
       }
     >
-      <div className="mobile-inline-actions" style={{ marginBottom: 16 }}>
-        <button type="button" className="mobile-primary-button" onClick={() => navigate('/projecten/nieuw')}>
-          <Plus size={16} /> Project aanmaken
-        </button>
-      </div>
-
-      <div className="mobile-toolbar-card compact-project-toolbar">
-        <label className="mobile-search-shell">
-          <Search size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Zoeken" />
+      <div className="wi-toolbar project-list-toolbar">
+        <label className="wi-field project-list-search">
+          Zoeken
+          <Input
+            value={search}
+            onChange={(e) =>
+              updateFilters(
+                { q: e.target.value },
+                { resetPage: true, replace: true },
+              )
+            }
+            placeholder="Projectnaam, nummer of opdrachtgever"
+          />
         </label>
+        <label className="wi-field project-list-status">
+          Status
+          <Select
+            value={status}
+            onChange={(e) =>
+              updateFilters({ status: e.target.value }, { resetPage: true })
+            }
+          >
+            <option value="">Alle projectstatussen</option>
+            {PROJECT_STATUSES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+            {status &&
+            !PROJECT_STATUSES.some((item) => item.value === status) ? (
+              <option value={status}>{status}</option>
+            ) : null}
+          </Select>
+        </label>
+        <label className="wi-field project-list-view">
+          Weergave
+          <Select
+            value={view}
+            onChange={(e) => updateFilters({ view: e.target.value })}
+          >
+            <option value="table">Tabel</option>
+            <option value="cards">Kaarten</option>
+          </Select>
+        </label>
+        <Button variant="secondary" onClick={() => void projects.refetch()}>
+          Vernieuwen
+        </Button>
       </div>
-      {loading ? <div className="mobile-state-card">Projecten laden…</div> : null}
-      {error ? <div className="mobile-inline-alert is-error">{error}</div> : null}
-      {!loading && !error ? (
-        <div className="mobile-list-stack compact-project-list" aria-busy={refreshing}>
-          {filtered.map((project) => {
-            const runtimeStatus = projectStatuses[String(project.id)] || deriveProjectStatus(undefined);
-            return (
-            <div key={String(project.id)} className="mobile-list-card compact-project-card">
-              <div
-                className="mobile-list-card-head compact-project-card-head"
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate(`/projecten/${project.id}/overzicht`)}
-                onKeyDown={(e) => e.key === 'Enter' && navigate(`/projecten/${project.id}/overzicht`)}
-                style={{ cursor: 'pointer' }}
-              >
-                <div>
-                  <strong>{projectTitle(project)}</strong>
-                  <span className="mobile-list-card-subtitle">{projectCode(project)}</span>
-                </div>
-                <span className="mobile-list-card-link">Filters <SlidersHorizontal size={14} /></span>
+      {error ? <Message tone="error">{error}</Message> : null}
+      <ResourceState
+        loading={projects.isPending}
+        error={projects.error}
+        onRetry={() => void projects.refetch()}
+      />
+      {projects.data ? (
+        <>
+          {projects.data.items.length ? (
+            cardView ? (
+              <ul className="project-list-cards" aria-label="Projecten">
+                {projects.data.items.map((project) => (
+                  <li key={project.id} className="project-list-card">
+                    {projectIdentity(project)}
+                    <dl>
+                      <div>
+                        <dt>Opdrachtgever</dt>
+                        <dd>{projectClient(project)}</dd>
+                      </div>
+                      <div>
+                        <dt>Inspecties</dt>
+                        <dd>
+                          <ProjectProgress projectId={project.id} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Dossier</dt>
+                        <dd>
+                          <ProjectRelease projectId={project.id} />
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="project-list-card-footer">
+                      <span className="project-list-step-label">
+                        Volgende stap
+                      </span>
+                      {projectActions(project)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="wi-table-wrap project-list-table">
+                <table className="wi-table" aria-label="Projecten">
+                  <thead>
+                    <tr>
+                      <th scope="col">Project</th>
+                      <th scope="col">Opdrachtgever</th>
+                      <th scope="col">Inspecties</th>
+                      <th scope="col">Dossier</th>
+                      <th scope="col">Volgende stap</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.data.items.map((project) => (
+                      <tr key={project.id}>
+                        <td>{projectIdentity(project)}</td>
+                        <td>{projectClient(project)}</td>
+                        <td>
+                          <ProjectProgress projectId={project.id} />
+                        </td>
+                        <td>
+                          <ProjectRelease projectId={project.id} />
+                        </td>
+                        <td>{projectActions(project)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div
-                className="compact-project-meta"
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate(`/projecten/${project.id}/overzicht`)}
-                onKeyDown={(e) => e.key === 'Enter' && navigate(`/projecten/${project.id}/overzicht`)}
-                style={{ cursor: 'pointer' }}
-              >
-                {formatValue(project.client_name || project.opdrachtgever, 'Geen opdrachtgever')}
-              </div>
-              <div className="compact-project-bottom" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span
-                    className="mobile-pill mobile-pill-neutral"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigate(`/projecten/${project.id}/overzicht`)}
-                    onKeyDown={(e) => e.key === 'Enter' && navigate(`/projecten/${project.id}/overzicht`)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    {projectExecutionClass(project)}
-                  </span>
-                  <span
-                    className={`mobile-pill ${runtimeStatus.toneClass}`}
-                    title={`Projectstatus uit onderliggende lassen/inspecties: ${runtimeStatus.countLabel}`}
-                    aria-label={`Projectstatus ${runtimeStatus.label}`}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                  >
-                    {statusIcon(runtimeStatus.status)} {runtimeStatus.label}
-                  </span>
-                  <span className="mobile-list-card-subtitle" style={{ fontSize: 12 }}>{runtimeStatus.countLabel}</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="mobile-icon-ghost-button"
-                    style={{ color: '#1d4ed8', padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    onClick={(e) => { e.stopPropagation(); navigate(`/projecten/${project.id}/bewerken`); }}
-                    aria-label={`Bewerk ${projectTitle(project)}`}
-                  >
-                    <Pencil size={14} /> Bewerken
-                  </button>
-                  <button
-                    type="button"
-                    className="mobile-icon-ghost-button"
-                    style={{ color: '#dc2626', padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    onClick={(e) => { e.stopPropagation(); setProjectToDelete(project); }}
-                    disabled={deletingId === String(project.id)}
-                    aria-label={`Verwijder ${projectTitle(project)}`}
-                  >
-                    <Trash2 size={14} /> Verwijderen
-                  </button>
-                </div>
-              </div>
-            </div>
-            );
-          })}
-          {!filtered.length ? (
-            <div className="mobile-state-card">
-              Geen projecten gevonden.
-              <div className="mobile-inline-actions">
-                <button type="button" className="mobile-primary-button" onClick={() => navigate('/projecten/nieuw')}>Project aanmaken</button>
-              </div>
-            </div>
+            )
           ) : null}
-        </div>
+          {!projects.data.items.length ? (
+            <ResourceState
+              empty={
+                search || status
+                  ? "Geen projecten voor deze filters."
+                  : "Nog geen projecten."
+              }
+            >
+              {search || status ? (
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    updateFilters(
+                      { q: null, status: null },
+                      { resetPage: true },
+                    )
+                  }
+                >
+                  Filters wissen
+                </Button>
+              ) : writable ? (
+                <Button
+                  onClick={() =>
+                    navigate("/projecten/nieuw", { state: { returnTo } })
+                  }
+                >
+                  Project aanmaken
+                </Button>
+              ) : null}
+            </ResourceState>
+          ) : null}
+          <div className="wi-pagination">
+            <span>
+              {projects.data.total} projecten · pagina {page}
+            </span>
+            <div className="wi-actions">
+              <Button
+                variant="secondary"
+                disabled={page <= 1}
+                onClick={() => updateFilters({ page: String(page - 1) })}
+              >
+                Vorige
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={page * 20 >= projects.data.total}
+                onClick={() => updateFilters({ page: String(page + 1) })}
+              >
+                Volgende
+              </Button>
+            </div>
+          </div>
+        </>
       ) : null}
       <ConfirmDialog
-        open={Boolean(projectToDelete)}
+        open={Boolean(target)}
         title="Project verwijderen"
-        description={`Weet je zeker dat je "${projectToDelete ? projectTitle(projectToDelete) : ''}" wilt verwijderen? Alle gekoppelde lassen, inspecties en documenten worden ook verwijderd. Deze actie kan niet ongedaan worden gemaakt.`}
-        confirmLabel="Ja, verwijder project"
-        cancelLabel="Annuleren"
+        description={`Project “${target ? projectTitle(target) : ""}” en de gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.`}
         danger
-        onConfirm={handleDeleteProject}
-        onClose={() => setProjectToDelete(null)}
+        confirmLabel={deleting ? "Verwijderen…" : "Project verwijderen"}
+        onConfirm={remove}
+        onClose={() => {
+          if (!deleting) setTarget(null);
+        }}
       />
     </MobilePageScaffold>
   );

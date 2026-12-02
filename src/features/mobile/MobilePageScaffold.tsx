@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
-import { Bell, ChevronLeft, Menu } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useUiStore } from '@/app/store/ui-store';
+import type { ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
+import "./workflow.css";
 
 type Props = {
   title: string;
@@ -11,38 +12,35 @@ type Props = {
   rightSlot?: ReactNode;
 };
 
-export function MobilePageScaffold({ title, subtitle, children, backTo = null, rightSlot }: Props) {
+export function MobilePageScaffold({
+  title,
+  subtitle,
+  children,
+  backTo = null,
+  rightSlot,
+}: Props) {
   const navigate = useNavigate();
-  const toggleSidebar = useUiStore((state) => state.toggleSidebar);
-  const toggleNotificationCenter = useUiStore((state) => state.toggleNotificationCenter);
 
   return (
-    <div className="mobile-page">
-      <header className="mobile-page-header">
-        <div className="mobile-page-header-row">
+    <div className="wi-page mobile-page">
+      <header className="wi-workflow-header">
+        <div>
           {backTo ? (
-            <button className="mobile-icon-button" type="button" onClick={() => navigate(backTo)} aria-label="Terug">
-              <ChevronLeft size={18} />
-            </button>
-          ) : (
-            <button className="mobile-icon-button" type="button" onClick={toggleSidebar} aria-label="Menu openen">
-              <Menu size={18} />
-            </button>
-          )}
-          <div className="mobile-page-header-copy">
-            <strong>{title}</strong>
-            {subtitle ? <span>{subtitle}</span> : null}
-          </div>
-          {rightSlot || (
-            <button className="mobile-icon-button" type="button" onClick={toggleNotificationCenter} aria-label="Meldingen">
-              <Bell size={18} />
-            </button>
-          )}
+            <Button
+              type="button"
+              variant="ghost"
+              className="wi-back"
+              onClick={() => navigate(backTo)}
+            >
+              <ChevronLeft size={16} /> Terug
+            </Button>
+          ) : null}
+          {title ? <h1>{title}</h1> : null}
+          {subtitle ? <p>{subtitle}</p> : null}
         </div>
+        {rightSlot ? <div className="wi-actions">{rightSlot}</div> : null}
       </header>
-      <div className="mobile-page-body">
-        <div className="mobile-unified-body">{children}</div>
-      </div>
+      <div className="wi-workflow-body">{children}</div>
     </div>
   );
 }
