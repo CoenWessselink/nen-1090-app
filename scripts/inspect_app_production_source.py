@@ -103,6 +103,7 @@ def inspect(client):
             'project_identity': {
                 'id': public_field(project, 'id', r'[A-Fa-f0-9-]{1,64}'),
                 'production_branch': public_field(project, 'production_branch', r'[A-Za-z0-9._/-]{1,160}'),
+                'native_production_enabled': ((project.get('source') or {}).get('config') or {}).get('production_deployments_enabled') if type(((project.get('source') or {}).get('config') or {}).get('production_deployments_enabled')) is bool else 'NOT_BOOLEAN',
                 'source': source_identity(project.get('source'))},
             'historical_deployment_source': source_identity(deployment.get('source'))}
 
