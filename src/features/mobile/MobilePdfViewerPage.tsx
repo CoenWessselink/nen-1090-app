@@ -216,6 +216,14 @@ function PdfViewer() {
       }
       rightSlot={
         <>
+          {!documentId ? (
+            <Link
+              className="btn btn-secondary"
+              to={`/projecten/${projectId}/ce-report`}
+            >
+              Afdrukweergave
+            </Link>
+          ) : null}
           <Button
             variant="secondary"
             disabled={busy}
@@ -263,11 +271,25 @@ function PdfViewer() {
           ) : preview ? (
             preview.type.includes("pdf") ||
             (!preview.type && title.toLowerCase().endsWith(".pdf")) ? (
-              <iframe
-                className="wi-preview"
-                src={preview.url}
-                title={`Voorbeeld ${title}`}
-              />
+              <>
+                {!documentId ? (
+                  <p className="wi-muted">
+                    Scroll door het rapport. Gebruik Downloaden om de PDF op te
+                    slaan of Afdrukweergave om het rapport af te drukken.
+                  </p>
+                ) : null}
+                <iframe
+                  className="wi-preview"
+                  // A blob has no response filename for Chromium's native save
+                  // action. Reports use the named app download and print route.
+                  src={
+                    documentId
+                      ? preview.url
+                      : `${preview.url}#toolbar=0&navpanes=0&view=FitH`
+                  }
+                  title={`Voorbeeld ${title}`}
+                />
+              </>
             ) : preview.type.startsWith("image/") ? (
               <img className="wi-photo" src={preview.url} alt={title} />
             ) : (

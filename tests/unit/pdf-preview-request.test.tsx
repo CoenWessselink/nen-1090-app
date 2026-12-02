@@ -311,7 +311,7 @@ describe("PDF preview request lifecycle", () => {
     expect(init.signal.aborted).toBe(false);
     await act(async () => { complete(pdf()); });
 
-    expect(screen.getByTitle("Voorbeeld Las- en inspectierapport")).toHaveAttribute("src", "blob:pdf-fixture");
+    expect(screen.getByTitle("Voorbeeld Las- en inspectierapport")).toHaveAttribute("src", "blob:pdf-fixture#toolbar=0&navpanes=0&view=FitH");
     expect(screen.getByRole("button", { name: "Downloaden" })).toBeEnabled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -432,14 +432,18 @@ describe("PDF preview request lifecycle", () => {
     const filename = "Test final-Tasche-01-12-2026.pdf";
     fetchMock.mockImplementation(async () => pdf(filename));
     const downloads: string[] = [];
+    const urls: string[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
       downloads.push(this.download);
+      urls.push(this.href);
     });
     const { unmount } = renderViewer();
     await flush();
     fireEvent.click(screen.getByRole("button", { name: "Downloaden" }));
     expect(click).toHaveBeenCalledTimes(1);
     expect(downloads).toEqual([filename]);
+    expect(urls).toEqual(["blob:pdf-fixture"]);
+    expect(screen.getByRole("link", { name: "Afdrukweergave", exact: true })).toHaveAttribute("href", "/projecten/p/ce-report");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     unmount();
     expect(revokeUrl).toHaveBeenCalledWith("blob:pdf-fixture");
