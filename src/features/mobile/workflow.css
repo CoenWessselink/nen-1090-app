@@ -232,7 +232,7 @@
 }
 .wi-workflow-body .wi-sticky-actions {
   position: sticky;
-  bottom: 0;
+  bottom: var(--wi-mobile-nav-height, 0px);
   background: #fff;
   border: 1px solid #d9e3ec;
   border-radius: 8px;
@@ -435,9 +435,6 @@
   }
   .wi-workflow-body .wi-table {
     min-width: 640px;
-  }
-  .wi-workflow-body .wi-sticky-actions {
-    bottom: 62px;
   }
   .wi-workflow-body .wi-field input,
   .wi-workflow-body .wi-field select,

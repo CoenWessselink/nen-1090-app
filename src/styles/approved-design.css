@@ -106,9 +106,15 @@ button:disabled {
   top: 10px;
 }
 .app-shell.wi-r01 {
+  --wi-mobile-nav-height: 0px;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   min-height: 100dvh;
+}
+.app-shell.wi-r01,
+.wi-r01 :is(.shell-main, .page-canvas, .mobile-page, .mobile-page-body) {
+  /* Do not turn page ancestors into scroll containers for sticky controls. */
+  overflow-x: clip;
 }
 .wi-r01 .shell-main {
   width: 100%;
@@ -950,6 +956,8 @@ textarea {
 }
 @media (max-width: 1023px) {
   .app-shell.wi-r01 {
+    /* Initial reservation; MobileTabbar publishes its actual border-box height. */
+    --wi-mobile-nav-height: calc(70px + max(8px, env(safe-area-inset-bottom, 0px)));
     grid-template-columns: minmax(0, 1fr);
   }
   .wi-r01 .sidebar {
@@ -1002,7 +1010,7 @@ textarea {
     gap: 8px;
   }
   .wi-r01 .page-canvas {
-    padding: 22px 18px 104px;
+    padding: 22px 18px calc(var(--wi-mobile-nav-height) + 26px);
   }
   .wi-r01 .mobile-page-header-copy strong,
   .wi-r01 .page-header h1,
@@ -1076,7 +1084,7 @@ textarea {
     padding: 17px;
   }
   .wi-r01 .page-canvas {
-    padding: 20px 14px 104px;
+    padding: 20px 14px calc(var(--wi-mobile-nav-height) + 26px);
   }
   .wi-tabs > a,
   .wi-tabs > button {

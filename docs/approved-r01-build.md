@@ -96,6 +96,12 @@ Provider/mail transports are stubbed only in the
 isolated backend integration tests; no real customer mail or payment is required
 to exercise failure, retry and confirmation behaviour.
 
+The mobile layout regression also checks the actual saved-inspection buttons
+above the navigation at 320, 390, 950 and 1023 pixels, including multiple scroll
+positions and navigation height changes without a window resize. It checks
+pointer hit-testing, last-content reachability and unchanged stored revisions.
+The additional inset is a Chromium layout simulation, not a physical iPhone test.
+
 Historical tests that only asserted a visible page body or used localStorage
 tokens are not evidence of authenticated functionality. The CE/customer workflow
 checks now target actual state transitions and the cross-repository HTTP suite.

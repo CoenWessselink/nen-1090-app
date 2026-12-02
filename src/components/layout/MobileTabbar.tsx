@@ -5,16 +5,44 @@ import {
   Menu,
   Users,
 } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { useUiStore } from '@/app/store/ui-store';
 import { useSession } from '@/app/session/SessionContext';
 export function MobileTabbar() {
+  const navRef = useRef<HTMLElement>(null);
   const session = useSession();
   const platform =
     useLocation().pathname.startsWith('/superadmin') &&
     session.hasPermission('tenants.read');
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const shell = nav?.closest<HTMLElement>('.app-shell.wi-r01');
+    if (!nav || !shell) return undefined;
+
+    // Include inherited tab padding, larger text and the device's safe area.
+    // A hidden desktop navigation measures zero and restores the desktop offset.
+    const updateHeight = () => {
+      const height = `${Math.ceil(nav.getBoundingClientRect().height)}px`;
+      if (shell.style.getPropertyValue('--wi-mobile-nav-height') !== height) {
+        shell.style.setProperty('--wi-mobile-nav-height', height);
+      }
+    };
+    updateHeight();
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(updateHeight);
+    observer?.observe(nav, { box: 'border-box' });
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+      shell.style.removeProperty('--wi-mobile-nav-height');
+    };
+  }, []);
   const items = platform
     ? [
         { to: '/superadmin/klanten', label: 'Klanten', icon: Users },
@@ -25,7 +53,11 @@ export function MobileTabbar() {
         { to: '/projecten', label: 'Projecten', icon: FolderKanban },
       ];
   return (
-    <nav className="mobile-tabbar" aria-label="Mobiele hoofdnavigatie">
+    <nav
+      ref={navRef}
+      className="mobile-tabbar"
+      aria-label="Mobiele hoofdnavigatie"
+    >
       {items.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
