@@ -93,13 +93,15 @@ def protected_config(project):
     return canonical(value)
 
 
-def validate_source(source):
+def validate_source(source, *, allow_missing_repo_id=False):
     if not isinstance(source, dict) or not isinstance(source.get('config'), dict):
         raise FixError('SOURCE_CONFIGURATION_INVALID')
     config = source['config']
+    repo_id_matches = (str(config.get('repo_id')) == REPOSITORY_ID or
+                       (allow_missing_repo_id and 'repo_id' not in config))
     if (source.get('type') != 'github' or
             str(config.get('owner', '')).lower() != 'coenwessselink' or
-            config.get('repo_name') != PROJECT or str(config.get('repo_id')) != REPOSITORY_ID or
+            config.get('repo_name') != PROJECT or not repo_id_matches or
             config.get('production_branch') != 'main'):
         raise FixError('SOURCE_REPOSITORY_MISMATCH')
 
@@ -133,7 +135,9 @@ def validate_deployment(deployment, project_id):
             (deployment.get('latest_stage') or {}).get('name') != 'deploy' or
             (deployment.get('latest_stage') or {}).get('status') != 'success'):
         raise FixError('NATIVE_DEPLOYMENT_STATE_MISMATCH')
-    validate_source(deployment.get('source'))
+    # This verified historical snapshot omits repo_id. The project still requires
+    # it, and project_id/head/branch/native-success are bound immediately above.
+    validate_source(deployment.get('source'), allow_missing_repo_id=True)
 
 
 def fix(client, *, apply=False):
