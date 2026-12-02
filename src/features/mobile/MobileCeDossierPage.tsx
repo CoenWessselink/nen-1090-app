@@ -100,13 +100,13 @@ function ProjectDossier({ projectId }: { projectId: string }) {
     { key: "welds", title: "Lassen", to: `${base}/lassen` },
     { key: "inspections", title: "Inspecties", to: `${base}/lassen` },
     { key: "attachments", title: "Documenten", to: `${base}/documenten` },
-    { key: "welders", title: "Lassers", to: "/instellingen?tab=welders" },
+    { key: "welders", title: "Lassers", to: "/settings-v2?section=welders" },
     {
       key: "materials",
       title: "Materialen",
-      to: "/instellingen?tab=materials",
+      to: "/settings-v2?section=materials",
     },
-    { key: "wps", title: "WPS / WPQR", to: "/instellingen?tab=wps" },
+    { key: "wps", title: "WPS / WPQR", to: "/settings-v2?section=wps" },
   ];
   async function recordReview(decision: "approved" | "changes_requested") {
     if (!writable || !state || lock.current || stale) return;
