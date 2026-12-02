@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate, Link, useBlocker } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   activateCustomerUser,
@@ -13,6 +13,7 @@ import {
   getCustomerMail,
   startSupportSession,
   invitationStatusLabel,
+  invitationDeliveryMessage,
   type Customer,
   type CustomerDossier,
   type CustomerUser,
@@ -21,8 +22,15 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/modal/Modal";
+import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { useSupportSessionStore } from "./supportSessionStore";
 import { Notice, ReasonField, State, date } from "./customer-ui";
+import {
+  compareProfile,
+  mergeProfile,
+  profileChanges,
+  type ProfileChoice,
+} from "./customerProfileModel";
 
 type Refresh = () => Promise<unknown>;
 export function AddUserDialog({
@@ -45,11 +53,14 @@ export function AddUserDialog({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
+  const submitLock = useRef(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || done) return;
+    if (submitLock.current || done) return;
+    submitLock.current = true;
     setBusy(true);
     setError(null);
+    let added = false;
     try {
       const result = await addCustomerUser(dossier.customer.id, {
         name,
@@ -58,6 +69,7 @@ export function AddUserDialog({
         reason,
         expected_revision: dossier.customer.revision,
       });
+      added = true;
       setDone(true);
       setMessage("Gebruiker toegevoegd. De uitnodiging is nog niet verstuurd.");
       if (send) {
@@ -67,16 +79,23 @@ export function AddUserDialog({
           { reason, expected_revision: result.revision },
         );
         setMessage(
-          delivery.sent
-            ? "Gebruiker toegevoegd en uitnodiging verstuurd."
-            : "Gebruiker toegevoegd; verzending is niet bevestigd. Volg dit op in de gebruikerslijst.",
+          `Gebruiker toegevoegd. ${invitationDeliveryMessage(delivery)}`,
         );
       }
-      await onRefresh();
     } catch (failure) {
       setError(failure);
+      if (added)
+        setMessage("Gebruiker toegevoegd; verzending is niet bevestigd. Volg dit op in de gebruikerslijst.");
     } finally {
+      if (added) {
+        try {
+          await onRefresh();
+        } catch (failure) {
+          setError((previous) => previous ?? failure);
+        }
+      }
       setBusy(false);
+      submitLock.current = false;
     }
   }
   return (
@@ -210,9 +229,7 @@ export function CustomerUsers({
           body,
         );
         setMessage(
-          result.sent
-            ? "Uitnodiging verstuurd."
-            : "De maildienst heeft verzending niet bevestigd. Volg de uitnodiging op in de lijst.",
+          invitationDeliveryMessage(result),
         );
       } else if (action === "link") {
         const result = await createCustomerActivationLink(
@@ -504,23 +521,51 @@ export function CustomerProfile({
   onRefresh: Refresh;
 }) {
   const [values, setValues] = useState(dossier.profile);
+  const [base, setBase] = useState(dossier.profile);
   const [revision, setRevision] = useState(dossier.customer.revision);
   const [conflicts, setConflicts] = useState(dossier.profile_conflicts);
   const [confirmed, setConfirmed] = useState(false);
   const [latest, setLatest] = useState<CustomerDossier | null>(null);
+  const [choices, setChoices] = useState<Record<string, ProfileChoice>>({});
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState("");
+  const saveLock = useRef(false);
+  const changes = profileChanges(base, values);
+  const dirty = Object.keys(changes).length > 0 || reason.length > 0 || confirmed;
+  const comparison = latest ? compareProfile(base, values, latest.profile) : [];
+  const unresolved = comparison.some((entry) => entry.conflict && !choices[entry.field]);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      (dirty || busy) &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        currentLocation.search !== nextLocation.search),
+  );
+  useEffect(() => {
+    if (!dirty && !busy) return undefined;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, busy]);
+  function changeValue(field: string, value: string) {
+    setValues((previous) => ({ ...previous, [field]: value }));
+    setMessage("");
+  }
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (saveLock.current || latest) return;
+    saveLock.current = true;
     setBusy(true);
     setError(null);
+    setMessage("");
     try {
       const saved = await updateCustomerProfile(
         dossier.customer.id,
-        values,
+        changes,
         {
           reason,
           expected_revision: revision,
@@ -529,6 +574,7 @@ export function CustomerProfile({
       );
       setRevision(saved.customer.revision);
       setValues(saved.profile);
+      setBase(saved.profile);
       setConflicts(saved.profile_conflicts);
       setConfirmed(false);
       setLatest(null);
@@ -539,16 +585,21 @@ export function CustomerProfile({
       setError(failure);
     } finally {
       setBusy(false);
+      saveLock.current = false;
     }
   }
   async function compareLatest() {
+    if (saveLock.current) return;
+    saveLock.current = true;
     setBusy(true);
     try {
       setLatest(await getCustomer(dossier.customer.id));
+      setChoices({});
     } catch (failure) {
       setError(failure);
     } finally {
       setBusy(false);
+      saveLock.current = false;
     }
   }
   const fieldLabel = (key: string) =>
@@ -559,6 +610,7 @@ export function CustomerProfile({
     <form className="customer-profile" onSubmit={(event) => void save(event)}>
       <h2>Bedrijfsgegevens</h2>
       <Notice error={error} message={message} />
+      {dirty && <p className="customer-subtle" role="status">Niet-opgeslagen wijzigingen.</p>}
       {error && (
         <Button
           type="button"
@@ -579,33 +631,57 @@ export function CustomerProfile({
                   <th>Veld</th>
                   <th>Nu opgeslagen</th>
                   <th>Uw formulier</th>
+                  <th>Te bewaren</th>
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(values)
-                  .filter(([field, value]) => value !== latest.profile[field])
-                  .map(([field, value]) => (
-                    <tr key={field}>
-                      <th>{fieldLabel(field)}</th>
-                      <td>{latest.profile[field] ?? "Niet ingevuld"}</td>
-                      <td>{value ?? "Niet ingevuld"}</td>
+                {comparison.map((entry) => (
+                    <tr key={entry.field}>
+                      <th>{fieldLabel(entry.field)}</th>
+                      <td>{entry.saved ?? "Niet ingevuld"}</td>
+                      <td>{entry.local ?? "Niet ingevuld"}</td>
+                      <td>
+                        {entry.conflict ? (
+                          <label className="wi-field">
+                            <span className="sr-only">Te bewaren waarde voor {fieldLabel(entry.field)}</span>
+                            <select
+                              value={choices[entry.field] || ""}
+                              onChange={(event) => setChoices((previous) => ({
+                                ...previous,
+                                [entry.field]: event.target.value as ProfileChoice,
+                              }))}
+                            >
+                              <option value="">Kies een waarde</option>
+                              <option value="server">Nu opgeslagen</option>
+                              <option value="local">Mijn formulier</option>
+                            </select>
+                          </label>
+                        ) : entry.changedLocally && entry.local !== entry.saved
+                          ? "Mijn wijziging behouden"
+                          : "Opgeslagen waarde behouden"}
+                      </td>
                     </tr>
                   ))}
               </tbody>
             </table>
           </div>
           <p>
-            Bevestig de getoonde verschillen om dit formulier opnieuw aan te
-            bieden. U kunt de waarden eerst nog aanpassen.
+            Nieuwe opgeslagen gegevens blijven behouden. Kies bij ieder gelijktijdig
+            gewijzigd veld welke waarde juist is. Na bevestigen kun je het
+            samengevoegde formulier nog aanpassen voordat je opslaat.
           </p>
           <Button
             type="button"
             variant="secondary"
+            disabled={unresolved || busy}
             onClick={() => {
+              setValues(mergeProfile(base, values, latest.profile, choices));
+              setBase(latest.profile);
               setRevision(latest.customer.revision);
               setConflicts(latest.profile_conflicts);
               setConfirmed(false);
               setLatest(null);
+              setChoices({});
               setError(null);
             }}
           >
@@ -644,6 +720,7 @@ export function CustomerProfile({
             <input
               type="checkbox"
               checked={confirmed}
+              disabled={busy || !!latest}
               onChange={(event) => setConfirmed(event.target.checked)}
             />{" "}
             Ik heb de verschillen gecontroleerd. De waarden in dit formulier
@@ -669,17 +746,15 @@ export function CustomerProfile({
                     rows={3}
                     value={values[key] || ""}
                     maxLength={4000}
-                    onChange={(event) =>
-                      setValues({ ...values, [key]: event.target.value })
-                    }
+                    disabled={busy || !!latest}
+                    onChange={(event) => changeValue(key, event.target.value)}
                   />
                 ) : (
                   <Input
                     value={values[key] || ""}
                     maxLength={255}
-                    onChange={(event) =>
-                      setValues({ ...values, [key]: event.target.value })
-                    }
+                    disabled={busy || !!latest}
+                    onChange={(event) => changeValue(key, event.target.value)}
                   />
                 )}
               </label>
@@ -688,19 +763,35 @@ export function CustomerProfile({
         </details>
       ))}
       <section className="wi-panel customer-panel-body">
-        <ReasonField value={reason} onChange={setReason} />
+        <ReasonField value={reason} disabled={busy} onChange={(value) => {
+          setReason(value);
+          setMessage("");
+        }} />
         <div className="customer-actions">
           <Button
             type="button"
             variant="secondary"
             disabled={busy}
             onClick={() => {
-              setValues(dossier.profile);
-              setRevision(dossier.customer.revision);
-              setConflicts(dossier.profile_conflicts);
+              const server = latest && latest.customer.revision > dossier.customer.revision
+                ? latest
+                : dossier;
+              if (server.customer.revision > revision) {
+                setValues(server.profile);
+                setBase(server.profile);
+                setRevision(server.customer.revision);
+                setConflicts(server.profile_conflicts);
+              } else {
+                // A failed refresh can leave the query cache older than the
+                // server-confirmed save already held by this form.
+                setValues(base);
+              }
               setConfirmed(false);
               setLatest(null);
+              setChoices({});
               setReason("");
+              setError(null);
+              setMessage("");
             }}
           >
             Wijzigingen terugzetten
@@ -718,6 +809,23 @@ export function CustomerProfile({
           </Button>
         </div>
       </section>
+      <ConfirmDialog
+        open={blocker.state === "blocked"}
+        title="Niet-opgeslagen bedrijfsgegevens"
+        description={busy
+          ? "De gegevens worden verwerkt. Wacht tot deze actie is afgerond."
+          : "Je hebt wijzigingen die nog niet zijn opgeslagen. Wil je dit formulier verlaten?"}
+        confirmLabel="Verlaten zonder opslaan"
+        cancelLabel="Verder bewerken"
+        danger
+        onConfirm={() => {
+          if (busy) throw new Error("Wacht tot de lopende actie is afgerond.");
+          if (blocker.state === "blocked") blocker.proceed();
+        }}
+        onClose={() => {
+          if (blocker.state === "blocked") blocker.reset();
+        }}
+      />
     </form>
   );
 }

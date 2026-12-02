@@ -210,12 +210,25 @@ export async function sendCustomerInvitation(
       sent: z.boolean(),
       status: z.string(),
       revision,
+      superseded: z.boolean().optional(),
+      message: nullableText.optional(),
     }),
     await apiRequest(
       `${path(customerId)}/invitations/${id(invitationId)}/send`,
       { method: "POST", body: JSON.stringify(mutation(body)) },
     ),
   );
+}
+export function invitationDeliveryMessage(delivery: {
+  sent?: boolean;
+  superseded?: boolean;
+  message?: string | null;
+}) {
+  if (delivery.superseded)
+    return delivery.message || "De uitnodiging is intussen gewijzigd. Controleer de actuele uitnodiging in het klantdossier.";
+  return delivery.sent
+    ? "Uitnodiging verstuurd."
+    : "Verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier.";
 }
 export async function createCustomerActivationLink(
   customerId: string,

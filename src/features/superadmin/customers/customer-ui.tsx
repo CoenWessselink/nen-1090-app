@@ -106,15 +106,18 @@ export function Notice({
 export function ReasonField({
   value,
   onChange,
+  disabled,
 }: {
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 }) {
   return (
     <label className="wi-field">
       Reden
       <textarea
         value={value}
+        disabled={disabled}
         minLength={3}
         maxLength={500}
         required

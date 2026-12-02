@@ -6,6 +6,7 @@ import {
   listCustomers,
   createCustomer,
   sendCustomerInvitation,
+  invitationDeliveryMessage,
   type CustomerDossier,
   type CreateCustomerInput,
 } from "@/api/superadminCustomers";
@@ -248,8 +249,10 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
     submitLock.current = true;
     setBusy(true);
     setError(null);
+    let customerCreated = false;
     try {
       const result = await createCustomer(form);
+      customerCreated = true;
       setCreated(result);
       setMessage("Klant aangemaakt. De uitnodiging is nog niet verstuurd.");
       if (send) {
@@ -264,16 +267,26 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
             },
           );
           setMessage(
-            delivery.sent
-              ? "Klant aangemaakt en uitnodiging verstuurd."
-              : "Klant aangemaakt. De maildienst heeft verzending niet bevestigd; je kunt dit in het klantdossier opvolgen.",
+            `Klant aangemaakt. ${invitationDeliveryMessage(delivery)}`,
           );
         }
       }
-      await cache.invalidateQueries({ queryKey: ["customers"] });
     } catch (failure) {
       setError(failure);
+      if (customerCreated)
+        setMessage("Klant aangemaakt; verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier.");
     } finally {
+      if (customerCreated) {
+        try {
+          await Promise.all([
+            cache.invalidateQueries({ queryKey: ["customers"] }),
+            cache.invalidateQueries({ queryKey: ["customers-attention"] }),
+            cache.invalidateQueries({ queryKey: ["commercial-overview"] }),
+          ]);
+        } catch (failure) {
+          setError((previous) => previous ?? failure);
+        }
+      }
       setBusy(false);
       submitLock.current = false;
     }
