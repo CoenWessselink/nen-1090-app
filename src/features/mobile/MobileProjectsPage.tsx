@@ -1,4 +1,5 @@
 import { useAccess } from "@/hooks/useAccess";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -50,7 +51,7 @@ function projectStatusLabel(value?: string) {
   );
 }
 
-function ProjectProgress({ projectId }: { projectId: string }) {
+function ProjectProgressDetails({ projectId }: { projectId: string }) {
   const welds = useQuery({
     queryKey: ["project", projectId, "weld-progress"],
     queryFn: () => getProjectWelds(projectId, { page: 1, limit: 100 }),
@@ -60,6 +61,13 @@ function ProjectProgress({ projectId }: { projectId: string }) {
   if (welds.isError)
     return <span title="Lasgegevens niet geladen">Niet beschikbaar</span>;
   const summary = weldSummary(welds.data.items, welds.data.total);
+  return <InspectionProgress summary={summary} />;
+}
+function InspectionProgress({
+  summary,
+}: {
+  summary: Pick<ReturnType<typeof weldSummary>, "total" | "assessed" | "rejected" | "complete">;
+}) {
   return (
     <>
       <span className="wi-count">
@@ -77,7 +85,16 @@ function ProjectProgress({ projectId }: { projectId: string }) {
     </>
   );
 }
-function ProjectRelease({ projectId }: { projectId: string }) {
+function ProjectProgress({ project }: { project: Project }) {
+  return project.summary ? (
+    <InspectionProgress
+      summary={{ ...project.summary.inspections, complete: true }}
+    />
+  ) : (
+    <ProjectProgressDetails projectId={project.id} />
+  );
+}
+function ProjectReleaseDetails({ projectId }: { projectId: string }) {
   const review = useQuery({
     queryKey: ["project", projectId, "review"],
     queryFn: () => getDossierReview(projectId),
@@ -101,12 +118,30 @@ function ProjectRelease({ projectId }: { projectId: string }) {
     </Badge>
   );
 }
+function ProjectRelease({ project }: { project: Project }) {
+  if (!project.summary) return <ProjectReleaseDetails projectId={project.id} />;
+  const status = project.summary.dossier.status;
+  return (
+    <Badge
+      tone={
+        status === "released"
+          ? "success"
+          : status === "changes_requested"
+            ? "warning"
+            : "neutral"
+      }
+    >
+      {reviewStatusLabel(status)}
+    </Badge>
+  );
+}
 export function MobileProjectsPage() {
   const writable = useAccess("projects.write");
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") || "";
+  const debouncedSearch = useDebouncedValue(search, 250);
   const status = params.get("status") || "";
   const pageValue = Number(params.get("page"));
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
@@ -121,9 +156,14 @@ export function MobileProjectsPage() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const projects = useQuery({
-    queryKey: ["projects", search, status, page],
-    queryFn: () =>
-      getProjects({ search, status: status || undefined, page, limit: 20 }),
+    queryKey: ["projects", "overview", debouncedSearch, status, page],
+    queryFn: ({ signal }) =>
+      getProjects(
+        { search: debouncedSearch, status: status || undefined, page, limit: 20, include_summary: true },
+        signal,
+      ),
+    enabled: search === debouncedSearch,
+    staleTime: 30_000,
   });
   const returnTo = location.pathname + location.search;
   function updateFilters(
@@ -264,7 +304,11 @@ export function MobileProjectsPage() {
             <option value="cards">Kaarten</option>
           </Select>
         </label>
-        <Button variant="secondary" onClick={() => void projects.refetch()}>
+        <Button
+          variant="secondary"
+          disabled={search !== debouncedSearch || projects.isFetching}
+          onClick={() => void projects.refetch()}
+        >
           Vernieuwen
         </Button>
       </div>
@@ -290,13 +334,13 @@ export function MobileProjectsPage() {
                       <div>
                         <dt>Inspecties</dt>
                         <dd>
-                          <ProjectProgress projectId={project.id} />
+                          <ProjectProgress project={project} />
                         </dd>
                       </div>
                       <div>
                         <dt>Dossier</dt>
                         <dd>
-                          <ProjectRelease projectId={project.id} />
+                          <ProjectRelease project={project} />
                         </dd>
                       </div>
                     </dl>
@@ -327,10 +371,10 @@ export function MobileProjectsPage() {
                         <td>{projectIdentity(project)}</td>
                         <td>{projectClient(project)}</td>
                         <td>
-                          <ProjectProgress projectId={project.id} />
+                          <ProjectProgress project={project} />
                         </td>
                         <td>
-                          <ProjectRelease projectId={project.id} />
+                          <ProjectRelease project={project} />
                         </td>
                         <td>{projectActions(project)}</td>
                       </tr>

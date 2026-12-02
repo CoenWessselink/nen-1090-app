@@ -7,6 +7,7 @@ import type {
   ExportJob,
   Inspection,
   Project,
+  ProjectListSummary,
   Weld,
 } from "@/types/domain";
 import type { ProjectAssemblyDraft, ProjectFormValues } from "@/types/forms";
@@ -14,6 +15,41 @@ import type { ProjectAssemblyDraft, ProjectFormValues } from "@/types/forms";
 type PagedResponse<T> =
   | T[]
   | { items?: T[]; total?: number; page?: number; limit?: number; data?: T[] };
+
+/** Old servers omit this opt-in field; invalid summaries use the verified detail routes. */
+export function parseProjectListSummary(value: unknown): ProjectListSummary | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { inspections, dossier } = value as Partial<ProjectListSummary>;
+  if (!inspections || !dossier) return undefined;
+  const { total, assessed, rejected } = inspections;
+  if (
+    ![total, assessed, rejected, dossier.blockers_count].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    )
+  ) return undefined;
+  if (assessed > total || rejected > assessed) return undefined;
+  if (
+    !["draft", "in_review", "changes_requested", "approved", "released"].includes(
+      dossier.status,
+    )
+  ) return undefined;
+  if (
+    typeof dossier.review_is_current !== "boolean" ||
+    typeof dossier.revision !== "string" || !dossier.revision
+  ) return undefined;
+  if (
+    ["approved", "released"].includes(dossier.status) && !dossier.review_is_current
+  ) return undefined;
+  return {
+    inspections: { total, assessed, rejected },
+    dossier: {
+      status: dossier.status,
+      review_is_current: dossier.review_is_current,
+      blockers_count: dossier.blockers_count,
+      revision: dossier.revision,
+    },
+  };
+}
 
 function sanitizeListParams(params?: ListParams): ListParams | undefined {
   if (!params) return params;
@@ -93,6 +129,7 @@ function normalizeProjectRecord(payload: Record<string, unknown>): Project {
     status: String(payload.status || "concept"),
     start_date: String(payload.start_date || ""),
     end_date: String(payload.end_date || ""),
+    summary: parseProjectListSummary(payload.summary),
   } as Project;
 }
 
@@ -253,13 +290,13 @@ function needsProjectReadyStatus(status: string | null | undefined) {
   ].includes(normalized);
 }
 
-export async function getProjects(params?: ListParams) {
+export async function getProjects(params?: ListParams, signal?: AbortSignal) {
   const safeParams = sanitizeListParams(params);
   try {
     const response = await listRequest<
       | Project[]
       | { items?: Project[]; total?: number; page?: number; limit?: number }
-    >("/projects", safeParams);
+    >("/projects", safeParams, { signal });
     const paged = normalizePagedList<Project>(
       response,
       safeParams?.limit || 25,
@@ -279,7 +316,7 @@ export async function getProjects(params?: ListParams) {
       const retry = await listRequest<
         | Project[]
         | { items?: Project[]; total?: number; page?: number; limit?: number }
-      >("/projects", { ...safeParams, limit: 25 });
+      >("/projects", { ...safeParams, limit: 25 }, { signal });
       const paged = normalizePagedList<Project>(retry, 25);
       return {
         ...paged,

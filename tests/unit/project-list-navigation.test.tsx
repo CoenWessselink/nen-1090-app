@@ -6,23 +6,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const fixture = vi.hoisted(() => ({
   list: vi.fn(),
+  welds: vi.fn(),
+  review: vi.fn(),
   writable: true,
   smallScreen: false,
 }));
 vi.mock("@/hooks/useAccess", () => ({ useAccess: () => fixture.writable }));
 vi.mock("@/api/projects", () => ({
   getProjects: fixture.list,
-  getProjectWelds: async () => ({ items: [], total: 0 }),
+  getProjectWelds: fixture.welds,
   deleteProject: vi.fn(),
 }));
 vi.mock("@/api/workflow", () => ({
-  getDossierReview: async () => ({ status: "draft" }),
+  getDossierReview: fixture.review,
 }));
 import { MobileProjectsPage } from "@/features/mobile/MobileProjectsPage";
 
 beforeEach(() => {
   fixture.writable = true;
   fixture.smallScreen = false;
+  fixture.list.mockClear();
+  fixture.welds.mockReset().mockResolvedValue({ items: [], total: 0 });
+  fixture.review.mockReset().mockResolvedValue({ status: "draft" });
   fixture.list.mockResolvedValue({
     items: [
       {
@@ -85,7 +90,8 @@ it("retains the search, server status, page and return context when switching vi
     status: "niet_conform",
     page: 2,
     limit: 20,
-  });
+    include_summary: true,
+  }, expect.any(AbortSignal));
   await user.selectOptions(screen.getByLabelText("Weergave"), "cards");
   const params = new URLSearchParams(router.state.location.search);
   expect(Object.fromEntries(params)).toEqual({
@@ -119,7 +125,8 @@ it("passes canonical status to the server and keeps all other filters across sea
       status: "in_controle",
       page: 1,
       limit: 20,
-    }),
+      include_summary: true,
+    }, expect.any(AbortSignal)),
   );
   expect(new URLSearchParams(router.state.location.search).get("view")).toBe(
     "cards",
@@ -137,7 +144,8 @@ it("passes canonical status to the server and keeps all other filters across sea
       status: "in_controle",
       page: 2,
       limit: 20,
-    }),
+      include_summary: true,
+    }, expect.any(AbortSignal)),
   );
   expect(new URLSearchParams(router.state.location.search).get("status")).toBe(
     "in_controle",
@@ -150,7 +158,8 @@ it("passes canonical status to the server and keeps all other filters across sea
       status: "in_controle",
       page: 1,
       limit: 20,
-    }),
+      include_summary: true,
+    }, expect.any(AbortSignal)),
   );
   expect(new URLSearchParams(router.state.location.search).get("view")).toBe(
     "cards",
@@ -195,6 +204,46 @@ it("clears an empty filtered result without losing the chosen view", async () =>
       status: undefined,
       page: 1,
       limit: 20,
-    }),
+      include_summary: true,
+    }, expect.any(AbortSignal)),
   );
+});
+
+it("renders all 20 exact project summaries without fetching weld lists or individual reviews", async () => {
+  fixture.list.mockResolvedValue({
+    items: Array.from({ length: 20 }, (_, i) => ({
+      id: `project-${i}`, name: `Project ${i}`, status: "concept",
+      summary: {
+        inspections: { total: 250, assessed: 210, rejected: 12 },
+        dossier: { status: "released", review_is_current: true, blockers_count: 0, revision: `evidence-${i}` },
+      },
+    })), total: 20, page: 1, limit: 20,
+  });
+  mount("/projecten");
+  expect(await screen.findAllByText("210 / 250")).toHaveLength(20);
+  expect(screen.getAllByText("Vrijgegeven")).toHaveLength(20);
+  expect(fixture.list).toHaveBeenCalledTimes(1);
+  expect(fixture.welds).not.toHaveBeenCalled();
+  expect(fixture.review).not.toHaveBeenCalled();
+});
+
+it("keeps old API compatibility by loading details only for rows without a summary", async () => {
+  mount("/projecten");
+  await screen.findByText("0 / 0");
+  await screen.findByText("Concept", { selector: ".badge" });
+  expect(fixture.welds).toHaveBeenCalledTimes(1);
+  expect(fixture.review).toHaveBeenCalledTimes(1);
+});
+
+it("sends one final search for rapid typing while retaining the complete URL query", async () => {
+  const user = userEvent.setup();
+  const router = mount("/projecten?view=cards&keep=1");
+  await screen.findByRole("list", { name: "Projecten" });
+  fixture.list.mockClear();
+  await user.type(screen.getByLabelText("Zoeken"), "staalbouw");
+  expect(new URLSearchParams(router.state.location.search).get("q")).toBe("staalbouw");
+  expect(fixture.list).not.toHaveBeenCalled();
+  await waitFor(() => expect(fixture.list).toHaveBeenCalledTimes(1));
+  expect(fixture.list.mock.calls[0][0].search).toBe("staalbouw");
+  expect(new URLSearchParams(router.state.location.search).get("keep")).toBe("1");
 });

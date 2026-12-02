@@ -106,6 +106,7 @@ export async function listCustomers(
     attention?: boolean;
     offset?: number;
   } = {},
+  signal?: AbortSignal,
 ) {
   const query = new URLSearchParams({ limit: "100" });
   if (params.q) query.set("q", params.q);
@@ -121,7 +122,7 @@ export async function listCustomers(
       offset: z.number().int(),
       generated_at: z.string(),
     }),
-    await apiRequest(`/superadmin/customers?${query}`),
+    await apiRequest(`/superadmin/customers?${query}`, { signal }),
   );
 }
 export async function getCustomer(customerId: string) {

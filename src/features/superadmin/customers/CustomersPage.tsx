@@ -12,6 +12,7 @@ import {
 import { getPlans } from "@/api/superadminCommercialGovernance";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { Modal } from "@/components/modal/Modal";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CustomerBadge, Notice, ReasonField, State, date } from "./customer-ui";
@@ -20,12 +21,15 @@ export default function CustomersPage() {
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
   const q = params.get("q") || "";
+  const debouncedQuery = useDebouncedValue(q, 250);
   const status = params.get("status") || "";
   const attention = params.get("attention") === "true";
   const offset = Number(params.get("offset")) || 0;
   const customers = useQuery({
-    queryKey: ["customers", q, status, attention, offset],
-    queryFn: () => listCustomers({ q, status, attention, offset }),
+    queryKey: ["customers", debouncedQuery, status, attention, offset],
+    queryFn: ({ signal }) =>
+      listCustomers({ q: debouncedQuery, status, attention, offset }, signal),
+    enabled: q === debouncedQuery,
   });
   function filter(key: string, value: string) {
     setParams(
