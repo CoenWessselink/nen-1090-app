@@ -1,0 +1,266 @@
+{
+  "source": "API dossier_review_service._build_source; authored translations from report_i18n_catalog",
+  "requirements": [
+    {
+      "key": "project",
+      "label": "Projectgegevens",
+      "expected": {
+        "nl": "Projectgegevens",
+        "de": "Projektdaten",
+        "en": "Project details"
+      }
+    },
+    {
+      "key": "inspections",
+      "label": "Inspecties en controlebasis",
+      "expected": {
+        "nl": "Inspecties en controlebasis",
+        "de": "Prüfungen und Prüfgrundlage",
+        "en": "Inspections and inspection basis"
+      }
+    },
+    {
+      "key": "wps",
+      "label": "WPS / WPQR",
+      "expected": {
+        "nl": "WPS / WPQR",
+        "de": "WPS / WPQR",
+        "en": "WPS / WPQR"
+      }
+    },
+    {
+      "key": "materials",
+      "label": "Materialen",
+      "expected": {
+        "nl": "Materialen",
+        "de": "Werkstoffe",
+        "en": "Materials"
+      }
+    },
+    {
+      "key": "qualifications",
+      "label": "Lasserkwalificaties",
+      "expected": {
+        "nl": "Lasserkwalificaties",
+        "de": "Schweißerqualifikationen",
+        "en": "Welder qualifications"
+      }
+    },
+    {
+      "key": "documents",
+      "label": "Documenten en geldigheid",
+      "expected": {
+        "nl": "Documenten en geldigheid",
+        "de": "Dokumente und Gültigkeit",
+        "en": "Documents and validity"
+      }
+    },
+    {
+      "key": "findings",
+      "label": "Afwijkingen en herinspecties",
+      "expected": {
+        "nl": "Afwijkingen en herinspecties",
+        "de": "Abweichungen und Wiederholungsprüfungen",
+        "en": "Nonconformities and repeat inspections"
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "code": "PROJECT_METADATA_INCOMPLETE",
+      "section": "project",
+      "message": "Projectnaam, projectnummer en uitvoeringsklasse moeten expliciet zijn vastgelegd.",
+      "expected": {
+        "nl": "Projectnaam, projectnummer en uitvoeringsklasse moeten expliciet zijn vastgelegd.",
+        "de": "Projektname, Projektnummer und Ausführungsklasse müssen ausdrücklich erfasst sein.",
+        "en": "Project name, project number and execution class must be explicitly recorded."
+      }
+    },
+    {
+      "code": "NORM_PROFILE_MISSING",
+      "section": "project",
+      "message": "Kies expliciet een actief normprofiel voor het project.",
+      "expected": {
+        "nl": "Kies expliciet een actief normprofiel voor het project.",
+        "de": "Wählen Sie ausdrücklich ein aktives Normenprofil für das Projekt.",
+        "en": "Explicitly select an active standards profile for the project."
+      }
+    },
+    {
+      "code": "NO_WELDS",
+      "section": "inspections",
+      "message": "Er zijn geen lassen in dit dossier geregistreerd.",
+      "expected": {
+        "nl": "Er zijn geen lassen in dit dossier geregistreerd.",
+        "de": "In diesem Dossier sind keine Schweißnähte erfasst.",
+        "en": "No welds are registered in this dossier."
+      }
+    },
+    {
+      "code": "INSPECTION_NOT_CONFORM",
+      "section": "inspections",
+      "message": "Las LAS-ä{filename} heeft nog geen volledige conforme inspectie.",
+      "expected": {
+        "nl": "Las LAS-ä{filename} heeft nog geen volledige conforme inspectie.",
+        "de": "Für Schweißnaht LAS-ä{filename} liegt noch keine vollständige konforme Prüfung vor.",
+        "en": "Weld LAS-ä{filename} does not yet have a complete compliant inspection."
+      }
+    },
+    {
+      "code": "INSPECTION_TEMPLATE_MISSING",
+      "section": "inspections",
+      "message": "Las LAS-ä{filename} heeft geen vastgelegde controlebasis.",
+      "expected": {
+        "nl": "Las LAS-ä{filename} heeft geen vastgelegde controlebasis.",
+        "de": "Für Schweißnaht LAS-ä{filename} ist keine Prüfgrundlage erfasst.",
+        "en": "Weld LAS-ä{filename} has no recorded inspection basis."
+      }
+    },
+    {
+      "code": "CHECK_ATTRIBUTION_MISSING",
+      "section": "inspections",
+      "message": "Controle VT.01-ä van las LAS-ä{filename} mist een aantoonbare beoordeling.",
+      "expected": {
+        "nl": "Controle VT.01-ä van las LAS-ä{filename} mist een aantoonbare beoordeling.",
+        "de": "Für Prüfpunkt VT.01-ä der Schweißnaht LAS-ä{filename} fehlt eine nachweisbare Bewertung.",
+        "en": "Check VT.01-ä of weld LAS-ä{filename} has no verifiable assessment."
+      }
+    },
+    {
+      "code": "INSPECTION_EVIDENCE_MISSING",
+      "section": "inspections",
+      "message": "Bewijs voor las LAS-ä{filename} is niet meer beschikbaar.",
+      "expected": {
+        "nl": "Bewijs voor las LAS-ä{filename} is niet meer beschikbaar.",
+        "de": "Der Nachweis für Schweißnaht LAS-ä{filename} ist nicht mehr verfügbar.",
+        "en": "Evidence for weld LAS-ä{filename} is no longer available."
+      }
+    },
+    {
+      "code": "MISSING_WPS",
+      "section": "wps",
+      "message": "WPS / WPQR is nog niet aan het project gekoppeld.",
+      "expected": {
+        "nl": "WPS / WPQR is nog niet aan het project gekoppeld.",
+        "de": "WPS / WPQR ist noch nicht mit dem Projekt verknüpft.",
+        "en": "WPS / WPQR is not yet linked to the project."
+      }
+    },
+    {
+      "code": "MISSING_MATERIALS",
+      "section": "materials",
+      "message": "Materiaalonderbouwing is nog niet aan het project gekoppeld.",
+      "expected": {
+        "nl": "Materiaalonderbouwing is nog niet aan het project gekoppeld.",
+        "de": "Werkstoffnachweise sind noch nicht mit dem Projekt verknüpft.",
+        "en": "Material evidence is not yet linked to the project."
+      }
+    },
+    {
+      "code": "MISSING_QUALIFICATIONS",
+      "section": "qualifications",
+      "message": "Lasserkwalificaties is nog niet aan het project gekoppeld.",
+      "expected": {
+        "nl": "Lasserkwalificaties zijn nog niet aan het project gekoppeld.",
+        "de": "Schweißerqualifikationen sind noch nicht mit dem Projekt verknüpft.",
+        "en": "Welder qualifications are not yet linked to the project."
+      }
+    },
+    {
+      "code": "INVALID_WPS_LINK",
+      "section": "wps",
+      "message": "Een gekoppelde bron voor wps / wpqr ontbreekt of hoort niet bij dit bedrijf.",
+      "expected": {
+        "nl": "Een gekoppelde bron voor WPS / WPQR ontbreekt of hoort niet bij dit bedrijf.",
+        "de": "Eine verknüpfte WPS-/WPQR-Quelle fehlt oder gehört nicht zu diesem Unternehmen.",
+        "en": "A linked WPS / WPQR source is missing or does not belong to this company."
+      }
+    },
+    {
+      "code": "INVALID_MATERIALS_LINK",
+      "section": "materials",
+      "message": "Een gekoppelde bron voor materiaalonderbouwing ontbreekt of hoort niet bij dit bedrijf.",
+      "expected": {
+        "nl": "Een gekoppelde bron voor materiaalonderbouwing ontbreekt of hoort niet bij dit bedrijf.",
+        "de": "Eine verknüpfte Quelle für Werkstoffnachweise fehlt oder gehört nicht zu diesem Unternehmen.",
+        "en": "A linked material evidence source is missing or does not belong to this company."
+      }
+    },
+    {
+      "code": "INVALID_QUALIFICATIONS_LINK",
+      "section": "qualifications",
+      "message": "Een gekoppelde bron voor lasserkwalificaties ontbreekt of hoort niet bij dit bedrijf.",
+      "expected": {
+        "nl": "Een gekoppelde bron voor lasserkwalificaties ontbreekt of hoort niet bij dit bedrijf.",
+        "de": "Eine verknüpfte Quelle für Schweißerqualifikationen fehlt oder gehört nicht zu diesem Unternehmen.",
+        "en": "A linked welder qualification source is missing or does not belong to this company."
+      }
+    },
+    {
+      "code": "INACTIVE_SOURCE",
+      "section": "wps",
+      "message": "Bron WPS-ä{criterion} is niet actief.",
+      "expected": {
+        "nl": "Bron WPS-ä{criterion} is niet actief.",
+        "de": "Quelle WPS-ä{criterion} ist nicht aktiv.",
+        "en": "Source WPS-ä{criterion} is not active."
+      }
+    },
+    {
+      "code": "SOURCE_EVIDENCE_MISSING",
+      "section": "wps",
+      "message": "Bron WPS-ä{criterion} heeft geen opgeslagen bewijsdocument.",
+      "expected": {
+        "nl": "Bron WPS-ä{criterion} heeft geen opgeslagen bewijsdocument.",
+        "de": "Für Quelle WPS-ä{criterion} ist kein Nachweisdokument gespeichert.",
+        "en": "Source WPS-ä{criterion} has no stored evidence document."
+      }
+    },
+    {
+      "code": "PROJECT_DOCUMENTS_MISSING",
+      "section": "documents",
+      "message": "Koppel de projectdocumenten aan het dossier.",
+      "expected": {
+        "nl": "Koppel de projectdocumenten aan het dossier.",
+        "de": "Verknüpfen Sie die Projektdokumente mit dem Dossier.",
+        "en": "Link the project documents to the dossier."
+      }
+    },
+    {
+      "code": "INVALID_VALIDITY_DATE",
+      "section": "documents",
+      "message": "De geldigheidsdatum van Projectgegevens-ä\n{weld}.pdf kan niet worden beoordeeld.",
+      "expected": {
+        "nl": "De geldigheidsdatum van Projectgegevens-ä\n{weld}.pdf kan niet worden beoordeeld.",
+        "de": "Das Gültigkeitsdatum von Projectgegevens-ä\n{weld}.pdf kann nicht bewertet werden.",
+        "en": "The validity date of Projectgegevens-ä\n{weld}.pdf cannot be assessed."
+      }
+    },
+    {
+      "code": "EVIDENCE_EXPIRED",
+      "section": "documents",
+      "message": "De geldigheid van Projectgegevens-ä\n{weld}.pdf is verlopen.",
+      "expected": {
+        "nl": "De geldigheid van Projectgegevens-ä\n{weld}.pdf is verlopen.",
+        "de": "Die Gültigkeit von Projectgegevens-ä\n{weld}.pdf ist abgelaufen.",
+        "en": "The validity of Projectgegevens-ä\n{weld}.pdf has expired."
+      }
+    }
+  ],
+  "satisfied_detail": {
+    "message": "Bronnen aanwezig; inhoudelijke beoordeling door bevoegde beoordelaar vereist.",
+    "expected": {
+      "nl": "Bronnen aanwezig; inhoudelijke beoordeling door bevoegde beoordelaar vereist.",
+      "de": "Quellen vorhanden; inhaltliche Bewertung durch eine befugte prüfende Person erforderlich.",
+      "en": "Sources present; substantive assessment by an authorized reviewer required."
+    }
+  },
+  "satisfied_findings_detail": {
+    "message": "Geen open afwijkingen of herinspecties.",
+    "expected": {
+      "nl": "Geen open afwijkingen of herinspecties.",
+      "de": "Keine offenen Abweichungen oder Nachprüfungen.",
+      "en": "No open nonconformities or reinspections."
+    }
+  }
+}

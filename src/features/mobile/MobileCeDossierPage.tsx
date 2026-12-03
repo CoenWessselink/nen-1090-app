@@ -1,4 +1,4 @@
-import { t, useLanguage, translateSystemMessage } from '@/i18n';
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/modal/Modal";
 import { blockerDestination, blockerSourceKind, isCurrentDossierRelease, reviewAcknowledgementsComplete } from "@/features/ce-dossier/dossierReviewModel";
+import { dossierBlockerMessage, dossierRequirementDetails, dossierRequirementLabel } from "@/features/ce-dossier/dossierReviewLanguage";
 import { reportInspectionSummary, reportSnapshotKey, reportSourceMatches } from "@/features/ce-dossier/reportWorkflowModel";
 import { ReportPreviewCard } from "@/features/ce-dossier/ReportPreviewCard";
 import { ReportEvidenceSection, type ReportSection } from "@/features/ce-dossier/ReportEvidenceSection";
@@ -281,10 +282,11 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     <p className="wi-muted">{t("Los de open punten op. Je komt direct bij de juiste las of onderbouwing.")}</p>
                     <ul className="wi-report-blocker-list">
                       {state.blockers.map((blocker, index) => {
-                        const label = state.requirements.find((item) => item.key === blocker.section)?.label || blocker.section || blocker.entity_type || t("Dossier");
+                        const requirement = state.requirements.find((item) => item.key === blocker.section);
+                        const label = requirement ? dossierRequirementLabel(requirement) : blocker.section || blocker.entity_type || t("Dossier");
                         const source = blocker.code !== "SOURCE_EVIDENCE_MISSING" ? blockerSourceKind(blocker) : null;
                         return <li key={`${blocker.code}:${index}`}>
-                          <div><strong>{translateSystemMessage(label)}</strong><p>{translateSystemMessage(blocker.message)}</p></div>
+                          <div><strong>{label}</strong><p>{dossierBlockerMessage(blocker)}</p></div>
                           {!support ? source && writable ? <Button variant="secondary" disabled={busy} onClick={() => setSourceKind(source)}>{t("Aanvullen")}<ArrowRight size={15} /></Button> : <Link to={blockerDestination(projectId, blocker)}>{t("Aanvullen")}<ArrowRight size={15} /></Link> : <span>{t("Alleen bekijken")}</span>}
                         </li>;
                       })}
@@ -307,15 +309,16 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     <h2 ref={reviewHeading} tabIndex={-1} id="report-review">{t("Controle vóór vrijgave")}</h2>
                     <p className="wi-muted">{t("Bevestig ieder vereist onderdeel afzonderlijk. Een compleet dossier is nog geen formele vrijgave.")}</p>
                     <div className="wi-report-checklist">
-                      {state.requirements.map((requirement) => (
-                        <label className="wi-checkbox wi-report-check" key={requirement.key}>
+                      {state.requirements.map((requirement) => {
+                        const details = dossierRequirementDetails(requirement, state.blockers);
+                        return <label className="wi-checkbox wi-report-check" key={requirement.key}>
                           <input type="checkbox" disabled={!writable || busy || !sourceReady || !state.can_review} checked={acknowledged.includes(requirement.key)} onChange={(event) => setAcknowledged((current) => event.target.checked ? [...current, requirement.key] : current.filter((key) => key !== requirement.key))} />
-                          <span><strong>{translateSystemMessage(requirement.label)}</strong>
+                          <span><strong>{dossierRequirementLabel(requirement)}</strong>
                             <Badge tone={requirement.satisfied ? "success" : "warning"}>{requirement.satisfied ? t("Onderbouwd") : t("Aanvulling nodig")}</Badge>
-                            {typeof requirement.details === "string" || Array.isArray(requirement.details) ? <small>{translateSystemMessage(Array.isArray(requirement.details) ? requirement.details.map(String).join(" · ") : requirement.details)}</small> : null}
+                            {details ? <small>{details}</small> : null}
                           </span>
-                        </label>
-                      ))}
+                        </label>;
+                      })}
                       {!state.requirements.length ? <Message tone="warning">{t("De vereiste dossieronderdelen zijn nog niet beschikbaar. Goedkeuren blijft geblokkeerd.")}</Message> : null}
                     </div>
                     {reviewed ? <Message tone="success">{t("Beoordeling vastgelegd")} · {state.latest_review?.actor_name || t("Gebruiker vastgelegd")}</Message> : null}
