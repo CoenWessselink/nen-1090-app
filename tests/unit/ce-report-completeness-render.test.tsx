@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CeReportPrintPage } from '@/features/ce-dossier/CeReportPrintPage';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
+import { setLanguage } from '@/i18n/language';
+import contract from '../fixtures/dossier-review-language.json';
 
 const api = vi.hoisted(() => ({ aggregate: vi.fn(), company: vi.fn(), review: vi.fn() }));
 vi.mock('@/api/ceAggregateApi', () => ({ fetchCeAggregate: api.aggregate }));
@@ -71,6 +73,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  act(() => setLanguage('nl', false));
 });
 
 it('supplies the canonical print title from actual project and client fields with the captured Amsterdam date', async () => {
@@ -195,5 +198,79 @@ it('still blocks the report and printing when the review belongs to a different 
   expect(container.querySelector('.rpt-page-wrap')).toBeNull();
   expect(document.documentElement).toHaveAttribute('data-ce-report-blocked', '1');
   expect(screen.queryByRole('button', { name: /afdrukken/i })).not.toBeInTheDocument();
+  expect(window.print).not.toHaveBeenCalled();
+});
+
+it.each(['nl', 'de', 'en'] as const)('renders canonical review labels and separate system details in the %s print checklist', async language => {
+  const { review, aggregate } = fixture();
+  const blockers = contract.blockers.filter(row => ['NO_WELDS', 'INSPECTION_TEMPLATE_MISSING'].includes(row.code));
+  const rows = contract.requirements.map(({ key, label }) => ({
+    key, label, satisfied: key !== 'inspections',
+    details: key === 'inspections' ? blockers.map(row => row.message)
+      : [key === 'findings' ? contract.satisfied_findings_detail.message : contract.satisfied_detail.message],
+  }));
+  api.aggregate.mockResolvedValue({ ...aggregate, attachments: [] });
+  api.review.mockResolvedValue({ ...review, requirements: rows, blockers });
+  setLanguage(language, false);
+  const { container } = showReport();
+  await waitFor(() => expect(container.querySelector('#dossier-checklist')).not.toBeNull());
+  const chapter = within(container.querySelector('#dossier-checklist') as HTMLElement);
+  for (const row of contract.requirements) expect(chapter.getByRole('cell', { name: row.expected[language], exact: true })).toBeVisible();
+  expect(chapter.getByRole('cell', { name: blockers.map(row => row.expected[language]).join(' · '), exact: true })).toBeVisible();
+  expect(chapter.getByText(contract.satisfied_findings_detail.expected[language])).toBeVisible();
+  expect(chapter.getByText('86%', { exact: true })).toBeVisible();
+});
+
+it('rederives the print checklist on language change while preserving customer findings and unknown rows', async () => {
+  const { review, aggregate } = fixture();
+  const system = contract.blockers.find(row => row.code === 'NO_WELDS')!;
+  const blockers = [system, { code: 'OPEN_NONCONFORMITY', section: 'findings', message: '  Projectgegevens\n' }];
+  const rows = [
+    { key: 'inspections', label: 'Inspecties en controlebasis', satisfied: false, details: [system.message] },
+    { key: 'findings', label: 'Afwijkingen en herinspecties', satisfied: false, details: ['  Projectgegevens\n'] },
+    { key: 'customer-section', label: 'Materialen', satisfied: 'true', details: ['Er zijn geen lassen in dit dossier geregistreerd.'] },
+  ];
+  api.aggregate.mockResolvedValue({ ...aggregate, attachments: [] });
+  api.review.mockResolvedValue({ ...review, requirements: rows, blockers });
+  setLanguage('de', false);
+  const { container } = showReport();
+  await screen.findByText(system.expected.de);
+  const section = container.querySelector('#dossier-checklist') as HTMLElement;
+  const cells = within(section).getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell'));
+  expect(cells[1][2].textContent).toBe('  Projectgegevens\n');
+  expect(cells[2][0].textContent).toBe('Materialen');
+  expect(cells[2][2].textContent).toBe('Er zijn geen lassen in dit dossier geregistreerd.');
+  act(() => setLanguage('en', false));
+  expect(within(section).getByRole('cell', { name: 'Inspections and inspection basis', exact: true })).toBeVisible();
+  expect(within(section).getByRole('cell', { name: system.expected.en, exact: true })).toBeVisible();
+  expect(cells[1][2].textContent).toBe('  Projectgegevens\n');
+  expect(cells[2][0].textContent).toBe('Materialen');
+  expect(within(section).getByText('0%', { exact: true })).toBeVisible();
+  expect(cells[2][1]).toHaveTextContent('Not established');
+  expect(api.review).toHaveBeenCalledTimes(1);
+  expect(api.aggregate).toHaveBeenCalledTimes(1);
+  expect(window.print).not.toHaveBeenCalled();
+});
+
+it.each([
+  { name: 'recorded profile', project: { iso3834_level: 'ISO 3834-3', acceptance_level: 'C', acceptance_class: null }, norm: 'ISO 3834-3', acceptance: 'C' },
+  { name: 'explicit acceptance override', project: { iso3834_level: 'ISO 3834-4', acceptance_level: 'B', acceptance_class: 'B', iso5817_level: 'B' }, norm: 'ISO 3834-4', acceptance: 'B' },
+  { name: 'explicit class without the projected field', project: { iso3834_level: 'ISO 3834-3', acceptance_class: 'B' }, norm: 'ISO 3834-3', acceptance: 'B' },
+  { name: 'no recorded selection', project: {}, norm: 'ISO 3834', acceptance: 'Niet vastgelegd in de projectbron' },
+  { name: 'null selection', project: { iso3834_level: null, acceptance_level: null, acceptance_class: null }, norm: 'ISO 3834', acceptance: 'Niet vastgelegd in de projectbron' },
+  { name: 'empty selection', project: { iso3834_level: '' }, norm: 'ISO 3834', acceptance: 'Niet vastgelegd in de projectbron' },
+  { name: 'whitespace selection', project: { iso3834_level: ' \n ' }, norm: 'ISO 3834', acceptance: 'Niet vastgelegd in de projectbron' },
+])('uses the canonical project basis in the print report: $name', async ({ project, norm, acceptance }) => {
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({ ...aggregate, attachments: [], project: { ...aggregate.project, ...project } });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '2. Normverwijzingen' });
+  const standards = within(container.querySelector('#applicable-standards') as HTMLElement);
+  expect(standards.getByRole('cell', { name: norm, exact: true })).toBeVisible();
+  expect(standards.queryByText('ISO 3834-2', { exact: true })).not.toBeInTheDocument();
+  const basis = within(container.querySelector('.rpt-cover') as HTMLElement);
+  const acceptanceRow = basis.getByRole('cell', { name: 'Acceptatieniveau', exact: true }).closest('tr')!;
+  expect(within(acceptanceRow).getByRole('cell', { name: acceptance, exact: true })).toBeVisible();
+  expect(api.aggregate).toHaveBeenCalledTimes(1);
   expect(window.print).not.toHaveBeenCalled();
 });

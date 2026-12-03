@@ -14,6 +14,7 @@ import {
 import { fetchCeAggregate } from "@/api/ceAggregateApi";
 import { getDossierReview } from "@/api/workflow";
 import { blockerDestination, isCurrentDossierRelease } from "@/features/ce-dossier/dossierReviewModel";
+import { dossierBlockerMessage, dossierRequirementLabel } from "@/features/ce-dossier/dossierReviewLanguage";
 import { projectBasisPath, projectFlowSummary, projectNextAction } from "./projectFlowModel";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -188,7 +189,10 @@ export function MobileProject360Page() {
               <ResourceState error={review.error} onRetry={() => void review.refetch()} />
               {review.data && !review.isError ? <Card className="wi-panel"><h3>{t("Rapportage en onderbouwing")}</h3>
                 <p className="wi-muted">{requirements ? t("{value0} van {value1} dossieronderdelen onderbouwd", { value0: requirements.filter(item => item.satisfied).length, value1: requirements.length }) : t("Bron niet geladen")}</p>
-                {review.data.blockers.length ? <div className="wi-action-list">{review.data.blockers.slice(0, 4).map((blocker, index) => <ActionLink key={`${blocker.code}-${index}`} to={blockerDestination(projectId, blocker)} title={blocker.message} detail={review.data?.requirements.find((requirement) => requirement.key === blocker.section)?.label || t("Dossier")} />)}</div> : null}
+                {review.data.blockers.length ? <div className="wi-action-list">{review.data.blockers.slice(0, 4).map((blocker, index) => {
+                  const requirement = requirements?.find(item => item.key === blocker.section);
+                  return <ActionLink key={`${blocker.code}-${index}`} to={blockerDestination(projectId, blocker)} title={dossierBlockerMessage(blocker)} detail={requirement ? dossierRequirementLabel(requirement) : t("Dossier")} />;
+                })}</div> : null}
                 <ActionLink to={`${base}/ce-v2`} title={t("Rapportage openen")} detail={t("Onderbouwing, beoordeling en rapport bij elkaar.")} />
               </Card> : null}
             </div>
