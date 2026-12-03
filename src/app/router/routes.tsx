@@ -16,6 +16,8 @@ import {
   ActivateAccountPage,
   BillingPage,
   BillingSuccessPage,
+  CompanyManagementPage,
+  PaymentSettingsPage,
   ChangePasswordPage,
   ForgotPasswordPage,
   InstellingenPage,
@@ -266,7 +268,16 @@ export const routerConfig = [
       { path: 'settings-v2', element: <InstellingenPage /> },
       { path: 'instellingen/templates', element: <InspectionTemplatesPage /> },
       { path: 'instellingen/normeringen', element: <NormsSettingsPage /> },
-      { path: 'billing', element: <BillingPage /> },
+      { path: 'beheer', element: <CompanyManagementPage /> },
+      { path: 'billing', element: <RoleGuard permission="billing.read"><BillingPage /></RoleGuard> },
+      {
+        path: 'superadmin/betaalinstellingen',
+        element: (
+          <RoleGuard allow={[...PLATFORM_ADMIN_ROLES]}>
+            <PaymentSettingsPage />
+          </RoleGuard>
+        ),
+      },
       {
         path: 'superadmin',
         element: (

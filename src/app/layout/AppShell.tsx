@@ -8,6 +8,7 @@ import { NotificationCenter } from '@/components/notifications/NotificationCente
 import { ToastViewport } from '@/components/notifications/ToastViewport';
 import { useUiStore } from '@/app/store/ui-store';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { ManagementShell, isManagementRoute } from '@/components/layout/ManagementShell';
 const scrollPositions = new Map<string, number>();
 export function AppShell({ children }: PropsWithChildren) {
   const sidebarOpen = useUiStore((state) => state.sidebarOpen);
@@ -35,6 +36,11 @@ export function AppShell({ children }: PropsWithChildren) {
       window.removeEventListener('scroll', remember);
     };
   }, [route]);
+  if (isManagementRoute(location.pathname)) {
+    return <ManagementShell>
+      {children ?? <Suspense fallback={<LoadingState label="Gegevens laden…" />}><Outlet /></Suspense>}
+    </ManagementShell>;
+  }
   return (
     <div className="app-shell wi-r01">
       <a className="skip-link" href="#app-content">

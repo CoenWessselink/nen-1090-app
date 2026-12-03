@@ -76,7 +76,7 @@ export function HelpPage() {
               een ontbrekende beoordeling nooit automatisch als conform.
             </p>
           </details>
-          <Link className="btn btn-secondary" to="/settings-v2?tab=organisatie">
+          <Link className="btn btn-secondary" to="/beheer?tab=bedrijfsgegevens">
             Mijn organisatie bekijken
           </Link>
         </Card>

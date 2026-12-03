@@ -61,7 +61,7 @@ export default function BillingPage() {
             en betaalstatus
           </p>
         </div>
-        <Link className="customer-link" to="/settings-v2?tab=organisatie">
+        <Link className="customer-link" to="/beheer?tab=bedrijfsgegevens">
           Bedrijfsgegevens
         </Link>
       </header>
