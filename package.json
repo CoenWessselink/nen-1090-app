@@ -17,7 +17,7 @@
     "test:e2e:headed": "playwright test --headed --project=desktop-chromium",
     "test:e2e:auth:live": "playwright test --config playwright.approved.config.ts tests/e2e/approved-r01-live.spec.ts",
     "test:e2e:approved": "playwright test --config playwright.approved.config.ts",
-    "test:smoke": "playwright test tests/e2e/auth-routing-smoke.spec.ts tests/e2e/phase5-hardening-smoke.spec.ts --project=desktop-chromium",
+    "test:smoke": "playwright test tests/e2e/auth-routing-smoke.spec.ts tests/e2e/phase5-hardening-smoke.spec.ts tests/e2e/management-layout.spec.ts --project=desktop-chromium",
     "test:workflows": "playwright test --config playwright.approved.config.ts tests/e2e/approved-r01-project.spec.ts",
     "test:report": "playwright show-report",
     "test:playwright:install": "playwright install chromium",

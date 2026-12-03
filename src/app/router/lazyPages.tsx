@@ -28,6 +28,8 @@ export const BillingSuccessPage = lazy(
   () => import('@/features/billing/BillingSuccessPage'),
 );
 export const BillingPage = lazy(() => import('@/features/billing/BillingPage'));
+export const CompanyManagementPage = lazy(() => import('@/features/management/CompanyManagementPage'));
+export const PaymentSettingsPage = lazy(() => import('@/features/management/PaymentSettingsPage'));
 
 /** Mobile & project flows */
 export const MobileProjectCreatePage = named(

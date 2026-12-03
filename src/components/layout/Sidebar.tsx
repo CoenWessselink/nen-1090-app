@@ -202,6 +202,11 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
           ))}
         </nav>
         <div className="sidebar-footer">
+          {!supporting && (
+            <NavLink className="sidebar-secondary-link" to="/beheer" onClick={close}>
+              <Building2 size={17} /> Bedrijfsbeheer
+            </NavLink>
+          )}
           {canManagePlatform ? (
             <NavLink
               className="sidebar-secondary-link"

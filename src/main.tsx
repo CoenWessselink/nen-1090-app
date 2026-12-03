@@ -7,6 +7,7 @@ import '@/styles/global.css';
 import '@/styles/report-logo-and-settings-fixes.css';
 import '@/styles/ce-report-print-color-fix.css';
 import '@/styles/approved-design.css';
+import '@/styles/management.css';
 import { installCeReportPdfTitle } from '@/lib/ce-report-pdf-title';
 import { initSentry } from '@/lib/sentry';
 
