@@ -15,7 +15,7 @@ class DemoErrorBoundary extends Component<PropsWithChildren, { failed: boolean }
   }
 }
 function DemoErrorPanel() {
-  return <main className="session-status" role="alert"><h1>{t('De demo kon niet worden geladen')}</h1><p>{t('Je bewaarde voorbeeldgegevens blijven in deze browser staan. Laad de demo opnieuw om verder te gaan.')}</p><button className="btn btn-primary" onClick={() => window.location.reload()}>{t('Demo opnieuw laden')}</button></main>;
+  return <main className="session-status" role="alert"><h1>{t('De demo kon niet worden geladen')}</h1><p>{t('Je bewaarde voorbeeldgegevens blijven in deze browser staan. Laad de demo opnieuw om verder te gaan.')}</p><button className="btn btn-primary" onClick={() => window.location.reload()}>{t('Demo opnieuw laden')}</button><a className="btn btn-secondary" href={`/login?lang=${getLanguage()}`}>{t('Inloggen')}</a></main>;
 }
 const router = createBrowserRouter([{ path: '/demo/*', element: <DemoWorkspace/>, errorElement: <DemoErrorPanel/> }]);
 router.subscribe(state => {

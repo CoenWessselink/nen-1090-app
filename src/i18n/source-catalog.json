@@ -1325,7 +1325,9 @@
       "components/layout/SiteNavbar.tsx:128",
       "components/layout/SiteNavbar.tsx:148",
       "features/auth/LoginPage.tsx:85",
-      "features/auth/LoginPage.tsx:145"
+      "features/auth/LoginPage.tsx:145",
+      "features/demo/DemoEntry.tsx:18",
+      "features/demo/DemoWorkspace.tsx:28"
     ],
     "Book a Demo": [
       "components/layout/SiteNavbar.tsx:129",
