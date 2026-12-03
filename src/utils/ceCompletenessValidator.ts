@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type CeValidationResult = {
   valid: boolean;
   missingItems: string[];
@@ -20,35 +21,35 @@ export function validateCeCompleteness(input: CeValidationInput): CeValidationRe
   const warnings: string[] = [];
 
   if (!input.projectNumber) {
-    missingItems.push('Projectnummer ontbreekt');
+    missingItems.push(t("Projectnummer ontbreekt"));
   }
 
   if (!input.projectName) {
-    missingItems.push('Projectnaam ontbreekt');
+    missingItems.push(t("Projectnaam ontbreekt"));
   }
 
   if (!input.hasCustomer) {
-    missingItems.push('Opdrachtgever ontbreekt');
+    missingItems.push(t("Opdrachtgever ontbreekt"));
   }
 
   if (!input.hasExecutionClass) {
-    missingItems.push('Executieklasse ontbreekt');
+    missingItems.push(t("Executieklasse ontbreekt"));
   }
 
   if (!input.hasWpsDocuments) {
-    warnings.push('Geen WPS-documenten gekoppeld');
+    warnings.push(t("Geen WPS-documenten gekoppeld"));
   }
 
   if ((input.weldCount || 0) <= 0) {
-    warnings.push('Geen lassen aanwezig');
+    warnings.push(t("Geen lassen aanwezig"));
   }
 
   if ((input.inspectionCount || 0) <= 0) {
-    warnings.push('Geen inspecties aanwezig');
+    warnings.push(t("Geen inspecties aanwezig"));
   }
 
   if ((input.attachmentCount || 0) <= 0) {
-    warnings.push('Geen bijlagen of foto’s aanwezig');
+    warnings.push(t("Geen bijlagen of foto’s aanwezig"));
   }
 
   const result: CeValidationResult = {
@@ -57,7 +58,7 @@ export function validateCeCompleteness(input: CeValidationInput): CeValidationRe
     warnings,
   };
 
-  console.info('[ce-validation] completed', {
+  console.info("[ce-validation] completed", {
     valid: result.valid,
     missingItems: result.missingItems.length,
     warnings: result.warnings.length,

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useAccess } from "@/hooks/useAccess";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ export function MobileProjectCreatePage() {
   return <ProjectForm key={projectId || "new"} projectId={projectId} />;
 }
 function ProjectForm({ projectId }: { projectId: string }) {
+  useLanguage();
   const writable = useAccess("projects.write");
   const edit = Boolean(projectId);
   const navigate = useNavigate();
@@ -171,14 +173,14 @@ function ProjectForm({ projectId }: { projectId: string }) {
   );
   function next() {
     if (step === 0 && !basicValid) {
-      setError("Vul projectnummer, projectnaam en opdrachtgever in.");
+      setError(t("Vul projectnummer, projectnaam en opdrachtgever in."));
       return;
     }
     if (step === 1 && (!form.execution_class || !datesValid)) {
       setError(
         !datesValid
-          ? "De einddatum ligt vóór de startdatum."
-          : "Kies de uitvoeringsklasse voor dit project.",
+          ? t("De einddatum ligt vóór de startdatum.")
+          : t("Kies de uitvoeringsklasse voor dit project."),
       );
       return;
     }
@@ -211,7 +213,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
       const id = String(result.id || savedRef.current || "");
       if (!id)
         throw new Error(
-          "De server gaf geen project-ID terug. Controleer het projectoverzicht voordat je verdergaat.",
+          t("De server gaf geen project-ID terug. Controleer het projectoverzicht voordat je verdergaat."),
         );
       savedRef.current = id;
       setSavedId(id);
@@ -231,7 +233,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
       setError(
         e instanceof Error
           ? e.message
-          : "Project opslaan mislukt. Je invoer blijft behouden.",
+          : t("Project opslaan mislukt. Je invoer blijft behouden."),
       );
     } finally {
       saveLock.current = false;
@@ -240,8 +242,8 @@ function ProjectForm({ projectId }: { projectId: string }) {
   }
   return (
     <MobilePageScaffold
-      title={edit ? "Project wijzigen" : "Nieuw project"}
-      subtitle="Alleen noodzakelijke velden eerst; details kun je later aanvullen."
+      title={edit ? t("Project wijzigen") : t("Nieuw project")}
+      subtitle={t("Alleen noodzakelijke velden eerst; details kun je later aanvullen.")}
       backTo={backTo}
     >
       <ResourceState
@@ -254,15 +256,12 @@ function ProjectForm({ projectId }: { projectId: string }) {
       />
       {error ? <Message tone="error">{error}</Message> : null}
       {savedId && !edit && error ? (
-        <Message tone="warning">
-          Het project is al opgeslagen. Opnieuw proberen werkt ditzelfde project
-          bij en rondt de normkoppeling af.
-        </Message>
+        <Message tone="warning">{t("Het project is al opgeslagen. Opnieuw proberen werkt ditzelfde project bij en rondt de normkoppeling af.")}</Message>
       ) : null}
       {!project.isError && (!edit || project.data) ? (
         <>
-          <nav className="wi-tabs" aria-label="Project aanmaken">
-            {["Projectgegevens", "Uitgangspunten", "Controleren"].map(
+          <nav className="wi-tabs" aria-label={t("Project aanmaken")}>
+            {[t("Projectgegevens"), t("Uitgangspunten"), t("Controleren")].map(
               (title, index) => (
                 <button
                   key={title}
@@ -287,43 +286,33 @@ function ProjectForm({ projectId }: { projectId: string }) {
               >
                 {step === 0 ? (
                   <div className="wi-form-grid">
-                    <label className="wi-field">
-                      Projectnummer
-                      <Input
+                    <label className="wi-field">{t("Projectnummer")}<Input
                         value={form.projectnummer}
                         onChange={(e) => patch("projectnummer", e.target.value)}
                         required
                         autoComplete="off"
                       />
                     </label>
-                    <label className="wi-field">
-                      Projectnaam
-                      <Input
+                    <label className="wi-field">{t("Projectnaam")}<Input
                         value={form.name}
                         onChange={(e) => patch("name", e.target.value)}
                         required
                       />
                     </label>
-                    <label className="wi-field wi-span-full">
-                      Opdrachtgever
-                      <Input
+                    <label className="wi-field wi-span-full">{t("Opdrachtgever")}<Input
                         value={form.client_name}
                         onChange={(e) => patch("client_name", e.target.value)}
                         required
                         autoComplete="off"
                       />
                     </label>
-                    <label className="wi-field">
-                      Startdatum
-                      <Input
+                    <label className="wi-field">{t("Startdatum")}<Input
                         type="date"
                         value={form.start_date}
                         onChange={(e) => patch("start_date", e.target.value)}
                       />
                     </label>
-                    <label className="wi-field">
-                      Einddatum
-                      <Input
+                    <label className="wi-field">{t("Einddatum")}<Input
                         type="date"
                         value={form.end_date}
                         min={form.start_date || undefined}
@@ -342,15 +331,10 @@ function ProjectForm({ projectId }: { projectId: string }) {
                     {[templates, wps, materials, welders, coordinators].some(
                       (q) => q.isError,
                     ) ? (
-                      <Message tone="warning">
-                        Niet alle stamgegevens zijn geladen. Controleer de
-                        ontbrekende keuzelijst voordat je die koppeling wijzigt.
-                      </Message>
+                      <Message tone="warning">{t("Niet alle stamgegevens zijn geladen. Controleer de ontbrekende keuzelijst voordat je die koppeling wijzigt.")}</Message>
                     ) : null}
                     <div className="wi-form-grid">
-                      <label className="wi-field">
-                        Uitvoeringsklasse
-                        <select
+                      <label className="wi-field">{t("Uitvoeringsklasse")}<select
                           value={form.execution_class}
                           onChange={(e) =>
                             setForm((v) => ({
@@ -360,7 +344,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
                           }
                           required
                         >
-                          <option value="">Expliciet selecteren</option>
+                          <option value="">{t("Expliciet selecteren")}</option>
                           {["EXC1", "EXC2", "EXC3", "EXC4"].map((x) => (
                             <option key={x}>{x}</option>
                           ))}
@@ -368,13 +352,11 @@ function ProjectForm({ projectId }: { projectId: string }) {
                       </label>
                       {pick(
                         "norm_system_id",
-                        "Normsysteem",
+                        t("Normsysteem"),
                         norms.data?.systems || [],
-                        "Later kiezen",
+                        t("Later kiezen"),
                       )}
-                      <label className="wi-field">
-                        Normprofiel
-                        <select
+                      <label className="wi-field">{t("Normprofiel")}<select
                           value={form.norm_profile_id || ""}
                           onChange={(e) => {
                             const p = norms.data?.profiles.find(
@@ -391,7 +373,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
                             }));
                           }}
                         >
-                          <option value="">Later kiezen</option>
+                          <option value="">{t("Later kiezen")}</option>
                           {norms.data?.profiles.map((p) => (
                             <option key={p.id} value={p.id}>
                               {p.code} · {p.name}
@@ -401,33 +383,33 @@ function ProjectForm({ projectId }: { projectId: string }) {
                       </label>
                       {pick(
                         "inspection_template_id",
-                        "Inspectietemplate",
+                        t("Inspectietemplate"),
                         filtered,
-                        "Nog niet gekoppeld",
+                        t("Nog niet gekoppeld"),
                       )}
                       {pick(
                         "default_wps_id",
-                        "Standaard WPS",
+                        t("Standaard WPS"),
                         wps.data?.items || [],
-                        "Geen standaard WPS",
+                        t("Geen standaard WPS"),
                       )}
                       {pick(
                         "default_material_id",
-                        "Standaard materiaal",
+                        t("Standaard materiaal"),
                         materials.data?.items || [],
-                        "Geen standaard materiaal",
+                        t("Geen standaard materiaal"),
                       )}
                       {pick(
                         "default_welder_id",
-                        "Standaard lasser",
+                        t("Standaard lasser"),
                         welders.data?.items || [],
-                        "Geen standaard lasser",
+                        t("Geen standaard lasser"),
                       )}
                       {pick(
                         "coordinator_id",
-                        "Lascoördinator",
+                        t("Lascoördinator"),
                         coordinators.data?.items || [],
-                        "Later kiezen",
+                        t("Later kiezen"),
                       )}
                     </div>
                     <DetailList
@@ -437,29 +419,26 @@ function ProjectForm({ projectId }: { projectId: string }) {
                       ]}
                     />
                     {!form.inspection_template_id ? (
-                      <Message>
-                        Een inspectie kan pas starten zodra de juiste template
-                        is gekoppeld. Je project wordt als concept vastgelegd.
-                      </Message>
+                      <Message>{t("Een inspectie kan pas starten zodra de juiste template is gekoppeld. Je project wordt als concept vastgelegd.")}</Message>
                     ) : null}
                   </div>
                 ) : null}
                 {step === 2 ? (
                   <div className="wi-stack">
-                    <h2>Controleer je project</h2>
+                    <h2>{t("Controleer je project")}</h2>
                     <DetailList
                       items={[
-                        ["Project", `${form.projectnummer} · ${form.name}`],
-                        ["Opdrachtgever", form.client_name],
-                        ["Uitvoeringsklasse", form.execution_class],
+                        [t("Project"), `${form.projectnummer} · ${form.name}`],
+                        [t("Opdrachtgever"), form.client_name],
+                        [t("Uitvoeringsklasse"), form.execution_class],
                         [
-                          "Normprofiel",
+                          t("Normprofiel"),
                           norms.data?.profiles.find(
                             (p) => p.id === form.norm_profile_id,
                           )?.name,
                         ],
                         [
-                          "Template",
+                          t("Template"),
                           options.find(
                             (p) => String(p.id) === form.inspection_template_id,
                           )
@@ -470,18 +449,18 @@ function ProjectForm({ projectId }: { projectId: string }) {
                                     form.inspection_template_id,
                                 )!,
                               )
-                            : "Nog niet gekoppeld",
+                            : t("Nog niet gekoppeld"),
                         ],
                         [
                           "Start / einddatum",
-                          `${form.start_date || "Niet vastgelegd"} / ${form.end_date || "Niet vastgelegd"}`,
+                          `${form.start_date || t("Niet vastgelegd")} / ${form.end_date || t("Niet vastgelegd")}`,
                         ],
                       ]}
                     />
                     <Message>
                       {edit
-                        ? "De gekozen basis geldt voor toekomstige inspecties. Bestaande resultaten behouden hun eigen bronversie."
-                        : "Project aanmaken legt de basis vast. Er worden geen inspecties automatisch goedgekeurd."}
+                        ? t("De gekozen basis geldt voor toekomstige inspecties. Bestaande resultaten behouden hun eigen bronversie.")
+                        : t("Project aanmaken legt de basis vast. Er worden geen inspecties automatisch goedgekeurd.")}
                     </Message>
                   </div>
                 ) : null}
@@ -495,14 +474,14 @@ function ProjectForm({ projectId }: { projectId: string }) {
                     }
                   >
                     {saving
-                      ? "Opslaan…"
+                      ? t("Opslaan…")
                       : step === 2
                         ? edit
-                          ? "Wijzigingen opslaan"
+                          ? t("Wijzigingen opslaan")
                           : savedId
-                            ? "Opslaan afronden"
-                            : "Project aanmaken"
-                        : "Verder"}
+                            ? t("Opslaan afronden")
+                            : t("Project aanmaken")
+                        : t("Verder")}
                   </Button>
                   {step > 0 ? (
                     <Button
@@ -510,27 +489,23 @@ function ProjectForm({ projectId }: { projectId: string }) {
                       variant="secondary"
                       disabled={saving}
                       onClick={() => setStep(step - 1)}
-                    >
-                      Terug
-                    </Button>
+                    >{t("Terug")}</Button>
                   ) : null}
                   <Button
                     type="button"
                     variant="ghost"
                     disabled={saving}
                     onClick={() => navigate(backTo)}
-                  >
-                    Annuleren
-                  </Button>
+                  >{t("Annuleren")}</Button>
                 </div>
               </form>
             </Card>
             <Card className="wi-panel">
-              <h2>{step === 2 ? "Na het opslaan" : "Je begint klein"}</h2>
+              <h2>{step === 2 ? t("Na het opslaan") : t("Je begint klein")}</h2>
               <p className="wi-muted">
                 {step === 2
-                  ? "Je opent het projectoverzicht. Daar voeg je onderdelen, lassen en documenten toe binnen dezelfde projectcontext."
-                  : "Leg de basis vast en kies bewust de controlebasis. Koppelingen blijven beschikbaar bij het toevoegen van lassen."}
+                  ? t("Je opent het projectoverzicht. Daar voeg je onderdelen, lassen en documenten toe binnen dezelfde projectcontext.")
+                  : t("Leg de basis vast en kies bewust de controlebasis. Koppelingen blijven beschikbaar bij het toevoegen van lassen.")}
               </p>
             </Card>
           </div>

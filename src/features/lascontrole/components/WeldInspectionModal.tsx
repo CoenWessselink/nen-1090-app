@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Camera, Download, Trash2, X } from 'lucide-react';
 import { deleteAttachment } from '@/api/documents';
@@ -198,7 +199,7 @@ function mapAttachmentRows(input: unknown): AttachmentCard[] {
     const row = item as Record<string, unknown>;
     return {
       id: String(row.id || ''),
-      title: String(row.title || row.filename || 'Foto'),
+      title: String(row.title || row.filename || t("Foto")),
       filename: String(row.filename || row.title || ''),
       uploaded_at: String(row.uploaded_at || ''),
       size_bytes: Number(row.size_bytes || 0),
@@ -225,6 +226,7 @@ export function WeldInspectionModal({
   onSaveWeld,
   onSaveInspection,
 }: Props) {
+  useLanguage();
   const [tab, setTab] = useState<'weld' | 'inspection'>('weld');
   const [weldForm, setWeldForm] = useState<WeldFormValues>({
     project_id: '',
@@ -392,9 +394,9 @@ export function WeldInspectionModal({
       await deleteAttachment(attachmentId);
       if (target === 'weld') setWeldAttachments((current) => current.filter((item) => item.id !== attachmentId));
       else setInspectionAttachments((current) => current.filter((item) => item.id !== attachmentId));
-      setAttachmentNotice('Foto verwijderd.');
+      setAttachmentNotice(t("Foto verwijderd."));
     } catch {
-      setAttachmentError('Foto verwijderen mislukt.');
+      setAttachmentError(t("Foto verwijderen mislukt."));
     }
   }
 
@@ -404,7 +406,7 @@ export function WeldInspectionModal({
     try {
       await downloadInspectionAttachment(inspectionId, attachmentId);
     } catch {
-      setAttachmentError('Foto openen mislukt.');
+      setAttachmentError(t("Foto openen mislukt."));
     }
   }
 
@@ -447,96 +449,92 @@ export function WeldInspectionModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Las wijzigen · ${String(weld.weld_number || weld.id)}`}
+        aria-label={t("Las wijzigen · {value0}", { value0: String(weld.weld_number || weld.id) })}
         data-testid="weld-inspection-dialog"
         style={{ width: 'min(1120px, 96vw)', maxHeight: '92vh', overflow: 'auto', background: '#fff', borderRadius: 20, border: '1px solid #e2e8f0', padding: 20 }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
           <div>
-            <h2 style={{ margin: 0 }}>Las wijzigen</h2>
-            <div style={{ color: '#64748b', marginTop: 6 }}>Projectnaam – Projectnummer – Lasnummer</div>
-            <div style={{ color: '#0f172a', marginTop: 6, fontWeight: 600 }}>{[projectName || 'Project', projectNumber || 'Projectnummer', String(weld.weld_number || weld.id)].join(' – ')}</div>
+            <h2 style={{ margin: 0 }}>{t("Las wijzigen")}</h2>
+            <div style={{ color: '#64748b', marginTop: 6 }}>{t("Projectnaam – Projectnummer – Lasnummer")}</div>
+            <div style={{ color: '#0f172a', marginTop: 6, fontWeight: 600 }}>{[projectName || t("Project"), projectNumber || t("Projectnummer"), String(weld.weld_number || weld.id)].join(' – ')}</div>
           </div>
-          <button type="button" onClick={onClose} style={secondaryButtonStyle()}>Sluiten</button>
+          <button type="button" onClick={onClose} style={secondaryButtonStyle()}>{t("Sluiten")}</button>
         </div>
 
         {attachmentError ? <div style={{ ...inlineAlertStyle('error'), marginTop: 16 }}>{attachmentError}</div> : null}
         {attachmentNotice ? <div style={{ ...inlineAlertStyle('success'), marginTop: 16 }}>{attachmentNotice}</div> : null}
 
-        <div role="tablist" aria-label="Las wijzigen tabs" style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-          <button role="tab" aria-selected={tab === 'weld'} type="button" onClick={() => setTab('weld')} style={tabStyle(tab === 'weld')}>
-            Gegevens van de las
-          </button>
-          <button role="tab" aria-selected={tab === 'inspection'} type="button" onClick={() => setTab('inspection')} style={tabStyle(tab === 'inspection')}>
-            Gegevens van de lascontrole
-          </button>
+        <div role="tablist" aria-label={t("Las wijzigen tabs")} style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+          <button role="tab" aria-selected={tab === 'weld'} type="button" onClick={() => setTab('weld')} style={tabStyle(tab === 'weld')}>{t("Gegevens van de las")}</button>
+          <button role="tab" aria-selected={tab === 'inspection'} type="button" onClick={() => setTab('inspection')} style={tabStyle(tab === 'inspection')}>{t("Gegevens van de lascontrole")}</button>
         </div>
 
         {tab === 'weld' ? (
           <div style={{ marginTop: 20, display: 'grid', gap: 16 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(240px, 1fr))', gap: 16 }}>
               <label style={fieldLabelStyle()}>
-                <span>Lasnummer</span>
+                <span>{t("Lasnummer")}</span>
                 <input style={inputStyle()} value={weldForm.weld_number} onChange={(e) => setWeldForm((p) => ({ ...p, weld_number: e.target.value }))} />
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Locatie</span>
+                <span>{t("Locatie")}</span>
                 <input style={inputStyle()} value={weldForm.location} onChange={(e) => setWeldForm((p) => ({ ...p, location: e.target.value }))} />
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Assembly</span>
+                <span>{t("Assembly")}</span>
                 <select style={inputStyle()} value={weldForm.assembly_id || ''} onChange={(e) => setWeldForm((p) => ({ ...p, assembly_id: e.target.value }))}>
-                  <option value="">Kies assembly</option>
+                  <option value="">{t("Kies assembly")}</option>
                   {assemblyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </label>
               <label style={fieldLabelStyle()}>
-                <span>WPS</span>
+                <span>{t("WPS")}</span>
                 <select style={inputStyle()} value={weldForm.wps_id || ''} onChange={(e) => setWeldForm((p) => ({ ...p, wps_id: e.target.value }))}>
-                  <option value="">Kies WPS</option>
+                  <option value="">{t("Kies WPS")}</option>
                   {wpsOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Lasser</span>
+                <span>{t("Lasser")}</span>
                 <select style={inputStyle()} value={weldForm.welder_name || ''} onChange={(e) => setWeldForm((p) => ({ ...p, welder_name: e.target.value }))}>
-                  <option value="">Kies lasser</option>
+                  <option value="">{t("Kies lasser")}</option>
                   {welderOptions.map((option) => <option key={option.value} value={option.label}>{option.label}</option>)}
                 </select>
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Proces</span>
+                <span>{t("Proces")}</span>
                 <input style={inputStyle()} value={weldForm.process || ''} onChange={(e) => setWeldForm((p) => ({ ...p, process: e.target.value }))} />
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Executieklasse</span>
+                <span>{t("Executieklasse")}</span>
                 <select style={inputStyle()} value={weldForm.execution_class || ''} onChange={(e) => setWeldForm((p) => ({ ...p, execution_class: e.target.value as WeldFormValues['execution_class'] }))}>
-                  <option value="">Kies EXC</option>
-                  <option value="EXC1">EXC1</option>
-                  <option value="EXC2">EXC2</option>
-                  <option value="EXC3">EXC3</option>
-                  <option value="EXC4">EXC4</option>
+                  <option value="">{t("Kies EXC")}</option>
+                  <option value="EXC1">{t("EXC1")}</option>
+                  <option value="EXC2">{t("EXC2")}</option>
+                  <option value="EXC3">{t("EXC3")}</option>
+                  <option value="EXC4">{t("EXC4")}</option>
                 </select>
               </label>
               <label style={fieldLabelStyle()}>
-                <span>Inspectietemplate</span>
+                <span>{t("Inspectietemplate")}</span>
                 <select style={inputStyle()} value={weldForm.template_id || ''} onChange={(e) => setWeldForm((p) => ({ ...p, template_id: e.target.value }))}>
-                  <option value="">Kies template</option>
+                  <option value="">{t("Kies template")}</option>
                   {templateOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </label>
             </div>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button type="button" style={buttonStyle(weldForm.status === 'conform', 'conform')} onClick={() => setWeldForm((p) => ({ ...p, status: 'conform' }))}>Conform</button>
-              <button type="button" style={buttonStyle(weldForm.status === 'defect', 'defect')} onClick={() => setWeldForm((p) => ({ ...p, status: 'defect' }))}>Defect</button>
-              <button type="button" style={buttonStyle(weldForm.status === 'gerepareerd', 'gerepareerd')} onClick={() => setWeldForm((p) => ({ ...p, status: 'gerepareerd' }))}>Gerepareerd</button>
+              <button type="button" style={buttonStyle(weldForm.status === 'conform', 'conform')} onClick={() => setWeldForm((p) => ({ ...p, status: 'conform' }))}>{t("Conform")}</button>
+              <button type="button" style={buttonStyle(weldForm.status === 'defect', 'defect')} onClick={() => setWeldForm((p) => ({ ...p, status: 'defect' }))}>{t("Defect")}</button>
+              <button type="button" style={buttonStyle(weldForm.status === 'gerepareerd', 'gerepareerd')} onClick={() => setWeldForm((p) => ({ ...p, status: 'gerepareerd' }))}>{t("Gerepareerd")}</button>
             </div>
 
             <div style={{ display: 'grid', gap: 12 }}>
               <label style={fieldLabelStyle()}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={16} /> Foto’s van de las</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={16} />{t(" Foto’s van de las")}</span>
                 <input type="file" accept="image/*" multiple onChange={(e) => appendPendingPhotos(e.target.files || [], 'weld')} />
-                <span style={mutedTextStyle()}>Voeg meerdere foto’s toe, controleer de previews en sla daarna de las op.</span>
+                <span style={mutedTextStyle()}>{t("Voeg meerdere foto’s toe, controleer de previews en sla daarna de las op.")}</span>
               </label>
 
               {pendingWeldPhotos.length ? (
@@ -546,11 +544,10 @@ export function WeldInspectionModal({
                       <img src={photo.previewUrl} alt={photo.file.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />
                       <div>
                         <strong>{photo.file.name}</strong>
-                        <div style={mutedTextStyle()}>{Math.round(photo.file.size / 1024)} KB</div>
+                        <div style={mutedTextStyle()}>{Math.round(photo.file.size / 1024)}{t(" KB")}</div>
                       </div>
                       <button type="button" style={secondaryButtonStyle()} onClick={() => removePendingPhoto('weld', photo.id)}>
-                        <X size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Verwijderen
-                      </button>
+                        <X size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />{t(" Verwijderen")}</button>
                     </div>
                   ))}
                 </div>
@@ -566,17 +563,16 @@ export function WeldInspectionModal({
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button type="button" style={secondaryButtonStyle()} onClick={() => handleDeleteAttachment(item.id, 'weld')}>
-                          <Trash2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Verwijderen
-                        </button>
+                          <Trash2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />{t(" Verwijderen")}</button>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : <div style={mutedTextStyle()}>Nog geen lasfoto’s gekoppeld.</div>}
+              ) : <div style={mutedTextStyle()}>{t("Nog geen lasfoto’s gekoppeld.")}</div>}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button type="button" onClick={onClose} style={secondaryButtonStyle()}>Annuleren</button>
+              <button type="button" onClick={onClose} style={secondaryButtonStyle()}>{t("Annuleren")}</button>
               <button
                 type="button"
                 style={primaryButtonStyle()}
@@ -588,31 +584,31 @@ export function WeldInspectionModal({
                     setAttachmentNotice(null);
                     await onSaveWeld(weldForm);
                     await persistPendingWeldPhotos();
-                    setAttachmentNotice('Las en foto’s opgeslagen.');
+                    setAttachmentNotice(t("Las en foto’s opgeslagen."));
                   } catch {
-                    setAttachmentError('Las opslaan mislukt.');
+                    setAttachmentError(t("Las opslaan mislukt."));
                   } finally {
                     setAttachmentBusy(false);
                   }
                 }}
               >
-                {savingWeld || attachmentBusy ? 'Opslaan...' : 'Las opslaan'}
+                {savingWeld || attachmentBusy ? t("Opslaan...") : t("Las opslaan")}
               </button>
             </div>
           </div>
         ) : (
           <div style={{ marginTop: 20, display: 'grid', gap: 16 }}>
             <div style={{ display: 'grid', gap: 8 }}>
-              <div style={{ color: '#0f172a', fontWeight: 600 }}>Controle volgens standaard tabel / inspectietemplate</div>
-              <div style={{ color: '#64748b' }}>Kies per controlepunt Conform of Niet conform. Nieuwe controlepunten staan standaard op Conform. De checks komen uit de geselecteerde inspectietemplate.</div>
+              <div style={{ color: '#0f172a', fontWeight: 600 }}>{t("Controle volgens standaard tabel / inspectietemplate")}</div>
+              <div style={{ color: '#64748b' }}>{t("Kies per controlepunt Conform of Niet conform. Nieuwe controlepunten staan standaard op Conform. De checks komen uit de geselecteerde inspectietemplate.")}</div>
             </div>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button type="button" style={buttonStyle(inspectionStatus === 'conform', 'conform')} onClick={() => setInspectionStatus('conform')}>Conform</button>
-              <button type="button" style={buttonStyle(inspectionStatus === 'defect', 'defect')} onClick={() => setInspectionStatus('defect')}>Niet conform</button>
-              <button type="button" style={buttonStyle(inspectionStatus === 'gerepareerd', 'gerepareerd')} onClick={() => setInspectionStatus('gerepareerd')}>In controle / herstel</button>
+              <button type="button" style={buttonStyle(inspectionStatus === 'conform', 'conform')} onClick={() => setInspectionStatus('conform')}>{t("Conform")}</button>
+              <button type="button" style={buttonStyle(inspectionStatus === 'defect', 'defect')} onClick={() => setInspectionStatus('defect')}>{t("Niet conform")}</button>
+              <button type="button" style={buttonStyle(inspectionStatus === 'gerepareerd', 'gerepareerd')} onClick={() => setInspectionStatus('gerepareerd')}>{t("In controle / herstel")}</button>
             </div>
             <label style={fieldLabelStyle()}>
-              <span>Opmerking</span>
+              <span>{t("Opmerking")}</span>
               <textarea style={{ ...inputStyle(), minHeight: 92 }} value={remarks} onChange={(e) => setRemarks(e.target.value)} />
             </label>
             <div style={{ display: 'grid', gap: 12 }}>
@@ -624,12 +620,12 @@ export function WeldInspectionModal({
                       <div style={{ color: '#64748b', marginTop: 4 }}>{check.group_key}</div>
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      <button type="button" style={buttonStyle(check.status === 'conform', 'conform')} onClick={() => setChecks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, status: 'conform', approved: true } : item))}>Conform</button>
-                      <button type="button" style={buttonStyle(check.status === 'niet-conform', 'niet-conform')} onClick={() => setChecks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, status: 'niet-conform', approved: false } : item))}>Niet conform</button>
+                      <button type="button" style={buttonStyle(check.status === 'conform', 'conform')} onClick={() => setChecks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, status: 'conform', approved: true } : item))}>{t("Conform")}</button>
+                      <button type="button" style={buttonStyle(check.status === 'niet-conform', 'niet-conform')} onClick={() => setChecks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, status: 'niet-conform', approved: false } : item))}>{t("Niet conform")}</button>
                     </div>
                   </div>
                   <label style={fieldLabelStyle()}>
-                    <span>Commentaar</span>
+                    <span>{t("Commentaar")}</span>
                     <textarea style={{ ...inputStyle(), minHeight: 70 }} value={check.comment} onChange={(e) => setChecks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, comment: e.target.value } : item))} />
                   </label>
                 </div>
@@ -638,9 +634,9 @@ export function WeldInspectionModal({
 
             <div style={{ display: 'grid', gap: 12 }}>
               <label style={fieldLabelStyle()}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={16} /> Inspectiefoto’s</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={16} />{t(" Inspectiefoto’s")}</span>
                 <input type="file" accept="image/*" multiple onChange={(e) => appendPendingPhotos(e.target.files || [], 'inspection')} />
-                <span style={mutedTextStyle()}>Voeg bewijsfoto’s toe aan deze inspectie en controleer de previews vóór opslaan.</span>
+                <span style={mutedTextStyle()}>{t("Voeg bewijsfoto’s toe aan deze inspectie en controleer de previews vóór opslaan.")}</span>
               </label>
 
               {pendingInspectionPhotos.length ? (
@@ -650,11 +646,10 @@ export function WeldInspectionModal({
                       <img src={photo.previewUrl} alt={photo.file.name} style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 10 }} />
                       <div>
                         <strong>{photo.file.name}</strong>
-                        <div style={mutedTextStyle()}>{Math.round(photo.file.size / 1024)} KB</div>
+                        <div style={mutedTextStyle()}>{Math.round(photo.file.size / 1024)}{t(" KB")}</div>
                       </div>
                       <button type="button" style={secondaryButtonStyle()} onClick={() => removePendingPhoto('inspection', photo.id)}>
-                        <X size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Verwijderen
-                      </button>
+                        <X size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />{t(" Verwijderen")}</button>
                     </div>
                   ))}
                 </div>
@@ -670,20 +665,18 @@ export function WeldInspectionModal({
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button type="button" style={secondaryButtonStyle()} onClick={() => void handleDownloadInspectionAttachment(item.id)}>
-                          <Download size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Openen
-                        </button>
+                          <Download size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />{t(" Openen")}</button>
                         <button type="button" style={secondaryButtonStyle()} onClick={() => handleDeleteAttachment(item.id, 'inspection')}>
-                          <Trash2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} /> Verwijderen
-                        </button>
+                          <Trash2 size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />{t(" Verwijderen")}</button>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : <div style={mutedTextStyle()}>Nog geen inspectiefoto’s gekoppeld.</div>}
+              ) : <div style={mutedTextStyle()}>{t("Nog geen inspectiefoto’s gekoppeld.")}</div>}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button type="button" onClick={onClose} style={secondaryButtonStyle()}>Annuleren</button>
+              <button type="button" onClick={onClose} style={secondaryButtonStyle()}>{t("Annuleren")}</button>
               <button
                 type="button"
                 style={primaryButtonStyle()}
@@ -704,15 +697,15 @@ export function WeldInspectionModal({
                       })),
                     });
                     await persistPendingInspectionPhotos();
-                    setAttachmentNotice('Lascontrole en foto’s opgeslagen.');
+                    setAttachmentNotice(t("Lascontrole en foto’s opgeslagen."));
                   } catch {
-                    setAttachmentError('Lascontrole opslaan mislukt.');
+                    setAttachmentError(t("Lascontrole opslaan mislukt."));
                   } finally {
                     setAttachmentBusy(false);
                   }
                 }}
               >
-                {savingInspection || attachmentBusy ? 'Opslaan...' : 'Lascontrole opslaan'}
+                {savingInspection || attachmentBusy ? t("Opslaan...") : t("Lascontrole opslaan")}
               </button>
             </div>
           </div>

@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { getLocale } from '@/i18n/language';
 type ExcelCellValue = string | number | boolean | null | undefined;
 
 export type XlsxColumn<T> = {
@@ -91,7 +93,7 @@ export async function exportStyledXlsx<T>(options: ExportStyledXlsxOptions<T>) {
 <body>
   <table>
     <tr><td colspan="${columnCount}" class="title">${escapeHtml(title)}</td></tr>
-    <tr><td colspan="${columnCount}" class="subtitle">${escapeHtml(subtitle || `Export gegenereerd op ${new Date().toLocaleString('nl-NL')}`)}</td></tr>
+    <tr><td colspan="${columnCount}" class="subtitle">${escapeHtml(subtitle || t("Export gegenereerd op {value0}", { value0: new Date().toLocaleString(getLocale()) }))}</td></tr>
     <tr><td colspan="${columnCount}"></td></tr>
     ${summaryRow}
     ${headerRow}

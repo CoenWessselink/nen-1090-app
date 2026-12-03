@@ -27,6 +27,7 @@
 .wi-checkout-activation .customer-checkbox{font-size:14px;line-height:1.6;align-items:start}
 .wi-checkout-activation .customer-checkbox>input{flex:0 0 18px;width:18px;height:18px;min-width:18px;accent-color:#2563eb}
 .wi-checkout-activation .customer-checkbox>span{min-width:0;overflow-wrap:anywhere}
+.wi-checkout-activation .customer-review>.list-subtle{grid-column:1}
 .wi-checkout-activation .customer-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0}
 .wi-checkout-activation .customer-actions .btn{min-height:46px}
 .wi-checkout-methods h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 8px}

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 interface Attachment {
@@ -14,8 +15,9 @@ interface AttachmentListProps {
 export default function AttachmentList({
   attachments,
 }: AttachmentListProps) {
+  useLanguage();
   if (!attachments.length) {
-    return <div>No attachments</div>;
+    return <div>{t("No attachments")}</div>;
   }
 
   return (

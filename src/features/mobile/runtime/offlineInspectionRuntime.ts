@@ -51,7 +51,7 @@ export function saveOfflineInspectionDraft(
 
   persistDrafts(drafts);
 
-  console.info('[offline-inspection-runtime] draft saved', {
+  console.info("[offline-inspection-runtime] draft saved", {
     id: nextDraft.id,
     weldId: nextDraft.weldId,
     projectId: nextDraft.projectId,
@@ -68,7 +68,7 @@ export function removeOfflineInspectionDraft(id: string): void {
   const drafts = loadDrafts().filter((draft) => draft.id !== id);
   persistDrafts(drafts);
 
-  console.info('[offline-inspection-runtime] draft removed', {
+  console.info("[offline-inspection-runtime] draft removed", {
     id,
   });
 }
@@ -92,14 +92,14 @@ export function markOfflineDraftSyncState(
 
   persistDrafts(drafts);
 
-  console.info('[offline-inspection-runtime] draft sync state changed', {
+  console.info("[offline-inspection-runtime] draft sync state changed", {
     id,
     syncStatus,
   });
 }
 
 export function registerReconnectSyncAttempt(): void {
-  console.info('[offline-inspection-runtime] reconnect sync attempt', {
+  console.info("[offline-inspection-runtime] reconnect sync attempt", {
     timestamp: Date.now(),
     queuedDrafts: loadDrafts().length,
     online: navigator.onLine,

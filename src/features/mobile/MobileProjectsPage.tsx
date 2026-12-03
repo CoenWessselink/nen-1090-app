@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useAccess } from "@/hooks/useAccess";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useState, useSyncExternalStore } from "react";
@@ -29,10 +30,10 @@ import type { Project } from "@/types/domain";
 import "./project-list.css";
 
 const PROJECT_STATUSES = [
-  { value: "concept", label: "Concept" },
-  { value: "in_controle", label: "In controle" },
-  { value: "niet_conform", label: "Niet conform" },
-  { value: "conform", label: "Conform" },
+  { value: "concept", get label() { return t("Concept"); } },
+  { value: "in_controle", get label() { return t("In controle"); } },
+  { value: "niet_conform", get label() { return t("Niet conform"); } },
+  { value: "conform", get label() { return t("Conform"); } },
 ];
 const SMALL_SCREEN = "(max-width: 760px)";
 function subscribeSmallScreen(onChange: () => void) {
@@ -47,19 +48,20 @@ function projectStatusLabel(value?: string) {
   return (
     PROJECT_STATUSES.find((item) => item.value === value)?.label ||
     value ||
-    "Onbekend"
+    t("Onbekend")
   );
 }
 
 function ProjectProgressDetails({ projectId }: { projectId: string }) {
+  useLanguage();
   const welds = useQuery({
     queryKey: ["project", projectId, "weld-progress"],
     queryFn: () => getProjectWelds(projectId, { page: 1, limit: 100 }),
     staleTime: 30_000,
   });
-  if (welds.isPending) return <span>Wordt geladen…</span>;
+  if (welds.isPending) return <span>{t("Wordt geladen…")}</span>;
   if (welds.isError)
-    return <span title="Lasgegevens niet geladen">Niet beschikbaar</span>;
+    return <span title={t("Lasgegevens niet geladen")}>{t("Niet beschikbaar")}</span>;
   const summary = weldSummary(welds.data.items, welds.data.total);
   return <InspectionProgress summary={summary} />;
 }
@@ -68,19 +70,20 @@ function InspectionProgress({
 }: {
   summary: Pick<ReturnType<typeof weldSummary>, "total" | "assessed" | "rejected" | "complete">;
 }) {
+  useLanguage();
   return (
     <>
       <span className="wi-count">
         {summary.complete
-          ? `${summary.assessed} / ${summary.total}`
-          : `Minstens ${summary.assessed} / ${summary.total}`}
+          ? t("{value0} / {value1}", { value0: summary.assessed, value1: summary.total })
+          : t("Minstens {value0} / {value1}", { value0: summary.assessed, value1: summary.total })}
       </span>
       <small>
         {summary.rejected
-          ? `${summary.rejected} afwijking(en)`
+          ? t("{value0} afwijking(en)", { value0: summary.rejected })
           : summary.total
-            ? "Expliciet beoordeeld"
-            : "Nog geen lassen"}
+            ? t("Expliciet beoordeeld")
+            : t("Nog geen lassen")}
       </small>
     </>
   );
@@ -95,6 +98,7 @@ function ProjectProgress({ project }: { project: Project }) {
   );
 }
 function ProjectReleaseDetails({ projectId }: { projectId: string }) {
+  useLanguage();
   const review = useQuery({
     queryKey: ["project", projectId, "review"],
     queryFn: () => getDossierReview(projectId),
@@ -111,9 +115,9 @@ function ProjectReleaseDetails({ projectId }: { projectId: string }) {
       }
     >
       {review.isPending
-        ? "Laden…"
+        ? t("Laden…")
         : review.isError
-          ? "Niet beschikbaar"
+          ? t("Niet beschikbaar")
           : reviewStatusLabel(review.data?.status)}
     </Badge>
   );
@@ -136,6 +140,7 @@ function ProjectRelease({ project }: { project: Project }) {
   );
 }
 export function MobileProjectsPage() {
+  useLanguage();
   const writable = useAccess("projects.write");
   const navigate = useNavigate();
   const location = useLocation();
@@ -190,9 +195,9 @@ export function MobileProjectsPage() {
           {projectCode(project)} · {projectTitle(project)}
         </Link>
         <small>
-          {projectExecutionClass(project)} · Projectstatus:{" "}
+          {projectExecutionClass(project)}{t(" · Projectstatus:")}{" "}
           {projectStatusLabel(project.status)}
-          {project.is_example || project.is_demo ? " · Voorbeeldproject" : ""}
+          {project.is_example || project.is_demo ? t(" · Voorbeeldproject") : ""}
         </small>
       </div>
     );
@@ -200,9 +205,7 @@ export function MobileProjectsPage() {
   function projectActions(project: Project) {
     return (
       <div className="wi-actions project-list-actions">
-        <Link to={`/projecten/${project.id}/lassen`} state={{ returnTo }}>
-          Lassen openen
-        </Link>
+        <Link to={`/projecten/${project.id}/lassen`} state={{ returnTo }}>{t("Lassen openen")}</Link>
         {writable ? (
           <>
             <Button
@@ -212,14 +215,14 @@ export function MobileProjectsPage() {
                   state: { returnTo },
                 })
               }
-              aria-label={`Bewerk ${projectTitle(project)}`}
+              aria-label={t("Bewerk {value0}", { value0: projectTitle(project) })}
             >
               <Pencil size={16} />
             </Button>
             <Button
               variant="ghost"
               onClick={() => setTarget(project)}
-              aria-label={`Verwijder ${projectTitle(project)}`}
+              aria-label={t("Verwijder {value0}", { value0: projectTitle(project) })}
             >
               <Trash2 size={16} />
             </Button>
@@ -239,16 +242,16 @@ export function MobileProjectsPage() {
         updateFilters({ page: String(page - 1) });
       else await projects.refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Project verwijderen mislukt.");
+      setError(e instanceof Error ? e.message : t("Project verwijderen mislukt."));
     } finally {
       setDeleting(false);
     }
   }
   return (
     <MobilePageScaffold
-      title="Projecten"
+      title={t("Projecten")}
       photo="project"
-      subtitle="Overzicht met behoud van filters en selectie."
+      subtitle={t("Overzicht met behoud van filters en selectie.")}
       rightSlot={
         writable ? (
           <Button
@@ -256,15 +259,12 @@ export function MobileProjectsPage() {
               navigate("/projecten/nieuw", { state: { returnTo } })
             }
           >
-            <Plus size={16} /> Nieuw project
-          </Button>
+            <Plus size={16} />{t(" Nieuw project")}</Button>
         ) : null
       }
     >
       <div className="wi-toolbar project-list-toolbar">
-        <label className="wi-field project-list-search">
-          Zoeken
-          <Input
+        <label className="wi-field project-list-search">{t("Zoeken")}<Input
             value={search}
             onChange={(e) =>
               updateFilters(
@@ -272,18 +272,16 @@ export function MobileProjectsPage() {
                 { resetPage: true, replace: true },
               )
             }
-            placeholder="Projectnaam, nummer of opdrachtgever"
+            placeholder={t("Projectnaam, nummer of opdrachtgever")}
           />
         </label>
-        <label className="wi-field project-list-status">
-          Status
-          <Select
+        <label className="wi-field project-list-status">{t("Status")}<Select
             value={status}
             onChange={(e) =>
               updateFilters({ status: e.target.value }, { resetPage: true })
             }
           >
-            <option value="">Alle projectstatussen</option>
+            <option value="">{t("Alle projectstatussen")}</option>
             {PROJECT_STATUSES.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
@@ -295,23 +293,19 @@ export function MobileProjectsPage() {
             ) : null}
           </Select>
         </label>
-        <label className="wi-field project-list-view">
-          Weergave
-          <Select
+        <label className="wi-field project-list-view">{t("Weergave")}<Select
             value={view}
             onChange={(e) => updateFilters({ view: e.target.value })}
           >
-            <option value="table">Tabel</option>
-            <option value="cards">Kaarten</option>
+            <option value="table">{t("Tabel")}</option>
+            <option value="cards">{t("Kaarten")}</option>
           </Select>
         </label>
         <Button
           variant="secondary"
           disabled={search !== debouncedSearch || projects.isFetching}
           onClick={() => void projects.refetch()}
-        >
-          Vernieuwen
-        </Button>
+        >{t("Vernieuwen")}</Button>
       </div>
       {error ? <Message tone="error">{error}</Message> : null}
       <ResourceState
@@ -323,32 +317,30 @@ export function MobileProjectsPage() {
         <>
           {projects.data.items.length ? (
             cardView ? (
-              <ul className="project-list-cards" aria-label="Projecten">
+              <ul className="project-list-cards" aria-label={t("Projecten")}>
                 {projects.data.items.map((project) => (
                   <li key={project.id} className="project-list-card">
                     {projectIdentity(project)}
                     <dl>
                       <div>
-                        <dt>Opdrachtgever</dt>
+                        <dt>{t("Opdrachtgever")}</dt>
                         <dd>{projectClient(project)}</dd>
                       </div>
                       <div>
-                        <dt>Inspecties</dt>
+                        <dt>{t("Inspecties")}</dt>
                         <dd>
                           <ProjectProgress project={project} />
                         </dd>
                       </div>
                       <div>
-                        <dt>Dossier</dt>
+                        <dt>{t("Dossier")}</dt>
                         <dd>
                           <ProjectRelease project={project} />
                         </dd>
                       </div>
                     </dl>
                     <div className="project-list-card-footer">
-                      <span className="project-list-step-label">
-                        Volgende stap
-                      </span>
+                      <span className="project-list-step-label">{t("Volgende stap")}</span>
                       {projectActions(project)}
                     </div>
                   </li>
@@ -356,14 +348,14 @@ export function MobileProjectsPage() {
               </ul>
             ) : (
               <div className="wi-table-wrap project-list-table">
-                <table className="wi-table" aria-label="Projecten">
+                <table className="wi-table" aria-label={t("Projecten")}>
                   <thead>
                     <tr>
-                      <th scope="col">Project</th>
-                      <th scope="col">Opdrachtgever</th>
-                      <th scope="col">Inspecties</th>
-                      <th scope="col">Dossier</th>
-                      <th scope="col">Volgende stap</th>
+                      <th scope="col">{t("Project")}</th>
+                      <th scope="col">{t("Opdrachtgever")}</th>
+                      <th scope="col">{t("Inspecties")}</th>
+                      <th scope="col">{t("Dossier")}</th>
+                      <th scope="col">{t("Volgende stap")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -389,8 +381,8 @@ export function MobileProjectsPage() {
             <ResourceState
               empty={
                 search || status
-                  ? "Geen projecten voor deze filters."
-                  : "Nog geen projecten."
+                  ? t("Geen projecten voor deze filters.")
+                  : t("Nog geen projecten.")
               }
             >
               {search || status ? (
@@ -402,49 +394,41 @@ export function MobileProjectsPage() {
                       { resetPage: true },
                     )
                   }
-                >
-                  Filters wissen
-                </Button>
+                >{t("Filters wissen")}</Button>
               ) : writable ? (
                 <Button
                   onClick={() =>
                     navigate("/projecten/nieuw", { state: { returnTo } })
                   }
-                >
-                  Project aanmaken
-                </Button>
+                >{t("Project aanmaken")}</Button>
               ) : null}
             </ResourceState>
           ) : null}
           <div className="wi-pagination">
             <span>
-              {projects.data.total} projecten · pagina {page}
+              {projects.data.total}{t(" projecten · pagina ")}{page}
             </span>
             <div className="wi-actions">
               <Button
                 variant="secondary"
                 disabled={page <= 1}
                 onClick={() => updateFilters({ page: String(page - 1) })}
-              >
-                Vorige
-              </Button>
+              >{t("Vorige")}</Button>
               <Button
                 variant="secondary"
                 disabled={page * 20 >= projects.data.total}
                 onClick={() => updateFilters({ page: String(page + 1) })}
-              >
-                Volgende
-              </Button>
+              >{t("Volgende")}</Button>
             </div>
           </div>
         </>
       ) : null}
       <ConfirmDialog
         open={Boolean(target)}
-        title="Project verwijderen"
-        description={`Project “${target ? projectTitle(target) : ""}” en de gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.`}
+        title={t("Project verwijderen")}
+        description={t("Project “{value0}” en de gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.", { value0: target ? projectTitle(target) : "" })}
         danger
-        confirmLabel={deleting ? "Verwijderen…" : "Project verwijderen"}
+        confirmLabel={deleting ? t("Verwijderen…") : t("Project verwijderen")}
         onConfirm={remove}
         onClose={() => {
           if (!deleting) setTarget(null);

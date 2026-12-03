@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSupportReadScope } from "@/features/mobile/WorkflowUI";
@@ -45,7 +46,7 @@ import {
   reportEvidence,
   sourceHash as actualSourceHash,
 } from "./reportEvidence";
-import { inspectionResultLabel } from "@/features/welds/inspectionEvidence";
+import { inspectionResultLabel, normalizeInspectionResult } from "@/features/welds/inspectionEvidence";
 import { reportCompleteness } from "./reportCompleteness";
 import "./ce-report-print.css";
 import "./ce-report-print-parity.css";
@@ -71,67 +72,67 @@ function resultLabel(v?: string) {
 }
 
 function resultClass(v?: string) {
-  const label = resultLabel(v);
-  if (label === "Conform") return "rpt-status-green";
-  if (label === "Niet conform") return "rpt-status-red";
+  const label = normalizeInspectionResult(v);
+  if (label === "conform") return "rpt-status-green";
+  if (label === "not_conform") return "rpt-status-red";
   return "rpt-status-blue";
 }
 
 const STANDARDS = [
   {
     code: "EN 1090-1",
-    purpose: "CE marking framework",
-    evidence: "Project compliance summary",
+    get purpose() { return t("CE marking framework"); },
+    get evidence() { return t("Project compliance summary"); },
   },
   {
     code: "EN 1090-2",
-    purpose: "Execution class and traceability",
-    evidence: "Weld register, materials, WPS",
+    get purpose() { return t("Execution class and traceability"); },
+    get evidence() { return t("Weld register, materials, WPS"); },
   },
   {
     code: "ISO 3834-2",
-    purpose: "Welding quality requirements",
-    evidence: "WPS/WPQR, coordinator evidence",
+    get purpose() { return t("Welding quality requirements"); },
+    get evidence() { return t("WPS/WPQR, coordinator evidence"); },
   },
   {
     code: "ISO 5817",
-    purpose: "Weld acceptance levels",
-    evidence: "Weld/NDT result status",
+    get purpose() { return t("Weld acceptance levels"); },
+    get evidence() { return t("Weld/NDT result status"); },
   },
   {
     code: "ISO 17637",
-    purpose: "Visual testing",
-    evidence: "Inspection records and photos",
+    get purpose() { return t("Visual testing"); },
+    get evidence() { return t("Inspection records and photos"); },
   },
   {
     code: "ISO 9606-1",
-    purpose: "Welder qualification",
-    evidence: "Welder certificates",
+    get purpose() { return t("Welder qualification"); },
+    get evidence() { return t("Welder certificates"); },
   },
   {
     code: "ISO 15609 / 15614",
     purpose: "WPS / WPQR",
-    evidence: "Procedure references",
+    get evidence() { return t("Procedure references"); },
   },
   {
     code: "EN 10204",
-    purpose: "Material traceability",
-    evidence: "Material certificate register",
+    get purpose() { return t("Material traceability"); },
+    get evidence() { return t("Material certificate register"); },
   },
 ];
 
 const TOC_ITEMS = [
-  { id: "project-summary", label: "Project en inspectieresultaten" },
-  { id: "applicable-standards", label: "Normverwijzingen" },
-  { id: "dossier-checklist", label: "Volledigheid dossier" },
-  { id: "weld-register", label: "Lasregister" },
-  { id: "weld-inspections", label: "Inspecties per las" },
-  { id: "photo-evidence", label: "Fotobewijs" },
-  { id: "certificates-wps", label: "Certificaten en WPS-documenten" },
-  { id: "attachments-appendix", label: "Bijlagenregister" },
-  { id: "document-attachments", label: "PDF- en documentbijlagen" },
-  { id: "audit-trail", label: "Herkomst en auditspoor" },
-  { id: "approval-release", label: "Beoordeling en vrijgave" },
+  { id: "project-summary", get label() { return t("Project en inspectieresultaten"); } },
+  { id: "applicable-standards", get label() { return t("Normverwijzingen"); } },
+  { id: "dossier-checklist", get label() { return t("Volledigheid dossier"); } },
+  { id: "weld-register", get label() { return t("Lasregister"); } },
+  { id: "weld-inspections", get label() { return t("Inspecties per las"); } },
+  { id: "photo-evidence", get label() { return t("Fotobewijs"); } },
+  { id: "certificates-wps", get label() { return t("Certificaten en WPS-documenten"); } },
+  { id: "attachments-appendix", get label() { return t("Bijlagenregister"); } },
+  { id: "document-attachments", get label() { return t("PDF- en documentbijlagen"); } },
+  { id: "audit-trail", get label() { return t("Herkomst en auditspoor"); } },
+  { id: "approval-release", get label() { return t("Beoordeling en vrijgave"); } },
 ] as const;
 
 type R = Record<string, unknown>;
@@ -204,7 +205,7 @@ async function waitForReportAssets() {
           ? Promise.resolve()
           : Promise.reject(
               new Error(
-                `Rapportafbeelding kon niet worden geladen: ${img.alt || "image"}`,
+                t("Rapportafbeelding kon niet worden geladen: {value0}", { value0: img.alt || "image" }),
               ),
             );
       return new Promise<void>((resolve, reject) => {
@@ -212,7 +213,7 @@ async function waitForReportAssets() {
           () =>
             reject(
               new Error(
-                "Niet alle rapportafbeeldingen zijn beschikbaar. Laad opnieuw voordat je afdrukt.",
+                t("Niet alle rapportafbeeldingen zijn beschikbaar. Laad opnieuw voordat je afdrukt."),
               ),
             ),
           12000,
@@ -231,7 +232,7 @@ async function waitForReportAssets() {
             window.clearTimeout(timer);
             reject(
               new Error(
-                `Rapportafbeelding kon niet worden geladen: ${img.alt || "image"}`,
+                t("Rapportafbeelding kon niet worden geladen: {value0}", { value0: img.alt || "image" }),
               ),
             );
           },
@@ -285,21 +286,21 @@ async function waitForReportAssets() {
 }
 
 export function CeReportPrintPage() {
+  useLanguage();
   const { projectId = "" } = useParams();
   const support = useSupportReadScope();
   if (support)
     return (
       <main className="wi-page" data-ce-report-blocked="true">
-        <h1>Rapportvoorbeeld</h1>
-        <p>Rapportexport valt buiten deze meekijksessie.</p>
-        <Link to={`/projecten/${projectId}/overzicht`}>
-          Terug naar het project
-        </Link>
+        <h1>{t("Rapportvoorbeeld")}</h1>
+        <p>{t("Rapportexport valt buiten deze meekijksessie.")}</p>
+        <Link to={`/projecten/${projectId}/overzicht`}>{t("Terug naar het project")}</Link>
       </main>
     );
   return <ReportPrintDocument key={projectId} />;
 }
 function ReportPrintDocument() {
+  useLanguage();
   const { projectId = "" } = useParams();
   const [project, setProject] = useState<Project | null>(null);
   const [aggregate, setAggregate] = useState<CeAggregateResponse | null>(null);
@@ -322,7 +323,7 @@ function ReportPrintDocument() {
     ]);
     if (!agg || !agg.project || String(agg.project.id || "") !== projectId) {
       throw new Error(
-        "De rapportbron hoort niet bij het geselecteerde project.",
+        t("De rapportbron hoort niet bij het geselecteerde project."),
       );
     }
     for (const key of [
@@ -334,14 +335,14 @@ function ReportPrintDocument() {
       "attachments",
     ] as const) {
       if (!Array.isArray(agg[key]))
-        throw new Error(`De rapportbron is onvolledig: ${key} ontbreekt.`);
+        throw new Error(t("De rapportbron is onvolledig: {value0} ontbreekt.", { value0: key }));
     }
     if (
       review.project_id !== projectId ||
       actualSourceHash(agg as unknown as R) !== review.source_hash
     )
       throw new Error(
-        "De bron is gewijzigd of de rapporthash ontbreekt. Laad de actuele rapportbron opnieuw.",
+        t("De bron is gewijzigd of de rapporthash ontbreekt. Laad de actuele rapportbron opnieuw."),
       );
     return { agg: { ...agg, review_state: review }, company };
   }, [projectId]);
@@ -376,7 +377,7 @@ function ReportPrintDocument() {
           setError(
             normalizeApiError(
               cause,
-              "De rapportbron kon niet worden geladen. Afdrukken blijft geblokkeerd totdat de bron beschikbaar is.",
+              t("De rapportbron kon niet worden geladen. Afdrukken blijft geblokkeerd totdat de bron beschikbaar is."),
             ),
           );
       })
@@ -405,7 +406,7 @@ function ReportPrintDocument() {
           setAssetError(
             normalizeApiError(
               cause,
-              "Niet alle rapportbestanden zijn geladen. Probeer opnieuw voordat je afdrukt.",
+              t("Niet alle rapportbestanden zijn geladen. Probeer opnieuw voordat je afdrukt."),
             ),
           );
         });
@@ -430,7 +431,7 @@ function ReportPrintDocument() {
       setAssetError(
         normalizeApiError(
           cause,
-          "Niet alle rapportbestanden zijn geladen. Probeer opnieuw voordat je afdrukt.",
+          t("Niet alle rapportbestanden zijn geladen. Probeer opnieuw voordat je afdrukt."),
         ),
       );
     }
@@ -441,10 +442,10 @@ function ReportPrintDocument() {
     [aggregate],
   );
   const score = completeness.percentage;
-  const completenessLabel = score === null ? "Niet vastgesteld" : `${score}%`;
+  const completenessLabel = score === null ? t("Niet vastgesteld") : `${score}%`;
   const completenessRatio = completeness.total
-    ? `${completeness.satisfied} van ${completeness.total} onderbouwd`
-    : "Geen dossieronderbouwing aangeleverd";
+    ? t("{value0} van {value1} onderbouwd", { value0: completeness.satisfied, value1: completeness.total })
+    : t("Geen dossieronderbouwing aangeleverd");
 
   const welds = useMemo(() => (aggregate?.welds || []) as R[], [aggregate]);
   const inspections = useMemo(
@@ -479,13 +480,13 @@ function ReportPrintDocument() {
     [],
   );
   const generatedBy = session?.user?.email || "system";
-  const projName = project ? projectTitle(project) : "Project";
+  const projName = project ? projectTitle(project) : t("Project");
   const projCode = project ? projectCode(project) : projectId;
   const projClient = projectClient(project);
   const projExc = firstString(
     project as R | null,
     ["execution_class", "executieklasse", "exc_class"],
-    "Executieklasse niet aangeleverd",
+    t("Executieklasse niet aangeleverd"),
   );
   const tenantName = firstString(
     companySettings,
@@ -497,7 +498,7 @@ function ReportPrintDocument() {
       "tenant_name",
       "manufacturer_name",
     ],
-    "Niet vastgelegd",
+    t("Niet vastgelegd"),
   );
   const tenantLogo = firstString(
     companySettings,
@@ -542,22 +543,21 @@ function ReportPrintDocument() {
   const acceptanceLevel = firstString(
     payload,
     ["acceptance_level", "acceptanceLevel", "quality_level", "qualityLevel"],
-    "Niet vastgelegd in de projectbron",
+    t("Niet vastgelegd in de projectbron"),
   );
   const evidence = reportEvidence((aggregate || {}) as unknown as R);
-  const sourceHash = evidence.sourceHash || "Niet aangeleverd";
+  const sourceHash = evidence.sourceHash || t("Niet aangeleverd");
   const reportStatusClass = `rpt-status-${evidence.tone}`;
-  const normLine = `EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties`;
+  const normLine = t("EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties");
 
   function header() {
     return (
       <div className="rpt-header rpt-brand-header">
         <div className="rpt-header-left">
-          <div className="rpt-product-logo" aria-label="WeldInspect Pro logo">
-            <span className="rpt-product-logo-title">
-              WeldInspect <b>PRO</b>
+          <div className="rpt-product-logo" aria-label={t("WeldInspect Pro logo")}>
+            <span className="rpt-product-logo-title">{t("WeldInspect ")}<b>{t("PRO")}</b>
             </span>
-            <small>Platform voor lasinspectie en dossierbeheer</small>
+            <small>{t("Platform voor lasinspectie en dossierbeheer")}</small>
           </div>
         </div>
         <div className="rpt-header-center">
@@ -570,11 +570,11 @@ function ReportPrintDocument() {
         </div>
         <div className="rpt-header-right rpt-tenant-logo-box">
           {tenantLogo ? (
-            <img src={tenantLogo} alt={`${tenantName} logo`} />
+            <img src={tenantLogo} alt={t("{value0} logo", { value0: tenantName })} />
           ) : (
             <strong>{tenantName}</strong>
           )}
-          <small>Bedrijfslogo</small>
+          <small>{t("Bedrijfslogo")}</small>
         </div>
       </div>
     );
@@ -586,24 +586,20 @@ function ReportPrintDocument() {
         <span>
           {projCode} · {evidence.label}
         </span>
-        <span>
-          Export ID {exportId.slice(0, 8)}… ·{" "}
-          {generatedAt.slice(0, 16).replace("T", " ")} · Enterprise
-          rapportindeling R01 · Pagina {pageNum} van {totalPagesCount}
+        <span>{t("Export ID ")}{exportId.slice(0, 8)}… ·{" "}
+          {generatedAt.slice(0, 16).replace("T", " ")}{t(" · Enterprise rapportindeling R01 · Pagina ")}{pageNum}{t(" van ")}{totalPagesCount}
         </span>
       </div>
     );
   }
 
-  if (loading) return <div className="rpt-loading">Rapport laden…</div>;
+  if (loading) return <div className="rpt-loading">{t("Rapport laden…")}</div>;
   if (error || !aggregate)
     return (
       <div className="rpt-loading rpt-error" role="alert">
-        <p>{error || "De rapportbron is niet beschikbaar."}</p>
-        <p>Er is geen rapport aangemaakt.</p>
-        <button type="button" onClick={() => setReloadId((value) => value + 1)}>
-          Opnieuw laden
-        </button>
+        <p>{error || t("De rapportbron is niet beschikbaar.")}</p>
+        <p>{t("Er is geen rapport aangemaakt.")}</p>
+        <button type="button" onClick={() => setReloadId((value) => value + 1)}>{t("Opnieuw laden")}</button>
       </div>
     );
 
@@ -623,8 +619,8 @@ function ReportPrintDocument() {
       >
         ⎙{" "}
         {evidence.released
-          ? "Afdrukken / PDF opslaan"
-          : "Concept afdrukken / PDF opslaan"}
+          ? t("Afdrukken / PDF opslaan")
+          : t("Concept afdrukken / PDF opslaan")}
       </button>
       {assetError ? (
         <div role="alert" className="rpt-error">
@@ -632,19 +628,15 @@ function ReportPrintDocument() {
           <button
             type="button"
             onClick={() => setReloadId((value) => value + 1)}
-          >
-            Opnieuw laden
-          </button>
+          >{t("Opnieuw laden")}</button>
         </div>
       ) : null}
 
       <section className="rpt-page rpt-cover" data-print-section="true">
         {header()}
         <div className="rpt-cover-body">
-          <h1>Lasinspectie- en CE-rapport</h1>
-          <p className="rpt-cover-norms">
-            EN 1090 · ISO 3834 · ISO 5817 · ISO 17637 · ISO 9606-1 · EN 10204
-          </p>
+          <h1>{t("Lasinspectie- en CE-rapport")}</h1>
+          <p className="rpt-cover-norms">{t("EN 1090 · ISO 3834 · ISO 5817 · ISO 17637 · ISO 9606-1 · EN 10204")}</p>
           <div className="rpt-cover-status">
             <span className={`rpt-pill ${reportStatusClass}`}>
               {evidence.label.toUpperCase()}
@@ -653,69 +645,68 @@ function ReportPrintDocument() {
           </div>
           <div className="rpt-cover-grid">
             <div>
-              <span>PROJECT</span>
+              <span>{t("PROJECT")}</span>
               <strong>{projName}</strong>
-              <small>Projectnummer {projCode}</small>
+              <small>{t("Projectnummer ")}{projCode}</small>
             </div>
             <div>
-              <span>OPDRACHTGEVER</span>
+              <span>{t("OPDRACHTGEVER")}</span>
               <strong>{projClient}</strong>
               <small>{tenantName}</small>
             </div>
             <div>
-              <span>VOLLEDIGHEID</span>
+              <span>{t("VOLLEDIGHEID")}</span>
               <strong>{completenessLabel}</strong>
               <small>
-                {completenessRatio}; vrijgave wordt afzonderlijk beoordeeld
-              </small>
+                {completenessRatio}{t("; vrijgave wordt afzonderlijk beoordeeld")}</small>
             </div>
           </div>
           <table className="rpt-table rpt-meta-table">
             <thead>
               <tr>
-                <th>Projectgegeven</th>
-                <th>Waarde</th>
+                <th>{t("Projectgegeven")}</th>
+                <th>{t("Waarde")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Projectnaam</td>
+                <td>{t("Projectnaam")}</td>
                 <td>{projName}</td>
               </tr>
               <tr>
-                <td>Projectnummer</td>
+                <td>{t("Projectnummer")}</td>
                 <td>{projCode}</td>
               </tr>
               <tr>
-                <td>Opdrachtgever / bedrijf</td>
+                <td>{t("Opdrachtgever / bedrijf")}</td>
                 <td>{projClient}</td>
               </tr>
               <tr>
-                <td>Bedrijf / fabrikant</td>
+                <td>{t("Bedrijf / fabrikant")}</td>
                 <td>{tenantName}</td>
               </tr>
               <tr>
-                <td>Adres / contact</td>
+                <td>{t("Adres / contact")}</td>
                 <td>{tenantContact}</td>
               </tr>
               <tr>
-                <td>Executieklasse</td>
+                <td>{t("Executieklasse")}</td>
                 <td>{projExc}</td>
               </tr>
               <tr>
-                <td>Acceptatieniveau</td>
+                <td>{t("Acceptatieniveau")}</td>
                 <td>{acceptanceLevel}</td>
               </tr>
               <tr>
-                <td>Aangemaakt door</td>
+                <td>{t("Aangemaakt door")}</td>
                 <td>{generatedBy}</td>
               </tr>
               <tr>
-                <td>Bronhash</td>
+                <td>{t("Bronhash")}</td>
                 <td className="rpt-mono">{sourceHash}</td>
               </tr>
               <tr>
-                <td>Rapport-ID</td>
+                <td>{t("Rapport-ID")}</td>
                 <td className="rpt-mono">{exportId}</td>
               </tr>
             </tbody>
@@ -727,7 +718,7 @@ function ReportPrintDocument() {
       <section className="rpt-page" data-print-section="true">
         {header()}
         <div className="rpt-body">
-          <h2>Inhoudsopgave</h2>
+          <h2>{t("Inhoudsopgave")}</h2>
           <ol className="rpt-toc">
             {TOC_ITEMS.map((item) => (
               <li key={item.id}>
@@ -746,35 +737,33 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>1. Project en inspectieresultaten</h2>
+          <h2>{t("1. Project en inspectieresultaten")}</h2>
           <div className="rpt-kpi-grid">
             <div className="rpt-kpi">
-              <span>DOSSIERSTATUS</span>
+              <span>{t("DOSSIERSTATUS")}</span>
               <strong className={reportStatusClass}>{evidence.label}</strong>
-              <small>Gebaseerd op vastgelegde inspecties en vrijgave</small>
+              <small>{t("Gebaseerd op vastgelegde inspecties en vrijgave")}</small>
             </div>
             <div className="rpt-kpi">
-              <span>DOSSIER</span>
+              <span>{t("DOSSIER")}</span>
               <strong>{completenessLabel}</strong>
               <small>{completenessRatio}</small>
             </div>
             <div className="rpt-kpi">
-              <span>LASSEN</span>
+              <span>{t("LASSEN")}</span>
               <strong>{welds.length}</strong>
-              <small>{inspections.length} inspectieregistraties</small>
+              <small>{inspections.length}{t(" inspectieregistraties")}</small>
             </div>
             <div className="rpt-kpi">
-              <span>BIJLAGEN</span>
+              <span>{t("BIJLAGEN")}</span>
               <strong>{documents.length}</strong>
               <small>
-                {photoDocuments.length} photos · {documentAppendixRows.length}{" "}
-                documents
-              </small>
+                {photoDocuments.length}{t(" photos · ")}{documentAppendixRows.length}{" "}{t("documents")}</small>
             </div>
           </div>
           <div className="rpt-score-bar-row">
             <div>
-              <span>Volledigheid</span>
+              <span>{t("Volledigheid")}</span>
               {score !== null ? (
                 <div className="rpt-score-bar">
                   <span style={{ width: `${score}%` }} />
@@ -783,7 +772,7 @@ function ReportPrintDocument() {
               <strong>{completenessLabel}</strong>
             </div>
             <div>
-              <span>Beoordeelde lassen</span>
+              <span>{t("Beoordeelde lassen")}</span>
               <div className="rpt-score-bar">
                 <span
                   style={{
@@ -791,38 +780,35 @@ function ReportPrintDocument() {
                   }}
                 />
               </div>
-              <strong>{evidence.total ? `${evidence.inspected}/${evidence.total}` : "Geen lassen"}</strong>
+              <strong>{evidence.total ? t("{value0}/{value1}", { value0: evidence.inspected, value1: evidence.total }) : t("Geen lassen")}</strong>
             </div>
           </div>
           <table className="rpt-table">
             <thead>
               <tr>
-                <th>Onderdeel</th>
-                <th>Status</th>
-                <th>Toelichting</th>
+                <th>{t("Onderdeel")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Toelichting")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Dossierstatus</td>
+                <td>{t("Dossierstatus")}</td>
                 <td className={reportStatusClass}>{evidence.label}</td>
-                <td>
-                  Een volledigheidspercentage verleent geen goedkeuring of
-                  vrijgave
-                </td>
+                <td>{t("Een volledigheidspercentage verleent geen goedkeuring of vrijgave")}</td>
               </tr>
               <tr>
-                <td>Geregistreerde lassen</td>
+                <td>{t("Geregistreerde lassen")}</td>
                 <td>{welds.length}</td>
-                <td>{welds.length} weld records</td>
+                <td>{welds.length}{t(" weld records")}</td>
               </tr>
               <tr>
-                <td>Inspectieregistraties</td>
+                <td>{t("Inspectieregistraties")}</td>
                 <td>{inspections.length}</td>
-                <td>{inspections.length} inspectieregistraties linked</td>
+                <td>{inspections.length}{t(" inspectieregistraties linked")}</td>
               </tr>
               <tr>
-                <td>Fotobewijs</td>
+                <td>{t("Fotobewijs")}</td>
                 <td
                   className={
                     photoDocuments.length
@@ -830,12 +816,12 @@ function ReportPrintDocument() {
                       : "rpt-status-red"
                   }
                 >
-                  {photoDocuments.length ? "Aanwezig" : "Ontbreekt"}
+                  {photoDocuments.length ? t("Aanwezig") : t("Ontbreekt")}
                 </td>
-                <td>{photoDocuments.length} linked inspection photos</td>
+                <td>{photoDocuments.length}{t(" linked inspection photos")}</td>
               </tr>
               <tr>
-                <td>PDF- en documentbijlagen</td>
+                <td>{t("PDF- en documentbijlagen")}</td>
                 <td
                   className={
                     documentAppendixRows.length
@@ -844,38 +830,34 @@ function ReportPrintDocument() {
                   }
                 >
                   {documentAppendixRows.length
-                    ? "Included"
-                    : "Geen aanvullende documenten"}
+                    ? t("Included")
+                    : t("Geen aanvullende documenten")}
                 </td>
                 <td>
-                  {documentAppendixRows.length} non-image attachments in
-                  register and appendix pages
-                </td>
+                  {documentAppendixRows.length}{t(" non-image attachments in register and appendix pages")}</td>
               </tr>
               <tr>
-                <td>Totaal bijlagen</td>
+                <td>{t("Totaal bijlagen")}</td>
                 <td
                   className={
                     documents.length ? "rpt-status-green" : "rpt-status-red"
                   }
                 >
-                  {documents.length ? "Aanwezig" : "Ontbreekt"}
+                  {documents.length ? t("Aanwezig") : t("Ontbreekt")}
                 </td>
                 <td>
-                  {documents.length} linked documents, certificates and photos
-                </td>
+                  {documents.length}{t(" linked documents, certificates and photos")}</td>
               </tr>
               <tr>
-                <td>Lassers</td>
+                <td>{t("Lassers")}</td>
                 <td>{welders.length}</td>
                 <td>
-                  {welders.length} welder records linked; approval listed below
-                </td>
+                  {welders.length}{t(" welder records linked; approval listed below")}</td>
               </tr>
               <tr>
-                <td>WPS</td>
+                <td>{t("WPS")}</td>
                 <td>{wpsRows.length}</td>
-                <td>{wpsRows.length} welding procedure specifications</td>
+                <td>{wpsRows.length}{t(" welding procedure specifications")}</td>
               </tr>
             </tbody>
           </table>
@@ -890,18 +872,15 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>2. Normverwijzingen</h2>
-          <p>
-            The standards below are reference topics. Confirm applicability and
-            edition against the approved project basis.
-          </p>
+          <h2>{t("2. Normverwijzingen")}</h2>
+          <p>{t("The standards below are reference topics. Confirm applicability and edition against the approved project basis.")}</p>
           <table className="rpt-table">
             <thead>
               <tr>
-                <th>Norm</th>
-                <th>Doel</th>
-                <th>Onderbouwing in dossier</th>
-                <th>Status</th>
+                <th>{t("Norm")}</th>
+                <th>{t("Doel")}</th>
+                <th>{t("Onderbouwing in dossier")}</th>
+                <th>{t("Status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -912,9 +891,7 @@ function ReportPrintDocument() {
                   </td>
                   <td>{std.purpose}</td>
                   <td>{std.evidence}</td>
-                  <td className="rpt-status-blue">
-                    Toepasselijkheid op dit project niet vastgesteld
-                  </td>
+                  <td className="rpt-status-blue">{t("Toepasselijkheid op dit project niet vastgesteld")}</td>
                 </tr>
               ))}
             </tbody>
@@ -930,16 +907,15 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>3. Volledigheid dossier</h2>
-          <div className="rpt-checklist-score">
-            Volledigheid dossier <strong>{completenessLabel}</strong> · {completenessRatio}
+          <h2>{t("3. Volledigheid dossier")}</h2>
+          <div className="rpt-checklist-score">{t("Volledigheid dossier ")}<strong>{completenessLabel}</strong> · {completenessRatio}
           </div>
           <table className="rpt-table">
             <thead>
               <tr>
-                <th>Controleonderdeel</th>
-                <th>Status</th>
-                <th>Toelichting</th>
+                <th>{t("Controleonderdeel")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Toelichting")}</th>
               </tr>
             </thead>
             <tbody>
@@ -955,14 +931,14 @@ function ReportPrintDocument() {
                           : "rpt-status-blue"
                     }
                   >
-                    {row.status}
+                    {t(row.status)}
                   </td>
                   <td>{row.detail}</td>
                 </tr>
               ))}
               {!checklistRows.length ? (
                 <tr>
-                  <td colSpan={3}>De dossieronderbouwing is niet vastgesteld. Er zijn geen beoordeelbare dossieronderdelen aangeleverd.</td>
+                  <td colSpan={3}>{t("De dossieronderbouwing is niet vastgesteld. Er zijn geen beoordeelbare dossieronderdelen aangeleverd.")}</td>
                 </tr>
               ) : null}
               <RenderInspectionCompletenessRow
@@ -982,19 +958,19 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>4. Lasregister</h2>
+          <h2>{t("4. Lasregister")}</h2>
           <table className="rpt-table rpt-table-compact">
             <thead>
               <tr>
-                <th>Lasnummer</th>
-                <th>Locatie</th>
-                <th>Lasmethode</th>
-                <th>Materiaal</th>
-                <th>WPS</th>
-                <th>Lasser</th>
-                <th>Resultaat</th>
-                <th>Controlepunten</th>
-                <th>Foto’s</th>
+                <th>{t("Lasnummer")}</th>
+                <th>{t("Locatie")}</th>
+                <th>{t("Lasmethode")}</th>
+                <th>{t("Materiaal")}</th>
+                <th>{t("WPS")}</th>
+                <th>{t("Lasser")}</th>
+                <th>{t("Resultaat")}</th>
+                <th>{t("Controlepunten")}</th>
+                <th>{t("Foto’s")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1040,9 +1016,7 @@ function ReportPrintDocument() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={9} className="rpt-empty">
-                    Geen lassen geregistreerd
-                  </td>
+                  <td colSpan={9} className="rpt-empty">{t("Geen lassen geregistreerd")}</td>
                 </tr>
               )}
             </tbody>
@@ -1064,13 +1038,12 @@ function ReportPrintDocument() {
               {header()}
               <div className="rpt-body">
                 <h2>
-                  5.{i + 1}. Detailed weld inspection —{" "}
+                  5.{i + 1}{t(". Detailed weld inspection —")}{" "}
                   {val(w.weld_number || w.weld_no || w.code)}
                 </h2>
                 <div className="rpt-inspection-card">
                   <div className="rpt-inspection-head">
-                    <strong>
-                      Weld inspection —{" "}
+                    <strong>{t("Weld inspection —")}{" "}
                       {val(w.weld_number || w.weld_no || w.code)}
                     </strong>
                     <span
@@ -1083,41 +1056,41 @@ function ReportPrintDocument() {
                   </div>
                   <div className="rpt-inspection-grid">
                     <div>
-                      <span>Locatie</span>
+                      <span>{t("Locatie")}</span>
                       <strong>{val(w.location)}</strong>
                     </div>
                     <div>
-                      <span>Onderdeel</span>
+                      <span>{t("Onderdeel")}</span>
                       <strong>{val(w.assembly || w.assembly_name)}</strong>
                     </div>
                     <div>
-                      <span>Lasmethode</span>
+                      <span>{t("Lasmethode")}</span>
                       <strong>{val(w.process || w.welding_process)}</strong>
                     </div>
                     <div>
-                      <span>Materiaal</span>
+                      <span>{t("Materiaal")}</span>
                       <strong>
                         {val(w.material || w.material_name || w.material_grade)}
                       </strong>
                     </div>
                     <div>
-                      <span>Dikte</span>
+                      <span>{t("Dikte")}</span>
                       <strong>
                         {val(w.thickness || w.material_thickness)}
                       </strong>
                     </div>
                     <div>
-                      <span>WPS</span>
+                      <span>{t("WPS")}</span>
                       <strong>{val(w.wps || w.wps_number || w.wps_id)}</strong>
                     </div>
                     <div>
-                      <span>Lasser(s)</span>
+                      <span>{t("Lasser(s)")}</span>
                       <strong>
                         {val(w.welder_name || w.welders || w.welder_id)}
                       </strong>
                     </div>
                     <div>
-                      <span>Executieklasse</span>
+                      <span>{t("Executieklasse")}</span>
                       <strong>
                         {val(w.execution_class || w.exc || w.exc_class)}
                       </strong>
@@ -1125,10 +1098,10 @@ function ReportPrintDocument() {
                   </div>
                 </div>
 
-                <h3>Opgeslagen controlepunten</h3>
+                <h3>{t("Opgeslagen controlepunten")}</h3>
                 <RenderWeldControlsTable weld={w} inspections={inspections} />
 
-                <h3>Foto's per las / photos for this weld</h3>
+                <h3>{t("Foto's per las / photos for this weld")}</h3>
                 {weldPhotos.length ? (
                   <div className="rpt-photo-grid">
                     {weldPhotos.map((d, photoIndex) => (
@@ -1143,16 +1116,14 @@ function ReportPrintDocument() {
                         />
                         <div>
                           <strong>{ceDocumentName(d)}</strong>
-                          <span>
-                            Linked scope:{" "}
+                          <span>{t("Linked scope:")}{" "}
                             {val(
                               docRecord(d).scope ||
                                 docRecord(d).linked_scope ||
                                 val(w.weld_number || w.weld_no || w.code),
                             )}
                           </span>
-                          <span>
-                            Uploaded:{" "}
+                          <span>{t("Uploaded:")}{" "}
                             {val(
                               docRecord(d).uploaded_at ||
                                 docRecord(d).created_at ||
@@ -1160,15 +1131,13 @@ function ReportPrintDocument() {
                               "—",
                             )}
                           </span>
-                          <em>FOTOBEWIJS</em>
+                          <em>{t("FOTOBEWIJS")}</em>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="rpt-empty">
-                    Geen foto's gekoppeld aan deze las.
-                  </p>
+                  <p className="rpt-empty">{t("Geen foto's gekoppeld aan deze las.")}</p>
                 )}
               </div>
               {footer(7 + i, totalPages)}
@@ -1183,8 +1152,8 @@ function ReportPrintDocument() {
         >
           {header()}
           <div className="rpt-body">
-            <h2>5. Inspecties per las</h2>
-            <p className="rpt-empty">Geen lasinspecties beschikbaar.</p>
+            <h2>{t("5. Inspecties per las")}</h2>
+            <p className="rpt-empty">{t("Geen lasinspecties beschikbaar.")}</p>
           </div>
           {footer(7, totalPages)}
         </section>
@@ -1197,12 +1166,8 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>6. Fotobewijs</h2>
-          <p className="rpt-disclaimer">
-            Inline photo previews are included below. Original files remain
-            stored in the WeldInspect Pro attachment system and are linked to
-            the relevant weld and inspectieregistraties.
-          </p>
+          <h2>{t("6. Fotobewijs")}</h2>
+          <p className="rpt-disclaimer">{t("Inline photo previews are included below. Original files remain stored in the WeldInspect Pro attachment system and are linked to the relevant weld and inspectieregistraties.")}</p>
           {photoDocuments.length ? (
             <div className="rpt-photo-grid">
               {photoDocuments.map((d, i) => (
@@ -1216,17 +1181,15 @@ function ReportPrintDocument() {
                     loading="eager"
                   />
                   <div>
-                    <strong>Photo evidence {i + 1}</strong>
-                    <span>
-                      Linked scope:{" "}
+                    <strong>{t("Photo evidence ")}{i + 1}</strong>
+                    <span>{t("Linked scope:")}{" "}
                       {val(
                         docRecord(d).scope ||
                           docRecord(d).linked_scope ||
                           "weld / inspection",
                       )}
                     </span>
-                    <span>
-                      Uploaded:{" "}
+                    <span>{t("Uploaded:")}{" "}
                       {val(
                         docRecord(d).uploaded_at ||
                           docRecord(d).created_at ||
@@ -1234,13 +1197,13 @@ function ReportPrintDocument() {
                         "—",
                       )}
                     </span>
-                    <em>FOTOBEWIJS</em>
+                    <em>{t("FOTOBEWIJS")}</em>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="rpt-empty">Geen fotobewijs beschikbaar.</p>
+            <p className="rpt-empty">{t("Geen fotobewijs beschikbaar.")}</p>
           )}
         </div>
         {footer(photoPage, totalPages)}
@@ -1253,18 +1216,18 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>7. Certificaten en WPS-documenten</h2>
+          <h2>{t("7. Certificaten en WPS-documenten")}</h2>
           {welders.length ? (
             <>
-              <h3>Lasserskwalificaties</h3>
+              <h3>{t("Lasserskwalificaties")}</h3>
               <table className="rpt-table">
                 <thead>
                   <tr>
-                    <th>Persoon</th>
-                    <th>Certificaat</th>
-                    <th>Toepassing</th>
-                    <th>Geldig tot</th>
-                    <th>Status</th>
+                    <th>{t("Persoon")}</th>
+                    <th>{t("Certificaat")}</th>
+                    <th>{t("Toepassing")}</th>
+                    <th>{t("Geldig tot")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1287,14 +1250,14 @@ function ReportPrintDocument() {
           ) : null}
           {wpsRows.length ? (
             <>
-              <h3>WPS-documenten</h3>
+              <h3>{t("WPS-documenten")}</h3>
               <table className="rpt-table">
                 <thead>
                   <tr>
-                    <th>Document</th>
-                    <th>Type</th>
-                    <th>Beschrijving</th>
-                    <th>Status</th>
+                    <th>{t("Document")}</th>
+                    <th>{t("Type")}</th>
+                    <th>{t("Beschrijving")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1303,7 +1266,7 @@ function ReportPrintDocument() {
                       <td>
                         <strong>{val(w.code || w.name || w.wps_number)}</strong>
                       </td>
-                      <td>WPS-document</td>
+                      <td>{t("WPS-document")}</td>
                       <td>
                         {val(w.description || w.process || w.welding_process)}
                       </td>
@@ -1318,14 +1281,14 @@ function ReportPrintDocument() {
           ) : null}
           {materials.length ? (
             <>
-              <h3>Materiaalcertificaten</h3>
+              <h3>{t("Materiaalcertificaten")}</h3>
               <table className="rpt-table">
                 <thead>
                   <tr>
-                    <th>Materiaal</th>
-                    <th>Norm</th>
-                    <th>Kwaliteit</th>
-                    <th>Status</th>
+                    <th>{t("Materiaal")}</th>
+                    <th>{t("Norm")}</th>
+                    <th>{t("Kwaliteit")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1348,9 +1311,7 @@ function ReportPrintDocument() {
             </>
           ) : null}
           {!welders.length && !wpsRows.length && !materials.length ? (
-            <p className="rpt-empty">
-              Geen certificaten of WPS-documenten gekoppeld.
-            </p>
+            <p className="rpt-empty">{t("Geen certificaten of WPS-documenten gekoppeld.")}</p>
           ) : null}
         </div>
         {footer(certificatesPage, totalPages)}
@@ -1363,21 +1324,17 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>8. Bijlagenregister</h2>
-          <p className="rpt-disclaimer">
-            Alle gekoppelde foto’s, PDF-bijlagen en overige documenten zijn
-            hieronder geregistreerd. PDF- en overige documentbijlagen krijgen
-            daarnaast een eigen appendixpagina na dit register.
-          </p>
+          <h2>{t("8. Bijlagenregister")}</h2>
+          <p className="rpt-disclaimer">{t("Alle gekoppelde foto’s, PDF-bijlagen en overige documenten zijn hieronder geregistreerd. PDF- en overige documentbijlagen krijgen daarnaast een eigen appendixpagina na dit register.")}</p>
           <table className="rpt-table rpt-table-compact">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Type</th>
-                <th>Bestandsnaam</th>
-                <th>Gekoppeld aan</th>
-                <th>Geüpload</th>
-                <th>Bijlage</th>
+                <th>{t("ID")}</th>
+                <th>{t("Type")}</th>
+                <th>{t("Bestandsnaam")}</th>
+                <th>{t("Gekoppeld aan")}</th>
+                <th>{t("Geüpload")}</th>
+                <th>{t("Bijlage")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1391,8 +1348,7 @@ function ReportPrintDocument() {
                   );
                   return (
                     <tr key={String(docRecord(d).id || i)}>
-                      <td className="rpt-mono">
-                        APP-{String(i + 1).padStart(3, "0")}
+                      <td className="rpt-mono">{t("APP-")}{String(i + 1).padStart(3, "0")}
                       </td>
                       <td>{ceDocumentTypeLabel(d)}</td>
                       <td>
@@ -1412,17 +1368,15 @@ function ReportPrintDocument() {
                       <td>{ceDocumentDate(d)}</td>
                       <td>
                         {isImage
-                          ? "Photo evidence section"
-                          : `Document page ${docAppendixIndex >= 0 ? docAppendixIndex + 1 : "—"}`}
+                          ? t("Photo evidence section")
+                          : t("Document page {value0}", { value0: docAppendixIndex >= 0 ? docAppendixIndex + 1 : "—" })}
                       </td>
                     </tr>
                   );
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="rpt-empty">
-                    Geen bijlagen
-                  </td>
+                  <td colSpan={6} className="rpt-empty">{t("Geen bijlagen")}</td>
                 </tr>
               )}
             </tbody>
@@ -1434,7 +1388,7 @@ function ReportPrintDocument() {
                 const src = ceDocumentSource(d);
                 const name = ceDocumentName(d);
                 const mime =
-                  ceDocumentMime(d) || val(docRecord(d).category, "Document");
+                  ceDocumentMime(d) || val(docRecord(d).category, t("Document"));
                 const image = isCeImageDocument(d);
                 const pdf = isCePdfDocument(d);
 
@@ -1444,8 +1398,7 @@ function ReportPrintDocument() {
                     key={`preview-${String(docRecord(d).id || i)}`}
                   >
                     <div className="rpt-attachment-card-head">
-                      <strong>
-                        APP-{String(i + 1).padStart(3, "0")} · {name}
+                      <strong>{t("APP-")}{String(i + 1).padStart(3, "0")} · {name}
                       </strong>
                       <span>{mime}</span>
                     </div>
@@ -1458,26 +1411,17 @@ function ReportPrintDocument() {
                       />
                     ) : null}
                     {pdf && src ? (
-                      <p className="rpt-attachment-note">
-                        PDF-bijlage is volledig opgenomen als eigen
-                        appendixpagina na dit register:{" "}
-                        <a href={src} target="_blank" rel="noreferrer">
-                          open origineel
-                        </a>
+                      <p className="rpt-attachment-note">{t("PDF-bijlage is volledig opgenomen als eigen appendixpagina na dit register:")}{" "}
+                        <a href={src} target="_blank" rel="noreferrer">{t("open origineel")}</a>
                         .
                       </p>
                     ) : null}
                     {!image && !pdf ? (
-                      <p className="rpt-attachment-note">
-                        Documentbijlage is opgenomen als eigen
-                        appendixpagina/registerregel
-                        {src ? (
+                      <p className="rpt-attachment-note">{t("Documentbijlage is opgenomen als eigen appendixpagina/registerregel")}{src ? (
                           <>
                             :{" "}
                             <a href={src} target="_blank" rel="noreferrer">
-                              {" "}
-                              open file
-                            </a>
+                              {" "}{t("open file")}</a>
                           </>
                         ) : null}
                         .
@@ -1488,9 +1432,7 @@ function ReportPrintDocument() {
               })}
               {documents.length > 8 ? (
                 <p className="rpt-more">
-                  +{documents.length - 8} additional attachments included in the
-                  register and appendix pages.
-                </p>
+                  +{documents.length - 8}{t(" additional attachments included in the register and appendix pages.")}</p>
               ) : null}
             </div>
           ) : null}
@@ -1513,54 +1455,52 @@ function ReportPrintDocument() {
       >
         {header()}
         <div className="rpt-body">
-          <h2>9. Herkomst en auditspoor</h2>
+          <h2>{t("9. Herkomst en auditspoor")}</h2>
           <table className="rpt-table rpt-meta-table">
             <thead>
               <tr>
-                <th>Herkomstgegeven</th>
-                <th>Waarde</th>
+                <th>{t("Herkomstgegeven")}</th>
+                <th>{t("Waarde")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Aangemaakt door</td>
+                <td>{t("Aangemaakt door")}</td>
                 <td>{generatedBy}</td>
               </tr>
               <tr>
-                <td>Aangemaakt op</td>
+                <td>{t("Aangemaakt op")}</td>
                 <td>{generatedAt}</td>
               </tr>
               <tr>
-                <td>Bedrijf / fabrikant</td>
+                <td>{t("Bedrijf / fabrikant")}</td>
                 <td>{tenantName}</td>
               </tr>
               <tr>
-                <td>Project ID</td>
+                <td>{t("Project ID")}</td>
                 <td className="rpt-mono">{projectId}</td>
               </tr>
               <tr>
-                <td>Rapport-ID</td>
+                <td>{t("Rapport-ID")}</td>
                 <td className="rpt-mono">{exportId}</td>
               </tr>
               <tr>
-                <td>Bronhash</td>
+                <td>{t("Bronhash")}</td>
                 <td className="rpt-mono">{sourceHash}</td>
               </tr>
               <tr>
-                <td>Rapportindeling</td>
-                <td>2026.12.evidence-report.v5</td>
+                <td>{t("Rapportindeling")}</td>
+                <td>{t("2026.12.evidence-report.v5")}</td>
               </tr>
               <tr>
-                <td>Gegevensbron</td>
-                <td>Actuele projectbron voor het CE-dossier</td>
+                <td>{t("Gegevensbron")}</td>
+                <td>{t("Actuele projectbron voor het CE-dossier")}</td>
               </tr>
               <tr>
-                <td>Bijlagenverwerking</td>
+                <td>{t("Bijlagenverwerking")}</td>
                 <td>
-                  {documents.length} total · {photoDocuments.length} photos ·{" "}
-                  {documentAppendixRows.length} PDF/other document appendix
-                  pages
-                </td>
+                  {documents.length}{t(" total · ")}{photoDocuments.length}{t(" photos ·")}{" "}
+                  {documentAppendixRows.length}{t(" PDF/other document appendix pages")}</td>
               </tr>
               <RenderControlsAuditRows
                 welds={welds}
@@ -1573,27 +1513,25 @@ function ReportPrintDocument() {
             id="approval-release"
             className="rpt-anchor-offset"
             style={{ marginTop: 32 }}
-          >
-            10. Beoordeling en vrijgave
-          </h2>
+          >{t("10. Beoordeling en vrijgave")}</h2>
           <table className="rpt-table">
             <thead>
               <tr>
-                <th>Rol</th>
-                <th>Naam</th>
-                <th>Datum</th>
-                <th>Vastlegging / goedkeuring</th>
+                <th>{t("Rol")}</th>
+                <th>{t("Naam")}</th>
+                <th>{t("Datum")}</th>
+                <th>{t("Vastlegging / goedkeuring")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Aangemaakt door</td>
+                <td>{t("Aangemaakt door")}</td>
                 <td>{generatedBy}</td>
                 <td>{fmtDate(generatedAt)}</td>
-                <td>Rapport aangemaakt; geen goedkeuring</td>
+                <td>{t("Rapport aangemaakt; geen goedkeuring")}</td>
               </tr>
               <tr>
-                <td>Beoordeeld door</td>
+                <td>{t("Beoordeeld door")}</td>
                 <td>
                   {evidence.reviewed ? val(evidence.release.reviewed_by) : "—"}
                 </td>
@@ -1604,12 +1542,12 @@ function ReportPrintDocument() {
                 </td>
                 <td>
                   {evidence.reviewed
-                    ? "Vastgelegd"
-                    : "Niet vastgesteld voor deze bronversie"}
+                    ? t("Vastgelegd")
+                    : t("Niet vastgesteld voor deze bronversie")}
                 </td>
               </tr>
               <tr>
-                <td>Vrijgegeven door</td>
+                <td>{t("Vrijgegeven door")}</td>
                 <td>
                   {evidence.released ? val(evidence.release.released_by) : "—"}
                 </td>
@@ -1619,16 +1557,12 @@ function ReportPrintDocument() {
                     : "—"}
                 </td>
                 <td>
-                  {evidence.released ? "Vrijgegeven" : "Niet vrijgegeven"}
+                  {evidence.released ? t("Vrijgegeven") : t("Niet vrijgegeven")}
                 </td>
               </tr>
             </tbody>
           </table>
-          <p className="rpt-disclaimer">
-            Dit rapport is aangemaakt met WeldInspect Pro op basis van de
-            actuele projectbron. De gegevens komen uit geregistreerde lassen,
-            inspecties, documenten en stamgegevens bij dit project.
-          </p>
+          <p className="rpt-disclaimer">{t("Dit rapport is aangemaakt met WeldInspect Pro op basis van de actuele projectbron. De gegevens komen uit geregistreerde lassen, inspecties, documenten en stamgegevens bij dit project.")}</p>
         </div>
         {footer(auditPage, totalPages)}
       </section>

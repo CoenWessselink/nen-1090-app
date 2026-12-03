@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest } from '@/api/client';
 
 export type NormRuntimeRecord = Record<string, unknown>;
@@ -59,7 +60,7 @@ function normalizeTemplateItem(
   );
   if (!criterionCode)
     throw new Error(
-      'Een opgeslagen controlepunt heeft geen geldige criteriumcode.',
+      t("Een opgeslagen controlepunt heeft geen geldige criteriumcode."),
     );
   const sectionCode = String(
     record.section_code || section?.code || section?.section_code || 'general',
@@ -69,7 +70,7 @@ function normalizeTemplateItem(
       section?.name ||
       section?.section_name ||
       record.group ||
-      'Algemeen',
+      t("Algemeen"),
   );
   const acceptanceRule = asRecord(record.acceptance_rule_json);
 
@@ -211,7 +212,7 @@ function normalizeTemplate(
   );
   if (!record.id && !code)
     throw new Error(
-      `Inspectietemplate ${index + 1} heeft geen geldige bronidentiteit.`,
+      t("Inspectietemplate {value0} heeft geen geldige bronidentiteit.", { value0: index + 1 }),
     );
   const locked = !record.tenant_id || bool(record.is_locked, true);
   const version = Number(record.version ?? record.template_version);
@@ -220,7 +221,7 @@ function normalizeTemplate(
     ...record,
     id: String(record.id || code),
     code,
-    name: String(record.name || record.title || code || 'Naam niet vastgelegd'),
+    name: String(record.name || record.title || code || t("Naam niet vastgelegd")),
     profile_code: String(record.profile_code || record.profile || code),
     exc_class: excFromTemplate(record),
     norm: String(record.norm || record.norm_reference || ''),
@@ -284,7 +285,7 @@ export function normalizeNormRuntime(
     record.degraded === true
   )
     throw new ApiError(
-      'De normbibliotheek is onvolledig. Probeer opnieuw of neem contact op met je beheerder.',
+      t("De normbibliotheek is onvolledig. Probeer opnieuw of neem contact op met je beheerder."),
       503,
     );
   const systems = asArray(record.systems);

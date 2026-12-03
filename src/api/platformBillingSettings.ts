@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { z } from 'zod';
 import { apiRequest } from '@/api/client';
 import { legalSetSchema } from '@/api/legal';
@@ -19,7 +20,7 @@ const publicPlan = z.object({
 }).superRefine((plan, context) => {
   if (plan.subtotal_cents + plan.vat_cents !== plan.total_cents ||
       plan.unit_gross_cents * plan.seats !== plan.total_cents) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: 'De tarieven sluiten niet aan.' });
+    context.addIssue({ code: z.ZodIssueCode.custom, message: t("De tarieven sluiten niet aan.") });
   }
 });
 
@@ -58,6 +59,6 @@ export type PlatformBillingSettings = z.infer<typeof platformBillingSettingsSche
 
 export async function getPlatformBillingSettings() {
   const result = platformBillingSettingsSchema.safeParse(await apiRequest('/superadmin/billing/settings'));
-  if (!result.success) throw new Error('De betaalinstellingen zijn onvolledig of sluiten niet aan. Vernieuw de gegevens.');
+  if (!result.success) throw new Error(t("De betaalinstellingen zijn onvolledig of sluiten niet aan. Vernieuw de gegevens."));
   return result.data;
 }

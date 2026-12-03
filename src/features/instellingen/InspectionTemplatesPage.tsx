@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import {
   SettingsNav,
   MasterDataNav,
@@ -5,10 +6,11 @@ import {
 import { InspectionTemplatesManager } from '@/features/instellingen/components/InspectionTemplatesManager';
 import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
 export function InspectionTemplatesPage() {
+  useLanguage();
   return (
     <MobilePageScaffold
-      title="Instellingen"
-      subtitle="Inspectietemplates voor jouw organisatie."
+      title={t("Instellingen")}
+      subtitle={t("Inspectietemplates voor jouw organisatie.")}
     >
       <div className="settings-page wi-stack">
         <SettingsNav active="masterdata" />

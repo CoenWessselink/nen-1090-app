@@ -32,13 +32,13 @@ export async function withUploadRetry<T>(
 
   for (let attempt = 1; attempt <= retries; attempt += 1) {
     try {
-      console.info('[upload-retry] attempt', attempt);
+      console.info("[upload-retry] attempt", attempt);
       return await operation();
     } catch (error) {
       lastError = error;
 
       if (!shouldRetry(error) || attempt >= retries) {
-        console.error('[upload-retry] giving up', {
+        console.error("[upload-retry] giving up", {
           attempt,
           error,
         });

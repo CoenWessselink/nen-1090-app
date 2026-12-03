@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { Defect } from '@/types/domain';
 import type { ListParams } from '@/types/api';
 
@@ -8,7 +9,7 @@ export async function getDefects(params?: ListParams) {
   const items = Array.from(defectStore.values()).filter((row) => !projectId || String((row as unknown as Record<string, unknown>).project_id || '') === String(projectId));
   return { items, total: items.length, page: 1, limit: 25 };
 }
-export async function getDefect(defectId: string | number) { const item = defectStore.get(String(defectId)); if (!item) throw new Error('Defect niet gevonden.'); return item; }
+export async function getDefect(defectId: string | number) { const item = defectStore.get(String(defectId)); if (!item) throw new Error(t("Defect niet gevonden.")); return item; }
 export async function createDefect(projectId: string | number, weldId: string | number, payload: Record<string, unknown>) {
   const id = String(Date.now());
   const item = { id, weld_id: weldId, project_id: projectId, defect_type: String(payload.defect_type || payload.type || 'defect'), severity: String(payload.severity || 'C'), status: String(payload.status || 'open'), description: String(payload.description || payload.notes || '') } as unknown as Defect;

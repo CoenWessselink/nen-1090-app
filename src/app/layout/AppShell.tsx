@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { PropsWithChildren, Suspense, useEffect, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -12,6 +13,7 @@ import { ManagementShell, isManagementRoute } from '@/components/layout/Manageme
 import { LegalFooter } from '@/components/layout/LegalFooter';
 const scrollPositions = new Map<string, number>();
 export function AppShell({ children }: PropsWithChildren) {
+  useLanguage();
   const sidebarOpen = useUiStore((state) => state.sidebarOpen);
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen);
   const location = useLocation();
@@ -39,21 +41,19 @@ export function AppShell({ children }: PropsWithChildren) {
   }, [route]);
   if (isManagementRoute(location.pathname)) {
     return <ManagementShell>
-      {children ?? <Suspense fallback={<LoadingState label="Gegevens laden…" />}><Outlet /></Suspense>}
+      {children ?? <Suspense fallback={<LoadingState label={t("Gegevens laden…")} />}><Outlet /></Suspense>}
     </ManagementShell>;
   }
   return (
     <div className="app-shell wi-r01">
-      <a className="skip-link" href="#app-content">
-        Naar inhoud
-      </a>
+      <a className="skip-link" href="#app-content">{t("Naar inhoud")}</a>
       <Sidebar mobileOpen={sidebarOpen} />
       <div className="shell-main">
         <Topbar />
         <SupportSessionBanner />
         <main id="app-content" className="page-canvas" data-testid="app-main">
           {children ?? (
-            <Suspense fallback={<LoadingState label="Gegevens laden…" />}>
+            <Suspense fallback={<LoadingState label={t("Gegevens laden…")} />}>
               <Outlet />
             </Suspense>
           )}

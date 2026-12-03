@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 const STORAGE_KEY = 'weldinspect:invoices';
 
 export type InvoiceLineItem = {
@@ -81,7 +82,7 @@ export function createBlankInvoice(tenantId: string, tenantName: string, created
     vat_number: '', kvk: '', email: '',
     status: 'draft', currency: 'EUR',
     subtotal_cents: 0, vat_percent: 21, vat_cents: 0, total_cents: 0,
-    lines: [{ description: 'WeldInspect Pro — Professional licentie', quantity: 1, unit_price_cents: 5900, total_cents: 5900 }],
+    lines: [{ description: t("WeldInspect Pro — Professional licentie"), quantity: 1, unit_price_cents: 5900, total_cents: 5900 }],
     issue_date: now.slice(0, 10), due_date: due,
     paid_at: null, notes: '',
     created_at: now, created_by: createdBy,

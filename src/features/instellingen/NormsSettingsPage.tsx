@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -31,25 +32,25 @@ import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
 const tabs = [
   {
     key: 'systems',
-    label: 'Normsystemen',
+    get label() { return t("Normsystemen"); },
     icon: Layers3,
     tone: 'primary' as const,
   },
   {
     key: 'standards',
-    label: 'Normenbibliotheek',
+    get label() { return t("Normenbibliotheek"); },
     icon: BookOpenCheck,
     tone: 'success' as const,
   },
   {
     key: 'profiles',
-    label: 'Normprofielen',
+    get label() { return t("Normprofielen"); },
     icon: ShieldCheck,
     tone: 'warning' as const,
   },
   {
     key: 'templates',
-    label: 'Inspectietemplates',
+    get label() { return t("Inspectietemplates"); },
     icon: FileStack,
     tone: 'secondary' as const,
   },
@@ -76,12 +77,13 @@ function matchesQuery(row: Record<string, unknown>, query: string) {
 function activeBadge(active?: boolean) {
   return (
     <Badge tone={active === true ? 'success' : 'neutral'}>
-      {active === true ? 'Actief' : active === false ? 'Inactief' : 'Onbekend'}
+      {active === true ? t("Actief") : active === false ? t("Inactief") : t("Onbekend")}
     </Badge>
   );
 }
 
 export function NormsSettingsPage() {
+  useLanguage();
   const [params, setParams] = useSearchParams();
   const tab: TabKey = tabs.some((item) => item.key === params.get('tab'))
     ? (params.get('tab') as TabKey)
@@ -129,7 +131,7 @@ export function NormsSettingsPage() {
     normQuery.error instanceof Error
       ? normQuery.error.message
       : normQuery.isError
-        ? 'Gegevens zijn tijdelijk niet beschikbaar.'
+        ? t("Gegevens zijn tijdelijk niet beschikbaar.")
         : null;
   const visibleSystems = useMemo(
     () =>
@@ -162,8 +164,8 @@ export function NormsSettingsPage() {
 
   return (
     <MobilePageScaffold
-      title="Normeringen"
-      subtitle="Kies het juiste normprofiel. Bekijk de bron en de bijbehorende inspectiepunten."
+      title={t("Normeringen")}
+      subtitle={t("Kies het juiste normprofiel. Bekijk de bron en de bijbehorende inspectiepunten.")}
       backTo="/settings-v2"
       rightSlot={
         <button
@@ -171,7 +173,7 @@ export function NormsSettingsPage() {
           className="mobile-icon-button"
           onClick={() => void normQuery.refetch()}
           disabled={normQuery.isFetching}
-          aria-label="Verversen"
+          aria-label={t("Verversen")}
         >
           <RefreshCcw size={18} />
         </button>
@@ -182,7 +184,7 @@ export function NormsSettingsPage() {
 
         <nav
           className="wi-tabs wi-secondary-tabs"
-          aria-label="Normenbibliotheek"
+          aria-label={t("Normenbibliotheek")}
         >
           {tabs.map((item) => (
             <button
@@ -199,21 +201,20 @@ export function NormsSettingsPage() {
         <Card>
           <div className="section-title-row">
             <h3>
-              <Search size={18} /> Zoeken en filteren
-            </h3>
+              <Search size={18} />{t(" Zoeken en filteren")}</h3>
           </div>
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Zoek in normeringen"
-            placeholder="Zoek op code, naam, norm of profiel…"
+            aria-label={t("Zoek in normeringen")}
+            placeholder={t("Zoek op code, naam, norm of profiel…")}
           />
         </Card>
 
-        {loading ? <LoadingState label="Normeringen laden…" /> : null}
+        {loading ? <LoadingState label={t("Normeringen laden…")} /> : null}
         {error ? (
           <ErrorState
-            title="Normeringen niet geladen"
+            title={t("Normeringen niet geladen")}
             description={error}
             onRetry={() => void normQuery.refetch()}
           />
@@ -225,10 +226,10 @@ export function NormsSettingsPage() {
               <table className="enterprise-table">
                 <thead>
                   <tr>
-                    <th>Code</th>
-                    <th>Naam</th>
-                    <th>Regio</th>
-                    <th>Status</th>
+                    <th>{t("Code")}</th>
+                    <th>{t("Naam")}</th>
+                    <th>{t("Regio")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -247,8 +248,8 @@ export function NormsSettingsPage() {
             </div>
             {!visibleSystems.length ? (
               <EmptyState
-                title="Geen normsystemen"
-                description="Er zijn nog geen normsystemen beschikbaar."
+                title={t("Geen normsystemen")}
+                description={t("Er zijn nog geen normsystemen beschikbaar.")}
               />
             ) : null}
           </Card>
@@ -259,10 +260,10 @@ export function NormsSettingsPage() {
               <table className="enterprise-table">
                 <thead>
                   <tr>
-                    <th>Code</th>
-                    <th>Titel</th>
-                    <th>Versie</th>
-                    <th>Status</th>
+                    <th>{t("Code")}</th>
+                    <th>{t("Titel")}</th>
+                    <th>{t("Versie")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -281,8 +282,8 @@ export function NormsSettingsPage() {
             </div>
             {!visibleStandards.length ? (
               <EmptyState
-                title="Geen normen"
-                description="De normenbibliotheek is nog leeg."
+                title={t("Geen normen")}
+                description={t("De normenbibliotheek is nog leeg.")}
               />
             ) : null}
           </Card>
@@ -293,13 +294,13 @@ export function NormsSettingsPage() {
               <table className="enterprise-table">
                 <thead>
                   <tr>
-                    <th>Code</th>
-                    <th>Naam</th>
-                    <th>Regio</th>
-                    <th>EXC</th>
-                    <th>ISO 3834</th>
-                    <th>ISO 5817</th>
-                    <th>Status</th>
+                    <th>{t("Code")}</th>
+                    <th>{t("Naam")}</th>
+                    <th>{t("Regio")}</th>
+                    <th>{t("EXC")}</th>
+                    <th>{t("ISO 3834")}</th>
+                    <th>{t("ISO 5817")}</th>
+                    <th>{t("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -321,8 +322,8 @@ export function NormsSettingsPage() {
             </div>
             {!visibleProfiles.length ? (
               <EmptyState
-                title="Geen normprofielen"
-                description="Er zijn nog geen normprofielen beschikbaar voor deze selectie. Neem contact op met je beheerder als je een profiel mist."
+                title={t("Geen normprofielen")}
+                description={t("Er zijn nog geen normprofielen beschikbaar voor deze selectie. Neem contact op met je beheerder als je een profiel mist.")}
               />
             ) : null}
           </Card>
@@ -334,10 +335,10 @@ export function NormsSettingsPage() {
                 <table className="enterprise-table">
                   <thead>
                     <tr>
-                      <th>Code</th>
-                      <th>Naam</th>
-                      <th>Type</th>
-                      <th>Versie</th>
+                      <th>{t("Code")}</th>
+                      <th>{t("Naam")}</th>
+                      <th>{t("Type")}</th>
+                      <th>{t("Versie")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -362,7 +363,7 @@ export function NormsSettingsPage() {
                         </td>
                         <td>{row.name}</td>
                         <td>{row.template_type || '—'}</td>
-                        <td>{row.version ? `v${row.version}` : 'Onbekend'}</td>
+                        <td>{row.version ? t("v{value0}", { value0: row.version }) : t("Onbekend")}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -371,7 +372,7 @@ export function NormsSettingsPage() {
             </Card>
             <Card>
               <div className="section-title-row">
-                <h3>Inspectiepunten</h3>
+                <h3>{t("Inspectiepunten")}</h3>
                 {selectedTemplate ? (
                   <Badge tone="neutral">{selectedTemplate.code}</Badge>
                 ) : null}
@@ -388,7 +389,7 @@ export function NormsSettingsPage() {
                             {item.norm_code || ''} {item.norm_reference || ''}
                           </span>
                           {item.required ? (
-                            <Badge tone="warning">Verplicht</Badge>
+                            <Badge tone="warning">{t("Verplicht")}</Badge>
                           ) : null}
                         </div>
                       ))}
@@ -397,8 +398,8 @@ export function NormsSettingsPage() {
                 </div>
               ) : (
                 <EmptyState
-                  title="Selecteer een template"
-                  description="Kies een template om secties en inspectiepunten te bekijken."
+                  title={t("Selecteer een template")}
+                  description={t("Kies een template om secties en inspectiepunten te bekijken.")}
                 />
               )}
             </Card>

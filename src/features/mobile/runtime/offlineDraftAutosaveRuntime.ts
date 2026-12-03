@@ -41,7 +41,7 @@ export function saveOfflineAutosaveDraft(
     restoreAvailable: true,
   });
 
-  console.info('[offline-autosave-runtime] draft autosaved', {
+  console.info("[offline-autosave-runtime] draft autosaved", {
     projectId,
     weldId,
   });
@@ -70,7 +70,7 @@ export function restoreOfflineAutosaveDraft(
       restoreAvailable: true,
     });
 
-    console.info('[offline-autosave-runtime] draft restored', {
+    console.info("[offline-autosave-runtime] draft restored", {
       projectId,
       weldId,
     });
@@ -88,7 +88,7 @@ export function clearOfflineAutosaveDraft(
   const key = buildOfflineAutosaveKey(projectId, weldId);
   window.localStorage.removeItem(key);
 
-  console.info('[offline-autosave-runtime] draft cleared', {
+  console.info("[offline-autosave-runtime] draft cleared", {
     projectId,
     weldId,
   });
@@ -108,7 +108,7 @@ export function registerOfflineAutosaveSnapshot(
     snapshots.shift();
   }
 
-  console.info('[offline-autosave-runtime] snapshot', nextSnapshot);
+  console.info("[offline-autosave-runtime] snapshot", nextSnapshot);
 }
 
 export function getOfflineAutosaveSnapshots(): OfflineAutosaveSnapshot[] {

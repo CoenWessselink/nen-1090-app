@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import type { CeDocument } from '@/types/domain';
 
 type R = Record<string, unknown>;
@@ -42,7 +43,7 @@ export function ceDocumentSource(document: CeDocument) {
 
 export function ceDocumentName(document: CeDocument) {
   const row = record(document);
-  return val(row.file_name || row.filename || row.name || row.title, 'Attachment');
+  return val(row.file_name || row.filename || row.name || row.title, t("Attachment"));
 }
 
 export function ceDocumentMime(document: CeDocument) {
@@ -52,7 +53,7 @@ export function ceDocumentMime(document: CeDocument) {
 
 export function ceDocumentScope(document: CeDocument) {
   const row = record(document);
-  return val(row.scope || row.linked_scope || row.scope_type || row.category || 'Project');
+  return val(row.scope || row.linked_scope || row.scope_type || row.category || t("Project"));
 }
 
 export function ceDocumentDate(document: CeDocument) {
@@ -73,13 +74,13 @@ export function isCePdfDocument(document: CeDocument) {
 }
 
 export function ceDocumentTypeLabel(document: CeDocument) {
-  if (isCeImageDocument(document)) return 'Image / photo evidence';
-  if (isCePdfDocument(document)) return 'PDF attachment';
+  if (isCeImageDocument(document)) return t("Image / photo evidence");
+  if (isCePdfDocument(document)) return t("PDF attachment");
   const mime = ceDocumentMime(document);
-  if (mime.includes('word') || mime.includes('officedocument.wordprocessingml')) return 'Word document';
-  if (mime.includes('excel') || mime.includes('spreadsheet')) return 'Excel document';
-  if (mime.includes('text')) return 'Text document';
-  return val(mime || record(document).category || record(document).kind, 'Document attachment');
+  if (mime.includes('word') || mime.includes('officedocument.wordprocessingml')) return t("Word document");
+  if (mime.includes('excel') || mime.includes('spreadsheet')) return t("Excel document");
+  if (mime.includes('text')) return t("Text document");
+  return val(mime || record(document).category || record(document).kind, t("Document attachment"));
 }
 
 export function nonImageAppendixDocuments(documents: CeDocument[]) {
@@ -97,6 +98,7 @@ export function RenderCeAttachmentAppendixPages({
   startPage: number;
   totalPages: number;
 } & ReportChrome) {
+  useLanguage();
   const appendixDocuments = nonImageAppendixDocuments(documents);
   if (!appendixDocuments.length) return null;
 
@@ -116,23 +118,21 @@ export function RenderCeAttachmentAppendixPages({
           >
             {header()}
             <div className="rpt-body">
-              <h2>9.{index + 1}. Document attachment — {appendixId}</h2>
+              <h2>9.{index + 1}{t(". Document attachment — ")}{appendixId}</h2>
               <table className="rpt-table rpt-meta-table rpt-attachment-meta-table">
                 <tbody>
-                  <tr><td>Attachment ID</td><td className="rpt-mono">{appendixId}</td></tr>
-                  <tr><td>Filename</td><td>{name}</td></tr>
-                  <tr><td>Type</td><td>{ceDocumentTypeLabel(document)}</td></tr>
-                  <tr><td>Linked scope</td><td>{ceDocumentScope(document)}</td></tr>
-                  <tr><td>Uploaded</td><td>{ceDocumentDate(document)}</td></tr>
+                  <tr><td>{t("Attachment ID")}</td><td className="rpt-mono">{appendixId}</td></tr>
+                  <tr><td>{t("Filename")}</td><td>{name}</td></tr>
+                  <tr><td>{t("Type")}</td><td>{ceDocumentTypeLabel(document)}</td></tr>
+                  <tr><td>{t("Linked scope")}</td><td>{ceDocumentScope(document)}</td></tr>
+                  <tr><td>{t("Uploaded")}</td><td>{ceDocumentDate(document)}</td></tr>
                 </tbody>
               </table>
 
               <div className="rpt-nonpdf-attachment-block">
-                <strong>Documentbijlage opgenomen in dossierregister</strong>
-                <p>
-                  Deze bijlage is geregistreerd als onderdeel van het CE-dossier met bestandsnaam, type, scope en uploaddatum. De inhoud wordt niet automatisch in een frame geladen, zodat CSP-beleid en beveiligde downloads geen rapportfouten veroorzaken.
-                </p>
-                {src ? <a href={src} target="_blank" rel="noreferrer">Open originele bijlage</a> : null}
+                <strong>{t("Documentbijlage opgenomen in dossierregister")}</strong>
+                <p>{t("Deze bijlage is geregistreerd als onderdeel van het CE-dossier met bestandsnaam, type, scope en uploaddatum. De inhoud wordt niet automatisch in een frame geladen, zodat CSP-beleid en beveiligde downloads geen rapportfouten veroorzaken.")}</p>
+                {src ? <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a> : null}
               </div>
             </div>
             {footer(startPage + index, totalPages)}

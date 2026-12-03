@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import { FileText, Image as ImageIcon, Layers3, Printer } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -39,43 +41,42 @@ export function CePdfLayoutCard({
   photos: Record<string, unknown>[];
   onPrint: () => void;
 }) {
-  const projectName = asText(project.name || project.omschrijving || project.projectnummer, 'Onbekend project');
-  const clientName = asText(project.client_name || project.opdrachtgever, 'Geen opdrachtgever');
-  const executionClass = asText(project.execution_class || project.executieklasse, 'Niet opgegeven');
-  const generatedAt = new Date().toLocaleString('nl-NL');
+  useLanguage();
+  const projectName = asText(project.name || project.omschrijving || project.projectnummer, t("Onbekend project"));
+  const clientName = asText(project.client_name || project.opdrachtgever, t("Geen opdrachtgever"));
+  const executionClass = asText(project.execution_class || project.executieklasse, t("Niet opgegeven"));
+  const generatedAt = new Date().toLocaleString(getLocale());
   const readyCount = checklist.filter((item) => Boolean(item.ok) || Boolean(item.completed)).length;
 
   return (
     <Card>
       <div className="section-title-row">
-        <h3><FileText size={18} /> PDF dossier-layout</h3>
+        <h3><FileText size={18} />{t(" PDF dossier-layout")}</h3>
         <div className="toolbar-cluster" style={{ justifyContent: 'flex-end' }}>
-          <Badge tone="neutral">Blok D</Badge>
-          <Button variant="secondary" onClick={onPrint}><Printer size={16} /> Print / PDF</Button>
+          <Badge tone="neutral">{t("Blok D")}</Badge>
+          <Button variant="secondary" onClick={onPrint}><Printer size={16} />{t(" Print / PDF")}</Button>
         </div>
       </div>
 
-      <div className="list-subtle" style={{ marginBottom: 16 }}>
-        Definitieve dossieropbouw voor print en PDF: voorblad, projectmeta, checklist, assemblies, lassen, inspecties, documenten en fotobijlagen.
-      </div>
+      <div className="list-subtle" style={{ marginBottom: 16 }}>{t("Definitieve dossieropbouw voor print en PDF: voorblad, projectmeta, checklist, assemblies, lassen, inspecties, documenten en fotobijlagen.")}</div>
 
       <div className="card-grid cols-2">
         <Card>
           <div className="metric-card" style={{ alignItems: 'flex-start' }}>
-            <span>Voorblad</span>
+            <span>{t("Voorblad")}</span>
             <strong>{projectName}</strong>
-            <div className="list-subtle">{clientName} · EXC {executionClass}</div>
-            <div className="list-subtle">Gegenereerd: {generatedAt}</div>
-            <div className="list-subtle">Dossierstatus: {status} · Score: {score}%</div>
+            <div className="list-subtle">{clientName}{t(" · EXC ")}{executionClass}</div>
+            <div className="list-subtle">{t("Gegenereerd: ")}{generatedAt}</div>
+            <div className="list-subtle">{t("Dossierstatus: ")}{status}{t(" · Score: ")}{score}%</div>
           </div>
         </Card>
         <Card>
           <div className="metric-card" style={{ alignItems: 'flex-start' }}>
-            <span>Opbouw</span>
-            <strong>{readyCount}/{checklist.length || 0} checklistregels gereed</strong>
-            <div className="list-subtle">Open acties: {missingItems.length}</div>
-            <div className="list-subtle">Assemblies: {Number(counts.assemblies || assemblies.length || 0)}</div>
-            <div className="list-subtle">Lassen: {Number(counts.welds || welds.length || 0)}</div>
+            <span>{t("Opbouw")}</span>
+            <strong>{readyCount}/{checklist.length || 0}{t(" checklistregels gereed")}</strong>
+            <div className="list-subtle">{t("Open acties: ")}{missingItems.length}</div>
+            <div className="list-subtle">{t("Assemblies: ")}{Number(counts.assemblies || assemblies.length || 0)}</div>
+            <div className="list-subtle">{t("Lassen: ")}{Number(counts.welds || welds.length || 0)}</div>
           </div>
         </Card>
       </div>
@@ -83,17 +84,17 @@ export function CePdfLayoutCard({
       <div className="list-stack compact-list" style={{ marginTop: 16 }}>
         {[
           ['01', 'Voorblad & projectgegevens', `${projectName} · ${clientName}`],
-          ['02', 'CE status & checklist', `${readyCount}/${checklist.length || 0} gereed · ${missingItems.length} open acties`],
-          ['03', 'Assemblies & lassen', `${assemblies.length} assemblies · ${welds.length} lassen`],
-          ['04', 'Inspecties & resultaten', `${inspections.length} inspecties`],
-          ['05', 'Documenten & bijlagen', `${documents.length} documenten · ${photos.length} foto’s`],
+          ['02', t("CE status & checklist"), t("{value0}/{value1} gereed · {value2} open acties", { value0: readyCount, value1: checklist.length || 0, value2: missingItems.length })],
+          ['03', 'Assemblies & lassen', t("{value0} assemblies · {value1} lassen", { value0: assemblies.length, value1: welds.length })],
+          ['04', 'Inspecties & resultaten', t("{value0} inspecties", { value0: inspections.length })],
+          ['05', 'Documenten & bijlagen', t("{value0} documenten · {value1} foto’s", { value0: documents.length, value1: photos.length })],
         ].map(([index, title, detail]) => (
           <div key={index} className="list-row">
             <div>
               <strong>{index}. {title}</strong>
               <div className="list-subtle">{detail}</div>
             </div>
-            <Badge tone="success">Opgenomen</Badge>
+            <Badge tone="success">{t("Opgenomen")}</Badge>
           </div>
         ))}
       </div>
@@ -114,19 +115,20 @@ export function CeDossierContentsCard({
   documents: Record<string, unknown>[];
   photos: Record<string, unknown>[];
 }) {
+  useLanguage();
   const sections = [
-    { key: 'assemblies', icon: <Layers3 size={16} />, title: 'Assemblies', items: assemblies },
-    { key: 'welds', icon: <Layers3 size={16} />, title: 'Lassen', items: welds },
-    { key: 'inspections', icon: <FileText size={16} />, title: 'Inspecties', items: inspections },
-    { key: 'documents', icon: <FileText size={16} />, title: 'Documenten', items: documents },
-    { key: 'photos', icon: <ImageIcon size={16} />, title: 'Fotobijlagen', items: photos },
+    { key: 'assemblies', icon: <Layers3 size={16} />, title: t("Assemblies"), items: assemblies },
+    { key: 'welds', icon: <Layers3 size={16} />, title: t("Lassen"), items: welds },
+    { key: 'inspections', icon: <FileText size={16} />, title: t("Inspecties"), items: inspections },
+    { key: 'documents', icon: <FileText size={16} />, title: t("Documenten"), items: documents },
+    { key: 'photos', icon: <ImageIcon size={16} />, title: t("Fotobijlagen"), items: photos },
   ];
 
   return (
     <Card>
       <div className="section-title-row">
-        <h3><Layers3 size={18} /> PDF inhoudsoverzicht</h3>
-        <Badge tone="neutral">Printvolgorde</Badge>
+        <h3><Layers3 size={18} />{t(" PDF inhoudsoverzicht")}</h3>
+        <Badge tone="neutral">{t("Printvolgorde")}</Badge>
       </div>
       <div className="card-grid cols-2">
         {sections.map((section) => (
@@ -148,7 +150,7 @@ export function CeDossierContentsCard({
                 ))}
               </div>
             ) : (
-              <EmptyState title={`Geen ${section.title.toLowerCase()}`} description="Dit onderdeel blijft zichtbaar in de dossierlayout maar bevat nu nog geen records." />
+              <EmptyState title={t("Geen {value0}", { value0: section.title.toLowerCase() })} description={t("Dit onderdeel blijft zichtbaar in de dossierlayout maar bevat nu nog geen records.")} />
             )}
           </Card>
         ))}

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
@@ -18,19 +19,18 @@ import {
 import { reviewStatusLabel } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
 export function MobileRapportagePage() {
+  useLanguage();
   const support = useSupportReadScope();
   if (support)
     return (
-      <MobilePageScaffold title="Rapportages" backTo="/dashboard">
-        <Message>
-          Rapportexports vallen buiten deze meekijksessie. Open een project om
-          de inspecties en dossierbeoordeling te bekijken.
-        </Message>
+      <MobilePageScaffold title={t("Rapportages")} backTo="/dashboard">
+        <Message>{t("Rapportexports vallen buiten deze meekijksessie. Open een project om de inspecties en dossierbeoordeling te bekijken.")}</Message>
       </MobilePageScaffold>
     );
   return <Reports />;
 }
 function Reports() {
+  useLanguage();
   const writable = useAccess("projects.write");
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -51,19 +51,17 @@ function Reports() {
   const rows = reports.data?.items || [];
   return (
     <MobilePageScaffold
-      title="Rapportages"
-      subtitle="Opgeslagen rapporten en nieuwe rapportvoorbeelden per project."
+      title={t("Rapportages")}
+      subtitle={t("Opgeslagen rapporten en nieuwe rapportvoorbeelden per project.")}
       rightSlot={
         writable ? (
-          <Button onClick={() => setOpen(true)}>Nieuw rapport</Button>
+          <Button onClick={() => setOpen(true)}>{t("Nieuw rapport")}</Button>
         ) : null
       }
     >
-      <label className="wi-field">
-        Rapport zoeken
-        <Input
+      <label className="wi-field">{t("Rapport zoeken")}<Input
           value={search}
-          placeholder="Project, rapportnaam of type"
+          placeholder={t("Project, rapportnaam of type")}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(1);
@@ -76,30 +74,30 @@ function Reports() {
         error={reports.error}
         onRetry={() => reports.refetch()}
         empty={
-          !rows.length ? "Nog geen opgeslagen rapporten gevonden." : undefined
+          !rows.length ? t("Nog geen opgeslagen rapporten gevonden.") : undefined
         }
       >
         <div className="wi-table-wrap">
           <table className="wi-table">
             <thead>
               <tr>
-                <th>Rapport</th>
-                <th>Project</th>
-                <th>Aangemaakt</th>
-                <th>Status</th>
-                <th>Acties</th>
+                <th>{t("Rapport")}</th>
+                <th>{t("Project")}</th>
+                <th>{t("Aangemaakt")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Acties")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={String(row.id)}>
                   <td>
-                    <strong>{String(row.title || "Rapport")}</strong>
+                    <strong>{String(row.title || t("Rapport"))}</strong>
                     <small>{String(row.type || "CE-rapport")}</small>
                   </td>
                   <td>
                     {String(
-                      row.project_name || row.project_id || "Project onbekend",
+                      row.project_name || row.project_id || t("Project onbekend"),
                     )}
                   </td>
                   <td>{dateTime(row.created_at)}</td>
@@ -114,17 +112,11 @@ function Reports() {
                     <div className="wi-actions">
                       {row.project_id ? (
                         <>
-                          <Link to={`/projecten/${row.project_id}/ce-report`}>
-                            Actueel voorbeeld
-                          </Link>
+                          <Link to={`/projecten/${row.project_id}/ce-report`}>{t("Actueel voorbeeld")}</Link>
                           <Link
                             to={`/projecten/${row.project_id}/ce-v2?tab=review`}
-                          >
-                            Beoordelen
-                          </Link>
-                          <Link to={`/projecten/${row.project_id}/overzicht`}>
-                            Project
-                          </Link>
+                          >{t("Beoordelen")}</Link>
+                          <Link to={`/projecten/${row.project_id}/overzicht`}>{t("Project")}</Link>
                         </>
                       ) : null}
                       {row.pdf_url || row.download_url ? (
@@ -140,13 +132,11 @@ function Reports() {
                               setError(
                                 e instanceof Error
                                   ? e.message
-                                  : "Download mislukt.",
+                                  : t("Download mislukt."),
                               );
                             }
                           }}
-                        >
-                          Opgeslagen bestand
-                        </Button>
+                        >{t("Opgeslagen bestand")}</Button>
                       ) : null}
                     </div>
                   </td>
@@ -158,34 +148,25 @@ function Reports() {
       </ResourceState>
       <div className="wi-pagination">
         <span>
-          {reports.data?.total ?? "Onbekend"} rapporten · pagina {page}
+          {reports.data?.total ?? t("Onbekend")}{t(" rapporten · pagina ")}{page}
         </span>
         <div className="wi-actions">
           <Button
             variant="secondary"
             disabled={page === 1}
             onClick={() => setPage((value) => value - 1)}
-          >
-            Vorige
-          </Button>
+          >{t("Vorige")}</Button>
           <Button
             variant="secondary"
             disabled={page * 25 >= (reports.data?.total || 0)}
             onClick={() => setPage((value) => value + 1)}
-          >
-            Volgende
-          </Button>
+          >{t("Volgende")}</Button>
         </div>
       </div>
-      <Modal open={open} onClose={() => setOpen(false)} title="Nieuw rapport">
+      <Modal open={open} onClose={() => setOpen(false)} title={t("Nieuw rapport")}>
         <div className="wi-workflow-body">
-          <p>
-            Kies eerst het project. Controleer daarna de brongegevens,
-            beoordeling en vrijgave.
-          </p>
-          <label className="wi-field">
-            Project zoeken
-            <Input
+          <p>{t("Kies eerst het project. Controleer daarna de brongegevens, beoordeling en vrijgave.")}</p>
+          <label className="wi-field">{t("Project zoeken")}<Input
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
             />
@@ -195,13 +176,11 @@ function Reports() {
             error={projects.error}
             onRetry={() => projects.refetch()}
           >
-            <label className="wi-field">
-              Project
-              <select
+            <label className="wi-field">{t("Project")}<select
                 value={selected}
                 onChange={(e) => setSelected(e.target.value)}
               >
-                <option value="">Kies een project</option>
+                <option value="">{t("Kies een project")}</option>
                 {projects.data?.items.map((item) => (
                   <option key={item.id} value={item.id}>
                     {String(item.project_number || item.code || "")} ·{" "}
@@ -212,17 +191,13 @@ function Reports() {
             </label>
           </ResourceState>
           <div className="wi-actions">
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Annuleren
-            </Button>
+            <Button variant="secondary" onClick={() => setOpen(false)}>{t("Annuleren")}</Button>
             <Button
               disabled={!selected}
               onClick={() =>
                 navigate(`/projecten/${selected}/ce-v2?tab=review`)
               }
-            >
-              Dossier controleren
-            </Button>
+            >{t("Dossier controleren")}</Button>
           </div>
         </div>
       </Modal>

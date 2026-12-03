@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { create } from 'zustand';
 
 type ApiStatusState = {
@@ -30,7 +31,7 @@ export const useApiStatusStore = create<ApiStatusState>((set) => ({
     lastStatus: status,
     lastUpdatedAt: new Date().toISOString(),
   }),
-  markSessionExpired: (message = 'Je sessie is verlopen. Log opnieuw in om verder te gaan.') => set({
+  markSessionExpired: (message = t("Je sessie is verlopen. Log opnieuw in om verder te gaan.")) => set({
     degraded: true,
     sessionExpired: true,
     lastMessage: message,

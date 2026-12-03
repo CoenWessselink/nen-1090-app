@@ -27,7 +27,7 @@ export function registerExportRuntimeSample(durationMs: number): void {
     runtimeSamples.shift();
   }
 
-  console.info('[export-runtime] sample registered', sample);
+  console.info("[export-runtime] sample registered", sample);
 
   if ((sample.memoryMb || 0) > 500) {
     console.warn('[export-runtime] high browser memory usage', {

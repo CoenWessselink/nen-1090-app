@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import {
   CreditCard,
   FolderKanban,
@@ -11,6 +12,7 @@ import { cn } from '@/utils/cn';
 import { useUiStore } from '@/app/store/ui-store';
 import { useSession } from '@/app/session/SessionContext';
 export function MobileTabbar() {
+  useLanguage();
   const navRef = useRef<HTMLElement>(null);
   const session = useSession();
   const { pathname } = useLocation();
@@ -48,18 +50,18 @@ export function MobileTabbar() {
   }, []);
   const items = platform
     ? [
-        { to: '/superadmin/klanten', label: 'Klanten', icon: Users },
-        { to: '/superadmin/invoices', label: 'Facturatie', icon: CreditCard },
+        { to: '/superadmin/klanten', label: t("Klanten"), icon: Users },
+        { to: '/superadmin/invoices', label: t("Facturatie"), icon: CreditCard },
       ]
     : [
-        { to: '/dashboard', label: 'Werk', icon: LayoutDashboard },
-        { to: '/projecten', label: 'Projecten', icon: FolderKanban },
+        { to: '/dashboard', label: t("Werk"), icon: LayoutDashboard },
+        { to: '/projecten', label: t("Projecten"), icon: FolderKanban },
       ];
   return (
     <nav
       ref={navRef}
       className="mobile-tabbar"
-      aria-label="Mobiele hoofdnavigatie"
+      aria-label={t("Mobiele hoofdnavigatie")}
     >
       {items.map(({ to, label, icon: Icon }) => {
         const active = Boolean(matchPath({ path: to, end: false }, pathname)) ||
@@ -87,7 +89,7 @@ export function MobileTabbar() {
         }}
       >
         <Menu size={20} />
-        <span>Meer</span>
+        <span>{t("Meer")}</span>
       </button>
     </nav>
   );

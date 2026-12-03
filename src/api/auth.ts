@@ -1,4 +1,5 @@
 import client from '@/api/client';
+import { getLanguage } from '@/i18n/language';
 import type {
   AuthRefreshResponse,
   ChangePasswordPayload,
@@ -17,6 +18,7 @@ type ActivateAccountPayload = {
   token: string;
   password: string;
   confirm_password?: string;
+  next?: string;
 };
 
 function normalizeUser(input: any, fallbackTenant = '') {
@@ -84,10 +86,13 @@ export async function refreshCentralSession(): Promise<AuthRefreshResponse> {
 export async function requestPasswordReset(payload: {
   email: string;
   tenant?: string;
+  next?: string;
 }) {
   return client.post<AuthMessageResponse>('/auth/forgot-password', {
     email: payload.email,
     tenant: payload.tenant || undefined,
+    language: getLanguage(),
+    next: payload.next,
   });
 }
 
@@ -95,16 +100,19 @@ export async function confirmPasswordReset(payload: {
   token: string;
   password: string;
   confirm_password?: string;
+  next?: string;
 }) {
   return client.post<AuthMessageResponse>('/auth/reset-password', {
     token: payload.token,
     new_password: payload.password,
     confirm_password: payload.confirm_password,
+    language: getLanguage(),
+    next: payload.next,
   });
 }
 
 export async function changePassword(payload: ChangePasswordPayload) {
-  return client.post<any>('/auth/change-password', payload);
+  return client.post<any>('/auth/change-password', { ...payload, language: getLanguage() });
 }
 
 export async function activateAccount(payload: ActivateAccountPayload) {
@@ -112,6 +120,8 @@ export async function activateAccount(payload: ActivateAccountPayload) {
     token: payload.token,
     new_password: payload.password,
     confirm_password: payload.confirm_password || payload.password,
+    language: getLanguage(),
+    next: payload.next,
   });
 }
 
@@ -124,6 +134,7 @@ export async function validateActivationToken(token: string) {
 export async function resendActivation(email: string) {
   return client.post<AuthMessageResponse>('/onboarding/resend-activation', {
     email,
+    language: getLanguage(),
   });
 }
 

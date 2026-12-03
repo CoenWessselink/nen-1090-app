@@ -1,35 +1,36 @@
+import { t, useLanguage, LanguageSelect } from '@/i18n';
+import { getLanguage } from '@/i18n/language';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { authContinuationPath } from './auth-utils';
 import { ShieldCheck } from 'lucide-react';
 import './login-premium.css';
 import { WorkPhoto } from '@/components/media/WorkPhoto';
 
 export function PublicAuthShell({ children }: { children: ReactNode }) {
+  useLanguage();
+  const location = useLocation();
   return (
     <main className="wi-auth">
-      <section className="wi-auth-story" aria-label="WeldInspect Pro">
+      <section className="wi-auth-story" aria-label={t("WeldInspect Pro")}>
         <WorkPhoto kind="workshop" className="wi-auth-photo" priority />
-        <Link to="/login" className="wi-auth-brand">
-          <span aria-hidden="true">W</span>
-          <strong>WeldInspect Pro</strong>
+        <Link to={authContinuationPath('/login', location.search)} className="wi-auth-brand">
+          <span aria-hidden="true">{t("W")}</span>
+          <strong>{t("WeldInspect Pro")}</strong>
         </Link>
         <div className="wi-auth-story-copy">
-          <h2>Van inspectie naar een onderbouwd dossier.</h2>
-          <p>
-            Je projecten, controles en documenten in één herkenbare
-            werkomgeving.
-          </p>
+          <h2>{t("Van inspectie naar een onderbouwd dossier.")}</h2>
+          <p>{t("Je projecten, controles en documenten in één herkenbare werkomgeving.")}</p>
         </div>
         <div className="wi-auth-story-foot">
           <ShieldCheck size={17} aria-hidden="true" />
-          <span>WeldInspect Pro · beveiligde toegang</span>
+          <span>{t("WeldInspect Pro · beveiligde toegang")}</span>
         </div>
       </section>
       <section className="wi-auth-content">
+        <LanguageSelect />
         <div className="wi-auth-form">{children}</div>
-        <a className="wi-auth-home" href="https://weldinspectpro.com/">
-          Naar WeldInspect Pro
-        </a>
+        <a className="wi-auth-home" href={`https://weldinspectpro.com/${getLanguage()}/?lang=${getLanguage()}`}>{t("Naar WeldInspect Pro")}</a>
       </section>
     </main>
   );

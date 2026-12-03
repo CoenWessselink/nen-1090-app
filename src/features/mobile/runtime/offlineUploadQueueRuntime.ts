@@ -44,7 +44,7 @@ export function queueOfflineUpload(
   queue.unshift(nextItem);
   persistQueue(queue);
 
-  console.info('[offline-upload-runtime] queued', {
+  console.info("[offline-upload-runtime] queued", {
     id: nextItem.id,
     filename: nextItem.filename,
   });
@@ -78,14 +78,14 @@ export function updateOfflineUploadStatus(
 
   persistQueue(queue);
 
-  console.info('[offline-upload-runtime] status changed', {
+  console.info("[offline-upload-runtime] status changed", {
     id,
     status,
   });
 }
 
 export function triggerOfflineUploadReconnectFlush(): void {
-  console.info('[offline-upload-runtime] reconnect flush', {
+  console.info("[offline-upload-runtime] reconnect flush", {
     queueSize: loadQueue().length,
     online: navigator.onLine,
   });

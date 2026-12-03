@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { translateSystemMessage, useLanguage } from '@/i18n';
 
 export type Tone =
   'neutral' | 'success' | 'danger' | 'error' | 'info' | 'warning';
@@ -19,12 +20,13 @@ export function InlineMessage({
   tone?: Tone;
   children: ReactNode;
 }) {
+  useLanguage();
   return (
     <div
       className={`inline-message ${map[tone] || map.neutral}`}
       role={tone === 'danger' || tone === 'error' ? 'alert' : 'status'}
     >
-      {children}
+      {typeof children === 'string' ? translateSystemMessage(children) : children}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addProjectMaterialLink,
@@ -125,7 +126,7 @@ export function useProjectWelders(projectId?: string | number) {
 function addWarning(warnings: ProjectCreateWarning[], step: string, error: unknown) {
   warnings.push({
     step,
-    message: error instanceof Error ? error.message : String(error || 'Onbekende fout'),
+    message: error instanceof Error ? error.message : String(error || t("Onbekende fout")),
   });
 }
 
@@ -178,7 +179,7 @@ export function useCreateProject() {
         if (!assembly.code.trim() || !assembly.name.trim()) {
           warnings.push({
             step: 'assembly_validation',
-            message: `Assembly ${assembly.code || assembly.name || assembly.temp_id} is overgeslagen omdat code of naam ontbreekt.`,
+            message: t("Assembly {value0} is overgeslagen omdat code of naam ontbreekt.", { value0: assembly.code || assembly.name || assembly.temp_id }),
           });
           continue;
         }

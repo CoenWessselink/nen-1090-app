@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type WeldApiItem = {
   id?: string
   weld_no?: string | null
@@ -77,7 +78,7 @@ export async function createWeld(apiFetch: (input: string, init?: RequestInit) =
 
   if (!response.ok) {
     const text = await response.text()
-    throw new Error(`Create weld failed: ${response.status} ${text}`)
+    throw new Error(t("Create weld failed: {value0} {value1}", { value0: response.status, value1: text }))
   }
 
   const data = await response.json()
@@ -93,7 +94,7 @@ export async function updateWeld(apiFetch: (input: string, init?: RequestInit) =
 
   if (!response.ok) {
     const text = await response.text()
-    throw new Error(`Update weld failed: ${response.status} ${text}`)
+    throw new Error(t("Update weld failed: {value0} {value1}", { value0: response.status, value1: text }))
   }
 
   const data = await response.json()
@@ -111,7 +112,7 @@ export async function listWelds(apiFetch: (input: string, init?: RequestInit) =>
 
   if (!response.ok) {
     const text = await response.text()
-    throw new Error(`List welds failed: ${response.status} ${text}`)
+    throw new Error(t("List welds failed: {value0} {value1}", { value0: response.status, value1: text }))
   }
 
   const data = await response.json() as { items?: WeldApiItem[]; total?: number; page?: number; limit?: number }

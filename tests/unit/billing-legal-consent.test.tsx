@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -9,6 +9,8 @@ import { legalSetSchema } from '@/api/legal';
 import BillingPage from '@/features/billing/BillingPage';
 import { OrderConfirmationDetails } from '@/features/billing/OrderConfirmationDetails';
 import { legalFixture } from '../fixtures/legal';
+import { t } from '@/i18n';
+import { setLanguage } from '@/i18n/language';
 
 vi.mock('@/api/billing', async (original) => ({
   ...(await original<typeof import('@/api/billing')>()),
@@ -30,32 +32,35 @@ function renderPage() {
 }
 beforeEach(() => {
   window.history.replaceState({}, '', '/billing');
+  setLanguage('nl', false);
   vi.mocked(getTenantBillingStatus).mockResolvedValue(current);
   vi.mocked(getTenantBillingPreview).mockResolvedValue(quote);
   vi.mocked(getBillingPlans).mockResolvedValue({ ok: true, plans: [], terms_url: legal.documents[0].url, checkout_configured: true, revision: 1, legal });
 });
-afterEach(() => { cleanup(); clients.splice(0).forEach((client) => client.clear()); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); clients.splice(0).forEach((client) => client.clear()); setLanguage('nl', false); vi.resetAllMocks(); });
 
 describe('Version-bound legal acceptance', () => {
   it.each([['nl', 'nl'], ['de', 'de'], ['en', 'en'], ['unsupported', 'nl']] as const)('requires separate choices and preserves the %s order language as %s', async (selected, language) => {
     window.history.replaceState({}, '', `/billing?lang=${selected}`);
+    setLanguage(language, false);
     const user = userEvent.setup();
     vi.mocked(createTenantBillingCheckout).mockRejectedValue(new Error('Controlled fixture: no provider request'));
     renderPage();
-    await user.click(await screen.findByRole('button', { name: 'Bedrag controleren' }));
-    const pay = await screen.findByRole('button', { name: /Betaal.*via Mollie/ });
+    await user.click(await screen.findByRole('button', { name: t('Bedrag controleren') }));
+    const pay = await screen.findByRole('button', { name: /Mollie/ });
     expect(pay).toBeDisabled();
-    expect(screen.getByRole('link', { name: 'Algemene voorwaarden WeldInspectPro opslaan als tekstbestand' })).toHaveAttribute('href', legal.documents[0].download_url);
-    await user.click(screen.getByRole('checkbox', { name: /Ik ga akkoord/ }));
-    await user.click(screen.getByRole('checkbox', { name: /Ik geef toestemming/ }));
+    expect(screen.getAllByRole('link').some(link => link.getAttribute('href') === legal.documents[0].download_url)).toBe(true);
+    await user.click(screen.getByRole('checkbox', { name: new RegExp(t('Ik ga akkoord met')) }));
+    await user.click(screen.getByRole('checkbox', { name: new RegExp(t('Ik geef toestemming voor een terugkerende betaling van')) }));
     expect(pay).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: /Ik bestel voor mijn beroep/ }));
+    await user.click(screen.getByRole('checkbox', { name: t('Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.') }));
     await user.click(pay);
     await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(1));
     expect(createTenantBillingCheckout).toHaveBeenCalledWith(expect.objectContaining({ accepted_business_order: true, accepted_terms: true, accepted_recurring_payment: true, accepted_legal_version: legal.version, accepted_legal_digest: legal.manifest_sha256, expected_total_cents: 5900, language }));
     expect(checkoutPayload(vi.mocked(createTenantBillingCheckout).mock.calls[0][0]).language).toBe(language);
     await screen.findByText('Controlled fixture: no provider request');
     window.history.replaceState({}, '', `/billing?lang=${language === 'de' ? 'en' : 'de'}`);
+    await act(() => setLanguage(language === 'de' ? 'en' : 'de', false));
     await user.click(pay);
     await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(2));
     expect(vi.mocked(createTenantBillingCheckout).mock.calls[1][0].request_key).toBe(vi.mocked(createTenantBillingCheckout).mock.calls[0][0].request_key);
@@ -76,6 +81,13 @@ describe('Version-bound legal acceptance', () => {
     await screen.findByText(/Versie 2026-12-03.2/);
     expect(screen.getAllByRole('checkbox').every((checkbox) => !(checkbox as HTMLInputElement).checked)).toBe(true);
     expect(screen.getByRole('button', { name: /Betaal.*via Mollie/ })).toBeDisabled();
+    vi.mocked(createTenantBillingCheckout).mockRejectedValue(new Error('Controlled fixture: new consent request'));
+    for (const name of [/Ik bestel voor mijn beroep/, /Ik ga akkoord/, /Ik geef toestemming/]) await user.click(screen.getByRole('checkbox', { name }));
+    await user.click(screen.getByRole('button', { name: /Betaal.*via Mollie/ }));
+    await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(2));
+    const [oldAttempt, newAttempt] = vi.mocked(createTenantBillingCheckout).mock.calls.map(call => call[0]);
+    expect(newAttempt.accepted_legal_version).toBe('2026-12-03.2');
+    expect(newAttempt.request_key).not.toBe(oldAttempt.request_key);
   });
   it('blocks purchase when the legal bundle is unconfigured while still making published documents readable', async () => {
     const user = userEvent.setup();
@@ -89,7 +101,7 @@ describe('Version-bound legal acceptance', () => {
   });
   it('rejects missing business consent, version and document digest at the request boundary', () => {
     const body = { seats: 1, billing_cycle: 'monthly' as const, expected_revision: 1, expected_total_cents: 5900, request_key: crypto.randomUUID(), accepted_terms: true, accepted_business_order: true, accepted_recurring_payment: true, accepted_legal_version: legal.version!, accepted_legal_digest: legal.manifest_sha256! };
-    expect(checkoutPayload(body)).toEqual(body);
+    expect(checkoutPayload(body)).toEqual({ ...body, language: 'nl' });
     expect(() => checkoutPayload({ ...body, accepted_business_order: false })).toThrow();
     expect(() => checkoutPayload({ ...body, accepted_legal_version: '' })).toThrow();
     expect(() => checkoutPayload({ ...body, accepted_legal_digest: 'not-a-digest' })).toThrow();

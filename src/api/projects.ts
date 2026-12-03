@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest, listRequest } from "@/api/client";
 import type { ListParams } from "@/types/api";
 import type {
@@ -487,7 +488,7 @@ export async function createProject(
   const createdId = response?.id || response?.project_id;
   if (!createdId)
     throw new Error(
-      "Project aangemaakt, maar backend gaf geen geldig project-object terug.",
+      t("Project aangemaakt, maar backend gaf geen geldig project-object terug."),
     );
   return normalizeProjectRecord(response);
 }

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { CheckCircle2, FileStack, HardHat, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -35,7 +36,7 @@ function clickableRow(onClick?: () => void): React.CSSProperties | undefined {
 }
 
 function openActionLabel(actionLabel?: string) {
-  return actionLabel || 'Openen';
+  return actionLabel || t("Openen");
 }
 
 export function CeStatusPanel({
@@ -61,30 +62,31 @@ export function CeStatusPanel({
   onOpenStatus?: () => void;
   onOpenSource?: () => void;
 }) {
-  const projectName = asText(project.name || project.omschrijving || project.projectnummer, 'Onbekend project');
-  const clientName = asText(project.client_name || project.opdrachtgever, 'Geen opdrachtgever');
-  const executionClass = asText(project.execution_class || project.executieklasse, 'Niet opgegeven');
+  useLanguage();
+  const projectName = asText(project.name || project.omschrijving || project.projectnummer, t("Onbekend project"));
+  const clientName = asText(project.client_name || project.opdrachtgever, t("Geen opdrachtgever"));
+  const executionClass = asText(project.execution_class || project.executieklasse, t("Niet opgegeven"));
 
   const metricItems = [
-    { label: 'Score', value: `${score}%`, onClick: onOpenScore },
-    { label: 'Open acties', value: String(missingCount), onClick: onOpenMissing },
-    { label: 'Status', value: status, onClick: onOpenStatus },
-    { label: 'Bron', value: source, onClick: onOpenSource },
+    { label: t("Score"), value: `${score}%`, onClick: onOpenScore },
+    { label: t("Open acties"), value: String(missingCount), onClick: onOpenMissing },
+    { label: t("Status"), value: status, onClick: onOpenStatus },
+    { label: t("Bron"), value: source, onClick: onOpenSource },
   ];
 
   return (
     <Card>
       <div className="section-title-row">
-        <h3><ShieldCheck size={18} /> CE dossierstatus</h3>
+        <h3><ShieldCheck size={18} />{t(" CE dossierstatus")}</h3>
         <Badge tone={statusTone(status)}>{status}</Badge>
       </div>
       <div className="list-stack compact-list">
         <div className="list-row">
           <div>
             <strong>{projectName}</strong>
-            <div className="list-subtle">{clientName} · EXC {executionClass}</div>
+            <div className="list-subtle">{clientName}{t(" · EXC ")}{executionClass}</div>
           </div>
-          <Badge tone={readyForExport ? 'success' : 'warning'}>{readyForExport ? 'Export gereed' : 'Nog niet exportklaar'}</Badge>
+          <Badge tone={readyForExport ? 'success' : 'warning'}>{readyForExport ? t("Export gereed") : t("Nog niet exportklaar")}</Badge>
         </div>
       </div>
       <div className="card-grid cols-4" style={{ marginTop: 16 }}>
@@ -99,7 +101,7 @@ export function CeStatusPanel({
             <div className="metric-card">
               <span>{item.label}</span>
               <strong>{item.value}</strong>
-              {item.onClick ? <div className="list-subtle">{openActionLabel('Open')}</div> : null}
+              {item.onClick ? <div className="list-subtle">{openActionLabel(t("Open"))}</div> : null}
             </div>
           </button>
         ))}
@@ -110,13 +112,14 @@ export function CeStatusPanel({
 
 export function CeChecklistCard({
   checklist,
-  title = 'Checklist',
+  title = t("Checklist"),
   onSelect,
 }: {
   checklist: Record<string, unknown>[];
   title?: string;
   onSelect?: (item: Record<string, unknown>) => void;
 }) {
+  useLanguage();
   const completed = checklist.filter((item) => Boolean(item.ok) || Boolean(item.completed)).length;
 
   return (
@@ -124,8 +127,7 @@ export function CeChecklistCard({
       <div className="section-title-row">
         <h3><CheckCircle2 size={18} /> {title}</h3>
         <Badge tone={completed === checklist.length && checklist.length > 0 ? 'success' : 'warning'}>
-          {completed}/{checklist.length || 0} gereed
-        </Badge>
+          {completed}/{checklist.length || 0}{t(" gereed")}</Badge>
       </div>
       {checklist.length ? (
         <div className="list-stack compact-list">
@@ -145,15 +147,15 @@ export function CeChecklistCard({
               } : undefined}
             >
               <div>
-                <strong>{asText(item.label || item.name, `Checklist ${index + 1}`)}</strong>
+                <strong>{asText(item.label || item.name, t("Checklist {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.detail || item.description, '')}</div>
               </div>
-              <Badge tone={itemTone(item)}>{Boolean(item.ok) || Boolean(item.completed) ? 'Gereed' : 'Open'}</Badge>
+              <Badge tone={itemTone(item)}>{Boolean(item.ok) || Boolean(item.completed) ? t("Gereed") : t("Open")}</Badge>
             </div>
           ))}
         </div>
       ) : (
-        <EmptyState title="Nog geen checklist" description="Voor dit project zijn nog geen checklistregels opgebouwd." />
+        <EmptyState title={t("Nog geen checklist")} description={t("Voor dit project zijn nog geen checklistregels opgebouwd.")} />
       )}
     </Card>
   );
@@ -161,18 +163,19 @@ export function CeChecklistCard({
 
 export function CeMissingItemsCard({
   missingItems,
-  title = 'Ontbrekende onderdelen',
+  title = t("Ontbrekende onderdelen"),
   onSelect,
 }: {
   missingItems: Record<string, unknown>[];
   title?: string;
   onSelect?: (item: Record<string, unknown>) => void;
 }) {
+  useLanguage();
   return (
     <Card>
       <div className="section-title-row">
         <h3><TriangleAlert size={18} /> {title}</h3>
-        <Badge tone={missingItems.length ? 'warning' : 'success'}>{missingItems.length ? `${missingItems.length} open` : 'Compleet'}</Badge>
+        <Badge tone={missingItems.length ? 'warning' : 'success'}>{missingItems.length ? t("{value0} open", { value0: missingItems.length }) : t("Compleet")}</Badge>
       </div>
       {missingItems.length ? (
         <div className="list-stack compact-list">
@@ -192,15 +195,15 @@ export function CeMissingItemsCard({
               } : undefined}
             >
               <div>
-                <strong>{asText(item.label || item.name, `Punt ${index + 1}`)}</strong>
+                <strong>{asText(item.label || item.name, t("Punt {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.detail || item.reason || item.description, '')}</div>
               </div>
-              <Badge tone="warning">Actie nodig</Badge>
+              <Badge tone="warning">{t("Actie nodig")}</Badge>
             </div>
           ))}
         </div>
       ) : (
-        <InlineMessage tone="success">Geen ontbrekende onderdelen gevonden in de huidige CE-opbouw.</InlineMessage>
+        <InlineMessage tone="success">{t("Geen ontbrekende onderdelen gevonden in de huidige CE-opbouw.")}</InlineMessage>
       )}
     </Card>
   );
@@ -223,19 +226,20 @@ export function CeDossierStructureCard({
   photos: Record<string, unknown>[];
   onSelectSection?: (section: string) => void;
 }) {
+  useLanguage();
   const sections = [
-    { key: 'assemblies', label: 'Assemblies', count: Number(counts.assemblies || assemblies.length || 0) },
-    { key: 'welds', label: 'Lassen', count: Number(counts.welds || welds.length || 0) },
-    { key: 'inspections', label: 'Inspecties', count: Number(counts.inspections || inspections.length || 0) },
-    { key: 'documents', label: 'Documenten', count: Number(counts.documents || documents.length || 0) },
-    { key: 'photos', label: 'Foto’s', count: Number(counts.photos || photos.length || 0) },
+    { key: 'assemblies', label: t("Assemblies"), count: Number(counts.assemblies || assemblies.length || 0) },
+    { key: 'welds', label: t("Lassen"), count: Number(counts.welds || welds.length || 0) },
+    { key: 'inspections', label: t("Inspecties"), count: Number(counts.inspections || inspections.length || 0) },
+    { key: 'documents', label: t("Documenten"), count: Number(counts.documents || documents.length || 0) },
+    { key: 'photos', label: t("Foto’s"), count: Number(counts.photos || photos.length || 0) },
   ];
 
   return (
     <Card>
       <div className="section-title-row">
-        <h3><FileStack size={18} /> Dossierstructuur</h3>
-        <Badge tone="neutral">{sections.reduce((sum, item) => sum + item.count, 0)} records</Badge>
+        <h3><FileStack size={18} />{t(" Dossierstructuur")}</h3>
+        <Badge tone="neutral">{sections.reduce((sum, item) => sum + item.count, 0)}{t(" records")}</Badge>
       </div>
       <div className="list-stack compact-list">
         {sections.map((item) => (
@@ -255,7 +259,7 @@ export function CeDossierStructureCard({
           >
             <div>
               <strong>{item.label}</strong>
-              <div className="list-subtle">{item.count > 0 ? `${item.count} gekoppeld` : 'Nog leeg'}</div>
+              <div className="list-subtle">{item.count > 0 ? t("{value0} gekoppeld", { value0: item.count }) : t("Nog leeg")}</div>
             </div>
             <Badge tone={item.count > 0 ? 'success' : 'warning'}>{item.count}</Badge>
           </div>
@@ -278,55 +282,54 @@ export function CeDataGroupsCard({
   documents: Record<string, unknown>[];
   onSelectSection?: (section: 'assemblies' | 'welds' | 'inspections' | 'documents') => void;
 }) {
+  useLanguage();
   return (
     <Card>
       <div className="section-title-row">
-        <h3><HardHat size={18} /> Dossierinhoud</h3>
-        <Badge tone="neutral">Live projectdata</Badge>
+        <h3><HardHat size={18} />{t(" Dossierinhoud")}</h3>
+        <Badge tone="neutral">{t("Live projectdata")}</Badge>
       </div>
       {assemblies.length || welds.length || inspections.length || documents.length ? (
         <div className="list-stack compact-list">
           {assemblies.slice(0, 3).map((item, index) => (
             <div key={`assembly-${String(item.id || index)}`} className="list-row" style={clickableRow(onSelectSection ? () => onSelectSection('assemblies') : undefined)} onClick={onSelectSection ? () => onSelectSection('assemblies') : undefined}>
               <div>
-                <strong>{asText(item.code || item.name, `Assembly ${index + 1}`)}</strong>
+                <strong>{asText(item.code || item.name, t("Assembly {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.status, '')}</div>
               </div>
-              <Badge tone="success">Assembly</Badge>
+              <Badge tone="success">{t("Assembly")}</Badge>
             </div>
           ))}
           {welds.slice(0, 3).map((item, index) => (
             <div key={`weld-${String(item.id || index)}`} className="list-row" style={clickableRow(onSelectSection ? () => onSelectSection('welds') : undefined)} onClick={onSelectSection ? () => onSelectSection('welds') : undefined}>
               <div>
-                <strong>{asText(item.weld_number || item.weld_no, `Las ${index + 1}`)}</strong>
+                <strong>{asText(item.weld_number || item.weld_no, t("Las {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.location || item.status, '')}</div>
               </div>
-              <Badge tone="warning">Las</Badge>
+              <Badge tone="warning">{t("Las")}</Badge>
             </div>
           ))}
           {inspections.slice(0, 3).map((item, index) => (
             <div key={`inspection-${String(item.id || index)}`} className="list-row" style={clickableRow(onSelectSection ? () => onSelectSection('inspections') : undefined)} onClick={onSelectSection ? () => onSelectSection('inspections') : undefined}>
               <div>
-                <strong>{asText(item.method || item.result, `Inspectie ${index + 1}`)}</strong>
+                <strong>{asText(item.method || item.result, t("Inspectie {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.status || item.result, '')}</div>
               </div>
-              <Badge tone={String(item.status || item.result).toLowerCase().includes('approved') || String(item.status || item.result).toLowerCase().includes('conform') ? 'success' : 'warning'}>
-                Inspectie
-              </Badge>
+              <Badge tone={String(item.status || item.result).toLowerCase().includes('approved') || String(item.status || item.result).toLowerCase().includes('conform') ? 'success' : 'warning'}>{t("Inspectie")}</Badge>
             </div>
           ))}
           {documents.slice(0, 3).map((item, index) => (
             <div key={`document-${String(item.id || index)}`} className="list-row" style={clickableRow(onSelectSection ? () => onSelectSection('documents') : undefined)} onClick={onSelectSection ? () => onSelectSection('documents') : undefined}>
               <div>
-                <strong>{asText(item.title || item.filename || item.uploaded_filename, `Document ${index + 1}`)}</strong>
+                <strong>{asText(item.title || item.filename || item.uploaded_filename, t("Document {value0}", { value0: index + 1 }))}</strong>
                 <div className="list-subtle">{asText(item.type || item.mime_type, '')}</div>
               </div>
-              <Badge tone="neutral">Document</Badge>
+              <Badge tone="neutral">{t("Document")}</Badge>
             </div>
           ))}
         </div>
       ) : (
-        <EmptyState title="Nog geen dossierinhoud" description="Koppel assemblies, lassen, inspecties en documenten om het CE dossier te vullen." />
+        <EmptyState title={t("Nog geen dossierinhoud")} description={t("Koppel assemblies, lassen, inspecties en documenten om het CE dossier te vullen.")} />
       )}
     </Card>
   );

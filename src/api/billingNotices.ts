@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiRequest } from '@/api/client';
 import { paymentSchema } from '@/api/billing';
+import { t } from '@/i18n';
 
 const nullableText = z.string().nullable();
 const count = z.number().int().nonnegative();
@@ -62,7 +63,7 @@ export async function getBillingNotices(options: BillingNoticeListOptions = {}, 
   const params = new URLSearchParams({ limit: String(parsed.limit), offset: String(parsed.offset) });
   if (parsed.status) params.set('status', parsed.status);
   const result = billingNoticesSchema.safeParse(await apiRequest(`/superadmin/billing/notices?${params}`, { signal }));
-  if (!result.success) throw new Error('De bestelbevestigingen zijn onvolledig of sluiten niet aan. Haal de status opnieuw op.');
+  if (!result.success) throw new Error(t('De bestelbevestigingen zijn onvolledig of sluiten niet aan. Haal de status opnieuw op.'));
   return result.data;
 }
 
@@ -75,7 +76,7 @@ export async function retryBillingNotice(checkoutId: string, reason: string) {
     timeoutMs: 35_000,
   }));
   if (!result.success || result.data.notification.checkout_id !== checkout || result.data.payment.payment_id !== checkout) {
-    throw new Error('De verzenduitkomst kon niet aan deze bestelling worden gekoppeld. Controleer eerst de actuele status.');
+    throw new Error(t('De verzenduitkomst kon niet aan deze bestelling worden gekoppeld. Controleer eerst de actuele status.'));
   }
   return result.data;
 }

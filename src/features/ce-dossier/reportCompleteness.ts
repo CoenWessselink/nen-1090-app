@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 type RecordData = Record<string, unknown>;
 
 export type ReportRequirement = {
@@ -31,13 +32,13 @@ export function reportCompleteness(reviewState: unknown) {
           : text(row.details);
         return {
           key: text(row.key) || `requirement-${index}`,
-          label: text(row.label) || text(row.key) || `Dossieronderdeel ${index + 1}`,
+          label: text(row.label) || text(row.key) || t("Dossieronderdeel {value0}", { value0: index + 1 }),
           status: satisfied === true
-            ? 'Onderbouwd'
+            ? "Onderbouwd"
             : satisfied === false
-              ? 'Aanvulling nodig'
-              : 'Niet vastgesteld',
-          detail: details || 'Geen toelichting aangeleverd.',
+              ? "Aanvulling nodig"
+              : "Niet vastgesteld",
+          detail: details || t("Geen toelichting aangeleverd."),
           satisfied,
         };
       })

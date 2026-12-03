@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 import AttachmentList from '../AttachmentList';
@@ -11,18 +12,19 @@ interface CoordinatorsSectionProps {
 export default function CoordinatorsSection({
   rows,
 }: CoordinatorsSectionProps) {
+  useLanguage();
   return (
-    <EnterpriseCard title="Weld Coordinators">
+    <EnterpriseCard title={t("Weld Coordinators")}>
       <EnterpriseTable
         rows={rows}
         columns={[
           {
             key: 'id',
-            label: 'ID',
+            label: t("ID"),
           },
           {
             key: 'name',
-            label: 'Coordinator',
+            label: t("Coordinator"),
           },
         ]}
       />

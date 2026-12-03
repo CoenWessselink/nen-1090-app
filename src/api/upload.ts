@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest } from "./client";
 import { useSupportSessionStore } from "@/features/superadmin/customers/supportSessionStore";
 
@@ -48,18 +49,18 @@ function uploadUrl(path: string): string {
 
 function validateFile(file: File): void {
   if (!(file instanceof File) || file.size <= 0) {
-    throw new ApiError("Geen bestand geselecteerd voor upload.", 400);
+    throw new ApiError(t("Geen bestand geselecteerd voor upload."), 400);
   }
 
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    throw new ApiError("Bestand is groter dan 25MB.", 413);
+    throw new ApiError(t("Bestand is groter dan 25MB."), 413);
   }
 
   const lowerName = file.name.toLowerCase();
 
   if (BLOCKED_EXTENSIONS.some((extension) => lowerName.endsWith(extension))) {
     console.error("[upload] blocked dangerous extension", lowerName);
-    throw new ApiError("Bestandstype niet toegestaan.", 415);
+    throw new ApiError(t("Bestandstype niet toegestaan."), 415);
   }
 
   const mimeAllowed = ALLOWED_MIME_PREFIXES.some((prefix) =>
@@ -68,7 +69,7 @@ function validateFile(file: File): void {
 
   if (!mimeAllowed) {
     console.error("[upload] blocked mime type", file.type);
-    throw new ApiError("Ongeldig bestandstype.", 415);
+    throw new ApiError(t("Ongeldig bestandstype."), 415);
   }
 }
 
@@ -123,7 +124,7 @@ export async function uploadOne<T = unknown>(
 ): Promise<T> {
   if (useSupportSessionStore.getState().session) {
     throw new ApiError(
-      "Deze meekijksessie is alleen-lezen. Beëindig de sessie voordat je bestanden uploadt.",
+      t("Deze meekijksessie is alleen-lezen. Beëindig de sessie voordat je bestanden uploadt."),
       403,
     );
   }
@@ -154,7 +155,7 @@ export async function uploadMany<T = unknown>(
   const files = filesFromInput(input);
 
   if (!files.length) {
-    throw new ApiError("Geen bestand geselecteerd voor upload.", 400);
+    throw new ApiError(t("Geen bestand geselecteerd voor upload."), 400);
   }
 
   const uploaded: T[] = [];

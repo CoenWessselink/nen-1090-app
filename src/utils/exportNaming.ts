@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type ExportNamingInput = {
   projectName?: string;
   projectNumber?: string;
@@ -23,14 +24,14 @@ function currentDateStamp(): string {
 }
 
 export function buildCeExportFilename(input: ExportNamingInput): string {
-  const projectName = sanitize(input.projectName || 'Project');
+  const projectName = sanitize(input.projectName || t("Project"));
   const projectNumber = sanitize(input.projectNumber || 'UNKNOWN');
-  const exportType = sanitize(input.exportType || 'CE-Dossier');
+  const exportType = sanitize(input.exportType || t("CE-Dossier"));
   const extension = input.extension || 'pdf';
 
   const filename = `${exportType}-${projectName}-${projectNumber}-${currentDateStamp()}.${extension}`;
 
-  console.info('[ce-export] generated filename', {
+  console.info("[ce-export] generated filename", {
     filename,
   });
 
@@ -38,7 +39,7 @@ export function buildCeExportFilename(input: ExportNamingInput): string {
 }
 
 export function buildCeExportFolderStructure(input: ExportNamingInput): string[] {
-  const base = `${sanitize(input.projectName || 'Project')}-${sanitize(input.projectNumber || 'UNKNOWN')}`;
+  const base = `${sanitize(input.projectName || t("Project"))}-${sanitize(input.projectNumber || 'UNKNOWN')}`;
 
   const structure = [
     `${base}/CE-Dossier`,
@@ -48,7 +49,7 @@ export function buildCeExportFolderStructure(input: ExportNamingInput): string[]
     `${base}/Materialen`,
   ];
 
-  console.info('[ce-export] generated folder structure', {
+  console.info("[ce-export] generated folder structure", {
     structure,
   });
 

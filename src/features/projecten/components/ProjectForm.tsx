@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -29,10 +30,10 @@ const schema = z.object({
 });
 
 const steps = [
-  { key: 'algemeen', label: 'Stap 1 · Algemeen' },
-  { key: 'kaders', label: 'Stap 2 · Kaders & templates' },
-  { key: 'koppelingen', label: 'Stap 3 · Assemblies, lassen & foto’s' },
-  { key: 'controle', label: 'Stap 4 · Controle & opslaan' },
+  { key: 'algemeen', get label() { return t("Stap 1 · Algemeen"); } },
+  { key: 'kaders', get label() { return t("Stap 2 · Kaders & templates"); } },
+  { key: 'koppelingen', get label() { return t("Stap 3 · Assemblies, lassen & foto’s"); } },
+  { key: 'controle', get label() { return t("Stap 4 · Controle & opslaan"); } },
 ] as const;
 
 const projectTypeOptions = ['Nieuwbouw', 'Renovatie', 'Onderhoud', 'Machinebouw', 'Staalconstructie'];
@@ -47,7 +48,7 @@ function normalizeExecutionClass(value: unknown) {
 function getInspectionTemplateLabel(item: Record<string, unknown>) {
   const executionClass = normalizeExecutionClass(item.execution_class || item.exc_class);
   const version = item.version ? `v${String(item.version)}` : '';
-  return [String(item.name || item.title || item.code || item.id || 'Template'), executionClass, version].filter(Boolean).join(' · ');
+  return [String(item.name || item.title || item.code || item.id || t("Template")), executionClass, version].filter(Boolean).join(' · ');
 }
 
 function makeAssemblyRow(index = 1): ProjectAssemblyDraft {
@@ -62,13 +63,14 @@ export function ProjectForm({
   initial,
   onSubmit,
   isSubmitting,
-  submitLabel = 'Project opslaan',
+  submitLabel = t("Project opslaan"),
 }: {
   initial?: Project;
   onSubmit: (values: ProjectFormValues) => Promise<void> | void;
   isSubmitting?: boolean;
   submitLabel?: string;
 }) {
+  useLanguage();
   const [stepIndex, setStepIndex] = useState(0);
   const [assemblies, setAssemblies] = useState<ProjectAssemblyDraft[]>([makeAssemblyRow()]);
   const [welds, setWelds] = useState<ProjectWeldDraft[]>([makeWeldRow()]);
@@ -168,34 +170,34 @@ export function ProjectForm({
         <Card>
           <div className="form-grid">
             <div className="two-column-grid">
-              <FormField label="Projectnummer" error={errors.projectnummer?.message}><Input {...register('projectnummer')} /></FormField>
-              <FormField label="Opdrachtgever" error={errors.client_name?.message}>
+              <FormField label={t("Projectnummer")} error={errors.projectnummer?.message}><Input {...register('projectnummer')} /></FormField>
+              <FormField label={t("Opdrachtgever")} error={errors.client_name?.message}>
                 <>
-                  <Input list="project-client-options" {...register('client_name')} placeholder="Voer opdrachtgever in" />
+                  <Input list="project-client-options" {...register('client_name')} placeholder={t("Voer opdrachtgever in")} />
                   <datalist id="project-client-options">
                     {clientOptions.map((client) => <option key={client} value={client} />)}
                   </datalist>
                 </>
               </FormField>
             </div>
-            <FormField label="Omschrijving" error={errors.name?.message}><Input {...register('name')} /></FormField>
+            <FormField label={t("Omschrijving")} error={errors.name?.message}><Input {...register('name')} /></FormField>
             <div className="two-column-grid">
-              <FormField label="Executieklasse" error={errors.execution_class?.message}>
-                <Select {...register('execution_class')}><option value="EXC1">EXC1</option><option value="EXC2">EXC2</option><option value="EXC3">EXC3</option><option value="EXC4">EXC4</option></Select>
+              <FormField label={t("Executieklasse")} error={errors.execution_class?.message}>
+                <Select {...register('execution_class')}><option value="EXC1">{t("EXC1")}</option><option value="EXC2">{t("EXC2")}</option><option value="EXC3">{t("EXC3")}</option><option value="EXC4">{t("EXC4")}</option></Select>
               </FormField>
-              <FormField label="Status" error={errors.status?.message}>
-                <Select {...register('status')}><option value="concept">Concept</option><option value="in-uitvoering">In uitvoering</option><option value="in-controle">In controle</option><option value="gereed">Gereed</option><option value="geblokkeerd">Geblokkeerd</option></Select>
+              <FormField label={t("Status")} error={errors.status?.message}>
+                <Select {...register('status')}><option value="concept">{t("Concept")}</option><option value="in-uitvoering">{t("In uitvoering")}</option><option value="in-controle">{t("In controle")}</option><option value="gereed">{t("Gereed")}</option><option value="geblokkeerd">{t("Geblokkeerd")}</option></Select>
               </FormField>
             </div>
             <div className="two-column-grid">
-              <FormField label="Projecttype"><Select {...register('project_type')}>{projectTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}</Select></FormField>
-              <FormField label="Planner / verantwoordelijke"><Select {...register('planner')}>{plannerOptions.map((option) => <option key={option} value={option}>{option}</option>)}</Select></FormField>
+              <FormField label={t("Projecttype")}><Select {...register('project_type')}>{projectTypeOptions.map((option) => <option key={option} value={option}>{t(option)}</option>)}</Select></FormField>
+              <FormField label={t("Planner / verantwoordelijke")}><Select {...register('planner')}>{plannerOptions.map((option) => <option key={option} value={option}>{t(option)}</option>)}</Select></FormField>
             </div>
             <div className="two-column-grid">
-              <FormField label="Locatie"><Select {...register('location')}>{locationOptions.map((option) => <option key={option} value={option}>{option}</option>)}</Select></FormField>
-              <FormField label="Standaard proces">
+              <FormField label={t("Locatie")}><Select {...register('location')}>{locationOptions.map((option) => <option key={option} value={option}>{t(option)}</option>)}</Select></FormField>
+              <FormField label={t("Standaard proces")}>
                 <Select onChange={(event) => setWelds((current) => current.map((row) => ({ ...row, process: event.target.value || row.process })))} defaultValue="">
-                  <option value="">Gebruik bestaande lasregels</option>
+                  <option value="">{t("Gebruik bestaande lasregels")}</option>
                   {((processes.data?.items || []) as Array<Record<string, unknown>>).map((item) => {
                     const value = String(item.code || item.name || item.title || '');
                     return <option key={String(item.id || value)} value={value}>{String(item.name || item.title || value)}</option>;
@@ -204,8 +206,8 @@ export function ProjectForm({
               </FormField>
             </div>
             <div className="two-column-grid">
-              <FormField label="Startdatum"><Input type="date" {...register('start_date')} /></FormField>
-              <FormField label="Einddatum"><Input type="date" {...register('end_date')} /></FormField>
+              <FormField label={t("Startdatum")}><Input type="date" {...register('start_date')} /></FormField>
+              <FormField label={t("Einddatum")}><Input type="date" {...register('end_date')} /></FormField>
             </div>
           </div>
         </Card>
@@ -214,34 +216,34 @@ export function ProjectForm({
       {stepIndex === 1 ? (
         <Card>
           <div className="form-grid">
-            <FormField label="Inspectietemplate">
+            <FormField label={t("Inspectietemplate")}>
               <Select {...register('inspection_template_id')}>
-                {!matchingTemplates.length ? <option value="">Geen template beschikbaar voor {executionClass || 'de huidige EXC'}</option> : null}
+                {!matchingTemplates.length ? <option value="">{t("Geen template beschikbaar voor ")}{executionClass || t("de huidige EXC")}</option> : null}
                 {matchingTemplates.map((item) => <option key={String(item.id)} value={String(item.id)}>{getInspectionTemplateLabel(item)}</option>)}
               </Select>
             </FormField>
             <div className="list-stack compact-list">
               <div className="list-row">
                 <div>
-                  <strong>Templatekoppeling op projectniveau</strong>
-                  <div className="list-subtle">De gekozen template wordt als standaard opgeslagen voor alle nieuwe lassen in dit project. Per las kan later handmatig worden afgeweken.</div>
+                  <strong>{t("Templatekoppeling op projectniveau")}</strong>
+                  <div className="list-subtle">{t("De gekozen template wordt als standaard opgeslagen voor alle nieuwe lassen in dit project. Per las kan later handmatig worden afgeweken.")}</div>
                 </div>
               </div>
               <div className="list-row">
                 <div>
-                  <strong>Actieve executieklasse</strong>
-                  <div className="list-subtle">{executionClass || 'Niet ingesteld'}</div>
+                  <strong>{t("Actieve executieklasse")}</strong>
+                  <div className="list-subtle">{executionClass || t("Niet ingesteld")}</div>
                 </div>
               </div>
               <div className="list-row">
                 <div>
-                  <strong>Gekozen template</strong>
-                  <div className="list-subtle">{selectedTemplate ? getInspectionTemplateLabel(selectedTemplate) : 'Nog geen template gekozen'}</div>
+                  <strong>{t("Gekozen template")}</strong>
+                  <div className="list-subtle">{selectedTemplate ? getInspectionTemplateLabel(selectedTemplate) : t("Nog geen template gekozen")}</div>
                 </div>
               </div>
-              <label className="list-row"><div><strong>Materiaalset direct toevoegen</strong><div className="list-subtle">Beschikbare materials uit instellingen: {(materials.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_materials')} /></label>
-              <label className="list-row"><div><strong>WPS-set direct toevoegen</strong><div className="list-subtle">Beschikbare WPS uit instellingen: {(wps.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_wps')} /></label>
-              <label className="list-row"><div><strong>Lasserset direct toevoegen</strong><div className="list-subtle">Beschikbare lassers uit instellingen: {(welders.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_welders')} /></label>
+              <label className="list-row"><div><strong>{t("Materiaalset direct toevoegen")}</strong><div className="list-subtle">{t("Beschikbare materials uit instellingen: ")}{(materials.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_materials')} /></label>
+              <label className="list-row"><div><strong>{t("WPS-set direct toevoegen")}</strong><div className="list-subtle">{t("Beschikbare WPS uit instellingen: ")}{(wps.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_wps')} /></label>
+              <label className="list-row"><div><strong>{t("Lasserset direct toevoegen")}</strong><div className="list-subtle">{t("Beschikbare lassers uit instellingen: ")}{(welders.data?.items || []).length}</div></div><input type="checkbox" {...register('apply_welders')} /></label>
             </div>
           </div>
         </Card>
@@ -250,17 +252,17 @@ export function ProjectForm({
       {stepIndex === 2 ? (
         <div className="detail-stack">
           <Card>
-            <div className="section-title-row"><h3>Assemblies</h3><Button type="button" variant="secondary" onClick={() => setAssemblies((current) => [...current, makeAssemblyRow(current.length + 1)])}>Nieuwe assembly</Button></div>
+            <div className="section-title-row"><h3>{t("Assemblies")}</h3><Button type="button" variant="secondary" onClick={() => setAssemblies((current) => [...current, makeAssemblyRow(current.length + 1)])}>{t("Nieuwe assembly")}</Button></div>
             <div className="list-stack compact-list">
               {assemblies.map((assembly) => (
                 <div key={assembly.temp_id} className="detail-stack" style={{ border: '1px solid var(--line)', borderRadius: 14, padding: 12 }}>
                   <div className="two-column-grid">
-                    <FormField label="Code"><Input value={assembly.code} onChange={(event) => updateAssembly(assembly.temp_id, { code: event.target.value })} /></FormField>
-                    <FormField label="Naam"><Input value={assembly.name} onChange={(event) => updateAssembly(assembly.temp_id, { name: event.target.value })} /></FormField>
+                    <FormField label={t("Code")}><Input value={assembly.code} onChange={(event) => updateAssembly(assembly.temp_id, { code: event.target.value })} /></FormField>
+                    <FormField label={t("Naam")}><Input value={assembly.name} onChange={(event) => updateAssembly(assembly.temp_id, { name: event.target.value })} /></FormField>
                   </div>
                   <div className="two-column-grid">
-                    <FormField label="Tekening"><Input value={assembly.drawing_no || ''} onChange={(event) => updateAssembly(assembly.temp_id, { drawing_no: event.target.value })} /></FormField>
-                    <FormField label="Revisie"><Input value={assembly.revision || ''} onChange={(event) => updateAssembly(assembly.temp_id, { revision: event.target.value })} /></FormField>
+                    <FormField label={t("Tekening")}><Input value={assembly.drawing_no || ''} onChange={(event) => updateAssembly(assembly.temp_id, { drawing_no: event.target.value })} /></FormField>
+                    <FormField label={t("Revisie")}><Input value={assembly.revision || ''} onChange={(event) => updateAssembly(assembly.temp_id, { revision: event.target.value })} /></FormField>
                   </div>
                 </div>
               ))}
@@ -268,21 +270,21 @@ export function ProjectForm({
           </Card>
 
           <Card>
-            <div className="section-title-row"><h3>Lassen</h3><Button type="button" variant="secondary" onClick={() => setWelds((current) => [...current, makeWeldRow(current.length + 1)])}>Nieuwe las</Button></div>
+            <div className="section-title-row"><h3>{t("Lassen")}</h3><Button type="button" variant="secondary" onClick={() => setWelds((current) => [...current, makeWeldRow(current.length + 1)])}>{t("Nieuwe las")}</Button></div>
             <div className="list-stack compact-list">
               {welds.map((weld) => (
                 <div key={weld.temp_id} className="detail-stack" style={{ border: '1px solid var(--line)', borderRadius: 14, padding: 12 }}>
                   <div className="two-column-grid">
-                    <FormField label="Lasnummer"><Input value={weld.weld_number} onChange={(event) => updateWeld(weld.temp_id, { weld_number: event.target.value })} /></FormField>
-                    <FormField label="Assembly"><Select value={weld.assembly_temp_id || ''} onChange={(event) => updateWeld(weld.temp_id, { assembly_temp_id: event.target.value })}><option value="">Koppel later</option>{assemblies.map((assembly) => <option key={assembly.temp_id} value={assembly.temp_id}>{assembly.code || assembly.name || assembly.temp_id}</option>)}</Select></FormField>
+                    <FormField label={t("Lasnummer")}><Input value={weld.weld_number} onChange={(event) => updateWeld(weld.temp_id, { weld_number: event.target.value })} /></FormField>
+                    <FormField label={t("Assembly")}><Select value={weld.assembly_temp_id || ''} onChange={(event) => updateWeld(weld.temp_id, { assembly_temp_id: event.target.value })}><option value="">{t("Koppel later")}</option>{assemblies.map((assembly) => <option key={assembly.temp_id} value={assembly.temp_id}>{assembly.code || assembly.name || assembly.temp_id}</option>)}</Select></FormField>
                   </div>
                   <div className="two-column-grid">
-                    <FormField label="Proces"><Input value={weld.process || ''} onChange={(event) => updateWeld(weld.temp_id, { process: event.target.value })} /></FormField>
-                    <FormField label="Locatie"><Input value={weld.location} onChange={(event) => updateWeld(weld.temp_id, { location: event.target.value })} /></FormField>
+                    <FormField label={t("Proces")}><Input value={weld.process || ''} onChange={(event) => updateWeld(weld.temp_id, { process: event.target.value })} /></FormField>
+                    <FormField label={t("Locatie")}><Input value={weld.location} onChange={(event) => updateWeld(weld.temp_id, { location: event.target.value })} /></FormField>
                   </div>
                   <div className="two-column-grid">
-                    <FormField label="Lasser"><Select value={weld.welder_name || ''} onChange={(event) => updateWeld(weld.temp_id, { welder_name: event.target.value })}><option value="">Selecteer lasser</option>{((welders.data?.items || []) as Array<Record<string, unknown>>).map((item) => { const value = String(item.name || item.code || item.id || ''); return <option key={String(item.id || value)} value={value}>{value}</option>; })}</Select></FormField>
-                    <FormField label="Lascoördinator"><Select value={weld.coordinator_id || ''} onChange={(event) => updateWeld(weld.temp_id, { coordinator_id: event.target.value })}><option value="">Selecteer lascoördinator</option>{((coordinators.data?.items || []) as Array<Record<string, unknown>>).map((item) => <option key={String(item.id || item.code || '')} value={String(item.id || '')}>{String(item.name || item.code || item.id || '')}</option>)}</Select></FormField>
+                    <FormField label={t("Lasser")}><Select value={weld.welder_name || ''} onChange={(event) => updateWeld(weld.temp_id, { welder_name: event.target.value })}><option value="">{t("Selecteer lasser")}</option>{((welders.data?.items || []) as Array<Record<string, unknown>>).map((item) => { const value = String(item.name || item.code || item.id || ''); return <option key={String(item.id || value)} value={value}>{value}</option>; })}</Select></FormField>
+                    <FormField label={t("Lascoördinator")}><Select value={weld.coordinator_id || ''} onChange={(event) => updateWeld(weld.temp_id, { coordinator_id: event.target.value })}><option value="">{t("Selecteer lascoördinator")}</option>{((coordinators.data?.items || []) as Array<Record<string, unknown>>).map((item) => <option key={String(item.id || item.code || '')} value={String(item.id || '')}>{String(item.name || item.code || item.id || '')}</option>)}</Select></FormField>
                   </div>
                 </div>
               ))}
@@ -294,19 +296,19 @@ export function ProjectForm({
       {stepIndex === 3 ? (
         <Card>
           <div className="detail-stack">
-            <div className="list-row"><div><strong>Project</strong><div className="list-subtle">{values.projectnummer} · {values.name}</div></div></div>
-            <div className="list-row"><div><strong>Opdrachtgever</strong><div className="list-subtle">{values.client_name}</div></div></div>
-            <div className="list-row"><div><strong>Executieklasse</strong><div className="list-subtle">{values.execution_class}</div></div></div>
-            <div className="list-row"><div><strong>Template voor nieuwe lassen</strong><div className="list-subtle">{selectedTemplate ? getInspectionTemplateLabel(selectedTemplate) : 'Geen template gekozen'}</div></div></div>
-            <div className="list-row"><div><strong>Assemblies</strong><div className="list-subtle">{assemblies.filter((item) => item.code || item.name).length}</div></div></div>
-            <div className="list-row"><div><strong>Lassen</strong><div className="list-subtle">{welds.filter((item) => item.weld_number).length}</div></div></div>
+            <div className="list-row"><div><strong>{t("Project")}</strong><div className="list-subtle">{values.projectnummer} · {values.name}</div></div></div>
+            <div className="list-row"><div><strong>{t("Opdrachtgever")}</strong><div className="list-subtle">{values.client_name}</div></div></div>
+            <div className="list-row"><div><strong>{t("Executieklasse")}</strong><div className="list-subtle">{values.execution_class}</div></div></div>
+            <div className="list-row"><div><strong>{t("Template voor nieuwe lassen")}</strong><div className="list-subtle">{selectedTemplate ? getInspectionTemplateLabel(selectedTemplate) : t("Geen template gekozen")}</div></div></div>
+            <div className="list-row"><div><strong>{t("Assemblies")}</strong><div className="list-subtle">{assemblies.filter((item) => item.code || item.name).length}</div></div></div>
+            <div className="list-row"><div><strong>{t("Lassen")}</strong><div className="list-subtle">{welds.filter((item) => item.weld_number).length}</div></div></div>
           </div>
         </Card>
       ) : null}
 
       <div className="toolbar-cluster">
-        <Button type="button" variant="secondary" onClick={() => setStepIndex((current) => Math.max(current - 1, 0))} disabled={stepIndex === 0}>Vorige stap</Button>
-        {stepIndex < steps.length - 1 ? <Button type="button" onClick={nextStep}>Volgende stap</Button> : <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Opslaan...' : submitLabel}</Button>}
+        <Button type="button" variant="secondary" onClick={() => setStepIndex((current) => Math.max(current - 1, 0))} disabled={stepIndex === 0}>{t("Vorige stap")}</Button>
+        {stepIndex < steps.length - 1 ? <Button type="button" onClick={nextStep}>{t("Volgende stap")}</Button> : <Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("Opslaan...") : submitLabel}</Button>}
       </div>
     </form>
   );

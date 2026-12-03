@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSession } from '@/app/session/SessionContext';
 import { Menu, X } from 'lucide-react';
@@ -27,14 +28,15 @@ function normalizeMarketingBase(value: string | undefined): string {
 const marketingBase = normalizeMarketingBase(import.meta.env.VITE_MARKETING_BASE_URL);
 
 const marketingLinks = [
-  { href: `${marketingBase}/platform.html`, label: 'Platform' },
-  { href: `${marketingBase}/use-cases.html`, label: 'Oplossingen' },
-  { href: `${marketingBase}/standards.html`, label: 'Normen' },
-  { href: `${marketingBase}/resources.html`, label: 'Resources' },
-  { href: `${marketingBase}/#footer`, label: 'Over ons' },
+  { href: `${marketingBase}/platform.html`, get label() { return t("Platform"); } },
+  { href: `${marketingBase}/use-cases.html`, get label() { return t("Oplossingen"); } },
+  { href: `${marketingBase}/standards.html`, get label() { return t("Normen"); } },
+  { href: `${marketingBase}/resources.html`, get label() { return t("Resources"); } },
+  { href: `${marketingBase}/#footer`, get label() { return t("Over ons"); } },
 ];
 
 function NavbarApp() {
+  useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const session = useSession();
@@ -47,10 +49,10 @@ function NavbarApp() {
     <header className="site-navbar">
       <div className="site-navbar-inner">
         <NavLink className="site-navbar-brand" to="/dashboard">
-          <span className="site-navbar-mark">W</span>
+          <span className="site-navbar-mark">{t("W")}</span>
           <span className="site-navbar-brandtext">
-            <strong>WELDINSPECT <em>PRO</em></strong>
-            <small>GLOBAL WELDING COMPLIANCE</small>
+            <strong>{t("WELDINSPECT ")}<em>{t("PRO")}</em></strong>
+            <small>{t("GLOBAL WELDING COMPLIANCE")}</small>
           </span>
         </NavLink>
 
@@ -70,16 +72,14 @@ function NavbarApp() {
 
         <div className="site-navbar-actions">
           <span className="site-navbar-user">{session.user?.email || ''}</span>
-          <NavLink to="/logout" className="site-navbar-btn site-navbar-btn-ghost">
-            Uitloggen
-          </NavLink>
+          <NavLink to="/logout" className="site-navbar-btn site-navbar-btn-ghost">{t("Uitloggen")}</NavLink>
         </div>
 
         <button
           className="site-navbar-mobile-toggle"
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? 'Sluit menu' : 'Open menu'}
+          aria-label={mobileOpen ? t("Sluit menu") : t("Open menu")}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -92,9 +92,7 @@ function NavbarApp() {
               {item.label}
             </NavLink>
           ))}
-          <NavLink to="/logout" className="site-navbar-btn site-navbar-btn-ghost" onClick={() => setMobileOpen(false)}>
-            Uitloggen
-          </NavLink>
+          <NavLink to="/logout" className="site-navbar-btn site-navbar-btn-ghost" onClick={() => setMobileOpen(false)}>{t("Uitloggen")}</NavLink>
         </nav>
       )}
     </header>
@@ -102,6 +100,7 @@ function NavbarApp() {
 }
 
 function NavbarPublic() {
+  useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const closeMobileMenu = useMemo(() => () => setMobileOpen(false), []);
@@ -109,15 +108,15 @@ function NavbarPublic() {
   return (
     <header className="site-navbar site-navbar-public">
       <div className="site-navbar-inner">
-        <a className="site-navbar-brand" href={`${marketingBase}/`} aria-label="WeldInspect Pro home">
-          <span className="site-navbar-mark">W</span>
+        <a className="site-navbar-brand" href={`${marketingBase}/`} aria-label={t("WeldInspect Pro home")}>
+          <span className="site-navbar-mark">{t("W")}</span>
           <span className="site-navbar-brandtext">
-            <strong>WELDINSPECT <em>PRO</em></strong>
-            <small>GLOBAL WELDING COMPLIANCE</small>
+            <strong>{t("WELDINSPECT ")}<em>{t("PRO")}</em></strong>
+            <small>{t("GLOBAL WELDING COMPLIANCE")}</small>
           </span>
         </a>
 
-        <nav className="site-navbar-links" aria-label="Marketing navigatie">
+        <nav className="site-navbar-links" aria-label={t("Marketing navigatie")}>
           {marketingLinks.map((item) => (
             <a key={item.href} className="site-navbar-link" href={item.href}>
               {item.label}
@@ -126,19 +125,15 @@ function NavbarPublic() {
         </nav>
 
         <div className="site-navbar-actions">
-          <NavLink to="/login" className="site-navbar-btn site-navbar-btn-ghost">
-            Inloggen
-          </NavLink>
-          <a className="site-navbar-btn site-navbar-btn-primary" href={`${marketingBase}/demo.html`}>
-            Book a Demo
-          </a>
+          <NavLink to="/login" className="site-navbar-btn site-navbar-btn-ghost">{t("Inloggen")}</NavLink>
+          <a className="site-navbar-btn site-navbar-btn-primary" href={`${marketingBase}/demo.html`}>{t("Book a Demo")}</a>
         </div>
 
         <button
           className="site-navbar-mobile-toggle"
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? 'Sluit menu' : 'Open menu'}
+          aria-label={mobileOpen ? t("Sluit menu") : t("Open menu")}
           aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -146,16 +141,12 @@ function NavbarPublic() {
       </div>
 
       {mobileOpen && (
-        <nav className="site-navbar-mobile" aria-label="Mobiele marketing navigatie">
+        <nav className="site-navbar-mobile" aria-label={t("Mobiele marketing navigatie")}>
           {marketingLinks.map((item) => (
             <a key={item.href} href={item.href} onClick={closeMobileMenu}>{item.label}</a>
           ))}
-          <NavLink to="/login" className="site-navbar-btn site-navbar-btn-ghost" onClick={closeMobileMenu}>
-            Inloggen
-          </NavLink>
-          <a className="site-navbar-btn site-navbar-btn-primary" href={`${marketingBase}/demo.html`} onClick={closeMobileMenu}>
-            Book a Demo
-          </a>
+          <NavLink to="/login" className="site-navbar-btn site-navbar-btn-ghost" onClick={closeMobileMenu}>{t("Inloggen")}</NavLink>
+          <a className="site-navbar-btn site-navbar-btn-primary" href={`${marketingBase}/demo.html`} onClick={closeMobileMenu}>{t("Book a Demo")}</a>
         </nav>
       )}
     </header>

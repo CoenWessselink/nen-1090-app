@@ -22,7 +22,7 @@ export function registerLazyRenderEvent(
     lazyRenderEvents.shift();
   }
 
-  console.info('[runtime-lazy-render] event', event);
+  console.info("[runtime-lazy-render] event", event);
 
   return event;
 }

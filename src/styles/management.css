@@ -172,6 +172,12 @@
   .management-notice { padding: 18px; }
   .management-status-list > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
 }
+@media (max-width: 600px) {
+  .wi-management-shell { --management-header-height: 104px; }
+  .management-header { flex-wrap: wrap; gap: 8px; }
+  .management-brand, .management-account-actions { width: 100%; }
+  .management-account-actions { justify-content: space-between; }
+}
 @media (max-width: 390px) {
   .management-header { padding-left: 12px; padding-right: 12px; }
   .management-brand strong { font-size: 14px; }

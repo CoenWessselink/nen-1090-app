@@ -50,7 +50,7 @@ export async function saveIndexedRuntimeRecord(
     transaction.onerror = () => reject(transaction.error);
   });
 
-  console.info('[runtime-indexeddb] record saved', {
+  console.info("[runtime-indexeddb] record saved", {
     key: record.key,
   });
 }

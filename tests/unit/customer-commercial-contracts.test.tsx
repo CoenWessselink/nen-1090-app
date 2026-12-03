@@ -61,7 +61,7 @@ describe("Commercial confirmation contracts", () => {
       accepted_legal_version: legalFixture().version!,
       accepted_legal_digest: legalFixture().manifest_sha256!,
     };
-    expect(checkoutPayload(body)).toEqual(body);
+    expect(checkoutPayload(body)).toEqual({ ...body, language: 'nl' });
     expect(() =>
       checkoutPayload({
         ...body,

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 import EnterpriseCard from '../EnterpriseCard';
@@ -8,18 +9,19 @@ interface MaterialsSectionProps {
 }
 
 export default function MaterialsSection({ rows }: MaterialsSectionProps) {
+  useLanguage();
   return (
-    <EnterpriseCard title="Materials">
+    <EnterpriseCard title={t("Materials")}>
       <EnterpriseTable
         rows={rows}
         columns={[
           {
             key: 'id',
-            label: 'ID',
+            label: t("ID"),
           },
           {
             key: 'name',
-            label: 'Material',
+            label: t("Material"),
           },
         ]}
       />

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bulkApproveWelds, conformWeld, copyWeld, createWeld, deleteWeld, getWeld, getWeldAttachments, getWeldCompliance, getWeldDefects, getWeldInspections, getWelds, patchWeldStatus, resetWeldToNorm, updateWeld, uploadWeldAttachment } from '@/api/welds';
 import { normalizeListResponse } from '@/utils/api';
@@ -8,7 +9,7 @@ import { invalidateProjectCeCompliance } from '@/utils/queryInvalidation';
 
 function ensureWeldId(value: string | number | undefined, action: string) {
   if (value === undefined || value === null || value === '') {
-    throw new Error(`Geen weldId beschikbaar voor ${action}.`);
+    throw new Error(t("Geen weldId beschikbaar voor {value0}.", { value0: action }));
   }
   return value;
 }
@@ -101,7 +102,7 @@ export function useCopyWeld(projectId: string | number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ weldId, weldNumber }: { weldId: string | number; weldNumber?: string }) =>
-      await copyWeld(projectId, ensureWeldId(weldId, 'kopiëren'), weldNumber),
+      await copyWeld(projectId, ensureWeldId(weldId, t("kopiëren")), weldNumber),
     onSuccess: async (_d, v) => {
       await qc.invalidateQueries({ queryKey: ['welds'] });
       await qc.invalidateQueries({ queryKey: ['project-welds', projectId] });
@@ -152,7 +153,7 @@ export function useResetWeldToNorm(projectId: string | number) {
 export function useConformWeld(projectId: string | number) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (weldId: string | number) => await conformWeld(projectId, ensureWeldId(weldId, 'conform zetten')),
+    mutationFn: async (weldId: string | number) => await conformWeld(projectId, ensureWeldId(weldId, t("conform zetten"))),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['welds'] });
       await qc.invalidateQueries({ queryKey: ['project-welds', projectId] });
@@ -190,7 +191,7 @@ export function usePatchWeldStatus(projectId: string | number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ weldId, status }: { weldId: string | number; status: 'conform' | 'defect' | 'gerepareerd' }) =>
-      await patchWeldStatus(projectId, ensureWeldId(weldId, 'status wijzigen'), status),
+      await patchWeldStatus(projectId, ensureWeldId(weldId, t("status wijzigen")), status),
     onSuccess: async (_d, v) => {
       await qc.invalidateQueries({ queryKey: ['welds'] });
       await qc.invalidateQueries({ queryKey: ['project-welds', projectId] });

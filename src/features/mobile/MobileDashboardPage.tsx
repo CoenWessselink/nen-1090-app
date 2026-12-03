@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, Plus, RefreshCw } from "lucide-react";
@@ -20,20 +21,22 @@ import { useAccess } from "@/hooks/useAccess";
 import { WorkPhoto } from '@/components/media/WorkPhoto';
 
 function WorkQueueStatus({ item }: { item: WorkItem }) {
+  useLanguage();
   return item.weld_id ? (
     <InspectionStatus value={item.status} />
   ) : (
     <span>
       {item.status === "released"
-        ? "Vrijgegeven"
+        ? t("Vrijgegeven")
         : item.status === "draft"
-          ? "Concept"
-          : "Actie nodig"}
+          ? t("Concept")
+          : t("Actie nodig")}
     </span>
   );
 }
 
 export function MobileDashboardPage() {
+  useLanguage();
   const navigate = useNavigate();
   const canCreateProjects = useAccess("projects.write");
   const canInspect = useAccess("welds.write");
@@ -55,28 +58,27 @@ export function MobileDashboardPage() {
       support && !item.weld_id
         ? `/projecten/${item.project_id}/overzicht`
         : workItemPath(item),
-    action: support ? "Bekijken" : item.next_action || "Bekijken",
+    action: support ? t("Bekijken") : item.next_action || t("Bekijken"),
     project: item.project_name || item.project_number || item.project_id,
   }));
   return (
     <MobilePageScaffold
-      title="Werkoverzicht"
+      title={t("Werkoverzicht")}
       photo="workshop"
-      subtitle="Wat vraagt vandaag jouw aandacht?"
+      subtitle={t("Wat vraagt vandaag jouw aandacht?")}
       rightSlot={
         <>
           <Button
             variant="secondary"
             onClick={() => void queue.refetch()}
             disabled={queue.isFetching}
-            aria-label="Werkoverzicht vernieuwen"
+            aria-label={t("Werkoverzicht vernieuwen")}
           >
             <RefreshCw size={16} />
           </Button>
           {canCreateProjects ? (
             <Button onClick={() => navigate("/projecten/nieuw")}>
-              <Plus size={16} /> Nieuw project
-            </Button>
+              <Plus size={16} />{t(" Nieuw project")}</Button>
           ) : null}
         </>
       }
@@ -87,47 +89,45 @@ export function MobileDashboardPage() {
         onRetry={() => void queue.refetch()}
       />
       {summary.data?.example_project_available ? (
-        <Message>
-          Er staat een voorbeeldproject klaar. Het is herkenbaar gemarkeerd in
-          je projectenoverzicht. <Link to="/projecten">Projecten openen</Link>
+        <Message>{t("Er staat een voorbeeldproject klaar. Het is herkenbaar gemarkeerd in je projectenoverzicht. ")}<Link to="/projecten">{t("Projecten openen")}</Link>
         </Message>
       ) : null}
       {!queue.isPending && !queue.isError ? (
         <>
           <div className="wi-grid-4">
             <Metric
-              label="Open controles"
+              label={t("Open controles")}
               value={counts?.open_inspections}
-              note="Nog te beoordelen"
+              note={t("Nog te beoordelen")}
             />
             <Metric
-              label="Afwijkingen"
+              label={t("Afwijkingen")}
               value={counts?.nonconformities}
-              note="Vragen opvolging"
+              note={t("Vragen opvolging")}
             />
             <Metric
-              label="Documenten"
+              label={t("Documenten")}
               value={counts?.documents_to_review}
-              note="Bewijs controleren"
+              note={t("Bewijs controleren")}
             />
             <Metric
-              label="Conceptdossiers"
+              label={t("Conceptdossiers")}
               value={counts?.draft_dossiers}
-              note="Nog niet vrijgegeven"
+              note={t("Nog niet vrijgegeven")}
             />
           </div>
           <div className="wi-split">
             <div>
-              <h2>Vandaag aandacht nodig</h2>
+              <h2>{t("Vandaag aandacht nodig")}</h2>
               {tasks.length ? (
                 <div className="wi-work-queue">
                   <div className="wi-table-wrap wi-work-queue-table">
                     <table className="wi-table">
                       <thead>
                         <tr>
-                          <th>Project / las</th>
-                          <th>Volgende stap</th>
-                          <th>Status</th>
+                          <th>{t("Project / las")}</th>
+                          <th>{t("Volgende stap")}</th>
+                          <th>{t("Status")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -151,7 +151,7 @@ export function MobileDashboardPage() {
                   <ul
                     className="wi-work-task-list"
                     role="list"
-                    aria-label="Taken die aandacht nodig hebben"
+                    aria-label={t("Taken die aandacht nodig hebben")}
                   >
                     {tasks.map(({ item, to, action, project }) => (
                       <li key={item.id} className="wi-work-task">
@@ -160,7 +160,7 @@ export function MobileDashboardPage() {
                           <p className="wi-work-task-project">{project}</p>
                         </div>
                         <div className="wi-work-task-status">
-                          <span className="wi-work-task-label">Status</span>
+                          <span className="wi-work-task-label">{t("Status")}</span>
                           <WorkQueueStatus item={item} />
                         </div>
                         <Link className="wi-work-task-action" to={to}>
@@ -172,28 +172,25 @@ export function MobileDashboardPage() {
                   </ul>
                 </div>
               ) : (
-                <ResourceState empty="Geen open taken gevonden.">
+                <ResourceState empty={t("Geen open taken gevonden.")}>
                   <p>
                     {canCreateProjects
-                      ? "Je kunt een bestaand project openen of een nieuw project starten."
-                      : "Open een project om de registraties en bewijsstukken te bekijken."}
+                      ? t("Je kunt een bestaand project openen of een nieuw project starten.")
+                      : t("Open een project om de registraties en bewijsstukken te bekijken.")}
                   </p>
                   <Button
                     variant="secondary"
                     onClick={() => navigate("/projecten")}
-                  >
-                    Projecten openen
-                  </Button>
+                  >{t("Projecten openen")}</Button>
                 </ResourceState>
               )}
             </div>
             <Card className="wi-panel">
               <WorkPhoto kind="inspection" className="wi-work-context-photo" />
-              <h2>Mijn volgende stap</h2>
+              <h2>{t("Mijn volgende stap")}</h2>
               {last ? (
                 <>
-                  <p className="wi-muted">
-                    Je laatste inspectie is opgeslagen op{" "}
+                  <p className="wi-muted">{t("Je laatste inspectie is opgeslagen op")}{" "}
                     {dateTime(last.updated_at)}.
                   </p>
                   <p>
@@ -202,38 +199,38 @@ export function MobileDashboardPage() {
                   <p className="wi-muted">
                     {last.completed_checks !== undefined &&
                     last.total_checks !== undefined
-                      ? `${last.completed_checks} van ${last.total_checks} controles beoordeeld`
+                      ? t("{value0} van {value1} controles beoordeeld", { value0: last.completed_checks, value1: last.total_checks })
                       : last.project_name}
                   </p>
                   <Button onClick={() => navigate(workItemPath(last))}>
-                    {canInspect ? "Verder met controle" : "Inspectie bekijken"}
+                    {canInspect ? t("Verder met controle") : t("Inspectie bekijken")}
                   </Button>
                 </>
               ) : (
                 <p className="wi-muted">
                   {canInspect
-                    ? "Open een project om een inspectie te beginnen."
-                    : "Open een project om de inspecties te bekijken."}
+                    ? t("Open een project om een inspectie te beginnen.")
+                    : t("Open een project om de inspecties te bekijken.")}
                 </p>
               )}
               <div className="wi-action-list" style={{ marginTop: 20 }}>
                 <ActionLink
                   to="/projecten"
-                  title="Projecten"
-                  detail="Open een project of kies een las"
+                  title={t("Projecten")}
+                  detail={t("Open een project of kies een las")}
                 />
                 {!support ? (
                   <ActionLink
                     to="/rapportage"
-                    title="Rapportages"
-                    detail="Bekijk dossiers en rapporten"
+                    title={t("Rapportages")}
+                    detail={t("Bekijk dossiers en rapporten")}
                   />
                 ) : null}
                 {!support ? (
                   <ActionLink
                     to="/settings-v2"
-                    title="Instellingen"
-                    detail="Stamgegevens en controlebasis"
+                    title={t("Instellingen")}
+                    detail={t("Stamgegevens en controlebasis")}
                   />
                 ) : null}
               </div>

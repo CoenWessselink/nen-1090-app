@@ -28,7 +28,7 @@ export function broadcastRuntimeTabEvent(eventType: string): RuntimeTabEvent {
     channel.postMessage(event);
   }
 
-  console.info('[runtime-multitab] broadcast', event);
+  console.info("[runtime-multitab] broadcast", event);
 
   return event;
 }
@@ -37,7 +37,7 @@ if (channel) {
   channel.onmessage = (message) => {
     runtimeTabEvents.push(message.data as RuntimeTabEvent);
 
-    console.info('[runtime-multitab] received', message.data);
+    console.info("[runtime-multitab] received", message.data);
   };
 }
 

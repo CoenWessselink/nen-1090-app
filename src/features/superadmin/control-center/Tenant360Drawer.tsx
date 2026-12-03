@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t as translate, useLanguage } from '@/i18n';
 import { useState } from 'react';
 import { Building2, Users, FolderKanban, AlertTriangle, Activity } from 'lucide-react';
 import { Drawer } from '@/components/overlays/Drawer';
@@ -8,7 +10,7 @@ type Tab = 'overview' | 'users' | 'projects' | 'onboarding' | 'errors';
 function dateLabel(v: string | null | undefined) {
   if (!v) return '—';
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('nl-NL');
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(getLocale());
 }
 
 function statusBadge(status: string) {
@@ -18,11 +20,12 @@ function statusBadge(status: string) {
 }
 
 export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolean; data: Tenant360 | null; loading: boolean; onClose: () => void }) {
+  useLanguage();
   const [tab, setTab] = useState<Tab>('overview');
 
   return (
-    <Drawer open={open} onClose={onClose} title={data?.tenant.name || 'Tenant 360°'}>
-      {loading ? <div className="sacc-state">Laden…</div> : !data ? <div className="sacc-state">Geen data beschikbaar.</div> : (
+    <Drawer open={open} onClose={onClose} title={data?.tenant.name || translate("Tenant 360°")}>
+      {loading ? <div className="sacc-state">{translate("Laden…")}</div> : !data ? <div className="sacc-state">{translate("Geen data beschikbaar.")}</div> : (
         <div className="sacc-360">
           <div className="sacc-tabs">
             {(['overview', 'users', 'projects', 'onboarding', 'errors'] as Tab[]).map((t) => (
@@ -32,7 +35,7 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
                 {t === 'projects' && <FolderKanban size={14} />}
                 {t === 'onboarding' && <Activity size={14} />}
                 {t === 'errors' && <AlertTriangle size={14} />}
-                {t === 'overview' ? 'Overzicht' : t === 'users' ? `Users (${data.counts.users})` : t === 'projects' ? `Projects (${data.counts.projects})` : t === 'onboarding' ? 'Onboarding' : 'Errors'}
+                {t === 'overview' ? translate("Overzicht") : t === 'users' ? translate("Users ({value0})", { value0: data.counts.users }) : t === 'projects' ? translate("Projects ({value0})", { value0: data.counts.projects }) : t === 'onboarding' ? translate("Onboarding") : translate("Errors")}
               </button>
             ))}
           </div>
@@ -40,30 +43,30 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
           {tab === 'overview' && (
             <div className="sacc-360-section">
               <div className="sacc-detail-grid">
-                <div><span>Tenant</span><strong>{data.tenant.name}</strong></div>
-                <div><span>Status</span>{statusBadge(data.tenant.status)}</div>
-                <div><span>Plan</span><strong>{data.tenant.plan}</strong></div>
-                <div><span>Aangemaakt</span><strong>{dateLabel(data.tenant.created_at)}</strong></div>
+                <div><span>{translate("Tenant")}</span><strong>{data.tenant.name}</strong></div>
+                <div><span>{translate("Status")}</span>{statusBadge(data.tenant.status)}</div>
+                <div><span>{translate("Plan")}</span><strong>{data.tenant.plan}</strong></div>
+                <div><span>{translate("Aangemaakt")}</span><strong>{dateLabel(data.tenant.created_at)}</strong></div>
               </div>
-              <h4>Bedrijfsgegevens</h4>
+              <h4>{translate("Bedrijfsgegevens")}</h4>
               <div className="sacc-detail-grid">
-                <div><span>Bedrijfsnaam</span><strong>{data.company.company_name || '—'}</strong></div>
-                <div><span>E-mail</span><strong>{data.company.email || '—'}</strong></div>
-                <div><span>Telefoon</span><strong>{data.company.phone || '—'}</strong></div>
-                <div><span>Website</span><strong>{data.company.website || '—'}</strong></div>
+                <div><span>{translate("Bedrijfsnaam")}</span><strong>{data.company.company_name || '—'}</strong></div>
+                <div><span>{translate("E-mail")}</span><strong>{data.company.email || '—'}</strong></div>
+                <div><span>{translate("Telefoon")}</span><strong>{data.company.phone || '—'}</strong></div>
+                <div><span>{translate("Website")}</span><strong>{data.company.website || '—'}</strong></div>
               </div>
-              <h4>Tellingen</h4>
+              <h4>{translate("Tellingen")}</h4>
               <div className="sacc-counts-row">
-                <div><span>Users</span><strong>{data.counts.users}</strong></div>
-                <div><span>Projects</span><strong>{data.counts.projects}</strong></div>
-                <div><span>Welds</span><strong>{data.counts.welds}</strong></div>
-                <div><span>Inspections</span><strong>{data.counts.inspections}</strong></div>
-                <div><span>Attachments</span><strong>{data.counts.attachments}</strong></div>
+                <div><span>{translate("Users")}</span><strong>{data.counts.users}</strong></div>
+                <div><span>{translate("Projects")}</span><strong>{data.counts.projects}</strong></div>
+                <div><span>{translate("Welds")}</span><strong>{data.counts.welds}</strong></div>
+                <div><span>{translate("Inspections")}</span><strong>{data.counts.inspections}</strong></div>
+                <div><span>{translate("Attachments")}</span><strong>{data.counts.attachments}</strong></div>
               </div>
-              <h4>Onboarding</h4>
+              <h4>{translate("Onboarding")}</h4>
               <div className="sacc-detail-grid">
-                <div><span>Geactiveerd</span><strong>{data.onboarding.activated_users}</strong></div>
-                <div><span>Pending</span><strong>{data.onboarding.pending_activations}</strong></div>
+                <div><span>{translate("Geactiveerd")}</span><strong>{data.onboarding.activated_users}</strong></div>
+                <div><span>{translate("Pending")}</span><strong>{data.onboarding.pending_activations}</strong></div>
               </div>
             </div>
           )}
@@ -71,7 +74,7 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
           {tab === 'users' && (
             <div className="sacc-360-section">
               <table className="sacc-table sacc-table-sm">
-                <thead><tr><th>E-mail</th><th>Naam</th><th>Rol</th><th>Status</th><th>Laatste login</th></tr></thead>
+                <thead><tr><th>{translate("E-mail")}</th><th>{translate("Naam")}</th><th>{translate("Rol")}</th><th>{translate("Status")}</th><th>{translate("Laatste login")}</th></tr></thead>
                 <tbody>
                   {data.users.map((u) => {
                     const r = u as Record<string, unknown>;
@@ -85,7 +88,7 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
                       </tr>
                     );
                   })}
-                  {!data.users.length && <tr><td colSpan={5} className="sacc-empty">Geen gebruikers.</td></tr>}
+                  {!data.users.length && <tr><td colSpan={5} className="sacc-empty">{translate("Geen gebruikers.")}</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -95,7 +98,7 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
             <div className="sacc-360-section">
               {data.projects.length ? (
                 <table className="sacc-table sacc-table-sm">
-                  <thead><tr><th>Project</th><th>Client</th><th>EXC</th><th>Status</th></tr></thead>
+                  <thead><tr><th>{translate("Project")}</th><th>{translate("Client")}</th><th>{translate("EXC")}</th><th>{translate("Status")}</th></tr></thead>
                   <tbody>
                     {data.projects.map((p, i) => (
                       <tr key={String(p.id || i)}>
@@ -107,19 +110,19 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
                     ))}
                   </tbody>
                 </table>
-              ) : <div className="sacc-empty">Projecten niet beschikbaar in deze weergave. Open de tenant voor details.</div>}
+              ) : <div className="sacc-empty">{translate("Projecten niet beschikbaar in deze weergave. Open de tenant voor details.")}</div>}
             </div>
           )}
 
           {tab === 'onboarding' && (
             <div className="sacc-360-section">
               <div className="sacc-detail-grid">
-                <div><span>Geactiveerde users</span><strong>{data.onboarding.activated_users}</strong></div>
-                <div><span>Pending activaties</span><strong>{data.onboarding.pending_activations}</strong></div>
+                <div><span>{translate("Geactiveerde users")}</span><strong>{data.onboarding.activated_users}</strong></div>
+                <div><span>{translate("Pending activaties")}</span><strong>{data.onboarding.pending_activations}</strong></div>
               </div>
-              <h4>Users met pending status</h4>
+              <h4>{translate("Users met pending status")}</h4>
               <table className="sacc-table sacc-table-sm">
-                <thead><tr><th>E-mail</th><th>Naam</th><th>Status</th><th>Aangemaakt</th></tr></thead>
+                <thead><tr><th>{translate("E-mail")}</th><th>{translate("Naam")}</th><th>{translate("Status")}</th><th>{translate("Aangemaakt")}</th></tr></thead>
                 <tbody>
                   {data.users.filter((u) => !(u as Record<string, unknown>).is_active && !(u as Record<string, unknown>).activated_at).map((u) => {
                     const r = u as Record<string, unknown>;
@@ -132,7 +135,7 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
                       </tr>
                     );
                   })}
-                  {data.users.filter((u) => !(u as Record<string, unknown>).is_active && !(u as Record<string, unknown>).activated_at).length === 0 && <tr><td colSpan={4} className="sacc-empty">Geen pending activaties.</td></tr>}
+                  {data.users.filter((u) => !(u as Record<string, unknown>).is_active && !(u as Record<string, unknown>).activated_at).length === 0 && <tr><td colSpan={4} className="sacc-empty">{translate("Geen pending activaties.")}</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -141,15 +144,15 @@ export function Tenant360Drawer({ open, data, loading, onClose }: { open: boolea
           {tab === 'errors' && (
             <div className="sacc-360-section">
               <div className="sacc-detail-grid">
-                <div><span>Errors 24h</span><strong>{data.errors.last_24h}</strong></div>
-                <div><span>Laatste error</span><strong>{dateLabel(data.errors.last_error_at)}</strong></div>
+                <div><span>{translate("Errors 24h")}</span><strong>{data.errors.last_24h}</strong></div>
+                <div><span>{translate("Laatste error")}</span><strong>{dateLabel(data.errors.last_error_at)}</strong></div>
               </div>
               {data.errors.top_errors.length ? (
                 <table className="sacc-table sacc-table-sm">
-                  <thead><tr><th>Fout</th><th>Tijd</th></tr></thead>
+                  <thead><tr><th>{translate("Fout")}</th><th>{translate("Tijd")}</th></tr></thead>
                   <tbody>{data.errors.top_errors.map((e, i) => <tr key={i}><td>{String(e.message || e.path || '—')}</td><td>{dateLabel(String(e.created_at || ''))}</td></tr>)}</tbody>
                 </table>
-              ) : <div className="sacc-empty">Geen recente errors voor deze tenant.</div>}
+              ) : <div className="sacc-empty">{translate("Geen recente errors voor deze tenant.")}</div>}
             </div>
           )}
         </div>

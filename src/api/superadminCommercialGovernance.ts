@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { z } from "zod";
 import { apiRequest } from "@/api/client";
 
@@ -153,18 +154,18 @@ function parse<T>(schema: z.ZodType<T>, value: unknown, subject: string): T {
   const result = schema.safeParse(value);
   if (!result.success)
     throw new Error(
-      `${subject}: het antwoord van de server is onvolledig of heeft een onjuist formaat. Vernieuw de gegevens; wijzigingen zijn niet bevestigd.`,
+      t("{value0}: het antwoord van de server is onvolledig of heeft een onjuist formaat. Vernieuw de gegevens; wijzigingen zijn niet bevestigd.", { value0: subject }),
     );
   return result.data;
 }
 function id(value: string) {
-  if (!value?.trim()) throw new Error("Bedrijf of instelling ontbreekt.");
+  if (!value?.trim()) throw new Error(t("Bedrijf of instelling ontbreekt."));
   return encodeURIComponent(value);
 }
 function auditReason(value: string) {
   const reason = value.trim();
   if (reason.length < 3)
-    throw new Error("Vul een reden van minimaal 3 tekens in.");
+    throw new Error(t("Vul een reden van minimaal 3 tekens in."));
   return reason;
 }
 function checkedRevision(value: number) {
@@ -182,7 +183,7 @@ async function mutate(
   return parse(
     z.object({ ok: z.literal(true) }).passthrough(),
     result,
-    "Wijziging",
+    t("Wijziging"),
   );
 }
 
@@ -190,14 +191,14 @@ export async function getCommercialOverview(): Promise<CommercialOverview> {
   return parse(
     overviewSchema,
     await apiRequest("/superadmin/commercial/overview"),
-    "Commercieel overzicht",
+    t("Commercieel overzicht"),
   );
 }
 export async function getPlans(): Promise<PlanDefinition[]> {
   return parse(
     z.object({ ok: z.literal(true), items: z.array(planSchema) }),
     await apiRequest("/superadmin/commercial/plans"),
-    "Abonnementen",
+    t("Abonnementen"),
   ).items;
 }
 export async function getTenantSubscription(
@@ -208,10 +209,10 @@ export async function getTenantSubscription(
     await apiRequest(
       `/superadmin/commercial/tenants/${id(tenantId)}/subscription`,
     ),
-    "Abonnement",
+    t("Abonnement"),
   );
   if (result.subscription.tenant_id !== tenantId)
-    throw new Error("De abonnementsgegevens horen bij een ander bedrijf.");
+    throw new Error(t("De abonnementsgegevens horen bij een ander bedrijf."));
   return result.subscription;
 }
 export async function updateTenantSubscription(
@@ -231,10 +232,10 @@ export async function updateTenantSubscription(
         }),
       },
     ),
-    "Abonnement wijzigen",
+    t("Abonnement wijzigen"),
   );
   if (result.subscription.tenant_id !== tenantId)
-    throw new Error("De bevestiging hoort bij een ander bedrijf.");
+    throw new Error(t("De bevestiging hoort bij een ander bedrijf."));
   return result.subscription;
 }
 export async function previewSubscriptionChange(
@@ -255,7 +256,7 @@ export async function previewSubscriptionChange(
       `/superadmin/commercial/tenants/${id(tenantId)}/subscription-preview`,
       { method: "POST", body: JSON.stringify(payload) },
     ),
-    "Betaalafspraak controleren",
+    t("Betaalafspraak controleren"),
   );
 }
 export async function cancelScheduledSubscriptionChange(
@@ -309,7 +310,7 @@ export async function extendTrial(
   expectedRevision: number,
 ): Promise<void> {
   if (!Number.isInteger(days) || days < 1 || days > 365)
-    throw new Error("Kies 1 tot en met 365 hele dagen.");
+    throw new Error(t("Kies 1 tot en met 365 hele dagen."));
   await mutate(
     `/superadmin/commercial/tenants/${id(tenantId)}/extend-trial`,
     "POST",
@@ -357,10 +358,10 @@ export async function getTenantLimits(
   const result = parse(
     limitsSchema,
     await apiRequest(`/superadmin/commercial/tenants/${id(tenantId)}/limits`),
-    "Limieten",
+    t("Limieten"),
   );
   if (result.tenant_id !== tenantId)
-    throw new Error("De limieten horen bij een ander bedrijf.");
+    throw new Error(t("De limieten horen bij een ander bedrijf."));
   return result;
 }
 export async function updateTenantLimit(
@@ -402,7 +403,7 @@ export async function getFeatureFlags(): Promise<FeatureFlag[]> {
   return parse(
     z.object({ ok: z.literal(true), items: z.array(featureSchema) }),
     await apiRequest("/superadmin/governance/feature-flags"),
-    "Functies",
+    t("Functies"),
   ).items;
 }
 export async function getTenantFeatureFlags(
@@ -460,6 +461,6 @@ export async function getGovernanceAuditLog(params?: {
   return parse(
     z.object({ ok: z.literal(true), items: z.array(auditSchema) }),
     await apiRequest(`/superadmin/governance/audit?${query}`),
-    "Wijzigingshistorie",
+    t("Wijzigingshistorie"),
   ).items;
 }

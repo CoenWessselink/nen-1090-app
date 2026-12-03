@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { WorkItem } from "@/api/workflow";
 import { normalizeInspectionResult } from "@/features/welds/inspectionEvidence";
 import type { Weld } from "@/types/domain";
@@ -43,12 +44,12 @@ export function reviewStatusLabel(value?: string) {
   return (
     (
       {
-        draft: "Concept",
-        in_review: "In beoordeling",
-        changes_requested: "Aanvulling nodig",
-        approved: "Beoordeeld",
-        released: "Vrijgegeven",
+        draft: t("Concept"),
+        in_review: t("In beoordeling"),
+        changes_requested: t("Aanvulling nodig"),
+        approved: t("Beoordeeld"),
+        released: t("Vrijgegeven"),
       } as Record<string, string>
-    )[value || ""] || "Onbekend"
+    )[value || ""] || t("Onbekend")
   );
 }

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { CustomerBadge, Notice, ReasonField, State, date } from "./customer-ui";
 
 export default function CustomersPage() {
+  useLanguage();
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
   const q = params.get("q") || "";
@@ -54,35 +56,30 @@ export default function CustomersPage() {
   return (
     <main className="wi-page" data-page="customers">
       <PageHeader
-        title="Klanten"
-        description="Vind een klant en zie direct wat aandacht vraagt."
+        title={t("Klanten")}
+        description={t("Vind een klant en zie direct wat aandacht vraagt.")}
       >
         <Button onClick={() => setCreating(true)}>
-          <Plus size={17} /> Nieuwe klant
-        </Button>
+          <Plus size={17} />{t(" Nieuwe klant")}</Button>
       </PageHeader>
       <div className="customer-toolbar">
-        <label className="wi-field">
-          Zoeken
-          <Input
-            aria-label="Klanten zoeken"
-            placeholder="Bedrijf, contact of klantnummer"
+        <label className="wi-field">{t("Zoeken")}<Input
+            aria-label={t("Klanten zoeken")}
+            placeholder={t("Bedrijf, contact of klantnummer")}
             value={q}
             onChange={(event) => filter("q", event.target.value)}
           />
         </label>
-        <label className="wi-field">
-          Status
-          <select
+        <label className="wi-field">{t("Status")}<select
             value={status}
             onChange={(event) => filter("status", event.target.value)}
           >
-            <option value="">Alle statussen</option>
-            <option value="trial">Proefperiode</option>
-            <option value="active">Actief</option>
-            <option value="past_due">Betaling controleren</option>
-            <option value="suspended">Gepauzeerd</option>
-            <option value="cancelled">Beëindigd</option>
+            <option value="">{t("Alle statussen")}</option>
+            <option value="trial">{t("Proefperiode")}</option>
+            <option value="active">{t("Actief")}</option>
+            <option value="past_due">{t("Betaling controleren")}</option>
+            <option value="suspended">{t("Gepauzeerd")}</option>
+            <option value="cancelled">{t("Beëindigd")}</option>
           </select>
         </label>
         <label className="customer-checkbox">
@@ -92,9 +89,7 @@ export default function CustomersPage() {
             onChange={(event) =>
               filter("attention", event.target.checked ? "true" : "")
             }
-          />{" "}
-          Alleen aandachtspunten
-        </label>
+          />{" "}{t("Alleen aandachtspunten")}</label>
       </div>
       <State
         loading={customers.isPending}
@@ -107,13 +102,13 @@ export default function CustomersPage() {
               <table className="wi-table">
                 <thead>
                   <tr>
-                    <th>Klant</th>
-                    <th>Contactpersoon</th>
-                    <th>Abonnement</th>
-                    <th>Status</th>
-                    <th>Aandacht</th>
+                    <th>{t("Klant")}</th>
+                    <th>{t("Contactpersoon")}</th>
+                    <th>{t("Abonnement")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Aandacht")}</th>
                     <th>
-                      <span className="sr-only">Openen</span>
+                      <span className="sr-only">{t("Openen")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -140,30 +135,28 @@ export default function CustomersPage() {
                       </td>
                       <td>
                         <span className="customer-name">
-                          {customer.contact_person || "Nog niet ingevuld"}
-                          <small>{customer.email || "Geen e-mailadres"}</small>
+                          {customer.contact_person || t("Nog niet ingevuld")}
+                          <small>{customer.email || t("Geen e-mailadres")}</small>
                         </span>
                       </td>
-                      <td>{customer.plan_code || "Niet beschikbaar"}</td>
+                      <td>{customer.plan_code || t("Niet beschikbaar")}</td>
                       <td>
                         <CustomerBadge status={customer.status} />
                       </td>
                       <td>
                         {customer.attention.length
                           ? customer.attention[0].label
-                          : "Geen aandachtspunten"}
+                          : t("Geen aandachtspunten")}
                       </td>
                       <td>
                         <Link
-                          aria-label={`${customer.name} openen`}
+                          aria-label={t("{value0} openen", { value0: customer.name })}
                           className="customer-link"
                           to={`/superadmin/tenant/${customer.id}/profile`}
                           state={{
                             customerList: `/superadmin/klanten?${params}`,
                           }}
-                        >
-                          Openen
-                        </Link>
+                        >{t("Openen")}</Link>
                       </td>
                     </tr>
                   ))}
@@ -173,16 +166,14 @@ export default function CustomersPage() {
             {customers.data.items.length === 0 && (
               <div className="customer-list-empty">
                 <Search size={24} />
-                <h2>Geen klanten gevonden</h2>
-                <p>Pas de zoekopdracht aan of wis de filters.</p>
-                <Button variant="secondary" onClick={() => setParams({})}>
-                  Filters wissen
-                </Button>
+                <h2>{t("Geen klanten gevonden")}</h2>
+                <p>{t("Pas de zoekopdracht aan of wis de filters.")}</p>
+                <Button variant="secondary" onClick={() => setParams({})}>{t("Filters wissen")}</Button>
               </div>
             )}
             <div className="customer-panel-body customer-heading">
               <span>
-                {customers.data.total} klanten · bijgewerkt{" "}
+                {customers.data.total}{t(" klanten · bijgewerkt")}{" "}
                 {date(customers.data.generated_at, true)}
               </span>
               <div className="wi-actions">
@@ -192,16 +183,12 @@ export default function CustomersPage() {
                   onClick={() =>
                     filter("offset", String(Math.max(0, offset - 100)))
                   }
-                >
-                  Vorige
-                </Button>
+                >{t("Vorige")}</Button>
                 <Button
                   variant="secondary"
                   disabled={offset + 100 >= customers.data.total}
                   onClick={() => filter("offset", String(offset + 100))}
-                >
-                  Volgende
-                </Button>
+                >{t("Volgende")}</Button>
               </div>
             </div>
           </section>
@@ -213,6 +200,7 @@ export default function CustomersPage() {
 }
 
 export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
+  useLanguage();
   const navigate = useNavigate();
   const cache = useQueryClient();
   const plans = useQuery({ queryKey: ["commercial-plans"], queryFn: getPlans });
@@ -254,7 +242,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
       const result = await createCustomer(form);
       customerCreated = true;
       setCreated(result);
-      setMessage("Klant aangemaakt. De uitnodiging is nog niet verstuurd.");
+      setMessage(t("Klant aangemaakt. De uitnodiging is nog niet verstuurd."));
       if (send) {
         const invitation = result.users.find((user) => user.invitation_id);
         if (invitation?.invitation_id) {
@@ -267,14 +255,14 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
             },
           );
           setMessage(
-            `Klant aangemaakt. ${invitationDeliveryMessage(delivery)}`,
+            t("Klant aangemaakt. {value0}", { value0: invitationDeliveryMessage(delivery) }),
           );
         }
       }
     } catch (failure) {
       setError(failure);
       if (customerCreated)
-        setMessage("Klant aangemaakt; verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier.");
+        setMessage(t("Klant aangemaakt; verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier."));
     } finally {
       if (customerCreated) {
         try {
@@ -297,40 +285,31 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={created ? "Klant aangemaakt" : `Nieuwe klant · stap ${step} van 3`}
+      title={created ? t("Klant aangemaakt") : t("Nieuwe klant · stap {value0} van 3", { value0: step })}
     >
       <Notice error={error} message={created ? message : null} />
       {created ? (
         <>
           <h3>{created.customer.name}</h3>
-          <p>
-            Het klantdossier bevat de bedrijfsgegevens, het abonnement en de
-            eerste beheerder.
-          </p>
+          <p>{t("Het klantdossier bevat de bedrijfsgegevens, het abonnement en de eerste beheerder.")}</p>
           <Button
             onClick={() =>
               navigate(
                 `/superadmin/tenant/${created.customer.id}/profile?tab=users`,
               )
             }
-          >
-            Open klantdossier
-          </Button>
+          >{t("Open klantdossier")}</Button>
         </>
       ) : (
         <form onSubmit={(event) => void submit(event)}>
           <ol className="customer-stepper">
-            <li aria-current={step === 1 ? "step" : undefined}>1. Bedrijf</li>
-            <li aria-current={step === 2 ? "step" : undefined}>2. Toegang</li>
-            <li aria-current={step === 3 ? "step" : undefined}>
-              3. Controleren
-            </li>
+            <li aria-current={step === 1 ? "step" : undefined}>{t("1. Bedrijf")}</li>
+            <li aria-current={step === 2 ? "step" : undefined}>{t("2. Toegang")}</li>
+            <li aria-current={step === 3 ? "step" : undefined}>{t("3. Controleren")}</li>
           </ol>
           {step === 1 && (
             <div className="customer-form-grid">
-              <label className="wi-field full">
-                Bedrijfsnaam
-                <Input
+              <label className="wi-field full">{t("Bedrijfsnaam")}<Input
                   autoFocus
                   required
                   minLength={2}
@@ -339,9 +318,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                   onChange={(event) => set("name", event.target.value)}
                 />
               </label>
-              <label className="wi-field">
-                Contactpersoon / eerste beheerder
-                <Input
+              <label className="wi-field">{t("Contactpersoon / eerste beheerder")}<Input
                   required
                   minLength={2}
                   value={form.contact_person}
@@ -350,19 +327,14 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                   }
                 />
               </label>
-              <label className="wi-field">
-                E-mailadres beheerder
-                <Input
+              <label className="wi-field">{t("E-mailadres beheerder")}<Input
                   type="email"
                   required
                   value={form.admin_email}
                   onChange={(event) => set("admin_email", event.target.value)}
                 />
               </label>
-              <p className="customer-subtle full">
-                Factuuradres en aanvullende bedrijfsgegevens kun je later
-                invullen. Een bestaand account behoudt zijn eigen wachtwoord.
-              </p>
+              <p className="customer-subtle full">{t("Factuuradres en aanvullende bedrijfsgegevens kun je later invullen. Een bestaand account behoudt zijn eigen wachtwoord.")}</p>
             </div>
           )}
           {step === 2 && (
@@ -378,26 +350,20 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                     name="access"
                     checked={form.access === "trial"}
                     onChange={() => set("access", "trial")}
-                  />{" "}
-                  Proefperiode
-                </label>
+                  />{" "}{t("Proefperiode")}</label>
                 <label className="customer-radio">
                   <input
                     type="radio"
                     name="access"
                     checked={form.access === "agreement"}
                     onChange={() => set("access", "agreement")}
-                  />{" "}
-                  Bestaande afspraak
-                </label>
-                <label className="wi-field full">
-                  Abonnement
-                  <select
+                  />{" "}{t("Bestaande afspraak")}</label>
+                <label className="wi-field full">{t("Abonnement")}<select
                     required
                     value={form.plan_code}
                     onChange={(event) => set("plan_code", event.target.value)}
                   >
-                    <option value="">Kies een abonnement</option>
+                    <option value="">{t("Kies een abonnement")}</option>
                     {plans.data
                       ?.filter((plan) => plan.is_active)
                       .map((plan) => (
@@ -408,9 +374,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                   </select>
                 </label>
                 {form.access === "trial" && (
-                  <label className="wi-field">
-                    Proefperiode in dagen
-                    <Input
+                  <label className="wi-field">{t("Proefperiode in dagen")}<Input
                       type="number"
                       min={1}
                       max={365}
@@ -422,9 +386,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                     />
                   </label>
                 )}
-                <label className="wi-field">
-                  Factuurperiode
-                  <select
+                <label className="wi-field">{t("Factuurperiode")}<select
                     value={form.billing_cycle}
                     onChange={(event) =>
                       set(
@@ -433,14 +395,11 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                       )
                     }
                   >
-                    <option value="monthly">Maandelijks</option>
-                    <option value="yearly">Jaarlijks</option>
+                    <option value="monthly">{t("Maandelijks")}</option>
+                    <option value="yearly">{t("Jaarlijks")}</option>
                   </select>
                 </label>
-                <p className="customer-subtle full">
-                  De klant start met één gebruikersplaats. Je beheert
-                  aanvullende plaatsen en betaalafspraken in het klantdossier.
-                </p>
+                <p className="customer-subtle full">{t("De klant start met één gebruikersplaats. Je beheert aanvullende plaatsen en betaalafspraken in het klantdossier.")}</p>
               </div>
             </State>
           )}
@@ -448,30 +407,30 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
             <>
               <dl className="customer-summary">
                 <div>
-                  <dt>Bedrijf</dt>
+                  <dt>{t("Bedrijf")}</dt>
                   <dd>{form.name}</dd>
                 </div>
                 <div>
-                  <dt>Beheerder</dt>
+                  <dt>{t("Beheerder")}</dt>
                   <dd>
                     {form.contact_person} · {form.admin_email}
                   </dd>
                 </div>
                 <div>
-                  <dt>Abonnement</dt>
+                  <dt>{t("Abonnement")}</dt>
                   <dd>
                     {chosenPlan?.name || form.plan_code} ·{" "}
                     {form.billing_cycle === "monthly"
-                      ? "maandelijks"
-                      : "jaarlijks"}
+                      ? t("maandelijks")
+                      : t("jaarlijks")}
                   </dd>
                 </div>
                 <div>
-                  <dt>Toegang</dt>
+                  <dt>{t("Toegang")}</dt>
                   <dd>
                     {form.access === "trial"
-                      ? `${form.trial_days} dagen proefperiode vanaf aanmaken`
-                      : "Actief volgens bestaande afspraak"}
+                      ? t("{value0} dagen proefperiode vanaf aanmaken", { value0: form.trial_days })
+                      : t("Actief volgens bestaande afspraak")}
                   </dd>
                 </div>
               </dl>
@@ -484,8 +443,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
                   type="checkbox"
                   checked={send}
                   onChange={(event) => setSend(event.target.checked)}
-                />{" "}
-                Na aanmaken de uitnodiging versturen naar {form.admin_email}
+                />{" "}{t("Na aanmaken de uitnodiging versturen naar ")}{form.admin_email}
               </label>
             </>
           )}
@@ -496,7 +454,7 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
               disabled={busy}
               onClick={() => (step === 1 ? onClose() : setStep(step - 1))}
             >
-              {step === 1 ? "Annuleren" : "Terug"}
+              {step === 1 ? t("Annuleren") : t("Terug")}
             </Button>
             <Button
               type="submit"
@@ -507,10 +465,10 @@ export function CreateCustomerWizard({ onClose }: { onClose: () => void }) {
               }
             >
               {busy
-                ? "Klant wordt aangemaakt…"
+                ? t("Klant wordt aangemaakt…")
                 : step === 3
-                  ? "Klant aanmaken"
-                  : "Verder"}
+                  ? t("Klant aanmaken")
+                  : t("Verder")}
             </Button>
           </div>
         </form>

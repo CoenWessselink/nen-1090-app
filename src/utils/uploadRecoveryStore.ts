@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type UploadRecoveryEntry = {
   id: string;
   fileName: string;
@@ -32,7 +33,7 @@ export function registerUploadRecovery(entry: UploadRecoveryEntry): void {
 
   writeEntries(entries);
 
-  console.info('[upload-recovery] registered', {
+  console.info("[upload-recovery] registered", {
     id: entry.id,
     fileName: entry.fileName,
   });
@@ -50,7 +51,7 @@ export function markUploadRecovered(id: string): void {
 
   writeEntries(entries);
 
-  console.info('[upload-recovery] completed', {
+  console.info("[upload-recovery] completed", {
     id,
   });
 }
@@ -62,13 +63,13 @@ export function markUploadFailed(id: string, error: unknown): void {
     return {
       ...entry,
       status: 'failed' as const,
-      error: String((error as { message?: string })?.message || error || 'Unknown upload error'),
+      error: String((error as { message?: string })?.message || error || t("Unknown upload error")),
     };
   });
 
   writeEntries(entries);
 
-  console.error('[upload-recovery] failed', {
+  console.error("[upload-recovery] failed", {
     id,
     error,
   });
@@ -81,7 +82,7 @@ export function cleanupStaleUploads(maxAgeMs = 1000 * 60 * 60 * 24): void {
 
   writeEntries(filtered);
 
-  console.info('[upload-recovery] stale uploads cleaned', {
+  console.info("[upload-recovery] stale uploads cleaned", {
     remaining: filtered.length,
   });
 }

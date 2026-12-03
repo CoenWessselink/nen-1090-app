@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -25,23 +26,22 @@ import { reviewStatusLabel } from "./workflowModel";
 const PDF_PREVIEW_TIMEOUT_MS = 120_000;
 
 export function MobilePdfViewerPage() {
+  useLanguage();
   const { projectId = "", documentId = "" } = useParams();
   const support = useSupportReadScope();
   if (support)
     return (
       <MobilePageScaffold
-        title="Bestandsvoorbeeld"
+        title={t("Bestandsvoorbeeld")}
         backTo={`/projecten/${projectId}/overzicht`}
       >
-        <Message>
-          Bestanden openen valt buiten deze meekijksessie. De projectgegevens en
-          dossierbeoordeling blijven beschikbaar.
-        </Message>
+        <Message>{t("Bestanden openen valt buiten deze meekijksessie. De projectgegevens en dossierbeoordeling blijven beschikbaar.")}</Message>
       </MobilePageScaffold>
     );
   return <PdfViewer key={JSON.stringify([projectId, documentId])} />;
 }
 function PdfViewer() {
+  useLanguage();
   const { projectId = "", documentId = "" } = useParams();
   const [reload, setReload] = useState(0);
   const [refreshingReview, setRefreshingReview] = useState(false);
@@ -83,8 +83,8 @@ function PdfViewer() {
   const title = documentId
     ? document.data
       ? fileLabel(document.data)
-      : "Document"
-    : "Las- en inspectierapport";
+      : t("Document")
+    : t("Las- en inspectierapport");
   const sourceKey = documentId
     ? document.data
       ? JSON.stringify([
@@ -163,10 +163,10 @@ function PdfViewer() {
           (e.details as { code?: string } | undefined)?.code === "REQUEST_TIMEOUT";
         setError(
           reportTimedOut
-            ? "Het rapport is niet binnen 2 minuten ontvangen. De verwerking op de server kan doorgaan. Wacht even voordat je opnieuw laadt."
+            ? t("Het rapport is niet binnen 2 minuten ontvangen. De verwerking op de server kan doorgaan. Wacht even voordat je opnieuw laadt.")
             : e instanceof Error
               ? e.message
-              : "Voorbeeld laden mislukt.",
+              : t("Voorbeeld laden mislukt."),
         );
       })
       .finally(() => {
@@ -206,8 +206,8 @@ function PdfViewer() {
       title={title}
       subtitle={
         documentId
-          ? "Bestand, versie en herkomst"
-          : "Rapport op basis van de actuele projectgegevens"
+          ? t("Bestand, versie en herkomst")
+          : t("Rapport op basis van de actuele projectgegevens")
       }
       backTo={
         documentId
@@ -220,20 +220,14 @@ function PdfViewer() {
             <Link
               className="btn btn-secondary"
               to={`/projecten/${projectId}/ce-report`}
-            >
-              Afdrukweergave
-            </Link>
+            >{t("Afdrukweergave")}</Link>
           ) : null}
           <Button
             variant="secondary"
             disabled={busy}
             onClick={reloadPreview}
-          >
-            Opnieuw laden
-          </Button>
-          <Button disabled={!preview || busy || !sourceKey} onClick={download}>
-            Downloaden
-          </Button>
+          >{t("Opnieuw laden")}</Button>
+          <Button disabled={!preview || busy || !sourceKey} onClick={download}>{t("Downloaden")}</Button>
         </>
       }
     >
@@ -248,35 +242,28 @@ function PdfViewer() {
         >
           <strong>{reviewStatusLabel(currentReview.status)}</strong> ·{" "}
           {currentReview.status === "released"
-            ? "Er is een formele vrijgave bij de actuele bron."
-            : "Dit rapport is een concept. Open de beoordeling om het dossier te controleren en vrij te geven."}{" "}
-          <Link to={`/projecten/${projectId}/ce-v2?tab=review`}>
-            Beoordeling openen
-          </Link>
+            ? t("Er is een formele vrijgave bij de actuele bron.")
+            : t("Dit rapport is een concept. Open de beoordeling om het dossier te controleren en vrij te geven.")}{" "}
+          <Link to={`/projecten/${projectId}/ce-v2?tab=review`}>{t("Beoordeling openen")}</Link>
         </Message>
       ) : null}
       {error ? <Message tone="error">{error}</Message> : null}
       <div className="wi-split">
         <Card>
           {validatingReview ? (
-            <Message>De actuele rapportbron wordt gecontroleerd.</Message>
+            <Message>{t("De actuele rapportbron wordt gecontroleerd.")}</Message>
           ) : loading ? (
             documentId ? (
               <ResourceState loading />
             ) : (
-              <Message>
-                Het rapport wordt opgebouwd. Dit kan bij grote projecten even duren.
-              </Message>
+              <Message>{t("Het rapport wordt opgebouwd. Dit kan bij grote projecten even duren.")}</Message>
             )
           ) : preview ? (
             preview.type.includes("pdf") ||
             (!preview.type && title.toLowerCase().endsWith(".pdf")) ? (
               <>
                 {!documentId ? (
-                  <p className="wi-muted">
-                    Scroll door het rapport. Gebruik Downloaden om de PDF op te
-                    slaan of Afdrukweergave om het rapport af te drukken.
-                  </p>
+                  <p className="wi-muted">{t("Scroll door het rapport. Gebruik Downloaden om de PDF op te slaan of Afdrukweergave om het rapport af te drukken.")}</p>
                 ) : null}
                 <iframe
                   className="wi-preview"
@@ -287,46 +274,43 @@ function PdfViewer() {
                       ? preview.url
                       : `${preview.url}#toolbar=0&navpanes=0&view=FitH`
                   }
-                  title={`Voorbeeld ${title}`}
+                  title={t("Voorbeeld {value0}", { value0: title })}
                 />
               </>
             ) : preview.type.startsWith("image/") ? (
               <img className="wi-photo" src={preview.url} alt={title} />
             ) : (
-              <Message>
-                Dit bestand kan niet in de browser worden weergegeven. Download
-                het om het in de juiste toepassing te openen.
-              </Message>
+              <Message>{t("Dit bestand kan niet in de browser worden weergegeven. Download het om het in de juiste toepassing te openen.")}</Message>
             )
           ) : (
-            <p className="wi-muted">Er is geen geladen voorbeeld.</p>
+            <p className="wi-muted">{t("Er is geen geladen voorbeeld.")}</p>
           )}
         </Card>
         <Card>
-          <h2>{documentId ? "Documentgegevens" : "Rapportgegevens"}</h2>
+          <h2>{documentId ? t("Documentgegevens") : t("Rapportgegevens")}</h2>
           <DetailList
             items={
               documentId
                 ? [
-                    ["Bestandsnaam", title],
+                    [t("Bestandsnaam"), title],
                     [
-                      "Type",
+                      t("Type"),
                       String(
                         document.data?.document_type ||
                           document.data?.mime_type ||
-                          "Onbekend",
+                          t("Onbekend"),
                       ),
                     ],
                     [
-                      "Versie",
+                      t("Versie"),
                       String(
                         document.data?.version ||
                           document.data?.revision ||
-                          "Niet vastgelegd",
+                          t("Niet vastgelegd"),
                       ),
                     ],
                     [
-                      "Gewijzigd",
+                      t("Gewijzigd"),
                       dateTime(
                         document.data?.updated_at ||
                           document.data?.created_at ||
@@ -335,28 +319,28 @@ function PdfViewer() {
                     ],
                   ]
                 : [
-                    ["Status", reviewStatusLabel(currentReview?.status)],
+                    [t("Status"), reviewStatusLabel(currentReview?.status)],
                     [
-                      "Bronversie",
-                      currentReview?.revision?.slice(0, 16) || "Onbekend",
+                      t("Bronversie"),
+                      currentReview?.revision?.slice(0, 16) || t("Onbekend"),
                     ],
                     [
-                      "Vrijgegeven door",
-                      currentReview?.release?.actor_name || "Niet vrijgegeven",
+                      t("Vrijgegeven door"),
+                      currentReview?.release?.actor_name || t("Niet vrijgegeven"),
                     ],
                   ]
             }
           />
           {documentId ? (
             <>
-              <h3>Versiehistorie</h3>
+              <h3>{t("Versiehistorie")}</h3>
               <ResourceState
                 loading={versions.isPending}
                 error={versions.error}
                 onRetry={() => versions.refetch()}
                 empty={
                   !versions.data?.items?.length
-                    ? "Geen versiehistorie beschikbaar."
+                    ? t("Geen versiehistorie beschikbaar.")
                     : undefined
                 }
               >
@@ -366,7 +350,7 @@ function PdfViewer() {
                       {String(
                         row.version ||
                           row.revision ||
-                          "Versienummer niet vastgelegd",
+                          t("Versienummer niet vastgelegd"),
                       )}
                     </span>
                     <Badge>{dateTime(row.created_at || row.uploaded_at)}</Badge>
@@ -375,9 +359,7 @@ function PdfViewer() {
               </ResourceState>
             </>
           ) : (
-            <Link to={`/projecten/${projectId}/ce-report`}>
-              Volledig CE-rapport openen
-            </Link>
+            <Link to={`/projecten/${projectId}/ce-report`}>{t("Volledig CE-rapport openen")}</Link>
           )}
         </Card>
       </div>

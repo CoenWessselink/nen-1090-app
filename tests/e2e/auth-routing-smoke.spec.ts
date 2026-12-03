@@ -98,6 +98,6 @@ test.describe('auth + routing smoke', () => {
     await expect(page.getByRole('heading', { name: 'Wachtwoord vergeten', exact: true })).toBeVisible();
     expect(documentRequests).toBe(3);
     expect(chunkRequests).toBe(3);
-    await expect(page).toHaveURL(/\/forgot-password$/);
+    await expect(page).toHaveURL(/\/forgot-password\?lang=nl$/);
   });
 });

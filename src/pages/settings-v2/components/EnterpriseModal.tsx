@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React, { PropsWithChildren } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -13,6 +14,7 @@ export default function EnterpriseModal({
   onClose,
   children,
 }: EnterpriseModalProps) {
+  useLanguage();
   if (!open) {
     return null;
   }
@@ -23,9 +25,7 @@ export default function EnterpriseModal({
         <div className="enterprise-modal-header">
           <h2>{title}</h2>
 
-          <button type="button" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" onClick={onClose}>{t("Close")}</button>
         </div>
 
         <div className="enterprise-modal-body">

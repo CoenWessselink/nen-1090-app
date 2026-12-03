@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t } from '@/i18n';
 import type { CeDocument, Inspection, Project, Weld } from '@/types/domain';
 
 export const APP_REFRESH_EVENT = 'nen1090:refresh';
@@ -7,7 +9,7 @@ export function dispatchAppRefresh(detail: Record<string, unknown> = {}) {
   window.dispatchEvent(new CustomEvent(APP_REFRESH_EVENT, { detail }));
 }
 
-export function normalizeApiError(error: unknown, fallback = 'Action failed') {
+export function normalizeApiError(error: unknown, fallback = t("Action failed")) {
   if (!error) return fallback;
   if (typeof error === 'string') return error;
   const record = error as Record<string, unknown>;
@@ -38,11 +40,11 @@ export function projectExecutionClass(project: Project | null | undefined) {
 }
 
 export function weldNumber(weld: Weld | null | undefined) {
-  return formatValue(weld?.weld_no || weld?.weld_number || weld?.id, 'Unknown weld');
+  return formatValue(weld?.weld_no || weld?.weld_number || weld?.id, t("Unknown weld"));
 }
 
 export function weldSubtitle(weld: Weld | null | undefined) {
-  return formatValue(weld?.location || weld?.assembly_name || weld?.assembly_id, 'No location');
+  return formatValue(weld?.location || weld?.assembly_name || weld?.assembly_id, t("No location"));
 }
 
 export function normalizeWeldStatus(value: unknown) {
@@ -56,10 +58,10 @@ export function normalizeWeldStatus(value: unknown) {
 
 export function weldStatusLabel(value: unknown) {
   const status = normalizeWeldStatus(value);
-  if (status === 'conform') return 'Compliant';
-  if (status === 'in_control') return 'In control';
-  if (status === 'not_conform') return 'Non-compliant';
-  return status ? status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ') : 'Open';
+  if (status === 'conform') return t('Conform');
+  if (status === 'in_control') return t("In control");
+  if (status === 'not_conform') return t('Niet conform');
+  return status === 'open' || !status ? t('Open') : status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ');
 }
 
 export function weldStatusTone(value: unknown) {
@@ -78,13 +80,13 @@ export function formatDate(value: unknown) {
   if (!value) return '—';
   const date = new Date(String(value));
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
 }
 
 export function formatFileSize(value: unknown) {
   const size = Number(value || 0);
   if (!Number.isFinite(size) || size <= 0) return '—';
-  if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
   if (size >= 1024) return `${Math.round(size / 1024)} KB`;
   return `${size} B`;
 }
@@ -95,7 +97,7 @@ export function normalizeChecklist(input: unknown): ChecklistRow[] {
   if (!Array.isArray(input)) return [];
   return input.map((item, index) => {
     const record = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
-    const label = formatValue(record.label || record.title || record.key || record.code, `Item ${index + 1}`);
+    const label = formatValue(record.label || record.title || record.key || record.code, t("Item {value0}", { value0: index + 1 }));
     const value = String(record.status || '').toLowerCase();
     const ok = Boolean(record.ok || record.completed || record.complete);
     let status = 'Required';
@@ -108,11 +110,11 @@ export function normalizeChecklist(input: unknown): ChecklistRow[] {
 
 function inferChecklistGroup(label: string) {
   const value = label.toLowerCase();
-  if (value.includes('project') || value.includes('exc') || value.includes('client')) return 'Project';
-  if (value.includes('weld') || value.includes('las') || value.includes('wps') || value.includes('wpqr') || value.includes('material')) return 'Welds';
-  if (value.includes('inspect') || value.includes('ndt') || value.includes('control')) return 'Inspections';
-  if (value.includes('document') || value.includes('certific')) return 'Documents';
-  return 'Other';
+  if (value.includes('project') || value.includes('exc') || value.includes('client')) return t("Project");
+  if (value.includes('weld') || value.includes('las') || value.includes('wps') || value.includes('wpqr') || value.includes('material')) return t("Welds");
+  if (value.includes('inspect') || value.includes('ndt') || value.includes('control')) return t("Inspections");
+  if (value.includes('document') || value.includes('certific')) return t('Documenten');
+  return t('Overige');
 }
 
 export function groupChecklist(items: ChecklistRow[]) {

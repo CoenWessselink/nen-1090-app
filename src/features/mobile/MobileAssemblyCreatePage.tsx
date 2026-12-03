@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useAccess } from "@/hooks/useAccess";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { Message, ResourceState } from "./WorkflowUI";
 import { projectCode, projectTitle } from "./mobile-utils";
 
 export function MobileAssemblyCreatePage() {
+  useLanguage();
   const writable = useAccess("projects.write");
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -46,7 +48,7 @@ export function MobileAssemblyCreatePage() {
       await qc.invalidateQueries({ queryKey: ["projects", "overview"] });
       navigate(`/projecten/${projectId}/overzicht`, { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Onderdeel aanmaken mislukt.");
+      setError(e instanceof Error ? e.message : t("Onderdeel aanmaken mislukt."));
     } finally {
       lock.current = false;
       setSaving(false);
@@ -54,11 +56,11 @@ export function MobileAssemblyCreatePage() {
   }
   return (
     <MobilePageScaffold
-      title="Onderdeel toevoegen"
+      title={t("Onderdeel toevoegen")}
       subtitle={
         project.data
-          ? `${projectCode(project.data)} · ${projectTitle(project.data)}`
-          : "Je onderdeel blijft gekoppeld aan dit project."
+          ? t("{value0} · {value1}", { value0: projectCode(project.data), value1: projectTitle(project.data) })
+          : t("Je onderdeel blijft gekoppeld aan dit project.")
       }
       backTo={`/projecten/${projectId}/overzicht`}
     >
@@ -79,10 +81,10 @@ export function MobileAssemblyCreatePage() {
             <div className="wi-form-grid">
               {(
                 [
-                  ["code", "Onderdeelcode"],
-                  ["name", "Naam"],
-                  ["drawing_no", "Tekeningnummer"],
-                  ["revision", "Revisie"],
+                  ["code", t("Onderdeelcode")],
+                  ["name", t("Naam")],
+                  ["drawing_no", t("Tekeningnummer")],
+                  ["revision", t("Revisie")],
                 ] as const
               ).map(([key, title]) => (
                 <label className="wi-field" key={key}>
@@ -102,24 +104,19 @@ export function MobileAssemblyCreatePage() {
                 type="submit"
                 disabled={!writable || saving || !project.data}
               >
-                {saving ? "Opslaan…" : "Onderdeel aanmaken"}
+                {saving ? t("Opslaan…") : t("Onderdeel aanmaken")}
               </Button>
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => navigate(`/projecten/${projectId}/overzicht`)}
-              >
-                Annuleren
-              </Button>
+              >{t("Annuleren")}</Button>
             </div>
           </form>
         </Card>
         <Card className="wi-panel">
-          <h2>Binnen hetzelfde project</h2>
-          <p className="wi-muted">
-            Na opslaan staat het onderdeel in je projectoverzicht. Nieuwe lassen
-            kunnen aan dit onderdeel worden gekoppeld.
-          </p>
+          <h2>{t("Binnen hetzelfde project")}</h2>
+          <p className="wi-muted">{t("Na opslaan staat het onderdeel in je projectoverzicht. Nieuwe lassen kunnen aan dit onderdeel worden gekoppeld.")}</p>
         </Card>
       </div>
     </MobilePageScaffold>

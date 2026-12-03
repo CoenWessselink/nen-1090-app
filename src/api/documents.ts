@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest, downloadUrlAsBlob } from '@/api/client';
 import { uploadOne, filesFromInput } from './upload';
 import type { ApiListResponse, ListParams } from '@/types/api';
@@ -33,7 +34,7 @@ export async function getDocumentVersions(documentId: string | number) {
 export async function createProjectDocument(projectId: string | number, payload: FormData | Record<string, unknown>) {
   if (payload instanceof FormData) {
     const files = filesFromInput(payload);
-    if (!files.length) throw new ApiError('Geen document geselecteerd voor upload.', 400);
+    if (!files.length) throw new ApiError(t("Geen document geselecteerd voor upload."), 400);
 
     const title = firstStringFromForm(payload, 'title', 'name', 'filename');
     const documentType = firstStringFromForm(payload, 'document_type', 'type', 'kind');

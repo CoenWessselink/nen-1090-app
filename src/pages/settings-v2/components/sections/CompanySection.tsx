@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 import AttachmentList from '../AttachmentList';
@@ -10,16 +11,17 @@ interface CompanySectionProps {
 export default function CompanySection({
   company,
 }: CompanySectionProps) {
+  useLanguage();
   return (
-    <EnterpriseCard title="Company">
+    <EnterpriseCard title={t("Company")}>
       <div className="enterprise-settings-grid">
         <div>
-          <strong>Name</strong>
+          <strong>{t("Name")}</strong>
           <div>{company?.name ?? '-'}</div>
         </div>
 
         <div>
-          <strong>ID</strong>
+          <strong>{t("ID")}</strong>
           <div>{company?.id ?? '-'}</div>
         </div>
       </div>
