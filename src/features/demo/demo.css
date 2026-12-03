@@ -10,5 +10,17 @@
 @media(max-width:350px){.demo-root .demo-brand{font-size:14px}.demo-root .demo-header{gap:6px;padding:12px}.demo-root .demo-header .wip-language-select select{width:94px;min-width:94px;max-width:94px;font-size:11px}.demo-root .demo-header-actions>.btn-primary{max-width:72px;padding:7px 5px;font-size:10px}}
 @media(max-width:760px){.demo-inspecting .demo-bar>div:first-child>span{display:none}.demo-inspecting .demo-bar{padding-top:9px;padding-bottom:9px}.demo-inspecting .demo-steps button{padding:8px 3px;gap:4px}.demo-inspecting .demo-check-nav button{padding:8px}.demo-inspecting .demo-check-nav button b{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.demo-inspecting .demo-check-nav p{padding:6px}.demo-inspecting .demo-inherited{padding:9px 14px}.demo-inspecting .demo-control{padding-top:15px}.demo-inspecting .demo-control>p{margin-bottom:10px}}
 .demo-print-repeat{display:none}
+/* Keep sign-in and account creation visible without crowding the language control. */
+.demo-login svg{flex-shrink:0}
+@media(max-width:900px){
+  .demo-root .demo-header{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .demo-header-actions{display:contents}
+  .demo-brand{grid-column:1;grid-row:1}
+  .demo-header .wip-language-select{grid-column:2;grid-row:1;justify-self:end}
+  .demo-header-actions>.demo-pricing{display:none}
+  .demo-root .demo-header-actions>.demo-login,.demo-root .demo-header-actions>.demo-start{display:inline-flex;width:100%;max-width:none;min-width:0;min-height:44px;padding:8px 10px;font-size:13px}
+  .demo-login{grid-column:1;grid-row:2}
+  .demo-start{grid-column:2;grid-row:2}
+}
 /* Fixed watermark also repeats in print engines that omit page margin boxes. */
 @media print{.demo-print-repeat{display:block;position:fixed;top:40%;left:0;right:0;text-align:center;transform:rotate(-25deg);font-family:sans-serif;font-size:80pt;font-weight:800;letter-spacing:10pt;line-height:1;color:rgba(16,40,63,.075);z-index:1000;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
