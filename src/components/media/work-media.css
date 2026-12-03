@@ -1,0 +1,18 @@
+.wi-work-photo{display:block;width:100%;height:auto;object-fit:cover;background:#dce6ef}
+.wi-workflow-heading-copy{display:flex;align-items:center;gap:18px;min-width:0}
+.wi-workflow-heading-photo{width:112px;height:76px;flex:none;border-radius:12px;object-fit:cover}
+.wi-product-video{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:center;padding:28px;background:#fff;border:1px solid #dce5ef;border-radius:18px;color:#11243a;margin-bottom:24px}
+.wi-media-kicker{display:block;color:#2563eb;font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.wi-product-video h2{font-size:clamp(22px,2.4vw,32px);line-height:1.2;margin:0 0 14px;letter-spacing:-.03em}
+.wi-product-video p{line-height:1.6;color:#53687d;font-size:15px}
+.wi-product-video video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#11243a;display:block}
+.wi-product-video .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.wi-product-video .wi-video-status{display:flex;align-items:flex-start;gap:7px;font-size:13px;margin:12px 0 0}
+.wi-video-status svg{flex:none;margin-top:3px}
+.wi-work-context-photo{height:150px;border-radius:10px;margin-bottom:18px}
+.wi-auth-story{position:relative;isolation:isolate;overflow:hidden}
+.wi-auth-story>.wi-auth-photo{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-position:44% center}
+.wi-auth-story::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,26,43,.62),rgba(8,26,43,.7) 45%,rgba(8,26,43,.92))}
+.wi-auth-story-copy{background:rgba(8,26,43,.16);border-radius:16px}
+@media(max-width:850px){.wi-product-video{grid-template-columns:1fr;gap:20px;padding:22px}.wi-workflow-heading-photo{width:84px;height:66px}.wi-workflow-heading-copy{gap:12px}}
+@media(max-width:600px){.wi-workflow-heading-photo{width:64px;height:64px;border-radius:10px}.wi-product-video{padding:18px}.wi-auth-story>.wi-auth-photo{object-position:center 45%}.wi-work-context-photo{height:120px}}

@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Loopback-only UI fixtures. These exercise the checkout review and responsive
+// media, not a real account login, provider transaction or bank settlement.
+const tenantId = 'c41b1ed3-1d5e-4411-a769-89e70e22bc46';
+async function fixture(page: Page) {
+  await page.route('**/api/v1/**', async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    let data: unknown;
+    if (path.endsWith('/auth/me')) data = { email:'media@example.test', name:'Demo beheerder', role:'tenant_admin', tenant_id:tenantId, tenant:'Voorbeeldbedrijf · UI-controle' };
+    else if (path.endsWith('/billing/current')) data = {ok:true,tenant_id:tenantId,tenant_name:'Voorbeeldbedrijf · UI-controle',tenant_status:'trial',access_mode:'full_access',revision:1,users_count:1,subscription:{plan_code:'professional',plan_name:'Professional',status:'trial',seats:1,amount_cents:null,currency:'EUR',billing_cycle:'monthly',current_period_start:null,current_period_end:null,trial_ends_at:null,provider_subscription_id:null,revision:1}};
+    else if (path.endsWith('/billing/customer/plans')) data = {ok:true,plans:[{billing_cycle:'monthly',unit_amount_cents:4876,pricing_source:'configured'},{billing_cycle:'yearly',unit_amount_cents:49000,pricing_source:'configured'}],terms_url:'https://weldinspectpro.com/nl/algemene-voorwaarden/',checkout_configured:true,revision:1};
+    else if (path.endsWith('/billing/preview')) {
+      const body=route.request().postDataJSON();
+      const yearly=body.billing_cycle==='yearly';
+      const net=yearly?49000:4876,vat=yearly?10290:1024;
+      data={ok:true,seats:body.seats,billing_cycle:body.billing_cycle,plan_code:'professional',plan_name:'WeldInspectPro Professional',unit_amount_cents:net,subtotal_cents:net*body.seats,vat_percent:21,vat_cents:vat*body.seats,total_cents:(net+vat)*body.seats,currency:'EUR',pricing_source:'configured',revision:1};
+    } else if (path.endsWith('/billing/payment-methods')) data={ok:true,provider_mode:'test',available:true,methods:[{id:'ideal',name:'iDEAL | Wero',image:null,recurring_method:'directdebit'}],recurring_methods:[{id:'directdebit',name:'SEPA-incasso',image:null}],message:null};
+    else return route.fulfill({status:501,json:{detail:`No media display fixture: ${path}`}});
+    return route.fulfill({status:200,json:data});
+  });
+}
+test.beforeEach(({baseURL})=>{
+  if(!baseURL || !['127.0.0.1','localhost','[::1]'].includes(new URL(baseURL).hostname)) throw new Error('Checkout display fixtures only run on loopback.');
+});
+for (const width of [1440,390,320]) {
+  test(`checkout total, explicit consent and media remain usable at ${width}px`, async ({page},testInfo)=>{
+    await page.setViewportSize({width,height:1000});
+    await fixture(page);
+    const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.goto('/billing');
+    await page.getByRole('button',{name:'Bedrag controleren',exact:true}).click();
+    await expect(page.getByText('iDEAL | Wero',{exact:true})).toBeVisible();
+    const pay=page.getByRole('button',{name:/Betaal .* via Mollie/});
+    await expect(pay).toContainText('59,00');
+    await expect(pay).toBeDisabled();
+    await page.getByRole('checkbox',{name:/Ik ga akkoord/}).check();
+    await expect(pay).toBeDisabled();
+    await page.getByRole('checkbox',{name:/Ik geef toestemming/}).check();
+    await expect(pay).toBeEnabled();
+    await page.getByRole('radio',{name:'Jaarlijks',exact:true}).check();
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    await page.getByRole('button',{name:'Bedrag controleren',exact:true}).click();
+    await expect(pay).toContainText('592,90');
+    await expect(pay).toBeDisabled();
+    await expect(page.getByRole('checkbox',{name:/Ik ga akkoord/})).not.toBeChecked();
+    await expect(page.getByRole('checkbox',{name:/Ik geef toestemming/})).not.toBeChecked();
+    const photo=page.locator('.wi-checkout-heading img');
+    await expect.poll(()=>photo.evaluate((image)=> (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:testInfo.outputPath(`checkout-${width}.png`),fullPage:true});
+    expect(errors).toEqual([]);
+  });
+}
+test('help video waits for a user action and has an accessible sound control',async({page},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});
+  await fixture(page);
+  await page.goto('/help');
+  const video=page.locator('video');
+  await expect(video).toHaveAttribute('preload','none');
+  await expect(video).not.toHaveAttribute('autoplay','');
+  await expect(page.getByRole('button',{name:'Afspelen met geluid'})).toBeVisible();
+  await expect(video.locator('track')).toHaveAttribute('srcLang','nl');
+  expect(await video.evaluate((element)=>(element as HTMLVideoElement).paused)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({path:testInfo.outputPath('help-video-mobile.png'),fullPage:true});
+  await page.getByRole('button',{name:'Afspelen met geluid'}).click();
+  await expect.poll(()=>video.evaluate((element)=>(element as HTMLVideoElement).currentTime)).toBeGreaterThan(0.2);
+  const playback=await video.evaluate((element)=>{
+    const media=element as HTMLVideoElement;
+    return {duration:media.duration,muted:media.muted,volume:media.volume,paused:media.paused,error:media.error?.code ?? null};
+  });
+  expect(playback.duration).toBeCloseTo(40,0);
+  expect(playback.muted).toBe(false);
+  expect(playback.volume).toBeGreaterThan(0);
+  expect(playback.paused).toBe(false);
+  expect(playback.error).toBeNull();
+  await video.evaluate((element)=>(element as HTMLVideoElement).pause());
+});

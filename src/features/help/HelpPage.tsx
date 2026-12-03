@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom';
 import { useSession } from '@/app/session/SessionContext';
 import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
 import { Card } from '@/components/ui/Card';
+import { ProductVideo } from '@/components/media/ProductVideo';
 export function HelpPage() {
   const session = useSession();
   return (
     <MobilePageScaffold
       title="Help & ondersteuning"
+      photo="inspection"
       subtitle="Van project naar een controleerbaar dossier."
     >
+      <ProductVideo />
       <div className="wi-grid-2">
         <Card>
           <h2>Werken met WeldInspect</h2>
