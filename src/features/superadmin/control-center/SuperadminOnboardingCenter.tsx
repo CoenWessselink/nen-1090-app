@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { Activity, Link2, Mail, Search, UserCheck } from 'lucide-react';
 import { resendActivation, generateActivationLink, markActivated, type OnboardingRow } from '@/api/superadminControlCenter';
@@ -5,7 +7,7 @@ import { resendActivation, generateActivationLink, markActivated, type Onboardin
 function dateLabel(v: string | null | undefined) {
   if (!v) return '—';
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('nl-NL');
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(getLocale());
 }
 
 function statusTone(status: string) {
@@ -16,14 +18,15 @@ function statusTone(status: string) {
 }
 
 function statusLabel(status: string) {
-  if (status === 'pending_activation') return 'Pending';
-  if (status === 'activated') return 'Actief';
-  if (status === 'expired') return 'Verlopen';
-  if (status === 'blocked') return 'Geblokkeerd';
+  if (status === 'pending_activation') return t("Pending");
+  if (status === 'activated') return t("Actief");
+  if (status === 'expired') return t("Verlopen");
+  if (status === 'blocked') return t("Geblokkeerd");
   return status;
 }
 
 export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: OnboardingRow[]; onRefresh: () => void }) {
+  useLanguage();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [actionMsg, setActionMsg] = useState<string | null>(null);
@@ -41,8 +44,8 @@ export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: Onboardi
 
   async function handleResend(userId: string) {
     setBusyId(userId); setActionMsg(null); setActionErr(null);
-    try { await resendActivation(userId); setActionMsg('Activatie-email opnieuw verstuurd.'); onRefresh(); }
-    catch (err) { setActionErr(err instanceof Error ? err.message : 'Actie mislukt.'); }
+    try { await resendActivation(userId); setActionMsg(t("Activatie-email opnieuw verstuurd.")); onRefresh(); }
+    catch (err) { setActionErr(err instanceof Error ? err.message : t("Actie mislukt.")); }
     finally { setBusyId(null); }
   }
 
@@ -50,15 +53,15 @@ export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: Onboardi
     setBusyId(userId); setActionMsg(null); setActionErr(null);
     try {
       const result = await generateActivationLink(userId);
-      setActionMsg(`Activatielink: ${result.link}`);
-    } catch (err) { setActionErr(err instanceof Error ? err.message : 'Actie mislukt.'); }
+      setActionMsg(t("Activatielink: {value0}", { value0: result.link }));
+    } catch (err) { setActionErr(err instanceof Error ? err.message : t("Actie mislukt.")); }
     finally { setBusyId(null); }
   }
 
   async function handleMarkActivated(userId: string) {
     setBusyId(userId); setActionMsg(null); setActionErr(null);
-    try { await markActivated(userId); setActionMsg('Gebruiker geactiveerd.'); onRefresh(); }
-    catch (err) { setActionErr(err instanceof Error ? err.message : 'Actie mislukt.'); }
+    try { await markActivated(userId); setActionMsg(t("Gebruiker geactiveerd.")); onRefresh(); }
+    catch (err) { setActionErr(err instanceof Error ? err.message : t("Actie mislukt.")); }
     finally { setBusyId(null); }
   }
 
@@ -68,15 +71,15 @@ export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: Onboardi
   return (
     <div className="sacc-section">
       <div className="sacc-section-header">
-        <h3><Activity size={18} /> Onboarding Center ({rows.length} users, {pendingCount} pending)</h3>
+        <h3><Activity size={18} />{t(" Onboarding Center (")}{rows.length}{t(" users, ")}{pendingCount}{t(" pending)")}</h3>
         <div className="sacc-filters">
-          <label className="sacc-search"><Search size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Zoek op tenant, email…" /></label>
+          <label className="sacc-search"><Search size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Zoek op tenant, email…")} /></label>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">Alle statussen</option>
-            <option value="pending_activation">Pending</option>
-            <option value="activated">Actief</option>
-            <option value="expired">Verlopen</option>
-            <option value="blocked">Geblokkeerd</option>
+            <option value="all">{t("Alle statussen")}</option>
+            <option value="pending_activation">{t("Pending")}</option>
+            <option value="activated">{t("Actief")}</option>
+            <option value="expired">{t("Verlopen")}</option>
+            <option value="blocked">{t("Geblokkeerd")}</option>
           </select>
         </div>
       </div>
@@ -85,14 +88,14 @@ export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: Onboardi
       {actionErr ? <div className="sacc-alert sacc-alert-danger">{actionErr}</div> : null}
 
       <div className="sacc-kpi-row">
-        <div className="sacc-kpi"><span>Totaal</span><strong>{rows.length}</strong></div>
-        <div className="sacc-kpi"><span>Pending</span><strong>{pendingCount}</strong></div>
-        <div className="sacc-kpi"><span>Actief</span><strong>{activatedCount}</strong></div>
+        <div className="sacc-kpi"><span>{t("Totaal")}</span><strong>{rows.length}</strong></div>
+        <div className="sacc-kpi"><span>{t("Pending")}</span><strong>{pendingCount}</strong></div>
+        <div className="sacc-kpi"><span>{t("Actief")}</span><strong>{activatedCount}</strong></div>
       </div>
 
       <div className="sacc-table-wrap">
         <table className="sacc-table">
-          <thead><tr><th>Tenant</th><th>E-mail</th><th>Naam</th><th>Status</th><th>Aangemaakt</th><th>Geactiveerd</th><th>Acties</th></tr></thead>
+          <thead><tr><th>{t("Tenant")}</th><th>{t("E-mail")}</th><th>{t("Naam")}</th><th>{t("Status")}</th><th>{t("Aangemaakt")}</th><th>{t("Geactiveerd")}</th><th>{t("Acties")}</th></tr></thead>
           <tbody>
             {filtered.map((r) => (
               <tr key={`${r.tenant_id}-${r.user_id}`}>
@@ -105,15 +108,15 @@ export function SuperadminOnboardingCenter({ rows, onRefresh }: { rows: Onboardi
                 <td className="sacc-actions">
                   {r.status === 'pending_activation' && (
                     <>
-                      <button type="button" className="sacc-action-btn" onClick={() => handleResend(r.user_id)} disabled={busyId === r.user_id} title="Activatie-email opnieuw versturen"><Mail size={14} /></button>
-                      <button type="button" className="sacc-action-btn" onClick={() => handleGenerateLink(r.user_id)} disabled={busyId === r.user_id} title="Activatielink genereren"><Link2 size={14} /></button>
-                      <button type="button" className="sacc-action-btn" onClick={() => handleMarkActivated(r.user_id)} disabled={busyId === r.user_id} title="Handmatig activeren"><UserCheck size={14} /></button>
+                      <button type="button" className="sacc-action-btn" onClick={() => handleResend(r.user_id)} disabled={busyId === r.user_id} title={t("Activatie-email opnieuw versturen")}><Mail size={14} /></button>
+                      <button type="button" className="sacc-action-btn" onClick={() => handleGenerateLink(r.user_id)} disabled={busyId === r.user_id} title={t("Activatielink genereren")}><Link2 size={14} /></button>
+                      <button type="button" className="sacc-action-btn" onClick={() => handleMarkActivated(r.user_id)} disabled={busyId === r.user_id} title={t("Handmatig activeren")}><UserCheck size={14} /></button>
                     </>
                   )}
                 </td>
               </tr>
             ))}
-            {!filtered.length && <tr><td colSpan={7} className="sacc-empty">Geen onboarding records gevonden.</td></tr>}
+            {!filtered.length && <tr><td colSpan={7} className="sacc-empty">{t("Geen onboarding records gevonden.")}</td></tr>}
           </tbody>
         </table>
       </div>

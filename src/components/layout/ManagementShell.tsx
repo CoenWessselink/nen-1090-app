@@ -1,3 +1,4 @@
+import { t, useLanguage, LanguageSelect } from '@/i18n';
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -20,6 +21,7 @@ export function isManagementRoute(pathname: string) {
 }
 
 export function ManagementShell({ children }: PropsWithChildren) {
+  useLanguage();
   const session = useSession();
   const location = useLocation();
   const pathname = location.pathname.replace(/\/+$/, '');
@@ -33,24 +35,24 @@ export function ManagementShell({ children }: PropsWithChildren) {
   const requestedTab = new URLSearchParams(search).get('tab') || 'overzicht';
   const tab = ['overzicht', 'bedrijfsgegevens', 'instellingen', 'gebruikers', 'support'].includes(requestedTab) ? requestedTab : 'overzicht';
   const companyLinks: ManagementLink[] = [
-    { to: '/beheer', label: 'Overzicht', icon: LayoutDashboard, active: pathname === '/beheer' && tab === 'overzicht' },
+    { to: '/beheer', label: t("Overzicht"), icon: LayoutDashboard, active: pathname === '/beheer' && tab === 'overzicht' },
     ...(companyAdmin ? [
-      { to: '/beheer?tab=gebruikers', label: 'Gebruikers', icon: Users, active: pathname === '/beheer' && tab === 'gebruikers' },
+      { to: '/beheer?tab=gebruikers', label: t("Gebruikers"), icon: Users, active: pathname === '/beheer' && tab === 'gebruikers' },
     ] : []),
     ...(billing ? [
-      { to: '/billing', label: 'Abonnement', icon: CreditCard, active: pathname === '/billing' },
+      { to: '/billing', label: t("Abonnement"), icon: CreditCard, active: pathname === '/billing' },
     ] : []),
     ...(session.hasPermission('settings.read') && !supporting ? [
-      { to: '/beheer?tab=bedrijfsgegevens', label: 'Bedrijfsgegevens', icon: Building2, active: pathname === '/beheer' && ['bedrijfsgegevens', 'instellingen'].includes(tab) },
+      { to: '/beheer?tab=bedrijfsgegevens', label: t("Bedrijfsgegevens"), icon: Building2, active: pathname === '/beheer' && ['bedrijfsgegevens', 'instellingen'].includes(tab) },
     ] : []),
-    { to: '/beheer?tab=support', label: 'Support', icon: Headphones, active: pathname === '/beheer' && tab === 'support' },
+    { to: '/beheer?tab=support', label: t("Support"), icon: Headphones, active: pathname === '/beheer' && tab === 'support' },
   ];
   const platformLinks: ManagementLink[] = [
-    { to: '/superadmin', label: 'Platformbeheer', icon: ShieldCheck, active: pathname === '/superadmin' },
-    { to: '/superadmin/klanten', label: 'Klanten', icon: Building2, active: /^\/superadmin\/(klanten|tenant|commercial-governance)(\/|$)/.test(pathname) },
-    { to: '/superadmin/invoices', label: 'Betaalbeheer', icon: CreditCard, active: pathname.startsWith('/superadmin/invoices') },
-    { to: '/superadmin/betaalinstellingen', label: 'Betaalinstellingen', icon: SlidersHorizontal, active: pathname === '/superadmin/betaalinstellingen' },
-    { to: '/superadmin/control-center', label: 'Systeem', icon: Settings2, active: pathname === '/superadmin/control-center' },
+    { to: '/superadmin', label: t("Platformbeheer"), icon: ShieldCheck, active: pathname === '/superadmin' },
+    { to: '/superadmin/klanten', label: t("Klanten"), icon: Building2, active: /^\/superadmin\/(klanten|tenant|commercial-governance)(\/|$)/.test(pathname) },
+    { to: '/superadmin/invoices', label: t("Betaalbeheer"), icon: CreditCard, active: pathname.startsWith('/superadmin/invoices') },
+    { to: '/superadmin/betaalinstellingen', label: t("Betaalinstellingen"), icon: SlidersHorizontal, active: pathname === '/superadmin/betaalinstellingen' },
+    { to: '/superadmin/control-center', label: t("Systeem"), icon: Settings2, active: pathname === '/superadmin/control-center' },
   ];
   useEffect(() => {
     if (!window.matchMedia('(max-width: 760px)').matches) return;
@@ -71,45 +73,46 @@ export function ManagementShell({ children }: PropsWithChildren) {
 
   return (
     <div className="wi-management-shell wi-r01">
-      <a className="skip-link" href="#app-content">Naar inhoud</a>
+      <a className="skip-link" href="#app-content">{t("Naar inhoud")}</a>
       <header className="management-header">
-        <Link className="management-brand" to={platformPage && platform ? '/superadmin' : '/beheer'} aria-label="WeldInspectPro beheer">
-          <span className="management-brand-mark" aria-hidden="true">W</span>
-          <span><strong>WeldInspect<span>Pro</span></strong><small>Bedrijfsbeheer</small></span>
+        <Link className="management-brand" to={platformPage && platform ? '/superadmin' : '/beheer'} aria-label={t("WeldInspectPro beheer")}>
+          <span className="management-brand-mark" aria-hidden="true">{t("W")}</span>
+          <span><strong>{t("WeldInspect")}<span>{t("Pro")}</span></strong><small>{t("Bedrijfsbeheer")}</small></span>
         </Link>
         <div className="management-account-actions">
+          <LanguageSelect />
           <span className="management-email" title={session.user?.email}>{session.user?.email}</span>
-          {billing && <Link className="management-header-button management-subscription" to="/billing">Abonnement</Link>}
-          <Link className="management-header-button management-app-link" to="/dashboard">Naar app <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          <Link className="management-header-button" to="/logout"><LogOut size={16} aria-hidden="true" /><span>Uitloggen</span></Link>
+          {billing && <Link className="management-header-button management-subscription" to="/billing">{t("Abonnement")}</Link>}
+          <Link className="management-header-button management-app-link" to="/dashboard">{t("Naar app ")}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className="management-header-button" to="/logout"><LogOut size={16} aria-hidden="true" /><span>{t("Uitloggen")}</span></Link>
         </div>
       </header>
       <div className="management-body">
-        <aside className="management-sidebar" aria-label="Beheeromgeving">
+        <aside className="management-sidebar" aria-label={t("Beheeromgeving")}>
           <div className="management-context">
-            <span className="management-eyebrow">{platformPage && platform ? 'Jouw platform' : 'Jouw omgeving'}</span>
-            <strong>{platformPage && platform ? 'WeldInspectPro' : session.user?.tenant || 'Mijn organisatie'}</strong>
-            <small>{platformPage && platform ? 'Platformbeheerder · Alle klanten' : companyAdmin ? 'Bedrijfsbeheerder' : 'Mijn account'}</small>
+            <span className="management-eyebrow">{platformPage && platform ? t("Jouw platform") : t("Jouw omgeving")}</span>
+            <strong>{platformPage && platform ? t("WeldInspectPro") : session.user?.tenant || t("Mijn organisatie")}</strong>
+            <small>{platformPage && platform ? t("Platformbeheerder · Alle klanten") : companyAdmin ? t("Bedrijfsbeheerder") : t("Mijn account")}</small>
           </div>
-          <nav ref={nav} className="management-navigation" aria-label="Beheernavigatie">
+          <nav ref={nav} className="management-navigation" aria-label={t("Beheernavigatie")}>
             <div className="management-nav-group">
-              <span className="management-nav-label">Mijn bedrijf</span>
+              <span className="management-nav-label">{t("Mijn bedrijf")}</span>
               {companyLinks.map(renderLink)}
             </div>
             {platform && <div className="management-nav-group management-platform-nav">
-              <span className="management-nav-label">Platformbeheer</span>
+              <span className="management-nav-label">{t("Platformbeheer")}</span>
               {platformLinks.map(renderLink)}
             </div>}
           </nav>
           <div className="management-sidebar-footer">
-            <Link to="/dashboard"><ArrowUpRight size={17} aria-hidden="true" /> Open werkomgeving</Link>
-            <span>Projecten, inspecties en rapportages</span>
+            <Link to="/dashboard"><ArrowUpRight size={17} aria-hidden="true" />{t(" Open werkomgeving")}</Link>
+            <span>{t("Projecten, inspecties en rapportages")}</span>
           </div>
         </aside>
         <div className="management-content">
           <SupportSessionBanner />
           <main id="app-content" className="management-canvas" data-testid="app-main">
-            <p className="management-eyebrow management-page-eyebrow">WeldInspectPro</p>
+            <p className="management-eyebrow management-page-eyebrow">{t("WeldInspectPro")}</p>
             {children}
           </main>
         </div>

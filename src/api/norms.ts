@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import {
   ApiError,
   apiRequest,
@@ -186,13 +187,13 @@ function normalizeTemplateItem(
     id: String(item.id || item.code || index + 1),
     code: String(item.code || item.item_code || `CHECK_${index + 1}`),
     label: String(
-      item.label || item.title || item.code || `Controlepunt ${index + 1}`,
+      item.label || item.title || item.code || t("Controlepunt {value0}", { value0: index + 1 }),
     ),
     title: String(
-      item.title || item.label || item.code || `Controlepunt ${index + 1}`,
+      item.title || item.label || item.code || t("Controlepunt {value0}", { value0: index + 1 }),
     ),
     group: String(
-      item.group || item.section_name || item.category || "Algemeen",
+      item.group || item.section_name || item.category || t("Algemeen"),
     ),
     norm_reference: String(item.norm_reference || item.norm || ""),
     required: Boolean(item.required ?? true),
@@ -241,8 +242,8 @@ function normalizeTemplate(template: InspectionTemplate): InspectionTemplate {
           {
             id: `${template.code}-section`,
             code: "checks",
-            name: "Controlepunten",
-            phase: "Inspection",
+            name: t("Controlepunten"),
+            phase: t("Inspection"),
             sort_order: 1,
             items,
           },
@@ -251,7 +252,7 @@ function normalizeTemplate(template: InspectionTemplate): InspectionTemplate {
     ...template,
     id: String(template.id || template.code),
     code: String(template.code || template.id),
-    name: String(template.name || template.code || "Inspectietemplate"),
+    name: String(template.name || template.code || t("Inspectietemplate")),
     exc_class: template.exc_class || "",
     norm: template.norm || "",
     items,
@@ -298,7 +299,7 @@ function projectNormSelection(payload: unknown): ProjectNormSelection | null {
   if (payload === null) return null;
   if (!payload || typeof payload !== "object")
     throw new ApiError(
-      "De server gaf geen geldige projectnormkeuze terug.",
+      t("De server gaf geen geldige projectnormkeuze terug."),
       502,
     );
   const envelope = payload as Record<string, unknown>;
@@ -306,7 +307,7 @@ function projectNormSelection(payload: unknown): ProjectNormSelection | null {
   if (item === null) return null;
   if (!item || typeof item !== "object" || Array.isArray(item))
     throw new ApiError(
-      "De server gaf geen geldige projectnormkeuze terug.",
+      t("De server gaf geen geldige projectnormkeuze terug."),
       502,
     );
   return {
@@ -370,7 +371,7 @@ export async function saveWeldInspection(
     {};
   if (!Object.prototype.hasOwnProperty.call(payload, "expected_revision"))
     throw new Error(
-      "De inspectieversie ontbreekt. Laad de actuele inspectie voordat je opslaat.",
+      t("De inspectieversie ontbreekt. Laad de actuele inspectie voordat je opslaat."),
     );
   return projectId
     ? saveSafeWeldInspection(projectId, weldId, payload)

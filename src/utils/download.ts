@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { downloadUrlAsObjectUrl, openProtectedFile } from '@/api/client';
 import { fetchCompliancePdfBlob } from '@/api/exports';
 
@@ -46,7 +47,7 @@ async function openProtectedComplianceFile(url: string, fallbackName = 'download
 }
 
 export async function openDownloadUrl(url: string, fallbackName = 'download.pdf') {
-  if (!url) throw new Error('Download URL ontbreekt.');
+  if (!url) throw new Error(t("Download URL ontbreekt."));
   if (isApiPath(url) && projectCompliancePdfParams(url)) {
     await openProtectedComplianceFile(url, fallbackName);
     return;
@@ -59,7 +60,7 @@ export async function openDownloadUrl(url: string, fallbackName = 'download.pdf'
 }
 
 export async function openProtectedPdfPreview(url: string): Promise<string> {
-  if (!url) throw new Error('PDF URL ontbreekt.');
+  if (!url) throw new Error(t("PDF URL ontbreekt."));
   if (!isApiPath(url)) return url;
 
   const params = projectCompliancePdfParams(url);

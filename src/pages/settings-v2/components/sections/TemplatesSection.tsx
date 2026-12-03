@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 import EnterpriseCard from '../EnterpriseCard';
@@ -10,22 +11,23 @@ interface TemplatesSectionProps {
 export default function TemplatesSection({
   rows,
 }: TemplatesSectionProps) {
+  useLanguage();
   return (
-    <EnterpriseCard title="Inspection Templates">
+    <EnterpriseCard title={t("Inspection Templates")}>
       <EnterpriseTable
         rows={rows}
         columns={[
           {
             key: 'id',
-            label: 'ID',
+            label: t("ID"),
           },
           {
             key: 'name',
-            label: 'Template',
+            label: t("Template"),
           },
           {
             key: 'standard',
-            label: 'Standard',
+            label: t("Standard"),
           },
         ]}
       />

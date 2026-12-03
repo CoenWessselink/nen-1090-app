@@ -1,5 +1,6 @@
+import { t, useLanguage } from '@/i18n';
 import { searchTarget, type SearchGroup } from './searchTargets';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { appRouteMeta } from '@/app/router/routes';
@@ -8,6 +9,7 @@ import { useUiStore } from '@/app/store/ui-store';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 
 export function CommandPalette() {
+  useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const session = useSession();
@@ -35,7 +37,7 @@ export function CommandPalette() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const routeResults = useMemo(() => {
+  const routeResults = (() => {
     const needle = globalSearch.toLowerCase().trim();
     return appRouteMeta
       .filter((item) => !item.roles || session.hasRole(item.roles))
@@ -50,23 +52,23 @@ export function CommandPalette() {
         key: item.path,
         title: item.label,
         subtitle: item.description,
-        group: 'Pagina’s',
+        group: t('Pagina’s'),
         onSelect: () => navigate(item.path),
         active: location.pathname === item.path,
         icon: item.icon,
       }));
-  }, [globalSearch, location.pathname, navigate, session]);
+  })();
 
-  const apiResults = useMemo(() => {
+  const apiResults = (() => {
     const payload = apiSearch.data;
     if (!payload) return [];
 
     const groups = [
-      ['Projecten', payload.projects, 'projects'],
-      ['Onderdelen', payload.assemblies, 'assemblies'],
-      ['Lassen', payload.welds, 'welds'],
-      ['Documenten', payload.documents, 'documents'],
-      ['Inspecties', payload.inspections, 'inspections'],
+      [t('Projecten'), payload.projects, 'projects'],
+      [t('Onderdelen'), payload.assemblies, 'assemblies'],
+      [t('Lassen'), payload.welds, 'welds'],
+      [t('Documenten'), payload.documents, 'documents'],
+      [t('Inspecties'), payload.inspections, 'inspections'],
     ] as const;
 
     return groups.flatMap(([group, rows, path]) =>
@@ -90,7 +92,7 @@ export function CommandPalette() {
         icon: undefined,
       })),
     );
-  }, [apiSearch.data, navigate]);
+  })();
 
   const results = [...routeResults, ...apiResults];
 
@@ -138,10 +140,10 @@ export function CommandPalette() {
               autoFocus
               value={globalSearch}
               onChange={(event) => setGlobalSearch(event.target.value)}
-              placeholder="Zoek pagina's, projecten, lassen of documenten"
+              placeholder={t("Zoek pagina's, projecten, lassen of documenten")}
             />
           </div>
-          <span className="command-hint">Ctrl/Cmd + K</span>
+          <span className="command-hint">{t("Ctrl/Cmd + K")}</span>
         </div>
 
         <div className="command-results">
@@ -171,17 +173,13 @@ export function CommandPalette() {
               );
             })
           ) : (
-            <div className="command-empty">
-              Geen resultaten voor deze zoekopdracht.
-            </div>
+            <div className="command-empty">{t("Geen resultaten voor deze zoekopdracht.")}</div>
           )}
           {apiSearch.isError ? (
-            <div className="command-empty" role="alert">
-              Zoeken is tijdelijk niet beschikbaar.
-            </div>
+            <div className="command-empty" role="alert">{t("Zoeken is tijdelijk niet beschikbaar.")}</div>
           ) : null}
           {apiSearch.isFetching ? (
-            <div className="command-empty">Zoekresultaten laden…</div>
+            <div className="command-empty">{t("Zoekresultaten laden…")}</div>
           ) : null}
         </div>
       </div>

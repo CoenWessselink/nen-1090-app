@@ -1,3 +1,5 @@
+import { t, translateSystemMessage } from '@/i18n';
+import { getLanguage } from '@/i18n/language';
 import { runtimeTrace } from '@/utils/runtimeTracing';
 import { env } from '@/lib/env';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
@@ -67,6 +69,7 @@ function buildHeaders(init?: RequestInit, path?: string): Headers {
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
   }
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', getLanguage());
 
   if (!headers.has('X-Request-Id')) {
     headers.set('X-Request-Id', newRequestId());
@@ -95,7 +98,7 @@ function buildHeaders(init?: RequestInit, path?: string): Headers {
         Date.parse(support.expires_at) <= Date.now()
       )
         throw new ApiError(
-          'De meekijksessie is verlopen. Ga terug naar het klantdossier.',
+          t("De meekijksessie is verlopen. Ga terug naar het klantdossier."),
           403,
         );
       if (
@@ -104,7 +107,7 @@ function buildHeaders(init?: RequestInit, path?: string): Headers {
         )
       )
         throw new ApiError(
-          'Deze meekijksessie is alleen-lezen. Beëindig de sessie om verder te werken.',
+          t("Deze meekijksessie is alleen-lezen. Beëindig de sessie om verder te werken."),
           403,
         );
       headers.set('X-Support-Session', support.id);
@@ -166,16 +169,16 @@ async function parseResponse<T>(response: Response): Promise<T> {
       body?.message;
     const fallback =
       response.status === 409
-        ? 'De gegevens zijn intussen gewijzigd. Vernieuw het scherm voordat je opnieuw opslaat.'
+        ? t("De gegevens zijn intussen gewijzigd. Vernieuw het scherm voordat je opnieuw opslaat.")
         : response.status === 403
-          ? 'Je hebt geen toegang tot deze handeling.'
+          ? t("Je hebt geen toegang tot deze handeling.")
           : response.status === 401
-            ? 'Je sessie is verlopen. Log opnieuw in.'
+            ? t("Je sessie is verlopen. Log opnieuw in.")
             : response.status === 422
-              ? 'Controleer de ingevulde gegevens.'
-              : 'De server kon deze aanvraag niet uitvoeren.';
+              ? t("Controleer de ingevulde gegevens.")
+              : t("De server kon deze aanvraag niet uitvoeren.");
     const message =
-      typeof reported === 'string' && reported.trim() ? reported : fallback;
+      typeof reported === 'string' && reported.trim() ? translateSystemMessage(reported) : fallback;
     throw new ApiError(message, response.status, details, requestId);
   }
 
@@ -260,8 +263,8 @@ async function fetchWithTimeout(
     );
     throw new ApiError(
       readOnly
-        ? 'De server reageert niet op tijd. Probeer het over een moment opnieuw.'
-        : 'De server reageert niet op tijd. Controleer eerst of je wijziging is opgeslagen.',
+        ? t("De server reageert niet op tijd. Probeer het over een moment opnieuw.")
+        : t("De server reageert niet op tijd. Controleer eerst of je wijziging is opgeslagen."),
       0, // A client deadline has no HTTP response status.
       { code: 'REQUEST_TIMEOUT' },
       new Headers(requestInit?.headers).get('X-Request-Id'),
@@ -425,7 +428,7 @@ export async function optionalRequest<T = unknown>(
 
   throw lastError instanceof Error
     ? lastError
-    : new ApiError('No optional request succeeded');
+    : new ApiError(t("No optional request succeeded"));
 }
 
 export async function downloadRequest(
@@ -452,7 +455,7 @@ export async function downloadUrlAsBlob(
       response.headers.get('x-correlation-id') ||
       null;
     throw new ApiError(
-      'Download failed',
+      t("Download failed"),
       response.status,
       undefined,
       requestId,

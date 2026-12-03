@@ -23,5 +23,12 @@ export default defineConfig({
     sourcemap: false,
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Keep the reusable language catalog out of the application bundle.
+        // Switching language stays synchronous and preserves form state.
+        manualChunks(id) { if (id.endsWith('/i18n/messages.json')) return 'languages'; },
+      },
+    },
   },
 });

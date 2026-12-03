@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type {
   EvidenceInspectionItem,
   EvidenceInspectionRun,
@@ -26,8 +27,8 @@ export function inspectionValidation(
       issues.push({
         key: criterionKey(item),
         message: item.allow_na
-          ? "Motiveer waarom dit controlepunt niet van toepassing is."
-          : "N.v.t. is niet toegestaan voor dit controlepunt.",
+          ? t("Motiveer waarom dit controlepunt niet van toepassing is.")
+          : t("N.v.t. is niet toegestaan voor dit controlepunt."),
       });
     if (
       result === "not_conform" &&
@@ -36,7 +37,7 @@ export function inspectionValidation(
     )
       issues.push({
         key: criterionKey(item),
-        message: "Beschrijf de afwijking bij dit controlepunt.",
+        message: t("Beschrijf de afwijking bij dit controlepunt."),
       });
     if (
       result === "conform" &&
@@ -46,7 +47,7 @@ export function inspectionValidation(
       issues.push({
         key: criterionKey(item),
         message:
-          "Koppel het vereiste bewijs voordat je dit controlepunt conform vastlegt.",
+          t("Koppel het vereiste bewijs voordat je dit controlepunt conform vastlegt."),
       });
   }
   return issues;

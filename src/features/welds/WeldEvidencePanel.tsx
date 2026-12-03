@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useAccess } from "@/hooks/useAccess";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,7 +39,7 @@ export function attachmentRows(payload: unknown): WeldAttachment[] {
             item.file_name ||
             item.title ||
             item.name ||
-            "Bestand",
+            t("Bestand"),
         ),
         mime_type: String(item.mime_type || item.content_type || ""),
         kind: String(item.kind || ""),
@@ -60,6 +61,7 @@ export function WeldEvidencePanel({
   onSelect?: (ids: string[]) => void;
   allowDelete?: boolean;
 }) {
+  useLanguage();
   const writable = useAccess("welds.write");
   const support = useSupportReadScope();
   const query = useQuery({
@@ -108,7 +110,7 @@ export function WeldEvidencePanel({
           name: item.filename,
         });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Bestand openen mislukt.");
+      setError(e instanceof Error ? e.message : t("Bestand openen mislukt."));
     } finally {
       setBusy("");
     }
@@ -122,7 +124,7 @@ export function WeldEvidencePanel({
       setRemove(null);
       await query.refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Verwijderen mislukt.");
+      setError(e instanceof Error ? e.message : t("Verwijderen mislukt."));
     } finally {
       setBusy("");
     }
@@ -136,7 +138,7 @@ export function WeldEvidencePanel({
         onRetry={() => query.refetch()}
         empty={
           !query.data?.length
-            ? "Nog geen bewijsbestanden bij deze las."
+            ? t("Nog geen bewijsbestanden bij deze las.")
             : undefined
         }
       >
@@ -169,28 +171,22 @@ export function WeldEvidencePanel({
                     variant="ghost"
                     disabled={Boolean(busy)}
                     onClick={() => open(item)}
-                  >
-                    Bekijken
-                  </Button>
+                  >{t("Bekijken")}</Button>
                   <Button
                     variant="ghost"
                     disabled={Boolean(busy)}
                     onClick={() => open(item, true)}
-                  >
-                    Downloaden
-                  </Button>
+                  >{t("Downloaden")}</Button>
                   {allowDelete && writable ? (
                     <Button
                       variant="ghost"
                       disabled={Boolean(busy)}
                       onClick={() => setRemove(item)}
-                    >
-                      Verwijderen
-                    </Button>
+                    >{t("Verwijderen")}</Button>
                   ) : null}
                 </div>
               ) : (
-                <small>Bestand openen valt buiten de meekijksessie</small>
+                <small>{t("Bestand openen valt buiten de meekijksessie")}</small>
               )}
             </div>
           ))}
@@ -200,9 +196,7 @@ export function WeldEvidencePanel({
         <div className="wi-stack">
           <div className="wi-actions">
             <strong>{preview.name}</strong>
-            <Button variant="secondary" onClick={() => setPreview(null)}>
-              Voorbeeld sluiten
-            </Button>
+            <Button variant="secondary" onClick={() => setPreview(null)}>{t("Voorbeeld sluiten")}</Button>
           </div>
           {preview.type.startsWith("image/") ? (
             <img className="wi-photo" src={preview.url} alt={preview.name} />
@@ -213,18 +207,15 @@ export function WeldEvidencePanel({
               title={preview.name}
             />
           ) : (
-            <Message>
-              Dit bestand heeft geen ingebouwd voorbeeld. Gebruik Downloaden om
-              het te openen.
-            </Message>
+            <Message>{t("Dit bestand heeft geen ingebouwd voorbeeld. Gebruik Downloaden om het te openen.")}</Message>
           )}
         </div>
       ) : null}
       <ConfirmDialog
         open={Boolean(remove)}
-        title="Bewijsbestand verwijderen"
-        description={`Wil je ${remove?.filename || "dit bestand"} verwijderen? Gekoppelde inspecties kunnen hierdoor bewijs missen.`}
-        confirmLabel="Verwijderen"
+        title={t("Bewijsbestand verwijderen")}
+        description={t("Wil je {value0} verwijderen? Gekoppelde inspecties kunnen hierdoor bewijs missen.", { value0: remove?.filename || t("dit bestand") })}
+        confirmLabel={t("Verwijderen")}
         danger
         onConfirm={deleteFile}
         onClose={() => !busy && setRemove(null)}

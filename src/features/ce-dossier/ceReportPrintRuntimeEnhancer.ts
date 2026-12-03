@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { fetchCeAggregate } from '@/api/ceAggregateApi';
 
 type R = Record<string, unknown>;
@@ -62,12 +63,12 @@ function matchesWeld(inspection: R, weld: R) {
     || sameId(inspection.code, no);
 }
 
-function sectionName(section: R, fallback = 'Inspection') {
+function sectionName(section: R, fallback = t("Inspection")) {
   return first(section, ['name', 'title', 'label', 'group', 'group_key', 'section_code', 'code'], fallback);
 }
 
 function controlPoint(item: R, index: number) {
-  return first(item, ['label', 'title', 'criterion_key', 'name', 'description', 'code', 'item_code', 'template_item_code'], `Controlepunt ${index + 1}`);
+  return first(item, ['label', 'title', 'criterion_key', 'name', 'description', 'code', 'item_code', 'template_item_code'], t("Controlepunt {value0}", { value0: index + 1 }));
 }
 
 function itemCode(item: R, index: number) {
@@ -88,9 +89,9 @@ function controlsFromInspection(inspection: R): R[] {
     const group = sectionName(section);
     asArray(section.items || section.checks || section.results).forEach((item, index) => rows.push({ ...item, group, _index: index }));
   });
-  asArray(inspection.results).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], 'Inspection'), _index: index }));
-  asArray(inspection.checks).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], 'Inspection'), _index: index }));
-  asArray(inspection.items).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], 'Inspection'), _index: index }));
+  asArray(inspection.results).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], t("Inspection")), _index: index }));
+  asArray(inspection.checks).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], t("Inspection")), _index: index }));
+  asArray(inspection.items).forEach((item, index) => rows.push({ ...item, group: first(item, ['group', 'section_name', 'section_code'], t("Inspection")), _index: index }));
   const seen = new Set<string>();
   return rows.filter((row, index) => {
     const key = `${itemCode(row, index)}|${controlPoint(row, index)}|${first(row, ['group'], '')}`;
@@ -119,7 +120,7 @@ function buildControlsTable(weld: R, inspections: R[]) {
   table.className = 'rpt-table rpt-table-compact rpt-control-table';
   const thead = document.createElement('thead');
   const head = document.createElement('tr');
-  ['#', 'Groep / sectie', 'Controlepunt', 'Item code', 'Status', 'Waarde', 'Opmerking'].forEach((label) => {
+  ['#', t("Groep / sectie"), t("Controlepunt"), t("Item code"), t("Status"), t("Waarde"), t("Opmerking")].forEach((label) => {
     const th = document.createElement('th');
     th.textContent = label;
     head.appendChild(th);
@@ -131,22 +132,22 @@ function buildControlsTable(weld: R, inspections: R[]) {
   if (!controls.length) {
     const tr = document.createElement('tr');
     tr.appendChild(tableCell('1'));
-    tr.appendChild(tableCell('Inspection completeness'));
-    tr.appendChild(tableCell('Executed inspection controls'));
+    tr.appendChild(tableCell(t("Inspection completeness")));
+    tr.appendChild(tableCell(t("Executed inspection controls")));
     tr.appendChild(tableCell('—'));
     tr.appendChild(tableCell('Missing', 'rpt-status-red'));
     tr.appendChild(tableCell('—'));
-    tr.appendChild(tableCell('No stored check-level control points found for this weld.'));
+    tr.appendChild(tableCell(t("No stored check-level control points found for this weld.")));
     tbody.appendChild(tr);
   } else {
     controls.forEach((control, index) => {
       const status = normalizeStatus(statusValue(control));
       const tr = document.createElement('tr');
       tr.appendChild(tableCell(String(index + 1)));
-      tr.appendChild(tableCell(val(control.group || control.section_name || control.section_code || 'Inspection')));
+      tr.appendChild(tableCell(val(control.group || control.section_name || control.section_code || t("Inspection"))));
       tr.appendChild(tableCell(controlPoint(control, index)));
       tr.appendChild(tableCell(itemCode(control, index)));
-      tr.appendChild(tableCell(status, statusClass(status)));
+      tr.appendChild(tableCell(t(status), statusClass(status)));
       tr.appendChild(tableCell(val(control.measured_value || control.value || control.input_value || '')));
       tr.appendChild(tableCell(itemComment(control)));
       tbody.appendChild(tr);
@@ -166,9 +167,9 @@ function addChecklistRow(welds: R[], inspections: R[]) {
   const status = total > 0 && missing === 0 ? 'Compliant' : withControls > 0 ? 'In control' : 'Missing';
   const tr = document.createElement('tr');
   tr.dataset.ceControlsRow = '1';
-  tr.appendChild(tableCell('Performed inspection controls per weld'));
-  tr.appendChild(tableCell(status, status === 'Compliant' ? 'rpt-status-green' : status === 'Missing' ? 'rpt-status-red' : 'rpt-status-blue'));
-  tr.appendChild(tableCell(`${withControls}/${total} welds have check-level control rows; ${rows} total control rows rendered; ${missing} weld(s) incomplete.`));
+  tr.appendChild(tableCell(t("Performed inspection controls per weld")));
+  tr.appendChild(tableCell(t(status), status === 'Compliant' ? 'rpt-status-green' : status === 'Missing' ? 'rpt-status-red' : 'rpt-status-blue'));
+  tr.appendChild(tableCell(t("{value0}/{value1} welds have check-level control rows; {value2} total control rows rendered; {value3} weld(s) incomplete.", { value0: withControls, value1: total, value2: rows, value3: missing })));
   checklist.appendChild(tr);
 }
 
@@ -179,7 +180,7 @@ function addWeldRegisterChecks(welds: R[], inspections: R[]) {
   if (!table || !head || head.querySelector('[data-ce-checks-col="1"]')) return;
   const th = document.createElement('th');
   th.dataset.ceChecksCol = '1';
-  th.textContent = 'Checks';
+  th.textContent = t("Checks");
   head.insertBefore(th, head.lastElementChild);
   bodyRows.forEach((row, index) => {
     const td = document.createElement('td');
@@ -196,7 +197,7 @@ function addDetailedControlTables(welds: R[], inspections: R[]) {
   const cards = Array.from(section.querySelectorAll<HTMLElement>('.rpt-inspection-card'));
   cards.forEach((card, index) => {
     const title = document.createElement('h3');
-    title.textContent = 'Executed inspection controls';
+    title.textContent = t("Executed inspection controls");
     title.dataset.ceControlsEnhanced = index === 0 ? '1' : '0';
     card.appendChild(title);
     card.appendChild(buildControlsTable(welds[index] || {}, inspections));
@@ -210,9 +211,9 @@ function addAuditRows(welds: R[], inspections: R[]) {
   const withControls = welds.filter((weld) => controlsForWeld(weld, inspections).length > 0).length;
   const rows = welds.reduce((sum, weld) => sum + controlsForWeld(weld, inspections).length, 0);
   const entries: Array<[string, string]> = [
-    ['Performed control rows', String(rows)],
-    ['Welds with control rows', `${withControls}/${total}`],
-    ['Welds missing control rows', String(Math.max(total - withControls, 0))],
+    [t("Performed control rows"), String(rows)],
+    [t("Welds with control rows"), `${withControls}/${total}`],
+    [t("Welds missing control rows"), String(Math.max(total - withControls, 0))],
   ];
   entries.forEach(([label, value], index) => {
     const tr = document.createElement('tr');

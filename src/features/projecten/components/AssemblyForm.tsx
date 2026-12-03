@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { t, useLanguage, getLocale } from '@/i18n';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -22,6 +23,7 @@ export function AssemblyForm({
   onSubmit: (values: AssemblyFormValues, files: File[]) => Promise<void> | void;
   isSubmitting?: boolean;
 }) {
+  useLanguage();
   const [files, setFiles] = useState<File[]>([]);
   const { register, handleSubmit } = useForm<AssemblyFormValues>({
     defaultValues: {
@@ -32,41 +34,41 @@ export function AssemblyForm({
     },
   });
 
-  const totalSizeLabel = useMemo(() => {
+  const totalSizeLabel = (() => {
     const total = files.reduce((sum, file) => sum + file.size, 0);
-    if (!total) return 'Geen bestanden geselecteerd';
-    return `${files.length} bestand(en) geselecteerd · ${(total / 1024 / 1024).toFixed(2)} MB`;
-  }, [files]);
+    if (!total) return t("Geen bestanden geselecteerd");
+    return t("{value0} bestand(en) geselecteerd · {value1} MB", { value0: files.length, value1: (total / 1024 / 1024).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+  })();
 
   return (
     <form className="form-grid" onSubmit={handleSubmit(async (values) => onSubmit(values, files))}>
       <div className="two-column-grid">
-        <FormField label="Assembly code">
+        <FormField label={t("Assembly code")}>
           <Input {...register('code')} />
         </FormField>
-        <FormField label="Naam">
+        <FormField label={t("Naam")}>
           <Input {...register('name')} />
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Status">
+        <FormField label={t("Status")}>
           <Select {...register('status')}>
-            <option value="vrijgegeven">Vrijgegeven</option>
-            <option value="in-productie">In productie</option>
-            <option value="in-controle">In controle</option>
-            <option value="concept">Concept</option>
+            <option value="vrijgegeven">{t("Vrijgegeven")}</option>
+            <option value="in-productie">{t("In productie")}</option>
+            <option value="in-controle">{t("In controle")}</option>
+            <option value="concept">{t("Concept")}</option>
           </Select>
         </FormField>
-        <FormField label="Omschrijving">
+        <FormField label={t("Omschrijving")}>
           <Input {...register('description')} />
         </FormField>
       </div>
 
       <div className="content-panel">
         <div className="section-title-row">
-          <h3>Documenten en foto's</h3>
+          <h3>{t("Documenten en foto's")}</h3>
         </div>
-        <div className="list-subtle">Voeg direct bewijsstukken toe aan deze assembly. Na opslaan worden ze gekoppeld binnen de projectcontext.</div>
+        <div className="list-subtle">{t("Voeg direct bewijsstukken toe aan deze assembly. Na opslaan worden ze gekoppeld binnen de projectcontext.")}</div>
         <UploadDropzone
           onFiles={(incoming) => setFiles((current) => [...current, ...incoming])}
           disabled={isSubmitting}
@@ -78,16 +80,14 @@ export function AssemblyForm({
               <div key={`${file.name}-${index}`} className="list-row">
                 <div>
                   <strong>{file.name}</strong>
-                  <div className="list-subtle">{file.type || 'Bestand'} · {(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                  <div className="list-subtle">{file.type || t("Bestand")} · {(file.size / 1024 / 1024).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{t(" MB")}</div>
                 </div>
                 <button
                   type="button"
                   className="icon-button"
                   onClick={() => setFiles((current) => current.filter((_, currentIndex) => currentIndex !== index))}
-                  aria-label="Verwijder bestand"
-                >
-                  ×
-                </button>
+                  aria-label={t("Verwijder bestand")}
+                >{t("×")}</button>
               </div>
             ))}
           </div>
@@ -95,7 +95,7 @@ export function AssemblyForm({
       </div>
 
       <div className="form-actions">
-        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Opslaan...' : 'Assembly opslaan'}</Button>
+        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("Opslaan...") : t("Assembly opslaan")}</Button>
       </div>
     </form>
   );

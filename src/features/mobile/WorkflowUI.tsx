@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage, translateSystemMessage } from '@/i18n';
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
@@ -13,13 +15,14 @@ export function useSupportReadScope() {
 
 export const statusLabel = (value: unknown) =>
   ({
-    uninspected: "Niet gecontroleerd",
-    in_control: "In controle / herinspectie",
-    conform: "Conform",
-    not_conform: "Niet conform",
-    not_applicable: "N.v.t.",
+    uninspected: t("Niet gecontroleerd"),
+    in_control: t("In controle / herinspectie"),
+    conform: t("Conform"),
+    not_conform: t("Niet conform"),
+    not_applicable: t("N.v.t."),
   })[normalizeInspectionResult(value)];
 export function InspectionStatus({ value }: { value: unknown }) {
+  useLanguage();
   const result = normalizeInspectionResult(value);
   const tone: BadgeTone =
     result === "conform"
@@ -40,10 +43,11 @@ export function Metric({
   value: ReactNode;
   note?: ReactNode;
 }) {
+  useLanguage();
   return (
     <Card className="wi-panel wi-stat">
       <div className="wi-stat-label">{label}</div>
-      <div className="wi-stat-value">{value ?? "Onbekend"}</div>
+      <div className="wi-stat-value">{value ?? t("Onbekend")}</div>
       {note ? <div className="wi-stat-note">{note}</div> : null}
     </Card>
   );
@@ -55,12 +59,13 @@ export function Message({
   children: ReactNode;
   tone?: "info" | "error" | "success" | "warning";
 }) {
+  useLanguage();
   return (
     <div
       className={`wi-alert ${tone === "info" ? "" : `wi-alert-${tone}`}`}
       role={tone === "error" ? "alert" : "status"}
     >
-      {children}
+      {typeof children === 'string' ? translateSystemMessage(children) : children}
     </div>
   );
 }
@@ -77,34 +82,31 @@ export function ResourceState({
   empty?: string;
   children?: ReactNode;
 }) {
+  useLanguage();
   if (loading)
     return (
-      <div className="wi-state" role="status">
-        Gegevens worden geladen…
-      </div>
+      <div className="wi-state" role="status">{t("Gegevens worden geladen…")}</div>
     );
   if (error)
     return (
       <div className="wi-state" role="alert">
         <h3>
-          <AlertCircle size={18} /> Gegevens niet geladen
-        </h3>
+          <AlertCircle size={18} />{t(" Gegevens niet geladen")}</h3>
         <p>
           {error instanceof Error
-            ? error.message
-            : "De actuele gegevens konden niet worden opgehaald."}
+            ? translateSystemMessage(error.message)
+            : t("De actuele gegevens konden niet worden opgehaald.")}
         </p>
         {onRetry ? (
           <Button variant="secondary" onClick={onRetry}>
-            <RefreshCw size={16} /> Opnieuw proberen
-          </Button>
+            <RefreshCw size={16} />{t(" Opnieuw proberen")}</Button>
         ) : null}
       </div>
     );
   if (empty)
     return (
       <div className="wi-state">
-        <h3>{empty}</h3>
+        <h3>{translateSystemMessage(empty)}</h3>
         {children}
       </div>
     );
@@ -117,15 +119,16 @@ export function ProjectTabs({
   projectId: string;
   active: "overzicht" | "lassen" | "documenten" | "ce-v2" | "historie";
 }) {
+  useLanguage();
   const support = useSupportReadScope();
   return (
-    <nav className="wi-tabs" aria-label="Projectonderdelen">
+    <nav className="wi-tabs" aria-label={t("Projectonderdelen")}>
       {[
-        ["overzicht", "Overzicht"],
-        ["lassen", "Lassen"],
-        ["documenten", "Documenten"],
-        ["ce-v2", "Dossier"],
-        ["historie", "Historie"],
+        ["overzicht", t("Overzicht")],
+        ["lassen", t("Lassen")],
+        ["documenten", t("Documenten")],
+        ["ce-v2", t("Dossier")],
+        ["historie", t("Historie")],
       ]
         .filter(([path]) => !support || path !== "documenten")
         .map(([path, label]) => (
@@ -142,12 +145,13 @@ export function ProjectTabs({
   );
 }
 export function DetailList({ items }: { items: Array<[string, ReactNode]> }) {
+  useLanguage();
   return (
     <dl className="wi-detail-list">
       {items.map(([label, value]) => (
         <div key={label} style={{ display: "contents" }}>
           <dt>{label}</dt>
-          <dd>{value || "Niet vastgelegd"}</dd>
+          <dd>{value || t("Niet vastgelegd")}</dd>
         </div>
       ))}
     </dl>
@@ -173,11 +177,11 @@ export function ActionLink({
   );
 }
 export function dateTime(value: unknown) {
-  if (!value) return "Onbekend";
+  if (!value) return t("Onbekend");
   const d = new Date(String(value));
   return Number.isNaN(d.getTime())
-    ? "Onbekend"
-    : d.toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" });
+    ? t("Onbekend")
+    : d.toLocaleString(getLocale(), { dateStyle: "medium", timeStyle: "short" });
 }
 export function fileLabel(row: Record<string, unknown>) {
   return String(
@@ -186,10 +190,10 @@ export function fileLabel(row: Record<string, unknown>) {
       row.uploaded_filename ||
       row.title ||
       row.name ||
-      "Document",
+      t("Document"),
   );
 }
-export function textValue(value: unknown, fallback = "Niet vastgelegd") {
+export function textValue(value: unknown, fallback = t("Niet vastgelegd")) {
   return value === undefined || value === null || value === ""
     ? fallback
     : String(value);

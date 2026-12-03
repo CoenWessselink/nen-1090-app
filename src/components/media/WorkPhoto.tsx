@@ -1,10 +1,11 @@
+import { t } from '@/i18n';
 import './work-media.css';
 
 export type WorkPhotoKind = 'workshop' | 'inspection' | 'project';
 const descriptions: Record<WorkPhotoKind, string> = {
-  workshop: 'Lasser aan het werk in een metaalwerkplaats',
-  inspection: 'Medewerker meet een metalen frame',
-  project: 'Metaalbewerking met zichtbaar laslicht',
+  get workshop() { return t("Lasser aan het werk in een metaalwerkplaats"); },
+  get inspection() { return t("Medewerker meet een metalen frame"); },
+  get project() { return t("Metaalbewerking met zichtbaar laslicht"); },
 };
 
 export function WorkPhoto({ kind, className = '', priority = false }: { kind: WorkPhotoKind; className?: string; priority?: boolean }) {

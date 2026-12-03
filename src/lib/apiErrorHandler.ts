@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useUiStore } from '@/app/store/ui-store';
 
 function extractMessage(error: unknown): string {
@@ -30,14 +31,14 @@ function extractMessage(error: unknown): string {
     }
   }
 
-  return 'Onbekende fout tijdens API-verwerking.';
+  return t("Onbekende fout tijdens API-verwerking.");
 }
 
 export function notifyApiError(title: string, error: unknown) {
   const description = extractMessage(error);
 
   if (import.meta.env.DEV) {
-    console.error('[API ERROR]', {
+    console.error("[API ERROR]", {
       title,
       error,
       timestamp: new Date().toISOString(),

@@ -1,3 +1,5 @@
+import { t, translateSystemMessage } from '@/i18n';
+import { getLanguage } from '@/i18n/language';
 export function getPasswordStrength(
   password: string,
 ): 'Zwak' | 'Redelijk' | 'Sterk' {
@@ -80,6 +82,16 @@ export function readBillingSelection(search: string): { cycle?: 'monthly' | 'yea
   };
 }
 
+export function authContinuationPath(path: '/login' | '/forgot-password' | '/dashboard', search: string): string {
+  const params = new URLSearchParams({ lang: getLanguage() });
+  const source = new URLSearchParams(search);
+  if (source.has('next') || source.has('return_to') || source.has('billing_cycle') || source.has('cycle') || source.has('seats')) {
+    params.set('next', resolveLoginDestination(search));
+  }
+  // Never carry an activation/reset token into a login URL or browser history.
+  return path + '?' + params;
+}
+
 export function getFriendlyAuthErrorMessage(
   error: unknown,
   fallback: string,
@@ -88,29 +100,29 @@ export function getFriendlyAuthErrorMessage(
   const message = (error.message || '').trim();
   if (!message) return fallback;
   if (/tenant header komt niet overeen/i.test(message)) {
-    return 'Je sessie hoort bij een andere tenant. Log opnieuw in.';
+    return t("Je sessie hoort bij een andere tenant. Log opnieuw in.");
   }
   if (
     /missing bearer token|invalid token|refresh token revoked|refresh token expired|invalid session/i.test(
       message,
     )
   ) {
-    return 'Je sessie is niet meer geldig. Log opnieuw in.';
+    return t("Je sessie is niet meer geldig. Log opnieuw in.");
   }
   if (/ongeldige of verlopen resetlink/i.test(message)) {
-    return 'Deze resetlink is ongeldig of verlopen. Vraag een nieuwe resetlink aan.';
+    return t("Deze resetlink is ongeldig of verlopen. Vraag een nieuwe resetlink aan.");
   }
   if (/invalid email or password/i.test(message))
-    return 'E-mailadres of wachtwoord is onjuist.';
+    return t("E-mailadres of wachtwoord is onjuist.");
   if (
     /activation.*expired|activation.*invalid|invalid.*activation|invalid or expired/i.test(
       message,
     )
   )
-    return 'Deze link is ongeldig of verlopen. Vraag een nieuwe link aan.';
+    return t("Deze link is ongeldig of verlopen. Vraag een nieuwe link aan.");
   if (/current password is incorrect/i.test(message))
-    return 'Het huidige wachtwoord is onjuist.';
+    return t("Het huidige wachtwoord is onjuist.");
   if (/no access to this tenant/i.test(message))
-    return 'Je hebt geen toegang tot deze organisatie.';
-  return message;
+    return t("Je hebt geen toegang tot deze organisatie.");
+  return translateSystemMessage(message);
 }

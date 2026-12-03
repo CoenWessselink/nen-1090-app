@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import client, { downloadRequest } from '@/api/client';
 import { listMasterDataAttachments, uploadMasterDataAttachment } from '@/api/masterdata-attachments';
 import { listWelderCertificates, uploadWelderCertificate } from '@/api/welders';
@@ -57,7 +58,7 @@ export const uploadEntityDocuments = async (scopeType: EntityDocumentScope, enti
       else if (scopeType === 'weld-coordinator') await uploadWeldCoordinatorCertificate(entityId, file);
       else await uploadMasterDataAttachment(scopeType === 'material' ? 'materials' : 'wps', entityId, file);
     } catch (error) {
-      throw new EntityUploadError(`${index} van ${fileList.length} bestanden opgeslagen. ${error instanceof Error ? error.message : 'Upload mislukt.'}`, fileList.slice(index), index);
+      throw new EntityUploadError(t("{value0} van {value1} bestanden opgeslagen. {value2}", { value0: index, value1: fileList.length, value2: error instanceof Error ? error.message : t("Upload mislukt.") }), fileList.slice(index), index);
     }
   }
   // Uploaded files are authoritative even if the following list refresh fails.

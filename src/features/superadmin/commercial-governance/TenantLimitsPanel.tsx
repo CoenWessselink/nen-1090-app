@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import {
   updateTenantLimit,
@@ -22,6 +24,7 @@ export function TenantLimitsPanel({
   limits: TenantLimitSummary | null;
   onRefresh: () => void | Promise<unknown>;
 }) {
+  useLanguage();
   const [editing, setEditing] = useState<TenantLimitRow | null>(null);
   const [value, setValue] = useState("");
   const [unlimited, setUnlimited] = useState(false);
@@ -31,7 +34,7 @@ export function TenantLimitsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState("");
-  if (!limits) return <p>Gebruiksgegevens zijn niet beschikbaar.</p>;
+  if (!limits) return <p>{t("Gebruiksgegevens zijn niet beschikbaar.")}</p>;
   function open(row: TenantLimitRow, clear = false) {
     setEditing(row);
     setValue(row.limit == null ? "" : String(row.limit));
@@ -56,7 +59,7 @@ export function TenantLimitsPanel({
           expected_revision: revision,
         });
       setEditing(null);
-      setMessage("Gebruiksafspraak opgeslagen.");
+      setMessage(t("Gebruiksafspraak opgeslagen."));
       await onRefresh();
     } catch (failure) {
       setError(failure);
@@ -67,22 +70,20 @@ export function TenantLimitsPanel({
   return (
     <section className="wi-panel customer-panel-body">
       <div className="customer-panel-heading">
-        <h2>Gebruik</h2>
-        <Button variant="secondary" onClick={() => void onRefresh()}>
-          Vernieuwen
-        </Button>
+        <h2>{t("Gebruik")}</h2>
+        <Button variant="secondary" onClick={() => void onRefresh()}>{t("Vernieuwen")}</Button>
       </div>
       <Notice message={message} />
       <div className="customer-table-wrap">
         <table className="wi-table">
           <thead>
             <tr>
-              <th>Onderdeel</th>
-              <th>Gebruik</th>
-              <th>Afgesproken</th>
-              <th>Herkomst</th>
-              <th>Status</th>
-              <th>Actie</th>
+              <th>{t("Onderdeel")}</th>
+              <th>{t("Gebruik")}</th>
+              <th>{t("Afgesproken")}</th>
+              <th>{t("Herkomst")}</th>
+              <th>{t("Status")}</th>
+              <th>{t("Actie")}</th>
             </tr>
           </thead>
           <tbody>
@@ -91,15 +92,13 @@ export function TenantLimitsPanel({
                 <td>
                   <strong>{row.label}</strong>
                   {row.enforcement === "configured_only" && (
-                    <p className="customer-subtle">
-                      Instelling; handhaving nog niet overal bevestigd.
-                    </p>
+                    <p className="customer-subtle">{t("Instelling; handhaving nog niet overal bevestigd.")}</p>
                   )}
                 </td>
                 <td>
                   {row.used == null
-                    ? "Niet beschikbaar"
-                    : row.used.toLocaleString("nl-NL", {
+                    ? t("Niet beschikbaar")
+                    : row.used.toLocaleString(getLocale(), {
                         maximumFractionDigits: 2,
                       })}
                   {row.used != null && row.limit != null && row.limit > 0 && (
@@ -108,22 +107,22 @@ export function TenantLimitsPanel({
                         className="customer-meter"
                         value={Math.min(row.used, row.limit)}
                         max={row.limit}
-                        aria-label={`${row.label}: ${row.used} van ${row.limit}`}
+                        aria-label={t("{value0}: {value1} van {value2}", { value0: row.label, value1: row.used, value2: row.limit })}
                       />
                     </div>
                   )}
                 </td>
                 <td>
                   {row.unlimited
-                    ? "Onbeperkt"
-                    : (row.limit ?? "Niet ingesteld")}
+                    ? t("Onbeperkt")
+                    : (row.limit ?? t("Niet ingesteld"))}
                 </td>
                 <td>
                   {row.source === "plan"
-                    ? "Abonnement"
+                    ? t("Abonnement")
                     : row.source === "tenant_override"
-                      ? "Klantafspraak"
-                      : "Onbekend"}
+                      ? t("Klantafspraak")
+                      : t("Onbekend")}
                 </td>
                 <td>
                   <Badge
@@ -139,10 +138,10 @@ export function TenantLimitsPanel({
                   >
                     {
                       {
-                        unavailable: "Niet meetbaar",
-                        exceeded: "Grens bereikt",
-                        warning: "Bijna bereikt",
-                        ok: "Binnen grens",
+                        unavailable: t("Niet meetbaar"),
+                        exceeded: t("Grens bereikt"),
+                        warning: t("Bijna bereikt"),
+                        ok: t("Binnen grens"),
                       }[row.status]
                     }
                   </Badge>
@@ -151,13 +150,9 @@ export function TenantLimitsPanel({
                   )}
                 </td>
                 <td>
-                  <Button variant="ghost" onClick={() => open(row)}>
-                    Aanpassen
-                  </Button>
+                  <Button variant="ghost" onClick={() => open(row)}>{t("Aanpassen")}</Button>
                   {row.source === "tenant_override" && (
-                    <Button variant="ghost" onClick={() => open(row, true)}>
-                      Abonnement volgen
-                    </Button>
+                    <Button variant="ghost" onClick={() => open(row, true)}>{t("Abonnement volgen")}</Button>
                   )}
                 </td>
               </tr>
@@ -170,22 +165,17 @@ export function TenantLimitsPanel({
         onClose={() => {
           if (!busy) setEditing(null);
         }}
-        title={`${reset ? "Abonnement volgen" : "Gebruiksafspraak wijzigen"} · ${tenantName || tenantId}`}
+        title={t("{value0} · {value1}", { value0: reset ? t("Abonnement volgen") : t("Gebruiksafspraak wijzigen"), value1: tenantName || tenantId })}
       >
         <Notice error={error} />
         <h3>{editing?.label}</h3>
-        <p>
-          Huidig:{" "}
+        <p>{t("Huidig:")}{" "}
           {editing?.unlimited
-            ? "onbeperkt"
-            : (editing?.limit ?? "niet ingesteld")}{" "}
-          · gebruikt: {editing?.used ?? "onbekend"}
+            ? t("onbeperkt")
+            : (editing?.limit ?? t("niet ingesteld"))}{" "}{t("· gebruikt: ")}{editing?.used ?? t("onbekend")}
         </p>
         {reset ? (
-          <p>
-            De afwijkende klantafspraak wordt verwijderd. De grens van het
-            abonnement geldt daarna.
-          </p>
+          <p>{t("De afwijkende klantafspraak wordt verwijderd. De grens van het abonnement geldt daarna.")}</p>
         ) : (
           <>
             <label className="customer-checkbox">
@@ -193,12 +183,8 @@ export function TenantLimitsPanel({
                 type="checkbox"
                 checked={unlimited}
                 onChange={(event) => setUnlimited(event.target.checked)}
-              />{" "}
-              Onbeperkt
-            </label>
-            <label className="wi-field">
-              Nieuwe grens
-              <Input
+              />{" "}{t("Onbeperkt")}</label>
+            <label className="wi-field">{t("Nieuwe grens")}<Input
                 type="number"
                 min={0}
                 step={1}
@@ -215,9 +201,7 @@ export function TenantLimitsPanel({
             variant="secondary"
             disabled={busy}
             onClick={() => setEditing(null)}
-          >
-            Annuleren
-          </Button>
+          >{t("Annuleren")}</Button>
           <Button
             disabled={
               busy ||
@@ -230,7 +214,7 @@ export function TenantLimitsPanel({
             }
             onClick={() => void save()}
           >
-            {busy ? "Opslaan…" : "Wijziging bevestigen"}
+            {busy ? t("Opslaan…") : t("Wijziging bevestigen")}
           </Button>
         </div>
       </Modal>

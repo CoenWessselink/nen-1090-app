@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { BadgeCheck, Boxes, HardHat, ShieldCheck, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -8,30 +9,29 @@ import { useProjectBulkMutation } from '@/hooks/useProjects';
 
 const actionMeta = {
   approve: {
-    label: 'Alles accorderen',
+    get label() { return t("Alles accorderen"); },
     icon: BadgeCheck,
-    description:
-      'Zet inspectiechecks op akkoord, accordeert onderliggende lassen en zet projectstatus waar nodig naar gereed.',
+    get description() { return t("Zet inspectiechecks op akkoord, accordeert onderliggende lassen en zet projectstatus waar nodig naar gereed."); },
   },
   template: {
-    label: 'Inspectietemplate toepassen',
+    get label() { return t("Inspectietemplate toepassen"); },
     icon: ShieldCheck,
-    description: 'Standaard inspectietemplate op de geselecteerde projecten toepassen.',
+    get description() { return t("Standaard inspectietemplate op de geselecteerde projecten toepassen."); },
   },
   materials: {
-    label: 'Materialen toevoegen',
+    get label() { return t("Materialen toevoegen"); },
     icon: Boxes,
-    description: 'Projectmaterialen vanuit settings toevoegen aan de geselecteerde projecten.',
+    get description() { return t("Projectmaterialen vanuit settings toevoegen aan de geselecteerde projecten."); },
   },
   wps: {
-    label: 'WPS toevoegen',
+    get label() { return t("WPS toevoegen"); },
     icon: Wrench,
-    description: 'Beschikbare WPS records bulk koppelen aan de geselecteerde projecten.',
+    get description() { return t("Beschikbare WPS records bulk koppelen aan de geselecteerde projecten."); },
   },
   welders: {
-    label: 'Lassers toevoegen',
+    get label() { return t("Lassers toevoegen"); },
     icon: HardHat,
-    description: 'Beschikbare lassers bulk koppelen aan de geselecteerde projecten.',
+    get description() { return t("Beschikbare lassers bulk koppelen aan de geselecteerde projecten."); },
   },
 } as const;
 
@@ -50,6 +50,7 @@ type BulkActionsBarProps = {
 };
 
 export function BulkActionsBar({ projectIds, onDone }: BulkActionsBarProps) {
+  useLanguage();
   const [pendingAction, setPendingAction] = useState<BulkAction | null>(null);
   const bulkMutation = useProjectBulkMutation();
   const count = projectIds.length;
@@ -65,8 +66,8 @@ export function BulkActionsBar({ projectIds, onDone }: BulkActionsBarProps) {
   return (
     <Card>
       <div className="section-title-row">
-        <h3>Bulkacties</h3>
-        <InlineMessage tone="neutral">{`${count} project(en) geselecteerd`}</InlineMessage>
+        <h3>{t("Bulkacties")}</h3>
+        <InlineMessage tone="neutral">{t("{value0} project(en) geselecteerd", { value0: count })}</InlineMessage>
       </div>
 
       <div className="toolbar-cluster">
@@ -87,13 +88,13 @@ export function BulkActionsBar({ projectIds, onDone }: BulkActionsBarProps) {
 
       <ConfirmActionDialog
         open={Boolean(pendingAction && activeMeta)}
-        title={activeMeta?.label || 'Bulkactie'}
+        title={activeMeta?.label || t("Bulkactie")}
         description={
           activeMeta
-            ? `${activeMeta.description} Dit wordt uitgevoerd voor ${count} geselecteerde project(en).`
+            ? t("{value0} Dit wordt uitgevoerd voor {value1} geselecteerde project(en).", { value0: activeMeta.description, value1: count })
             : ''
         }
-        confirmLabel={activeMeta?.label || 'Uitvoeren'}
+        confirmLabel={activeMeta?.label || t("Uitvoeren")}
         onClose={() => setPendingAction(null)}
         onConfirm={async () => {
           if (!pendingAction) return;
@@ -105,10 +106,10 @@ export function BulkActionsBar({ projectIds, onDone }: BulkActionsBarProps) {
 
           const detail =
             pendingAction === 'approve'
-              ? ` ${result.approvedWelds} lassen akkoord, ${result.projectsMarkedReady} project(en) op gereed.`
+              ? t(" {value0} lassen akkoord, {value1} project(en) op gereed.", { value0: result.approvedWelds, value1: result.projectsMarkedReady })
               : '';
 
-          const message = `${actionMeta[pendingAction].label} uitgevoerd voor ${result.count} project(en).${detail}`;
+          const message = t("{value0} uitgevoerd voor {value1} project(en).{value2}", { value0: actionMeta[pendingAction].label, value1: result.count, value2: detail });
 
           onDone?.(message);
           setPendingAction(null);

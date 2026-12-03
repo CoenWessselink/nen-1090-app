@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import {
   QueryCache,
   QueryClient,
@@ -11,12 +12,13 @@ import { notifyApiError } from '@/lib/apiErrorHandler';
 import { ApiError } from '@/api/client';
 import { useUiStore } from '@/app/store/ui-store';
 function WorkspaceProviders({ children }: PropsWithChildren) {
+  useLanguage();
   const workspace = useWorkspaceKey();
   const queryClient = useMemo(
     () =>
       new QueryClient({
         queryCache: new QueryCache({
-          onError: (error) => notifyApiError('Gegevens laden mislukt', error),
+          onError: (error) => notifyApiError(t("Gegevens laden mislukt"), error),
         }),
         defaultOptions: {
           queries: {
@@ -36,7 +38,7 @@ function WorkspaceProviders({ children }: PropsWithChildren) {
           },
           mutations: {
             networkMode: 'online',
-            onError: (error) => notifyApiError('Actie mislukt', error),
+            onError: (error) => notifyApiError(t("Actie mislukt"), error),
           },
         },
         // Each workspace owns its cache; a late response from another customer is never rendered here.

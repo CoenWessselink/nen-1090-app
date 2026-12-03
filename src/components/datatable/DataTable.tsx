@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { CheckSquare2, ChevronDown, ChevronUp, Settings2, Square } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -28,7 +29,7 @@ export function DataTable<T>({
   page,
   total,
   onPageChange,
-  rowActionsLabel = 'Acties',
+  rowActionsLabel = t("Acties"),
   onRowClick,
   onRowDoubleClick,
 }: {
@@ -51,6 +52,7 @@ export function DataTable<T>({
   onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
 }) {
+  useLanguage();
   const [internalPage, setInternalPage] = useState(page || 1);
   const [columnMenuOpen, setColumnMenuOpen] = useState(false);
   const [hiddenKeys, setHiddenKeys] = useState<string[]>(() => columns.filter((column) => column.hiddenByDefault).map((column) => column.key));
@@ -74,11 +76,10 @@ export function DataTable<T>({
   return (
     <div className="table-shell">
       <div className="table-meta">
-        <span>{`${rows.length} resultaat/resultaten`}</span>
+        <span>{t("{value0} resultaat/resultaten", { value0: rows.length })}</span>
         <div className="table-column-toggle-wrap">
           <button type="button" className="btn btn-secondary btn-small" onClick={() => setColumnMenuOpen((current) => !current)}>
-            <Settings2 size={16} /> Kolommen
-          </button>
+            <Settings2 size={16} />{t(" Kolommen")}</button>
           {columnMenuOpen ? (
             <div className="table-column-menu">
               <strong>{rowActionsLabel}</strong>
@@ -107,7 +108,7 @@ export function DataTable<T>({
             <article key={key} className={cn('table-mobile-card', selected && 'is-selected')} onClick={() => onRowClick?.(row)} onDoubleClick={() => onRowDoubleClick?.(row)}>
               <div className="table-mobile-card-header">
                 {selectable ? (
-                  <button type="button" className="icon-button" onClick={(event) => { event.stopPropagation(); onToggleRow?.(key); }} aria-label="Selecteer rij">
+                  <button type="button" className="icon-button" onClick={(event) => { event.stopPropagation(); onToggleRow?.(key); }} aria-label={t("Selecteer rij")}>
                     {selected ? <CheckSquare2 size={16} /> : <Square size={16} />}
                   </button>
                 ) : null}
@@ -134,7 +135,7 @@ export function DataTable<T>({
           <tr>
             {selectable ? (
               <th className="checkbox-column">
-                <button type="button" className="icon-button" onClick={onToggleAll} aria-label="Selecteer alles">
+                <button type="button" className="icon-button" onClick={onToggleAll} aria-label={t("Selecteer alles")}>
                   {allSelected ? <CheckSquare2 size={16} /> : <Square size={16} />}
                 </button>
               </th>
@@ -161,7 +162,7 @@ export function DataTable<T>({
               <tr key={key} className={selected ? 'is-selected' : ''} onClick={() => onRowClick?.(row)} onDoubleClick={() => onRowDoubleClick?.(row)}>
                 {selectable ? (
                   <td className="checkbox-column">
-                    <button type="button" className="icon-button" onClick={(event) => { event.stopPropagation(); onToggleRow?.(key); }} aria-label="Selecteer rij">
+                    <button type="button" className="icon-button" onClick={(event) => { event.stopPropagation(); onToggleRow?.(key); }} aria-label={t("Selecteer rij")}>
                       {selected ? <CheckSquare2 size={16} /> : <Square size={16} />}
                     </button>
                   </td>

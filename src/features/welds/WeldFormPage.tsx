@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useAccess } from "@/hooks/useAccess";
 import { useEffect, useRef, useState } from "react";
@@ -73,6 +74,7 @@ const list = (value: unknown): Row[] =>
       ? ((value as Row).items as Row[])
       : [];
 export function WeldFormPage({ edit = false }: { edit?: boolean }) {
+  useLanguage();
   const canCreateProjects = useAccess("projects.write");
   const { projectId = "", weldId = "" } = useParams();
   const [params] = useSearchParams();
@@ -86,14 +88,12 @@ export function WeldFormPage({ edit = false }: { edit?: boolean }) {
   if (!projectId)
     return (
       <MobilePageScaffold
-        title="Nieuwe las"
-        subtitle="Kies het project waarin je de las wilt vastleggen."
+        title={t("Nieuwe las")}
+        subtitle={t("Kies het project waarin je de las wilt vastleggen.")}
         backTo="/projecten"
       >
         <Card>
-          <label className="wi-field">
-            Project zoeken
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+          <label className="wi-field">{t("Project zoeken")}<Input value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
           <ResourceState
             loading={projects.isPending}
@@ -101,7 +101,7 @@ export function WeldFormPage({ edit = false }: { edit?: boolean }) {
             onRetry={() => projects.refetch()}
             empty={
               !projects.data?.items.length
-                ? "Geen projecten gevonden."
+                ? t("Geen projecten gevonden.")
                 : undefined
             }
           >
@@ -124,9 +124,7 @@ export function WeldFormPage({ edit = false }: { edit?: boolean }) {
             <Button
               variant="secondary"
               onClick={() => navigate("/projecten/nieuw")}
-            >
-              Nieuw project
-            </Button>
+            >{t("Nieuw project")}</Button>
           ) : null}
         </Card>
       </MobilePageScaffold>
@@ -152,6 +150,7 @@ function WeldForm({
   edit: boolean;
   initialAssembly: string;
 }) {
+  useLanguage();
   const writable = useAccess("welds.write");
   const navigate = useNavigate();
   const [queryParams, setQueryParams] = useSearchParams();
@@ -263,9 +262,9 @@ function WeldForm({
           disabled={saving || !writable}
           onChange={(event) => patch(key, event.target.value)}
         >
-          <option value="">Selecteer {title.toLowerCase()}</option>
+          <option value="">{t("Selecteer ")}{title.toLowerCase()}</option>
           {current && !known ? (
-            <option value={current}>{current} · huidige koppeling</option>
+            <option value={current}>{current}{t(" · huidige koppeling")}</option>
           ) : null}
           {rows.map((item, index) => (
             <option
@@ -282,7 +281,7 @@ function WeldForm({
   async function save(startInspection: boolean) {
     if (!writable || lock.current) return;
     if (!form.weld_no.trim() || !form.execution_class) {
-      setError("Vul het lasnummer en de executieklasse in.");
+      setError(t("Vul het lasnummer en de executieklasse in."));
       return;
     }
     lock.current = true;
@@ -338,7 +337,7 @@ function WeldForm({
         id = String(result.id || result.weld_id || nested.id || "");
         if (!id)
           throw new Error(
-            "De server gaf geen las-ID terug. Controleer het lasoverzicht; herhaal deze aanmaak met dezelfde aanvraag.",
+            t("De server gaf geen las-ID terug. Controleer het lasoverzicht; herhaal deze aanmaak met dezelfde aanvraag."),
           );
         savedRef.current = id;
         setSavedId(id);
@@ -363,7 +362,7 @@ function WeldForm({
           setQueryParams(nextParams, { replace: true });
         }
         setError(
-          "De las is opgeslagen. Herhaal alleen de mislukte uploads of ga verder met de opgeslagen las.",
+          t("De las is opgeslagen. Herhaal alleen de mislukte uploads of ga verder met de opgeslagen las."),
         );
         return;
       }
@@ -374,7 +373,7 @@ function WeldForm({
       );
     } catch (e) {
       setError(
-        normalizeApiError(e, "Opslaan mislukt. Je invoer blijft behouden."),
+        normalizeApiError(e, t("Opslaan mislukt. Je invoer blijft behouden.")),
       );
     } finally {
       lock.current = false;
@@ -390,7 +389,7 @@ function WeldForm({
       await invalidateProjectWorkflow(cache, projectId);
       navigate(`/projecten/${projectId}/lassen`);
     } catch (e) {
-      setError(normalizeApiError(e, "Las verwijderen mislukt."));
+      setError(normalizeApiError(e, t("Las verwijderen mislukt.")));
     } finally {
       lock.current = false;
       setSaving(false);
@@ -407,14 +406,14 @@ function WeldForm({
   ].find((query) => query.isError)?.error;
   return (
     <MobilePageScaffold
-      title={edit ? "Las bewerken" : "Nieuwe las"}
+      title={edit ? t("Las bewerken") : t("Nieuwe las")}
       subtitle={String(
-        project.data?.name || "Lasgegevens, uitvoering en bewijs",
+        project.data?.name || t("Lasgegevens, uitvoering en bewijs"),
       )}
       backTo={`/projecten/${projectId}/lassen`}
     >
       <ResourceState
-        loading={project.isPending || (Boolean(initialId) && weld.isPending)}
+        loading={!initialized.current && (project.isPending || (Boolean(initialId) && weld.isPending))}
         error={project.error || weld.error}
         onRetry={() => {
           void project.refetch();
@@ -423,9 +422,7 @@ function WeldForm({
       >
         {error ? <Message tone="error">{error}</Message> : null}
         {masterError ? (
-          <Message tone="warning">
-            Niet alle keuzelijsten zijn geladen. Bestaande koppelingen blijven
-            behouden.{" "}
+          <Message tone="warning">{t("Niet alle keuzelijsten zijn geladen. Bestaande koppelingen blijven behouden.")}{" "}
             <Button
               variant="secondary"
               onClick={() => {
@@ -440,71 +437,55 @@ function WeldForm({
                   void query.refetch();
                 });
               }}
-            >
-              Opnieuw laden
-            </Button>
+            >{t("Opnieuw laden")}</Button>
           </Message>
         ) : null}
         {savedId && !edit ? (
-          <Message tone="success">
-            Las {form.weld_no} is opgeslagen. Nieuwe uploads blijven aan deze
-            las gekoppeld.{" "}
-            <Link to={`/projecten/${projectId}/lassen/${savedId}/inspectie`}>
-              Verder naar inspectie
-            </Link>
+          <Message tone="success">{t("Las ")}{form.weld_no}{t(" is opgeslagen. Nieuwe uploads blijven aan deze las gekoppeld.")}{" "}
+            <Link to={`/projecten/${projectId}/lassen/${savedId}/inspectie`}>{t("Verder naar inspectie")}</Link>
           </Message>
         ) : null}
         <div className="wi-split">
           <Card>
-            <h2>Lasgegevens</h2>
+            <h2>{t("Lasgegevens")}</h2>
             <div className="wi-form-grid">
-              <label className="wi-field">
-                Lasnummer *
-                <Input
+              <label className="wi-field">{t("Lasnummer *")}<Input
                   value={form.weld_no}
                   required
                   disabled={saving || !writable}
                   onChange={(e) => patch("weld_no", e.target.value)}
                 />
               </label>
-              {select("assembly_id", "Assemblage", list(assemblies.data))}
-              <label className="wi-field">
-                Executieklasse *
-                <select
+              {select("assembly_id", t("Assemblage"), list(assemblies.data))}
+              <label className="wi-field">{t("Executieklasse *")}<select
                   value={form.execution_class}
                   disabled={saving || !writable}
                   onChange={(e) => patch("execution_class", e.target.value)}
                 >
-                  <option value="">Kies de executieklasse</option>
+                  <option value="">{t("Kies de executieklasse")}</option>
                   {["EXC1", "EXC2", "EXC3", "EXC4"].map((value) => (
                     <option key={value}>{value}</option>
                   ))}
                 </select>
               </label>
-              <label className="wi-field">
-                Lasdatum
-                <Input
+              <label className="wi-field">{t("Lasdatum")}<Input
                   type="date"
                   value={form.welded_at}
                   disabled={saving || !writable}
                   onChange={(e) => patch("welded_at", e.target.value)}
                 />
-                <small>
-                  De inspectiedatum wordt bij een echte inspectie vastgelegd.
-                </small>
+                <small>{t("De inspectiedatum wordt bij een echte inspectie vastgelegd.")}</small>
               </label>
-              {select("process", "Lasmethode", list(processes.data), "code")}
+              {select("process", t("Lasmethode"), list(processes.data), "code")}
               {select("wps_id", "WPS", list(wps.data))}
-              {select("material_id", "Materiaal", list(materials.data))}
-              {select("welder_id", "Lasser", list(welders.data))}
+              {select("material_id", t("Materiaal"), list(materials.data))}
+              {select("welder_id", t("Lasser"), list(welders.data))}
               {select(
                 "coordinator_id",
-                "Lascoördinator",
+                t("Lascoördinator"),
                 list(coordinators.data),
               )}
-              <label className="wi-field">
-                Locatie
-                <Input
+              <label className="wi-field">{t("Locatie")}<Input
                   value={form.location}
                   disabled={saving || !writable}
                   onChange={(e) => patch("location", e.target.value)}
@@ -513,25 +494,19 @@ function WeldForm({
               <div className="wi-span-full">
                 {select(
                   "template_id",
-                  "Inspectietemplate",
+                  t("Inspectietemplate"),
                   list(templates.data),
                 )}
-                <small className="wi-muted">
-                  De expliciete projectkoppeling wordt overgenomen. Controleer
-                  of het gekozen template bij de uitvoering hoort.
-                </small>
+                <small className="wi-muted">{t("De expliciete projectkoppeling wordt overgenomen. Controleer of het gekozen template bij de uitvoering hoort.")}</small>
               </div>
             </div>
             {!form.template_id ? (
-              <Message tone="warning">
-                Je kunt de las vastleggen. Koppel een inspectietemplate voordat
-                je de inspectie start.
-              </Message>
+              <Message tone="warning">{t("Je kunt de las vastleggen. Koppel een inspectietemplate voordat je de inspectie start.")}</Message>
             ) : null}
           </Card>
           <div className="wi-stack">
             <Card>
-              <h2>Foto’s en bewijs</h2>
+              <h2>{t("Foto’s en bewijs")}</h2>
               <UploadQueuePanel
                 entries={uploads.entries}
                 onAdd={uploads.add}
@@ -547,13 +522,11 @@ function WeldForm({
                   allowDelete={writable}
                 />
               ) : (
-                <p className="wi-muted">
-                  De foto’s worden na het opslaan aan deze las gekoppeld.
-                </p>
+                <p className="wi-muted">{t("De foto’s worden na het opslaan aan deze las gekoppeld.")}</p>
               )}
             </Card>
             <Card>
-              <h2>Inspectie</h2>
+              <h2>{t("Inspectie")}</h2>
               <InspectionStatus
                 value={
                   weld.data?.inspection_status ||
@@ -561,30 +534,26 @@ function WeldForm({
                   weld.data?.status
                 }
               />
-              <p className="wi-muted">
-                Het inspectieresultaat volgt uit de beoordeelde controlepunten.
-              </p>
+              <p className="wi-muted">{t("Het inspectieresultaat volgt uit de beoordeelde controlepunten.")}</p>
               <DetailList
                 items={[
-                  ["Project", textValue(project.data?.name)],
+                  [t("Project"), textValue(project.data?.name)],
                   [
-                    "Template",
+                    t("Template"),
                     form.template_id
                       ? label(
                           list(templates.data).find(
                             (item) => String(item.id) === form.template_id,
                           ) || { id: form.template_id },
                         )
-                      : "Niet gekoppeld",
+                      : t("Niet gekoppeld"),
                   ],
                 ]}
               />
               {savedId ? (
                 <Link
                   to={`/projecten/${projectId}/lassen/${savedId}/inspectie`}
-                >
-                  Inspectie openen
-                </Link>
+                >{t("Inspectie openen")}</Link>
               ) : null}
             </Card>
           </div>
@@ -595,17 +564,13 @@ function WeldForm({
               variant="secondary"
               disabled={saving || !writable}
               onClick={() => navigate(`/projecten/${projectId}/lassen`)}
-            >
-              Annuleren
-            </Button>
+            >{t("Annuleren")}</Button>
             {edit ? (
               <Button
                 variant="danger"
                 disabled={saving || !writable}
                 onClick={() => setRemove(true)}
-              >
-                Verwijderen
-              </Button>
+              >{t("Verwijderen")}</Button>
             ) : null}
           </div>
           <div className="wi-actions">
@@ -615,26 +580,24 @@ function WeldForm({
               onClick={() => save(false)}
             >
               {saving
-                ? "Opslaan…"
+                ? t("Opslaan…")
                 : savedId && uploads.pending
-                  ? "Opslaan en uploads hervatten"
-                  : "Opslaan"}
+                  ? t("Opslaan en uploads hervatten")
+                  : t("Opslaan")}
             </Button>
             <Button
               disabled={saving || !writable || !form.template_id}
               onClick={() => save(true)}
-            >
-              Opslaan en inspecteren
-            </Button>
+            >{t("Opslaan en inspecteren")}</Button>
           </div>
         </div>
       </ResourceState>
       <ConfirmDialog
         open={remove}
-        title="Las verwijderen"
-        description={`Las ${form.weld_no}, inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.`}
+        title={t("Las verwijderen")}
+        description={t("Las {value0}, inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.", { value0: form.weld_no })}
         danger
-        confirmLabel="Las verwijderen"
+        confirmLabel={t("Las verwijderen")}
         onConfirm={deleteCurrent}
         onClose={() => !saving && setRemove(false)}
       />

@@ -18,7 +18,7 @@ export function registerRuntimeCacheState(
 
   runtimeCacheStates.set(key, state);
 
-  console.info('[runtime-cache-state] registered', {
+  console.info("[runtime-cache-state] registered", {
     key,
     category,
   });
@@ -38,7 +38,7 @@ export function clearRuntimeCacheState(
     }
   });
 
-  console.info('[runtime-cache-state] cleared', {
+  console.info("[runtime-cache-state] cleared", {
     category,
     cleared,
   });

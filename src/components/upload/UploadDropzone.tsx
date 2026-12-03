@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { ChangeEvent, DragEvent, useRef } from 'react';
 import { UploadCloud } from 'lucide-react';
 
@@ -10,6 +11,7 @@ export function UploadDropzone({
   multiple?: boolean;
   disabled?: boolean;
 }) {
+  useLanguage();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const emitFiles = (list: FileList | null) => {
@@ -36,8 +38,8 @@ export function UploadDropzone({
       }}
     >
       <UploadCloud size={22} />
-      <strong>Sleep bestanden hierheen of klik om te selecteren</strong>
-      <span>Multi-upload, documentfoto's en certificaten worden via de bestaande backend doorgestuurd.</span>
+      <strong>{t("Sleep bestanden hierheen of klik om te selecteren")}</strong>
+      <span>{t("Multi-upload, documentfoto's en certificaten worden via de bestaande backend doorgestuurd.")}</span>
       <input
         ref={inputRef}
         type="file"

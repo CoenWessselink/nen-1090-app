@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState, useEffect } from 'react';
 import { Modal } from '@/components/overlays/Modal';
 import { Button } from '@/components/ui/Button';
@@ -6,8 +7,8 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Bevestigen',
-  cancelLabel = 'Annuleren',
+  confirmLabel = t("Bevestigen"),
+  cancelLabel = t("Annuleren"),
   danger = false,
   onConfirm,
   onClose,
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
 }) {
+  useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -39,7 +41,7 @@ export function ConfirmDialog({
       setError(
         err instanceof Error
           ? err.message
-          : 'De actie is niet uitgevoerd. Probeer opnieuw.',
+          : t("De actie is niet uitgevoerd. Probeer opnieuw."),
       );
     } finally {
       setBusy(false);
@@ -66,7 +68,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={() => void confirm()}
           >
-            {busy ? 'Bezig…' : confirmLabel}
+            {busy ? t("Bezig…") : confirmLabel}
           </Button>
         </div>
       </div>

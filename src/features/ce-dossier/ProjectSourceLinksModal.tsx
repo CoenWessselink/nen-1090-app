@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -18,9 +19,9 @@ import { Message, ResourceState } from "@/features/mobile/WorkflowUI";
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 
 const titles: Record<ProjectSourceKind, string> = {
-  wps: "WPS / WPQR",
-  materials: "Materialen",
-  welders: "Lassers",
+  get wps() { return t("WPS / WPQR"); },
+  get materials() { return t("Materialen"); },
+  get welders() { return t("Lassers"); },
 };
 const label = (source: ProjectSource) =>
   [source.code, source.name || source.title].filter(Boolean).join(" · ") ||
@@ -37,6 +38,7 @@ export function ProjectSourceLinksModal({
   kind: ProjectSourceKind;
   onClose: () => void;
 }) {
+  useLanguage();
   const writable = useAccess("projects.write");
   const cache = useQueryClient();
   const lock = useRef(false);
@@ -79,13 +81,13 @@ export function ProjectSourceLinksModal({
       else await linkProjectSource(projectId, kind, source.id);
       await invalidateProjectWorkflow(cache, projectId);
       setMessage(
-        `${label(source)} is ${remove ? "ontkoppeld" : "aan dit project gekoppeld"}.`,
+        t("{value0} is {value1}.", { value0: label(source), value1: remove ? "ontkoppeld" : t("aan dit project gekoppeld") }),
       );
     } catch (problem) {
       setError(
         problem instanceof Error
           ? problem.message
-          : "De koppeling kon niet worden opgeslagen.",
+          : t("De koppeling kon niet worden opgeslagen."),
       );
     } finally {
       lock.current = false;
@@ -96,25 +98,21 @@ export function ProjectSourceLinksModal({
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title={`${titles[kind]} koppelen`}
+      title={t("{value0} koppelen", { value0: titles[kind] })}
     >
       <div className="wi-workflow-body wi-stack">
         <p>
-          <strong>{projectName}</strong> · Kies de bronnen die bij dit project
-          horen. De documenten en kwalificaties blijven in de bibliotheek
-          bewaard.
-        </p>
+          <strong>{projectName}</strong>{t(" · Kies de bronnen die bij dit project horen. De documenten en kwalificaties blijven in de bibliotheek bewaard.")}</p>
         {error ? <Message tone="error">{error}</Message> : null}
         {message ? <Message tone="success">{message}</Message> : null}
-        <label className="wi-field">
-          Zoeken in {titles[kind].toLowerCase()}
+        <label className="wi-field">{t("Zoeken in ")}{titles[kind].toLowerCase()}
           <Input
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Code, naam of certificaatnummer"
+            placeholder={t("Code, naam of certificaatnummer")}
           />
         </label>
         <ResourceState
@@ -131,9 +129,9 @@ export function ProjectSourceLinksModal({
                 <table className="wi-table">
                   <thead>
                     <tr>
-                      <th>Bron</th>
-                      <th>Projectkoppeling</th>
-                      <th>Actie</th>
+                      <th>{t("Bron")}</th>
+                      <th>{t("Projectkoppeling")}</th>
+                      <th>{t("Actie")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -149,12 +147,12 @@ export function ProjectSourceLinksModal({
                               </small>
                             ) : null}
                             {source.is_active === false ? (
-                              <small>Inactief in de bibliotheek</small>
+                              <small>{t("Inactief in de bibliotheek")}</small>
                             ) : null}
                           </td>
                           <td>
                             <Badge tone={isLinked ? "success" : "neutral"}>
-                              {isLinked ? "Gekoppeld" : "Niet gekoppeld"}
+                              {isLinked ? t("Gekoppeld") : t("Niet gekoppeld")}
                             </Badge>
                           </td>
                           <td>
@@ -168,10 +166,10 @@ export function ProjectSourceLinksModal({
                               onClick={() => void change(source, isLinked)}
                             >
                               {busy === source.id
-                                ? "Opslaan…"
+                                ? t("Opslaan…")
                                 : isLinked
-                                  ? "Ontkoppelen"
-                                  : "Koppelen"}
+                                  ? t("Ontkoppelen")
+                                  : t("Koppelen")}
                             </Button>
                           </td>
                         </tr>
@@ -181,23 +179,17 @@ export function ProjectSourceLinksModal({
                 </table>
               </div>
               {!visible.length ? (
-                <Message>
-                  Geen bronnen gevonden. Voeg de ontbrekende registratie eerst
-                  toe aan de bibliotheek.
-                </Message>
+                <Message>{t("Geen bronnen gevonden. Voeg de ontbrekende registratie eerst toe aan de bibliotheek.")}</Message>
               ) : null}
               <div className="wi-pagination">
                 <span>
-                  {filtered.length} bronnen · {selectedIds.size} gekoppeld
-                </span>
+                  {filtered.length}{t(" bronnen · ")}{selectedIds.size}{t(" gekoppeld")}</span>
                 <div className="wi-actions">
                   <Button
                     variant="secondary"
                     disabled={currentPage === 1 || Boolean(busy)}
                     onClick={() => setPage(currentPage - 1)}
-                  >
-                    Vorige
-                  </Button>
+                  >{t("Vorige")}</Button>
                   <span>
                     {currentPage} / {pages}
                   </span>
@@ -205,24 +197,16 @@ export function ProjectSourceLinksModal({
                     variant="secondary"
                     disabled={currentPage >= pages || Boolean(busy)}
                     onClick={() => setPage(currentPage + 1)}
-                  >
-                    Volgende
-                  </Button>
+                  >{t("Volgende")}</Button>
                 </div>
               </div>
             </>
           ) : null}
         </ResourceState>
-        <p className="wi-muted">
-          Een gewijzigde projectkoppeling vraagt een nieuwe beoordeling van het
-          dossier. Een vrijgave blijft bij de eerder beoordeelde bronversie
-          bewaard.
-        </p>
+        <p className="wi-muted">{t("Een gewijzigde projectkoppeling vraagt een nieuwe beoordeling van het dossier. Een vrijgave blijft bij de eerder beoordeelde bronversie bewaard.")}</p>
         <div className="wi-actions">
-          <Button onClick={onClose} disabled={Boolean(busy)}>
-            Gereed
-          </Button>
-          <Link to={`/instellingen?tab=${kind}`}>Bibliotheek beheren</Link>
+          <Button onClick={onClose} disabled={Boolean(busy)}>{t("Gereed")}</Button>
+          <Link to={`/instellingen?tab=${kind}`}>{t("Bibliotheek beheren")}</Link>
         </div>
       </div>
     </Modal>

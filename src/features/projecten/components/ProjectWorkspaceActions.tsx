@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import type { ReactNode } from 'react';
 import { FolderPlus, Hammer, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,14 +17,15 @@ export function ProjectWorkspaceActions({
   onCreateWeld?: () => void;
   extraActions?: ReactNode;
 }) {
+  useLanguage();
   const navigate = useNavigate();
   const requestCreateProject = useUiStore((state) => state.requestCreateProject);
 
   return (
     <Card className="project-action-bar">
       <div className="project-action-bar-copy">
-        <strong>Actiebalk</strong>
-        <div className="list-subtle">Snelle projectacties zijn op elk tabblad direct beschikbaar.</div>
+        <strong>{t("Actiebalk")}</strong>
+        <div className="list-subtle">{t("Snelle projectacties zijn op elk tabblad direct beschikbaar.")}</div>
       </div>
 
       <div className="project-action-bar-actions">
@@ -34,16 +36,13 @@ export function ProjectWorkspaceActions({
             navigate('/projecten?intent=create-project');
           }}
         >
-          <FolderPlus size={16} /> Nieuw project
-        </Button>
+          <FolderPlus size={16} />{t(" Nieuw project")}</Button>
 
         <Button variant="secondary" onClick={() => onCreateAssembly?.()}>
-          <Hammer size={16} /> Nieuwe assembly
-        </Button>
+          <Hammer size={16} />{t(" Nieuwe assembly")}</Button>
 
         <Button onClick={() => onCreateWeld?.()}>
-          <Plus size={16} /> Nieuwe las
-        </Button>
+          <Plus size={16} />{t(" Nieuwe las")}</Button>
 
         {extraActions}
       </div>

@@ -33,7 +33,7 @@ export function createUploadChunks(file: File, options: ChunkedUploadOptions = {
     index += 1;
   }
 
-  console.info('[chunk-upload] chunks created', {
+  console.info("[chunk-upload] chunks created", {
     fileName: file.name,
     chunks: chunks.length,
   });
@@ -54,7 +54,7 @@ export async function uploadChunkedFile(
     await uploadChunk(blob, chunk);
   }
 
-  console.info('[chunk-upload] upload completed', {
+  console.info("[chunk-upload] upload completed", {
     fileName: file.name,
   });
 }

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useAccess } from "@/hooks/useAccess";
 import { useRef, useState } from "react";
@@ -36,6 +37,7 @@ export function InspectionRepairPanel({
   dirty: boolean;
   onInspect?: () => void;
 }) {
+  useLanguage();
   const writable = useAccess("welds.write");
   const history = useQuery({
     queryKey: ["inspection-history", projectId, weldId],
@@ -76,13 +78,13 @@ export function InspectionRepairPanel({
       (description.trim().length < 3 || !evidence.length)
     ) {
       setError(
-        "Beschrijf het uitgevoerde herstel en selecteer minimaal één opgeslagen bewijsbestand.",
+        t("Beschrijf het uitgevoerde herstel en selecteer minimaal één opgeslagen bewijsbestand."),
       );
       return;
     }
     if (kind === "reinspect" && (!currentRepair || !reason.trim())) {
       setError(
-        "Kies een opgeslagen herstel en geef de reden voor herinspectie.",
+        t("Kies een opgeslagen herstel en geef de reden voor herinspectie."),
       );
       return;
     }
@@ -110,12 +112,12 @@ export function InspectionRepairPanel({
       await invalidateProjectWorkflow(cache, projectId);
       setMessage(
         kind === "repair"
-          ? "Herstel vastgelegd. De eerdere afkeur blijft zichtbaar in de historie."
-          : "Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw.",
+          ? t("Herstel vastgelegd. De eerdere afkeur blijft zichtbaar in de historie.")
+          : t("Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw."),
       );
       if (kind === "reinspect") onInspect?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "De actie is niet opgeslagen.");
+      setError(e instanceof Error ? e.message : t("De actie is niet opgeslagen."));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -126,41 +128,31 @@ export function InspectionRepairPanel({
       {error ? <Message tone="error">{error}</Message> : null}
       {message ? <Message tone="success">{message}</Message> : null}
       {dirty ? (
-        <Message tone="warning">
-          Sla je inspectiebewerkingen eerst op voordat je herstel of
-          herinspectie vastlegt.
-        </Message>
+        <Message tone="warning">{t("Sla je inspectiebewerkingen eerst op voordat je herstel of herinspectie vastlegt.")}</Message>
       ) : null}
       <div className="wi-split">
         <Card>
-          <h2>Afwijking en herstel</h2>
+          <h2>{t("Afwijking en herstel")}</h2>
           {failed.length ? (
             <ul>
               {failed.map((item) => (
                 <li key={criterionKey(item)}>
                   <strong>{item.label}</strong>
-                  {item.comment ? ` — ${item.comment}` : ""}
+                  {item.comment ? t(" — {value0}", { value0: item.comment }) : ""}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="wi-muted">
-              Er zijn geen actuele afgekeurde controlepunten.
-            </p>
+            <p className="wi-muted">{t("Er zijn geen actuele afgekeurde controlepunten.")}</p>
           )}
-          <label className="wi-field">
-            Uitgevoerd herstel
-            <textarea
+          <label className="wi-field">{t("Uitgevoerd herstel")}<textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Beschrijf wat is hersteld en welke controlepunten dit betreft."
+              placeholder={t("Beschrijf wat is hersteld en welke controlepunten dit betreft.")}
             />
           </label>
-          <h3>Herstelbewijs</h3>
-          <p className="wi-muted">
-            Voeg het herstelbewijs toe en selecteer minimaal één opgeslagen
-            bestand voor deze registratie.
-          </p>
+          <h3>{t("Herstelbewijs")}</h3>
+          <p className="wi-muted">{t("Voeg het herstelbewijs toe en selecteer minimaal één opgeslagen bestand voor deze registratie.")}</p>
           <UploadQueuePanel
             entries={uploads.entries}
             onAdd={uploads.add}
@@ -174,9 +166,7 @@ export function InspectionRepairPanel({
               variant="secondary"
               disabled={busy || !writable}
               onClick={upload}
-            >
-              Bewijs uploaden
-            </Button>
+            >{t("Bewijs uploaden")}</Button>
           ) : null}
           <WeldEvidencePanel
             projectId={projectId}
@@ -197,19 +187,14 @@ export function InspectionRepairPanel({
             }
             onClick={() => action("repair")}
           >
-            {busy ? "Opslaan…" : "Herstel vastleggen"}
+            {busy ? t("Opslaan…") : t("Herstel vastleggen")}
           </Button>
         </Card>
         <Card>
-          <h2>Herinspectie</h2>
-          <p className="wi-muted">
-            Een herstelregistratie is geen goedkeuring. De inspecteur beoordeelt
-            het herstel opnieuw.
-          </p>
+          <h2>{t("Herinspectie")}</h2>
+          <p className="wi-muted">{t("Een herstelregistratie is geen goedkeuring. De inspecteur beoordeelt het herstel opnieuw.")}</p>
           {repairs.length ? (
-            <label className="wi-field">
-              Opgeslagen herstel
-              <select
+            <label className="wi-field">{t("Opgeslagen herstel")}<select
                 value={currentRepair?.id || ""}
                 onChange={(e) =>
                   setRepair(
@@ -217,7 +202,7 @@ export function InspectionRepairPanel({
                   )
                 }
               >
-                <option value="">Kies herstel</option>
+                <option value="">{t("Kies herstel")}</option>
                 {repairs.map((item) => (
                   <option key={item.id} value={item.id}>
                     {dateTime(item.created_at)} · {item.description}
@@ -228,11 +213,9 @@ export function InspectionRepairPanel({
           ) : currentRepair ? (
             <p>{currentRepair.description}</p>
           ) : (
-            <Message>Leg eerst het herstel vast.</Message>
+            <Message>{t("Leg eerst het herstel vast.")}</Message>
           )}
-          <label className="wi-field">
-            Reden voor herinspectie
-            <textarea
+          <label className="wi-field">{t("Reden voor herinspectie")}<textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -248,20 +231,18 @@ export function InspectionRepairPanel({
               !reason.trim()
             }
             onClick={() => action("reinspect")}
-          >
-            Herinspectie starten
-          </Button>
+          >{t("Herinspectie starten")}</Button>
         </Card>
       </div>
       <Card>
-        <h2>Inspectiehistorie</h2>
+        <h2>{t("Inspectiehistorie")}</h2>
         <ResourceState
           loading={history.isPending}
           error={history.error}
           onRetry={() => history.refetch()}
           empty={
             !history.data?.items?.length
-              ? "Nog geen opgeslagen inspectiehistorie."
+              ? t("Nog geen opgeslagen inspectiehistorie.")
               : undefined
           }
         >
@@ -270,28 +251,28 @@ export function InspectionRepairPanel({
               <details className="wi-details" key={item.id}>
                 <summary>
                   {dateTime(item.created_at)} ·{" "}
-                  {item.actor_name || "Onbekende gebruiker"} ·{" "}
+                  {item.actor_name || t("Onbekende gebruiker")} ·{" "}
                   {(
                     {
-                      "inspection.saved": "Inspectie opgeslagen",
-                      "repair.recorded": "Herstel vastgelegd",
-                      "reinspection.started": "Herinspectie gestart",
+                      "inspection.saved": t("Inspectie opgeslagen"),
+                      "repair.recorded": t("Herstel vastgelegd"),
+                      "reinspection.started": t("Herinspectie gestart"),
                       "legacy.snapshot.captured":
-                        "Eerdere inspectieversie bewaard",
+                        t("Eerdere inspectieversie bewaard"),
                     } as Record<string, string>
                   )[item.action] || item.action}{" "}
                   <Badge>
-                    {item.revision?.slice(0, 10) || "Versie onbekend"}
+                    {item.revision?.slice(0, 10) || t("Versie onbekend")}
                   </Badge>
                 </summary>
                 <div className="wi-table-wrap">
                   <table className="wi-table">
                     <thead>
                       <tr>
-                        <th>Controlepunt</th>
-                        <th>Resultaat</th>
-                        <th>Waarde</th>
-                        <th>Opmerking</th>
+                        <th>{t("Controlepunt")}</th>
+                        <th>{t("Resultaat")}</th>
+                        <th>{t("Waarde")}</th>
+                        <th>{t("Opmerking")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -308,7 +289,7 @@ export function InspectionRepairPanel({
                                   check.title ||
                                   check.criterion_key ||
                                   check.code ||
-                                  "Controlepunt",
+                                  t("Controlepunt"),
                               )}
                             </td>
                             <td>

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -28,7 +29,7 @@ function TileBody({ tile }: { tile: ModuleHeroTile }) {
 export function ModuleHero({
   title,
   description,
-  kicker = 'Werkgebied',
+  kicker = t("Werkgebied"),
   actions,
   tiles,
 }: {
@@ -38,6 +39,7 @@ export function ModuleHero({
   actions?: ReactNode;
   tiles: ModuleHeroTile[];
 }) {
+  useLanguage();
   return (
     <div className="module-hero-shell">
       <div className="module-hero-main">

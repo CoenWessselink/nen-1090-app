@@ -49,10 +49,10 @@ export function registerCePaginationSnapshot(
     snapshots.shift();
   }
 
-  console.info('[ce-pagination-runtime] snapshot', nextSnapshot);
+  console.info("[ce-pagination-runtime] snapshot", nextSnapshot);
 
   if (nextSnapshot.totalRows > 500) {
-    console.info('[ce-pagination-runtime] large CE dataset paginated', {
+    console.info("[ce-pagination-runtime] large CE dataset paginated", {
       projectId: nextSnapshot.projectId,
       totalRows: nextSnapshot.totalRows,
       pageSize: nextSnapshot.pageSize,

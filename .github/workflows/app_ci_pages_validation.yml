@@ -42,6 +42,9 @@ jobs:
       - name: Verify platform access contract
         run: npm run test:access
 
+      - name: Verify complete interface translations
+        run: npm run test:i18n
+
       - name: Lint (zero warnings)
         run: npm run lint:ci
 
@@ -63,6 +66,12 @@ jobs:
           test -f release/index.html
           test -f release/_redirects
           test -d release/assets
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify sign-in, checkout and all interface languages
+        run: npm run test:smoke
 
       - name: Upload Pages artifact preview
         if: success()

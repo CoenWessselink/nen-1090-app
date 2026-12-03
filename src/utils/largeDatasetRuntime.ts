@@ -57,10 +57,10 @@ export function registerLargeDatasetRuntimeSnapshot(
     snapshots.shift();
   }
 
-  console.info('[large-dataset-runtime] snapshot', nextSnapshot);
+  console.info("[large-dataset-runtime] snapshot", nextSnapshot);
 
   if (nextSnapshot.virtualizationEnabled) {
-    console.info('[large-dataset-runtime] virtualization enabled', {
+    console.info("[large-dataset-runtime] virtualization enabled", {
       dataset: nextSnapshot.dataset,
       totalRows: nextSnapshot.totalRows,
       renderedRows: nextSnapshot.renderedRows,

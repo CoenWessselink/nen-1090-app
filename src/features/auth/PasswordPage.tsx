@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Check, Circle, Eye, EyeOff } from 'lucide-react';
@@ -10,24 +11,25 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { InlineMessage } from '@/components/feedback/InlineMessage';
 import { PublicAuthShell } from './PublicAuthShell';
-import { getFriendlyAuthErrorMessage } from './auth-utils';
+import { getFriendlyAuthErrorMessage, authContinuationPath, resolveLoginDestination } from './auth-utils';
 export const passwordRules = [
-  { label: 'Minimaal 10 tekens', test: (v: string) => v.length >= 10 },
+  { get label() { return t("Minimaal 10 tekens"); }, test: (v: string) => v.length >= 10 },
   {
-    label: 'Een hoofdletter en een kleine letter',
+    get label() { return t("Een hoofdletter en een kleine letter"); },
     test: (v: string) => /[A-Z]/.test(v) && /[a-z]/.test(v),
   },
-  { label: 'Een cijfer', test: (v: string) => /\d/.test(v) },
-  { label: 'Een speciaal teken', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+  { get label() { return t("Een cijfer"); }, test: (v: string) => /\d/.test(v) },
+  { get label() { return t("Een speciaal teken"); }, test: (v: string) => /[^A-Za-z0-9]/.test(v) },
 ];
 export function validatePassword(password: string, confirmation: string) {
   if (passwordRules.some((rule) => !rule.test(password)))
-    return 'Vul een wachtwoord in dat aan de vermelde eisen voldoet.';
-  if (password !== confirmation) return 'De wachtwoorden komen niet overeen.';
+    return t("Vul een wachtwoord in dat aan de vermelde eisen voldoet.");
+  if (password !== confirmation) return t("De wachtwoorden komen niet overeen.");
   return null;
 }
 type Mode = 'activate' | 'reset' | 'change';
 export function PasswordPage({ mode }: { mode: Mode }) {
+  useLanguage();
   const location = useLocation();
   const token = useMemo(
     () => new URLSearchParams(location.search).get('token') || '',
@@ -42,10 +44,10 @@ export function PasswordPage({ mode }: { mode: Mode }) {
   const [success, setSuccess] = useState(false);
   const title =
     mode === 'activate'
-      ? 'Account activeren'
+      ? t("Account activeren")
       : mode === 'change'
-        ? 'Wachtwoord wijzigen'
-        : 'Nieuw wachtwoord instellen';
+        ? t("Wachtwoord wijzigen")
+        : t("Nieuw wachtwoord instellen");
   const missing = mode !== 'change' && !token;
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -64,12 +66,14 @@ export function PasswordPage({ mode }: { mode: Mode }) {
           token,
           password,
           confirm_password: confirmation,
+          next: resolveLoginDestination(location.search),
         });
       else if (mode === 'reset')
         await confirmPasswordReset({
           token,
           password,
           confirm_password: confirmation,
+          next: resolveLoginDestination(location.search),
         });
       else
         await changePassword({
@@ -85,7 +89,7 @@ export function PasswordPage({ mode }: { mode: Mode }) {
       setError(
         getFriendlyAuthErrorMessage(
           e,
-          'De wijziging is niet opgeslagen. Probeer opnieuw.',
+          t("De wijziging is niet opgeslagen. Probeer opnieuw."),
         ),
       );
     } finally {
@@ -97,31 +101,28 @@ export function PasswordPage({ mode }: { mode: Mode }) {
       <h1>{title}</h1>
       <p className="wi-auth-intro">
         {mode === 'activate'
-          ? 'Stel je wachtwoord in om je uitgenodigde account te activeren.'
+          ? t("Stel je wachtwoord in om je uitgenodigde account te activeren.")
           : mode === 'change'
-            ? 'Werk je wachtwoord bij vanuit je beveiligde account.'
-            : 'Kies een nieuw wachtwoord voor jouw account.'}
+            ? t("Werk je wachtwoord bij vanuit je beveiligde account.")
+            : t("Kies een nieuw wachtwoord voor jouw account.")}
       </p>
       {missing ? (
-        <InlineMessage tone="warning">
-          Deze link is onvolledig. Open de volledige link uit je e-mail of vraag
-          een nieuwe herstellink aan.
-        </InlineMessage>
+        <InlineMessage tone="warning">{t("Deze link is onvolledig. Open de volledige link uit je e-mail of vraag een nieuwe herstellink aan.")}</InlineMessage>
       ) : null}
       {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
       {success ? (
         <>
           <InlineMessage tone="success">
             {mode === 'activate'
-              ? 'Je account is geactiveerd. Je kunt nu inloggen.'
-              : 'Je wachtwoord is opgeslagen.'}
+              ? t("Je account is geactiveerd. Je kunt nu inloggen.")
+              : t("Je wachtwoord is opgeslagen.")}
           </InlineMessage>
           <div className="wi-auth-success-actions">
             <Link
               className="btn btn-primary"
-              to={mode === 'change' ? '/dashboard' : '/login'}
+              to={authContinuationPath(mode === 'change' ? '/dashboard' : '/login', location.search)}
             >
-              {mode === 'change' ? 'Terug naar mijn werk' : 'Naar inloggen'}
+              {mode === 'change' ? t("Terug naar mijn werk") : t("Naar inloggen")}
             </Link>
           </div>
         </>
@@ -129,7 +130,7 @@ export function PasswordPage({ mode }: { mode: Mode }) {
         <form onSubmit={submit}>
           {mode === 'change' ? (
             <label>
-              <span>Huidig wachtwoord</span>
+              <span>{t("Huidig wachtwoord")}</span>
               <Input
                 type="password"
                 value={current}
@@ -140,7 +141,7 @@ export function PasswordPage({ mode }: { mode: Mode }) {
             </label>
           ) : null}
           <label>
-            <span>Nieuw wachtwoord</span>
+            <span>{t("Nieuw wachtwoord")}</span>
             <span className="wi-password-field">
               <Input
                 type={show ? 'text' : 'password'}
@@ -152,14 +153,14 @@ export function PasswordPage({ mode }: { mode: Mode }) {
               <button
                 type="button"
                 onClick={() => setShow(!show)}
-                aria-label={show ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
+                aria-label={show ? t("Wachtwoord verbergen") : t("Wachtwoord tonen")}
               >
                 {show ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </span>
           </label>
           <label>
-            <span>Bevestig nieuw wachtwoord</span>
+            <span>{t("Bevestig nieuw wachtwoord")}</span>
             <Input
               type={show ? 'text' : 'password'}
               value={confirmation}
@@ -168,7 +169,7 @@ export function PasswordPage({ mode }: { mode: Mode }) {
               required
             />
           </label>
-          <ul className="wi-password-rules" aria-label="Wachtwoordeisen">
+          <ul className="wi-password-rules" aria-label={t("Wachtwoordeisen")}>
             {passwordRules.map((rule) => (
               <li key={rule.label} data-met={rule.test(password)}>
                 {rule.test(password) ? (
@@ -182,29 +183,29 @@ export function PasswordPage({ mode }: { mode: Mode }) {
           </ul>
           <Button type="submit" disabled={busy}>
             {busy
-              ? 'Opslaan…'
+              ? t("Opslaan…")
               : mode === 'activate'
-                ? 'Account activeren'
-                : 'Wachtwoord opslaan'}
+                ? t("Account activeren")
+                : t("Wachtwoord opslaan")}
           </Button>
         </form>
       ) : null}
       {!success ? (
         <div className="wi-auth-success-actions">
           <Link
-            to={
+            to={authContinuationPath(
               missing
                 ? '/forgot-password'
                 : mode === 'change'
                   ? '/dashboard'
-                  : '/login'
+                  : '/login', location.search)
             }
           >
             {missing
-              ? 'Nieuwe herstellink aanvragen'
+              ? t("Nieuwe herstellink aanvragen")
               : mode === 'change'
-                ? 'Annuleren'
-                : 'Terug naar inloggen'}
+                ? t("Annuleren")
+                : t("Terug naar inloggen")}
           </Link>
         </div>
       ) : null}

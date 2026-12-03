@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,24 +37,23 @@ const rowsOf = (value: unknown): Row[] =>
       ? ((value as Row).items as Row[])
       : [];
 export function MobileDocumentsPage() {
+  useLanguage();
   const { projectId = "" } = useParams();
   const support = useSupportReadScope();
   if (support)
     return (
       <MobilePageScaffold
-        title="Documenten"
+        title={t("Documenten")}
         backTo={`/projecten/${projectId}/overzicht`}
       >
         <ProjectTabs projectId={projectId} active="documenten" />
-        <Message>
-          Documenten vallen buiten deze meekijksessie. Je kunt de
-          projectgegevens en inspecties bekijken.
-        </Message>
+        <Message>{t("Documenten vallen buiten deze meekijksessie. Je kunt de projectgegevens en inspecties bekijken.")}</Message>
       </MobilePageScaffold>
     );
   return <ProjectDocuments key={projectId} projectId={projectId} />;
 }
 function ProjectDocuments({ projectId }: { projectId: string }) {
+  useLanguage();
   const cache = useQueryClient();
   const writable = useAccess("documents.write");
   const lock = useRef(false);
@@ -102,10 +102,10 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
         return createProjectDocument(projectId, body);
       });
       await invalidateProjectWorkflow(cache, projectId);
-      if (done) setSuccess("Alle geselecteerde documenten zijn opgeslagen.");
+      if (done) setSuccess(t("Alle geselecteerde documenten zijn opgeslagen."));
       else
         setError(
-          "Niet alle bestanden zijn opgeslagen. Herhaal de mislukte uploads hieronder.",
+          t("Niet alle bestanden zijn opgeslagen. Herhaal de mislukte uploads hieronder."),
         );
     } finally {
       lock.current = false;
@@ -131,12 +131,12 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
         count++;
       }
       setLibraryOpen(false);
-      setSuccess(`${count} documenten gekoppeld aan dit project.`);
+      setSuccess(t("{value0} documenten gekoppeld aan dit project.", { value0: count }));
     } catch (e) {
       setError(
         e instanceof Error
           ? e.message
-          : "Koppelen mislukt. De resterende selectie blijft behouden.",
+          : t("Koppelen mislukt. De resterende selectie blijft behouden."),
       );
     } finally {
       await invalidateProjectWorkflow(cache, projectId);
@@ -155,13 +155,13 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Download mislukt.");
+      setError(e instanceof Error ? e.message : t("Download mislukt."));
     }
   }
   return (
     <MobilePageScaffold
-      title="Documenten"
-      subtitle={String(project.data?.name || "Documenten bij het project")}
+      title={t("Documenten")}
+      subtitle={String(project.data?.name || t("Documenten bij het project"))}
       backTo={`/projecten/${projectId}/overzicht`}
       rightSlot={
         writable ? (
@@ -169,9 +169,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
             variant="secondary"
             disabled={!writable}
             onClick={() => setLibraryOpen(true)}
-          >
-            Uit bibliotheek koppelen
-          </Button>
+          >{t("Uit bibliotheek koppelen")}</Button>
         ) : null
       }
     >
@@ -181,22 +179,18 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
       {writable ? (
         <Card>
           <div className="wi-toolbar">
-            <label className="wi-field">
-              Documenttype
-              <select
+            <label className="wi-field">{t("Documenttype")}<select
                 value={kind}
                 disabled={busy || uploads.pending > 0}
                 onChange={(e) => setKind(e.target.value)}
               >
-                <option value="document">Overig document</option>
-                <option value="drawing">Tekening</option>
-                <option value="material_certificate">
-                  Materiaalcertificaat
-                </option>
-                <option value="wps">WPS</option>
-                <option value="wpqr">WPQR</option>
-                <option value="welder_certificate">Lassercertificaat</option>
-                <option value="inspection_report">Inspectierapport</option>
+                <option value="document">{t("Overig document")}</option>
+                <option value="drawing">{t("Tekening")}</option>
+                <option value="material_certificate">{t("Materiaalcertificaat")}</option>
+                <option value="wps">{t("WPS")}</option>
+                <option value="wpqr">{t("WPQR")}</option>
+                <option value="welder_certificate">{t("Lassercertificaat")}</option>
+                <option value="inspection_report">{t("Inspectierapport")}</option>
               </select>
             </label>
             <div>
@@ -205,10 +199,10 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                 onClick={upload}
               >
                 {busy
-                  ? "Uploaden…"
+                  ? t("Uploaden…")
                   : uploads.entries.some((item) => item.state === "failed")
-                    ? "Mislukte uploads hervatten"
-                    : "Geselecteerde bestanden uploaden"}
+                    ? t("Mislukte uploads hervatten")
+                    : t("Geselecteerde bestanden uploaden")}
               </Button>
             </div>
           </div>
@@ -220,12 +214,10 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
           />
         </Card>
       ) : null}
-      <label className="wi-field">
-        Zoeken op deze pagina
-        <Input
+      <label className="wi-field">{t("Zoeken op deze pagina")}<Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Bestandsnaam"
+          placeholder={t("Bestandsnaam")}
         />
       </label>
       <ResourceState
@@ -234,7 +226,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
         onRetry={() => documents.refetch()}
         empty={
           !visible.length
-            ? "Geen documenten op deze pagina gevonden."
+            ? t("Geen documenten op deze pagina gevonden.")
             : undefined
         }
       >
@@ -242,11 +234,11 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
           <table className="wi-table">
             <thead>
               <tr>
-                <th>Document</th>
-                <th>Type / versie</th>
-                <th>Beoordeling</th>
-                <th>Gewijzigd</th>
-                <th>Acties</th>
+                <th>{t("Document")}</th>
+                <th>{t("Type / versie")}</th>
+                <th>{t("Beoordeling")}</th>
+                <th>{t("Gewijzigd")}</th>
+                <th>{t("Acties")}</th>
               </tr>
             </thead>
             <tbody>
@@ -262,16 +254,16 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                       </Link>
                       <small>
                         {row.size_bytes
-                          ? `${Math.ceil(Number(row.size_bytes) / 1024)} kB`
-                          : "Grootte onbekend"}
+                          ? t("{value0} kB", { value0: Math.ceil(Number(row.size_bytes) / 1024) })
+                          : t("Grootte onbekend")}
                       </small>
                     </td>
                     <td>
-                      {String(row.document_type || row.type || "Document")}
+                      {String(row.document_type || row.type || t("Document"))}
                       <small>
                         {row.version || row.revision
-                          ? `Versie ${row.version || row.revision}`
-                          : "Versie niet vastgelegd"}
+                          ? t("Versie {value0}", { value0: String(row.version || row.revision) })
+                          : t("Versie niet vastgelegd")}
                       </small>
                     </td>
                     <td>
@@ -296,12 +288,8 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                       <div className="wi-actions">
                         <Link
                           to={`/projecten/${projectId}/documenten/${row.id}/viewer`}
-                        >
-                          Bekijken
-                        </Link>
-                        <Button variant="ghost" onClick={() => download(row)}>
-                          Downloaden
-                        </Button>
+                        >{t("Bekijken")}</Link>
+                        <Button variant="ghost" onClick={() => download(row)}>{t("Downloaden")}</Button>
                       </div>
                     </td>
                   </tr>
@@ -313,40 +301,33 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
       </ResourceState>
       <div className="wi-pagination">
         <span>
-          {total} documenten · pagina {page}
+          {total}{t(" documenten · pagina ")}{page}
         </span>
         <div className="wi-actions">
           <Button
             variant="secondary"
             disabled={page === 1}
             onClick={() => setPage((value) => value - 1)}
-          >
-            Vorige
-          </Button>
+          >{t("Vorige")}</Button>
           <Button
             variant="secondary"
             disabled={page * 25 >= total}
             onClick={() => setPage((value) => value + 1)}
-          >
-            Volgende
-          </Button>
+          >{t("Volgende")}</Button>
         </div>
       </div>
       <Modal
         open={libraryOpen}
         onClose={() => !busy && setLibraryOpen(false)}
-        title="Documenten uit bibliotheek"
+        title={t("Documenten uit bibliotheek")}
         size="large"
       >
         <div className="wi-workflow-body">
-          <p>
-            Koppel bestaande documenten aan{" "}
-            {String(project.data?.name || "dit project")}.
+          <p>{t("Koppel bestaande documenten aan")}{" "}
+            {String(project.data?.name || t("dit project"))}.
           </p>
           {error ? <Message tone="error">{error}</Message> : null}
-          <label className="wi-field">
-            Zoeken in de bibliotheek
-            <Input
+          <label className="wi-field">{t("Zoeken in de bibliotheek")}<Input
               value={librarySearch}
               onChange={(e) => {
                 setLibrarySearch(e.target.value);
@@ -360,7 +341,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
             onRetry={() => library.refetch()}
             empty={
               !rowsOf(library.data).length
-                ? "Geen documenten beschikbaar."
+                ? t("Geen documenten beschikbaar.")
                 : undefined
             }
           >
@@ -368,10 +349,10 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
               <table className="wi-table">
                 <thead>
                   <tr>
-                    <th>Selectie</th>
-                    <th>Document</th>
-                    <th>Type</th>
-                    <th>Versie</th>
+                    <th>{t("Selectie")}</th>
+                    <th>{t("Document")}</th>
+                    <th>{t("Type")}</th>
+                    <th>{t("Versie")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -383,7 +364,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                         <td>
                           <input
                             type="checkbox"
-                            aria-label={`${fileLabel(row)} selecteren`}
+                            aria-label={t("{value0} selecteren", { value0: fileLabel(row) })}
                             disabled={linked || busy}
                             checked={selected.has(id)}
                             onChange={(e) =>
@@ -398,11 +379,11 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                         </td>
                         <td>
                           {fileLabel(row)}
-                          {linked ? <small>Al gekoppeld</small> : null}
+                          {linked ? <small>{t("Al gekoppeld")}</small> : null}
                         </td>
                         <td>{String(row.document_type || row.type || "—")}</td>
                         <td>
-                          {String(row.version || row.revision || "Onbekend")}
+                          {String(row.version || row.revision || t("Onbekend"))}
                         </td>
                       </tr>
                     );
@@ -416,10 +397,8 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
               variant="secondary"
               disabled={libraryPage === 1}
               onClick={() => setLibraryPage((value) => value - 1)}
-            >
-              Vorige
-            </Button>
-            <span>Pagina {libraryPage}</span>
+            >{t("Vorige")}</Button>
+            <span>{t("Pagina ")}{libraryPage}</span>
             <Button
               variant="secondary"
               disabled={
@@ -427,23 +406,19 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                 Number(library.data?.total || rowsOf(library.data).length)
               }
               onClick={() => setLibraryPage((value) => value + 1)}
-            >
-              Volgende
-            </Button>
+            >{t("Volgende")}</Button>
           </div>
           <div className="wi-actions">
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => setLibraryOpen(false)}
-            >
-              Annuleren
-            </Button>
+            >{t("Annuleren")}</Button>
             <Button
               disabled={!writable || busy || !selected.size}
               onClick={link}
             >
-              {busy ? "Koppelen…" : `${selected.size} documenten koppelen`}
+              {busy ? t("Koppelen…") : t("{value0} documenten koppelen", { value0: selected.size })}
             </Button>
           </div>
         </div>

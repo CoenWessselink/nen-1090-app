@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAssembly } from "@/api/assemblies";
@@ -38,6 +39,7 @@ import { reviewStatusLabel } from "./workflowModel";
 import type { Weld } from "@/types/domain";
 
 export function MobileProject360Page() {
+  useLanguage();
   const writable = useAccess("projects.write");
   const canCreateWeld = useAccess("welds.write");
   const support = useSupportReadScope();
@@ -102,7 +104,7 @@ export function MobileProject360Page() {
       await deleteProject(projectId);
       navigate("/projecten", { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Project verwijderen mislukt.");
+      setError(e instanceof Error ? e.message : t("Project verwijderen mislukt."));
     } finally {
       setDeleting(false);
     }
@@ -111,10 +113,10 @@ export function MobileProject360Page() {
     <MobilePageScaffold
       title={
         project.data
-          ? `${projectCode(project.data)} · ${projectTitle(project.data)}`
-          : "Projectoverzicht"
+          ? t("{value0} · {value1}", { value0: projectCode(project.data), value1: projectTitle(project.data) })
+          : t("Projectoverzicht")
       }
-      subtitle="Projectcontext blijft zichtbaar bij iedere vervolgstap."
+      subtitle={t("Projectcontext blijft zichtbaar bij iedere vervolgstap.")}
       backTo={
         typeof location.state?.returnTo === "string"
           ? location.state.returnTo
@@ -127,13 +129,11 @@ export function MobileProject360Page() {
               variant="secondary"
               onClick={() => navigate(`${base}/bewerken`)}
             >
-              <Pencil size={16} /> Bewerken
-            </Button>
+              <Pencil size={16} />{t(" Bewerken")}</Button>
           ) : null}
           {canCreateWeld ? (
             <Button onClick={() => navigate(`${base}/lassen/nieuw`)}>
-              <Plus size={16} /> Las toevoegen
-            </Button>
+              <Plus size={16} />{t(" Las toevoegen")}</Button>
           ) : null}
         </>
       }
@@ -149,7 +149,7 @@ export function MobileProject360Page() {
         <>
           <div className="wi-grid-3">
             <Metric
-              label={support ? "Geregistreerde lassen" : "Lassen gecontroleerd"}
+              label={support ? t("Geregistreerde lassen") : t("Lassen gecontroleerd")}
               value={
                 support
                   ? supportWelds.data?.total
@@ -159,43 +159,43 @@ export function MobileProject360Page() {
               }
               note={
                 support
-                  ? "Open een inspectie voor de beoordeling"
+                  ? t("Open een inspectie voor de beoordeling")
                   : aggregate.isError
-                    ? "Bron niet geladen"
-                    : "Expliciet beoordeelde controles"
+                    ? t("Bron niet geladen")
+                    : t("Expliciet beoordeelde controles")
               }
             />
             <Metric
-              label="Dossieronderdelen"
+              label={t("Dossieronderdelen")}
               value={
                 requirements
                   ? `${requirements.filter((r) => r.satisfied).length} / ${requirements.length}`
                   : undefined
               }
               note={
-                review.isError ? "Bron niet geladen" : "Aanwezige onderbouwing"
+                review.isError ? t("Bron niet geladen") : t("Aanwezige onderbouwing")
               }
             />
             <Metric
-              label="Formele vrijgave"
+              label={t("Formele vrijgave")}
               value={
                 review.data ? reviewStatusLabel(review.data.status) : undefined
               }
               note={
                 review.data?.release
-                  ? "Vrijgave geregistreerd"
-                  : "Beoordeling blijft afzonderlijk"
+                  ? t("Vrijgave geregistreerd")
+                  : t("Beoordeling blijft afzonderlijk")
               }
             />
           </div>
           <div className="wi-split">
             <div className="wi-stack">
-              <h2>Eerstvolgende actie</h2>
+              <h2>{t("Eerstvolgende actie")}</h2>
               {support ? (
                 <ActionLink
                   to={`${base}/lassen`}
-                  title="Lassen en inspecties bekijken"
-                  detail="Registraties binnen deze meekijksessie"
+                  title={t("Lassen en inspecties bekijken")}
+                  detail={t("Registraties binnen deze meekijksessie")}
                 />
               ) : null}
               <ResourceState
@@ -207,9 +207,9 @@ export function MobileProject360Page() {
                   <table className="wi-table">
                     <thead>
                       <tr>
-                        <th>Onderdeel</th>
-                        <th>Volgende stap</th>
-                        <th>Status</th>
+                        <th>{t("Onderdeel")}</th>
+                        <th>{t("Volgende stap")}</th>
+                        <th>{t("Status")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -221,9 +221,7 @@ export function MobileProject360Page() {
                             </Link>
                           </td>
                           <td>
-                            <Link to={`${base}/lassen/${weld.id}/inspectie`}>
-                              Inspectie openen
-                            </Link>
+                            <Link to={`${base}/lassen/${weld.id}/inspectie`}>{t("Inspectie openen")}</Link>
                           </td>
                           <td>
                             <InspectionStatus
@@ -241,8 +239,8 @@ export function MobileProject360Page() {
               ) : aggregate.data ? (
                 <Message>
                   {welds.length
-                    ? "De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap."
-                    : "Voeg de eerste las toe om het inspectiewerk te starten."}
+                    ? t("De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.")
+                    : t("Voeg de eerste las toe om het inspectiewerk te starten.")}
                 </Message>
               ) : null}
               <ResourceState
@@ -251,7 +249,7 @@ export function MobileProject360Page() {
               />
               {review.data?.blockers.length ? (
                 <Card className="wi-panel">
-                  <h3>Open dossierpunten</h3>
+                  <h3>{t("Open dossierpunten")}</h3>
                   <div className="wi-action-list">
                     {review.data.blockers.slice(0, 4).map((b, index) => (
                       <ActionLink
@@ -266,28 +264,28 @@ export function MobileProject360Page() {
               ) : null}
             </div>
             <Card className="wi-panel">
-              <h2>Projectgegevens</h2>
+              <h2>{t("Projectgegevens")}</h2>
               <DetailList
                 items={[
-                  ["Opdrachtgever", projectClient(project.data)],
-                  ["Uitvoeringsklasse", projectExecutionClass(project.data)],
-                  ["Projectnummer", projectCode(project.data)],
-                  ["Lascoördinator", project.data.coordinator_name],
+                  [t("Opdrachtgever"), projectClient(project.data)],
+                  [t("Uitvoeringsklasse"), projectExecutionClass(project.data)],
+                  [t("Projectnummer"), projectCode(project.data)],
+                  [t("Lascoördinator"), project.data.coordinator_name],
                 ]}
               />
               <div className="wi-action-list" style={{ marginTop: 24 }}>
                 {!support ? (
-                  <ActionLink to={`${base}/documenten`} title="Documenten" />
+                  <ActionLink to={`${base}/documenten`} title={t("Documenten")} />
                 ) : null}
-                <ActionLink to={`${base}/ce-v2`} title="CE-dossier" />
+                <ActionLink to={`${base}/ce-v2`} title={t("CE-dossier")} />
                 {!support ? (
                   <ActionLink
                     to={`${base}/ce-report`}
-                    title="Rapportvoorbeeld"
-                    detail="Concept totdat vrijgave is geregistreerd"
+                    title={t("Rapportvoorbeeld")}
+                    detail={t("Concept totdat vrijgave is geregistreerd")}
                   />
                 ) : null}
-                <ActionLink to={`${base}/historie`} title="Historie" />
+                <ActionLink to={`${base}/historie`} title={t("Historie")} />
               </div>
             </Card>
           </div>
@@ -297,14 +295,13 @@ export function MobileProject360Page() {
                 className="wi-actions"
                 style={{ justifyContent: "space-between", marginBottom: 16 }}
               >
-                <h2>Onderdelen / assemblies</h2>
+                <h2>{t("Onderdelen / assemblies")}</h2>
                 {writable ? (
                   <Button
                     variant="secondary"
                     onClick={() => navigate(`${base}/assemblies/nieuw`)}
                   >
-                    <Plus size={16} /> Onderdeel toevoegen
-                  </Button>
+                    <Plus size={16} />{t(" Onderdeel toevoegen")}</Button>
                 ) : null}
               </div>
               {assemblyId && !support ? (
@@ -315,8 +312,7 @@ export function MobileProject360Page() {
                     onRetry={() => void focusedAssembly.refetch()}
                   />
                   {focusedAssembly.data ? (
-                    <Message>
-                      Geselecteerd onderdeel:{" "}
+                    <Message>{t("Geselecteerd onderdeel:")}{" "}
                       <strong>
                         {String(
                           focusedAssembly.data.code ||
@@ -325,9 +321,7 @@ export function MobileProject360Page() {
                         )}
                       </strong>{" "}
                       ·{" "}
-                      <Link to={`${base}/lassen?assembly=${assemblyId}`}>
-                        Lassen van dit onderdeel bekijken
-                      </Link>
+                      <Link to={`${base}/lassen?assembly=${assemblyId}`}>{t("Lassen van dit onderdeel bekijken")}</Link>
                     </Message>
                   ) : null}
                 </>
@@ -343,10 +337,10 @@ export function MobileProject360Page() {
                     <table className="wi-table">
                       <thead>
                         <tr>
-                          <th>Code</th>
-                          <th>Naam</th>
-                          <th>Tekening / revisie</th>
-                          <th>Lassen</th>
+                          <th>{t("Code")}</th>
+                          <th>{t("Naam")}</th>
+                          <th>{t("Tekening / revisie")}</th>
+                          <th>{t("Lassen")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -368,17 +362,15 @@ export function MobileProject360Page() {
                             <td>{String(row.code || row.id)}</td>
                             <td>
                               {String(
-                                row.name || row.title || "Niet vastgelegd",
+                                row.name || row.title || t("Niet vastgelegd"),
                               )}
                             </td>
                             <td>
-                              {String(row.drawing_no || "Niet vastgelegd")} ·{" "}
+                              {String(row.drawing_no || t("Niet vastgelegd"))} ·{" "}
                               {String(row.revision || "—")}
                             </td>
                             <td>
-                              <Link to={`${base}/lassen?assembly=${row.id}`}>
-                                Lassen bekijken
-                              </Link>
+                              <Link to={`${base}/lassen?assembly=${row.id}`}>{t("Lassen bekijken")}</Link>
                             </td>
                           </tr>
                         ))}
@@ -386,27 +378,23 @@ export function MobileProject360Page() {
                     </table>
                   </div>
                   <div className="wi-pagination">
-                    <span>{assemblies.data.total} onderdelen</span>
+                    <span>{assemblies.data.total}{t(" onderdelen")}</span>
                     <div className="wi-actions">
                       <Button
                         variant="ghost"
                         disabled={assemblyPage === 1}
                         onClick={() => setAssemblyPage((p) => p - 1)}
-                      >
-                        Vorige
-                      </Button>
+                      >{t("Vorige")}</Button>
                       <Button
                         variant="ghost"
                         disabled={assemblyPage * 20 >= assemblies.data.total}
                         onClick={() => setAssemblyPage((p) => p + 1)}
-                      >
-                        Volgende
-                      </Button>
+                      >{t("Volgende")}</Button>
                     </div>
                   </div>
                 </>
               ) : assemblies.data ? (
-                <p className="wi-muted">Nog geen onderdelen geregistreerd.</p>
+                <p className="wi-muted">{t("Nog geen onderdelen geregistreerd.")}</p>
               ) : null}
             </Card>
           </section>
@@ -416,17 +404,16 @@ export function MobileProject360Page() {
               disabled={!writable}
               onClick={() => setConfirm(true)}
             >
-              <Trash2 size={16} /> Project verwijderen
-            </Button>
+              <Trash2 size={16} />{t(" Project verwijderen")}</Button>
           </div>
         </>
       ) : null}
       <ConfirmDialog
         open={confirm}
-        title="Project verwijderen"
-        description="Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt."
+        title={t("Project verwijderen")}
+        description={t("Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.")}
         danger
-        confirmLabel={deleting ? "Verwijderen…" : "Project verwijderen"}
+        confirmLabel={deleting ? t("Verwijderen…") : t("Project verwijderen")}
         onConfirm={remove}
         onClose={() => {
           if (!deleting) setConfirm(false);

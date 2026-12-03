@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/overlays/Modal';
 import { Button } from '@/components/ui/Button';
@@ -22,6 +23,7 @@ export function ProjectEditDialog({
   onClose: () => void;
   onSubmit: (values: ProjectEditValues) => Promise<void>;
 }) {
+  useLanguage();
   const [values, setValues] = useState<ProjectEditValues | null>(initialValues);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export function ProjectEditDialog({
   if (!open || !values) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title="Project wijzigen" size="medium">
+    <Modal open={open} onClose={onClose} title={t("Project wijzigen")} size="medium">
       <form
         className="form-grid"
         onSubmit={async (event) => {
@@ -45,46 +47,46 @@ export function ProjectEditDialog({
             await onSubmit(values);
             onClose();
           } catch (submitError) {
-            setError(submitError instanceof Error ? submitError.message : 'Project opslaan mislukt.');
+            setError(submitError instanceof Error ? submitError.message : t("Project opslaan mislukt."));
           } finally {
             setSaving(false);
           }
         }}
       >
         <label>
-          <span>Projectnummer</span>
+          <span>{t("Projectnummer")}</span>
           <input value={values.projectnummer} onChange={(event) => setValues({ ...values, projectnummer: event.target.value })} />
         </label>
         <label>
-          <span>Projectnaam</span>
+          <span>{t("Projectnaam")}</span>
           <input value={values.name} onChange={(event) => setValues({ ...values, name: event.target.value })} />
         </label>
         <label>
-          <span>Opdrachtgever</span>
+          <span>{t("Opdrachtgever")}</span>
           <input value={values.client_name} onChange={(event) => setValues({ ...values, client_name: event.target.value })} />
         </label>
         <label>
-          <span>Executieklasse</span>
+          <span>{t("Executieklasse")}</span>
           <select value={values.execution_class} onChange={(event) => setValues({ ...values, execution_class: event.target.value })}>
-            <option value="EXC1">EXC1</option>
-            <option value="EXC2">EXC2</option>
-            <option value="EXC3">EXC3</option>
-            <option value="EXC4">EXC4</option>
+            <option value="EXC1">{t("EXC1")}</option>
+            <option value="EXC2">{t("EXC2")}</option>
+            <option value="EXC3">{t("EXC3")}</option>
+            <option value="EXC4">{t("EXC4")}</option>
           </select>
         </label>
         <label>
-          <span>Status</span>
+          <span>{t("Status")}</span>
           <select value={values.status} onChange={(event) => setValues({ ...values, status: event.target.value })}>
-            <option value="concept">Concept</option>
-            <option value="in_controle">In controle</option>
-            <option value="in_uitvoering">In uitvoering</option>
-            <option value="gereed">Gereed</option>
+            <option value="concept">{t("Concept")}</option>
+            <option value="in_controle">{t("In controle")}</option>
+            <option value="in_uitvoering">{t("In uitvoering")}</option>
+            <option value="gereed">{t("Gereed")}</option>
           </select>
         </label>
         {error ? <div className="inline-error">{error}</div> : null}
         <div className="dialog-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>Annuleren</Button>
-          <Button type="submit" disabled={saving}>{saving ? 'Opslaan…' : 'Opslaan'}</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>{t("Annuleren")}</Button>
+          <Button type="submit" disabled={saving}>{saving ? t("Opslaan…") : t("Opslaan")}</Button>
         </div>
       </form>
     </Modal>

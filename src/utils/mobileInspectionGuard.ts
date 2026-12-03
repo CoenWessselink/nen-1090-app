@@ -23,7 +23,7 @@ export function captureMobileInspectionSnapshot(): MobileInspectionSnapshot {
     mobileSnapshots.shift();
   }
 
-  console.info('[mobile-inspection] snapshot captured', snapshot);
+  console.info("[mobile-inspection] snapshot captured", snapshot);
 
   if (!snapshot.online) {
     console.warn('[mobile-inspection] device offline detected');

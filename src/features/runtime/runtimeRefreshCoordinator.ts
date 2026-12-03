@@ -22,7 +22,7 @@ export function registerRuntimeRefresh(
     refreshEvents.shift();
   }
 
-  console.info('[runtime-refresh] refresh registered', event);
+  console.info("[runtime-refresh] refresh registered", event);
 
   return event;
 }

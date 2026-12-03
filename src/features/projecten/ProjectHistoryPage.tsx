@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
@@ -15,6 +16,7 @@ import {
 import { projectCode, projectTitle } from "@/features/mobile/mobile-utils";
 
 export function ProjectHistoryPage() {
+  useLanguage();
   const { projectId = "" } = useParams();
   const [search, setSearch] = useState("");
   const project = useQuery({
@@ -36,27 +38,23 @@ export function ProjectHistoryPage() {
   );
   return (
     <MobilePageScaffold
-      title="Projecthistorie"
+      title={t("Projecthistorie")}
       subtitle={
         project.data
-          ? `${projectCode(project.data)} · ${projectTitle(project.data)}`
-          : "Vastgelegde projectgebeurtenissen"
+          ? t("{value0} · {value1}", { value0: projectCode(project.data), value1: projectTitle(project.data) })
+          : t("Vastgelegde projectgebeurtenissen")
       }
       backTo={`/projecten/${projectId}/overzicht`}
     >
       <ProjectTabs projectId={projectId} active="historie" />
       <div className="wi-toolbar">
-        <label className="wi-field">
-          Zoeken in geladen historie
-          <Input
+        <label className="wi-field">{t("Zoeken in geladen historie")}<Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Gebeurtenis, uitvoerder of onderdeel"
+            placeholder={t("Gebeurtenis, uitvoerder of onderdeel")}
           />
         </label>
-        <Button variant="secondary" onClick={() => void history.refetch()}>
-          Vernieuwen
-        </Button>
+        <Button variant="secondary" onClick={() => void history.refetch()}>{t("Vernieuwen")}</Button>
       </div>
       <ResourceState
         loading={history.isPending}
@@ -69,10 +67,10 @@ export function ProjectHistoryPage() {
             <table className="wi-table">
               <thead>
                 <tr>
-                  <th>Tijd</th>
-                  <th>Gebeurtenis</th>
-                  <th>Uitvoerder</th>
-                  <th>Bron</th>
+                  <th>{t("Tijd")}</th>
+                  <th>{t("Gebeurtenis")}</th>
+                  <th>{t("Uitvoerder")}</th>
+                  <th>{t("Bron")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -84,7 +82,7 @@ export function ProjectHistoryPage() {
                       <small>{entry.action}</small>
                       {entry.details && Object.keys(entry.details).length ? (
                         <details className="wi-details">
-                          <summary>Details bekijken</summary>
+                          <summary>{t("Details bekijken")}</summary>
                           <dl>
                             {Object.entries(entry.details)
                               .filter(
@@ -108,14 +106,13 @@ export function ProjectHistoryPage() {
                       ) : null}
                     </td>
                     <td>
-                      {entry.actor_name || entry.actor_id || "Niet vastgelegd"}
+                      {entry.actor_name || entry.actor_id || t("Niet vastgelegd")}
                     </td>
                     <td>
-                      {entry.entity_type || "Project"}
+                      {entry.entity_type || t("Project")}
                       <small>{entry.entity_id || projectId}</small>
                       {entry.revision ? (
-                        <small title={entry.revision}>
-                          Revisie {entry.revision.slice(0, 12)}
+                        <small title={entry.revision}>{t("Revisie ")}{entry.revision.slice(0, 12)}
                         </small>
                       ) : null}
                     </td>
@@ -128,13 +125,13 @@ export function ProjectHistoryPage() {
             <ResourceState
               empty={
                 search
-                  ? "Geen gebeurtenissen voor deze zoekterm."
-                  : "Nog geen vastgelegde gebeurtenissen."
+                  ? t("Geen gebeurtenissen voor deze zoekterm.")
+                  : t("Nog geen vastgelegde gebeurtenissen.")
               }
             />
           ) : null}
           <div className="wi-pagination">
-            <span>{all.length} gebeurtenissen geladen</span>
+            <span>{all.length}{t(" gebeurtenissen geladen")}</span>
             {history.hasNextPage ? (
               <Button
                 variant="secondary"
@@ -142,8 +139,8 @@ export function ProjectHistoryPage() {
                 onClick={() => void history.fetchNextPage()}
               >
                 {history.isFetchingNextPage
-                  ? "Laden…"
-                  : "Meer gebeurtenissen laden"}
+                  ? t("Laden…")
+                  : t("Meer gebeurtenissen laden")}
               </Button>
             ) : null}
           </div>

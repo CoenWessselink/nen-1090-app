@@ -14,7 +14,7 @@ export class ErrorBoundary extends Component<PropsWithChildren, State> {
   }
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    console.error('Frontend error boundary', error, errorInfo);
+    console.error("Frontend error boundary", error, errorInfo);
     void captureClientException(error, { componentStack: errorInfo.componentStack });
   }
 

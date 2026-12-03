@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage, translateSystemMessage } from '@/i18n';
 import { type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -15,31 +17,29 @@ export function State({
   onRetry?: () => void;
   children?: ReactNode;
 }) {
+  useLanguage();
   if (loading)
     return (
-      <div className="wi-panel customer-state" role="status">
-        Gegevens laden…
-      </div>
+      <div className="wi-panel customer-state" role="status">{t("Gegevens laden…")}</div>
     );
   if (error)
     return (
       <div className="wi-panel customer-state" role="alert">
-        <strong>Gegevens niet beschikbaar</strong>
+        <strong>{t("Gegevens niet beschikbaar")}</strong>
         <p>
           {error instanceof Error
-            ? error.message
-            : "De server heeft geen geldig antwoord gegeven."}
+            ? translateSystemMessage(error.message)
+            : t("De server heeft geen geldig antwoord gegeven.")}
         </p>
         {onRetry && (
-          <Button variant="secondary" onClick={onRetry}>
-            Opnieuw proberen
-          </Button>
+          <Button variant="secondary" onClick={onRetry}>{t("Opnieuw proberen")}</Button>
         )}
       </div>
     );
   return <>{children}</>;
 }
 export function CustomerBadge({ status }: { status: string }) {
+  useLanguage();
   const tone =
     status === "active"
       ? "success"
@@ -59,26 +59,27 @@ export function Metric({
   value: ReactNode;
   note?: ReactNode;
 }) {
+  useLanguage();
   return (
     <section className="wi-panel customer-metric">
       <span>{label}</span>
-      <strong>{value ?? "Niet beschikbaar"}</strong>
+      <strong>{value ?? t("Niet beschikbaar")}</strong>
       {note && <small>{note}</small>}
     </section>
   );
 }
 export const date = (value: string | null | undefined, time = false) => {
-  if (!value) return "Niet beschikbaar";
+  if (!value) return t("Niet beschikbaar");
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "Niet beschikbaar";
+  if (Number.isNaN(parsed.getTime())) return t("Niet beschikbaar");
   return time
-    ? parsed.toLocaleString("nl-NL")
-    : parsed.toLocaleDateString("nl-NL");
+    ? parsed.toLocaleString(getLocale())
+    : parsed.toLocaleDateString(getLocale());
 };
 export const money = (value: number | null | undefined, currency = "EUR") =>
   value == null
-    ? "Niet beschikbaar"
-    : new Intl.NumberFormat("nl-NL", { style: "currency", currency }).format(
+    ? t("Niet beschikbaar")
+    : new Intl.NumberFormat(getLocale(), { style: "currency", currency }).format(
         value / 100,
       );
 export function Notice({
@@ -88,16 +89,17 @@ export function Notice({
   error?: unknown;
   message?: string | null;
 }) {
+  useLanguage();
   return (
     <>
       {error ? (
         <div className="customer-alert is-error" role="alert">
-          {error instanceof Error ? error.message : String(error)}
+          {translateSystemMessage(error instanceof Error ? error.message : String(error))}
         </div>
       ) : null}
       {message && (
         <div className="customer-alert" role="status">
-          {message}
+          {translateSystemMessage(message)}
         </div>
       )}
     </>
@@ -112,10 +114,9 @@ export function ReasonField({
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
+  useLanguage();
   return (
-    <label className="wi-field">
-      Reden
-      <textarea
+    <label className="wi-field">{t("Reden")}<textarea
         value={value}
         disabled={disabled}
         minLength={3}
@@ -123,7 +124,7 @@ export function ReasonField({
         required
         rows={2}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Waarom is deze wijziging nodig?"
+        placeholder={t("Waarom is deze wijziging nodig?")}
       />
     </label>
   );

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { Fragment, useState } from "react";
 import {
   Link,
@@ -46,6 +47,7 @@ const moreTabs = [
   ["support", "Ondersteuning"],
 ];
 export default function TenantProfilePage() {
+  useLanguage();
   const { tenantId = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
@@ -109,8 +111,7 @@ export default function TenantProfilePage() {
   return (
     <main className="wi-page" data-page="customer-dossier">
       <Link to={back} className="customer-link">
-        <ArrowLeft size={15} /> Terug naar klanten
-      </Link>
+        <ArrowLeft size={15} />{t(" Terug naar klanten")}</Link>
       <State
         loading={dossier.isPending}
         error={dossier.data ? null : dossier.error}
@@ -124,23 +125,20 @@ export default function TenantProfilePage() {
                 variant="secondary"
                 disabled={dossier.isFetching}
                 onClick={() => void dossier.refetch()}
-              >
-                Gegevens opnieuw ophalen
-              </Button>
+              >{t("Gegevens opnieuw ophalen")}</Button>
             )}
             <div className="customer-heading">
               <div>
                 <h1>{customer.name}</h1>
                 <p className="customer-subtle">
-                  {customer.id} · {customer.email || "Geen contactadres"}
+                  {customer.id} · {customer.email || t("Geen contactadres")}
                 </p>
                 <CustomerBadge status={customer.status} />
               </div>
               <Button onClick={() => setAddingUser(tenantId)}>
-                <UserPlus size={17} /> Voeg gebruiker toe
-              </Button>
+                <UserPlus size={17} />{t(" Voeg gebruiker toe")}</Button>
             </div>
-            <nav className="customer-tabbar" aria-label="Klantdossier">
+            <nav className="customer-tabbar" aria-label={t("Klantdossier")}>
               <div className="customer-tabs">
                 {mainTabs.map(([key, label]) => (
                   <button
@@ -150,13 +148,13 @@ export default function TenantProfilePage() {
                     aria-current={tab === key ? "page" : undefined}
                     onClick={() => select(key)}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
               <details className="customer-more">
                 <summary>
-                  {moreTabs.find(([key]) => key === tab)?.[1] || "Meer"}
+                  {t(moreTabs.find(([key]) => key === tab)?.[1] || "Meer")}
                 </summary>
                 <div className="customer-more-menu">
                   {moreTabs.map(([key, label]) => (
@@ -171,7 +169,7 @@ export default function TenantProfilePage() {
                           ?.removeAttribute("open")
                       }
                     >
-                      {label}
+                      {t(label)}
                     </Link>
                   ))}
                 </div>
@@ -181,33 +179,31 @@ export default function TenantProfilePage() {
               <>
                 <div className="wi-grid-3">
                   <Metric
-                    label="Toegang"
+                    label={t("Toegang")}
                     value={<CustomerBadge status={customer.status} />}
                     note={
                       customer.access_mode === "read_only"
-                        ? "Alleen lezen"
+                        ? t("Alleen lezen")
                         : customer.access_mode === "full_access"
-                          ? "Toegang actief"
-                          : customer.access_mode || "Niet beschikbaar"
+                          ? t("Toegang actief")
+                          : customer.access_mode || t("Niet beschikbaar")
                     }
                   />
                   <Metric
-                    label="Abonnement"
-                    value={customer.plan_code || "Niet beschikbaar"}
-                    note={`${customer.active_users_count} actieve gebruikers`}
+                    label={t("Abonnement")}
+                    value={customer.plan_code || t("Niet beschikbaar")}
+                    note={t("{value0} actieve gebruikers", { value0: customer.active_users_count })}
                   />
                   <Metric
-                    label="Contactpersoon"
+                    label={t("Contactpersoon")}
                     value={customer.contact_person || "Nog niet ingevuld"}
-                    note={customer.email || "Geen e-mailadres"}
+                    note={customer.email || t("Geen e-mailadres")}
                   />
                 </div>
                 <section className="wi-panel customer-panel-body">
                   <div className="customer-panel-heading">
-                    <h2>Aandacht nodig</h2>
-                    <Button variant="ghost" onClick={() => select("company")}>
-                      Bedrijfsgegevens
-                    </Button>
+                    <h2>{t("Aandacht nodig")}</h2>
+                    <Button variant="ghost" onClick={() => select("company")}>{t("Bedrijfsgegevens")}</Button>
                   </div>
                   {customer.attention.length ? (
                     <ul className="customer-action-list">
@@ -217,14 +213,12 @@ export default function TenantProfilePage() {
                           <Button
                             variant="secondary"
                             onClick={() => select(item.tab)}
-                          >
-                            Bekijken
-                          </Button>
+                          >{t("Bekijken")}</Button>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p>Geen openstaande aandachtspunten.</p>
+                    <p>{t("Geen openstaande aandachtspunten.")}</p>
                   )}
                 </section>
                 <State

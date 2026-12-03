@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,18 +33,19 @@ export function InvoiceTable({
   invoices: Invoice[];
   customerScoped?: boolean;
 }) {
+  useLanguage();
   return (
     <div className="customer-table-wrap">
       <table className="wi-table">
         <thead>
           <tr>
-            <th>Factuur</th>
-            {!customerScoped && <th>Klant</th>}
-            <th>Datum / vervaldatum</th>
-            <th>Totaal incl. btw</th>
-            <th>Document</th>
-            <th>Betaling</th>
-            <th>Actie</th>
+            <th>{t("Factuur")}</th>
+            {!customerScoped && <th>{t("Klant")}</th>}
+            <th>{t("Datum / vervaldatum")}</th>
+            <th>{t("Totaal incl. btw")}</th>
+            <th>{t("Document")}</th>
+            <th>{t("Betaling")}</th>
+            <th>{t("Actie")}</th>
           </tr>
         </thead>
         <tbody>
@@ -69,7 +71,7 @@ export function InvoiceTable({
               <td>
                 <span className="customer-name">
                   {date(item.issue_date)}
-                  <small>Vervalt {date(item.due_date)}</small>
+                  <small>{t("Vervalt ")}{date(item.due_date)}</small>
                 </span>
               </td>
               <td>{money(item.total_cents, item.currency)}</td>
@@ -91,18 +93,14 @@ export function InvoiceTable({
                 <Link
                   to={`/superadmin/invoices/${item.id}`}
                   className="customer-link"
-                >
-                  Bekijken
-                </Link>
+                >{t("Bekijken")}</Link>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       {invoices.length === 0 && (
-        <div className="customer-list-empty">
-          Geen facturen gevonden in deze selectie.
-        </div>
+        <div className="customer-list-empty">{t("Geen facturen gevonden in deze selectie.")}</div>
       )}
     </div>
   );
@@ -128,6 +126,7 @@ function InvoiceWorkspace({
   tenantName?: string;
   embedded?: boolean;
 }) {
+  useLanguage();
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -139,28 +138,23 @@ function InvoiceWorkspace({
     <>
       <div className="customer-panel-heading">
         <h2>
-          {embedded ? `Facturen van ${tenantName}` : "Facturen en betalingen"}
+          {embedded ? t("Facturen van {value0}", { value0: tenantName }) : t("Facturen en betalingen")}
         </h2>
         <Button onClick={() => setCreating(true)}>
-          <Plus size={16} /> Factuur opstellen
-        </Button>
+          <Plus size={16} />{t(" Factuur opstellen")}</Button>
       </div>
       <div className="customer-toolbar">
-        <label className="wi-field">
-          Zoeken
-          <Input
-            placeholder="Factuurnummer"
+        <label className="wi-field">{t("Zoeken")}<Input
+            placeholder={t("Factuurnummer")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        <label className="wi-field">
-          Documentstatus
-          <select
+        <label className="wi-field">{t("Documentstatus")}<select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
           >
-            <option value="">Alle statussen</option>
+            <option value="">{t("Alle statussen")}</option>
             {["draft", "issued", "sent", "paid", "overdue", "credited"].map(
               (state) => (
                 <option value={state} key={state}>
@@ -174,9 +168,7 @@ function InvoiceWorkspace({
           variant="secondary"
           disabled={!query.data?.items.length}
           onClick={() => invoiceCSV(query.data!.items)}
-        >
-          Export selectie
-        </Button>
+        >{t("Export selectie")}</Button>
       </div>
       <State
         loading={query.isPending}
@@ -191,11 +183,8 @@ function InvoiceWorkspace({
             />
             <p className="customer-panel-body customer-subtle">
               {tenantId
-                ? `Alleen ${tenantName || "de geselecteerde klant"}`
-                : "Platformbreed overzicht"}{" "}
-              · maximaal 250 meest recente facturen. Een documentstatus is geen
-              betalingsbewijs.
-            </p>
+                ? t("Alleen {value0}", { value0: tenantName || t("de geselecteerde klant") })
+                : t("Platformbreed overzicht")}{" "}{t("· maximaal 250 meest recente facturen. Een documentstatus is geen betalingsbewijs.")}</p>
           </section>
         )}
       </State>
@@ -210,17 +199,16 @@ function InvoiceWorkspace({
   );
 }
 export function InvoiceManagerPage() {
+  useLanguage();
   const [params] = useSearchParams();
   const tenantId = params.get("tenant_id") || undefined;
   return (
     <main className="wi-page" data-page="invoices">
       <PageHeader
-        title="Facturatie"
-        description="Concept, uitgifte, verzending en betaling hebben ieder een eigen status."
+        title={t("Facturatie")}
+        description={t("Concept, uitgifte, verzending en betaling hebben ieder een eigen status.")}
       >
-        <Link to="/superadmin/klanten" className="customer-link">
-          Klanten
-        </Link>
+        <Link to="/superadmin/klanten" className="customer-link">{t("Klanten")}</Link>
       </PageHeader>
       <InvoiceWorkspace tenantId={tenantId} />
     </main>
@@ -291,6 +279,7 @@ export function InvoiceEditor({
   invoice?: Invoice;
   onClose: () => void;
 }) {
+  useLanguage();
   const navigate = useNavigate();
   const cache = useQueryClient();
   const [form, setForm] = useState<InvoiceInput>(() =>
@@ -359,8 +348,8 @@ export function InvoiceEditor({
       }}
       title={
         invoice
-          ? `Conceptfactuur ${invoice.number} bewerken`
-          : "Factuur opstellen"
+          ? t("Conceptfactuur {value0} bewerken", { value0: invoice.number })
+          : t("Factuur opstellen")
       }
       size="large"
     >
@@ -371,17 +360,13 @@ export function InvoiceEditor({
             <div className="customer-form-grid">
               {!invoice && !tenantId && (
                 <>
-                  <label className="wi-field full">
-                    Klant zoeken
-                    <Input
+                  <label className="wi-field full">{t("Klant zoeken")}<Input
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Bedrijfsnaam"
+                      placeholder={t("Bedrijfsnaam")}
                     />
                   </label>
-                  <label className="wi-field full">
-                    Klant
-                    <select
+                  <label className="wi-field full">{t("Klant")}<select
                       required
                       value={form.tenant_id}
                       onChange={(event) => {
@@ -395,7 +380,7 @@ export function InvoiceEditor({
                         });
                       }}
                     >
-                      <option value="">Kies een klant</option>
+                      <option value="">{t("Kies een klant")}</option>
                       {customers.data?.items.map((customer) => (
                         <option key={customer.id} value={customer.id}>
                           {customer.name}
@@ -403,16 +388,12 @@ export function InvoiceEditor({
                       ))}
                     </select>
                     {customers.error && (
-                      <small className="customer-field-error">
-                        Klanten konden niet worden geladen.
-                      </small>
+                      <small className="customer-field-error">{t("Klanten konden niet worden geladen.")}</small>
                     )}
                   </label>
                 </>
               )}
-              <label className="wi-field full">
-                Bedrijfsnaam
-                <Input
+              <label className="wi-field full">{t("Bedrijfsnaam")}<Input
                   required
                   value={form.company_name}
                   onChange={(event) => set("company_name", event.target.value)}
@@ -423,19 +404,17 @@ export function InvoiceEditor({
                 variant="secondary"
                 disabled={busy || !form.tenant_id}
                 onClick={() => void copyProfile()}
-              >
-                Klantgegevens overnemen
-              </Button>
+              >{t("Klantgegevens overnemen")}</Button>
               <span />
               {(
                 [
-                  ["address", "Adres"],
+                  ["address", t("Adres")],
                   ["postcode", "Postcode"],
                   ["city", "Plaats"],
                   ["country", "Land"],
-                  ["email", "E-mailadres ontvanger"],
+                  ["email", t("E-mailadres ontvanger")],
                   ["vat_number", "Btw-nummer"],
-                  ["kvk", "KvK-nummer"],
+                  ["kvk", t("KvK-nummer")],
                 ] as const
               ).map(([key, label]) => (
                 <label className="wi-field" key={key}>
@@ -456,18 +435,14 @@ export function InvoiceEditor({
           </div>
           <div>
             <div className="customer-form-grid">
-              <label className="wi-field">
-                Factuurdatum
-                <Input
+              <label className="wi-field">{t("Factuurdatum")}<Input
                   type="date"
                   required
                   value={form.issue_date}
                   onChange={(event) => set("issue_date", event.target.value)}
                 />
               </label>
-              <label className="wi-field">
-                Vervaldatum
-                <Input
+              <label className="wi-field">{t("Vervaldatum")}<Input
                   type="date"
                   required
                   min={form.issue_date}
@@ -475,9 +450,7 @@ export function InvoiceEditor({
                   onChange={(event) => set("due_date", event.target.value)}
                 />
               </label>
-              <label className="wi-field">
-                Valuta
-                <Input
+              <label className="wi-field">{t("Valuta")}<Input
                   required
                   pattern="[A-Z]{3}"
                   maxLength={3}
@@ -487,9 +460,7 @@ export function InvoiceEditor({
                   }
                 />
               </label>
-              <label className="wi-field">
-                Btw-percentage
-                <Input
+              <label className="wi-field">{t("Btw-percentage")}<Input
                   type="number"
                   min={0}
                   max={100}
@@ -504,7 +475,7 @@ export function InvoiceEditor({
             </div>
             <dl className="customer-summary">
               <div>
-                <dt>Subtotaal</dt>
+                <dt>{t("Subtotaal")}</dt>
                 <dd>
                   {money(
                     subtotal,
@@ -513,7 +484,7 @@ export function InvoiceEditor({
                 </dd>
               </div>
               <div>
-                <dt>Btw</dt>
+                <dt>{t("Btw")}</dt>
                 <dd>
                   {money(
                     vat,
@@ -522,7 +493,7 @@ export function InvoiceEditor({
                 </dd>
               </div>
               <div>
-                <dt>Totaal</dt>
+                <dt>{t("Totaal")}</dt>
                 <dd className="customer-billing-total">
                   {money(
                     subtotal + vat,
@@ -531,21 +502,18 @@ export function InvoiceEditor({
                 </dd>
               </div>
             </dl>
-            <p className="customer-subtle">
-              Controleberekening. De server berekent en bewaart de definitieve
-              bedragen. Opslaan maakt een concept en verstuurt geen factuur.
-            </p>
+            <p className="customer-subtle">{t("Controleberekening. De server berekent en bewaart de definitieve bedragen. Opslaan maakt een concept en verstuurt geen factuur.")}</p>
           </div>
         </div>
-        <h3>Factuurregels</h3>
+        <h3>{t("Factuurregels")}</h3>
         <div className="customer-table-wrap">
           <table className="wi-table customer-invoice-lines">
             <thead>
               <tr>
-                <th>Omschrijving</th>
-                <th>Aantal</th>
-                <th>Prijs excl. btw</th>
-                <th>Regeltotaal</th>
+                <th>{t("Omschrijving")}</th>
+                <th>{t("Aantal")}</th>
+                <th>{t("Prijs excl. btw")}</th>
+                <th>{t("Regeltotaal")}</th>
                 <th />
               </tr>
             </thead>
@@ -556,7 +524,7 @@ export function InvoiceEditor({
                     <Input
                       className="invoice-description"
                       required
-                      aria-label={`Omschrijving regel ${index + 1}`}
+                      aria-label={t("Omschrijving regel {value0}", { value0: index + 1 })}
                       value={line.description}
                       onChange={(event) =>
                         set(
@@ -576,7 +544,7 @@ export function InvoiceEditor({
                       min="0.01"
                       step="0.01"
                       required
-                      aria-label={`Aantal regel ${index + 1}`}
+                      aria-label={t("Aantal regel {value0}", { value0: index + 1 })}
                       value={line.quantity}
                       onChange={(event) =>
                         set(
@@ -599,7 +567,7 @@ export function InvoiceEditor({
                       min={0}
                       step="0.01"
                       required
-                      aria-label={`Prijs regel ${index + 1}`}
+                      aria-label={t("Prijs regel {value0}", { value0: index + 1 })}
                       value={line.unit_price_cents / 100}
                       onChange={(event) =>
                         set(
@@ -628,7 +596,7 @@ export function InvoiceEditor({
                     <Button
                       type="button"
                       variant="ghost"
-                      aria-label={`Regel ${index + 1} verwijderen`}
+                      aria-label={t("Regel {value0} verwijderen", { value0: index + 1 })}
                       disabled={form.lines.length === 1}
                       onClick={() =>
                         set(
@@ -654,12 +622,8 @@ export function InvoiceEditor({
               { description: "", quantity: 1, unit_price_cents: 0 },
             ])
           }
-        >
-          Regel toevoegen
-        </Button>
-        <label className="wi-field">
-          Opmerkingen
-          <textarea
+        >{t("Regel toevoegen")}</Button>
+        <label className="wi-field">{t("Opmerkingen")}<textarea
             value={form.notes}
             onChange={(event) => set("notes", event.target.value)}
             rows={2}
@@ -675,14 +639,12 @@ export function InvoiceEditor({
             type="button"
             disabled={busy}
             onClick={onClose}
-          >
-            Annuleren
-          </Button>
+          >{t("Annuleren")}</Button>
           <Button
             type="submit"
             disabled={busy || !form.tenant_id || form.reason.trim().length < 3}
           >
-            {busy ? "Opslaan…" : "Concept opslaan"}
+            {busy ? t("Opslaan…") : t("Concept opslaan")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type InspectionResult =
   "uninspected" | "in_control" | "conform" | "not_conform" | "not_applicable";
 
@@ -72,9 +73,9 @@ export function inspectionOverall(
 
 export function inspectionResultLabel(value: unknown): string {
   const result = normalizeInspectionResult(value);
-  if (result === "conform") return "Conform";
-  if (result === "not_conform") return "Niet conform";
-  if (result === "not_applicable") return "N.v.t.";
-  if (result === "in_control") return "In controle / herinspectie";
-  return "Niet gecontroleerd";
+  if (result === "conform") return t("Conform");
+  if (result === "not_conform") return t("Niet conform");
+  if (result === "not_applicable") return t("N.v.t.");
+  if (result === "in_control") return t("In controle / herinspectie");
+  return t("Niet gecontroleerd");
 }

@@ -1,5 +1,5 @@
+import { t, useLanguage } from '@/i18n';
 import { searchTarget, searchLabel } from './searchTargets';
-import { useMemo } from 'react';
 import {
   FileText,
   FolderKanban,
@@ -22,6 +22,7 @@ function readSubtitle(group: string, row: Record<string, unknown>) {
 }
 
 export function SearchResultsPopover() {
+  useLanguage();
   const navigate = useNavigate();
   const session = useSession();
   const { globalSearch, setGlobalSearch } = useUiStore();
@@ -41,7 +42,7 @@ export function SearchResultsPopover() {
   const activeSearch = platform ? customerSearch : apiSearch;
 
   const query = globalSearch.trim();
-  const routeResults = useMemo(() => {
+  const routeResults = (() => {
     if (query.length < 2) return [];
     const needle = query.toLowerCase();
     return appRouteMeta
@@ -64,16 +65,16 @@ export function SearchResultsPopover() {
           setGlobalSearch('');
         },
       }));
-  }, [navigate, query, session, setGlobalSearch]);
+  })();
 
-  const apiResults = useMemo(() => {
+  const apiResults = (() => {
     if (platform)
       return (customerSearch.data?.items || []).slice(0, 6).map((customer) => ({
         disabled: false,
         key: customer.id,
         title: customer.name,
         subtitle:
-          'Klant · ' + (customer.contact_person || customer.email || ''),
+          t('Klant') + ' · ' + (customer.contact_person || customer.email || ''),
         icon: Building2,
         onSelect: () => {
           navigate(`/superadmin/tenant/${customer.id}/profile`);
@@ -85,31 +86,31 @@ export function SearchResultsPopover() {
 
     const buckets = [
       {
-        group: 'Projecten',
+        group: t('Projecten'),
         type: 'projects' as const,
         rows: payload.projects || [],
         icon: FolderKanban,
       },
       {
-        group: 'Onderdelen',
+        group: t('Onderdelen'),
         type: 'assemblies' as const,
         rows: payload.assemblies || [],
         icon: FolderKanban,
       },
       {
-        group: 'Lassen',
+        group: t('Lassen'),
         type: 'welds' as const,
         rows: payload.welds || [],
         icon: ShieldCheck,
       },
       {
-        group: 'Documenten',
+        group: t('Documenten'),
         type: 'documents' as const,
         rows: payload.documents || [],
         icon: FileText,
       },
       {
-        group: 'Inspecties',
+        group: t('Inspecties'),
         type: 'inspections' as const,
         rows: payload.inspections || [],
         icon: Search,
@@ -126,7 +127,7 @@ export function SearchResultsPopover() {
           title: searchLabel(record),
           subtitle:
             readSubtitle(bucket.group, record) +
-            (!target ? ' · Projectcontext ontbreekt' : ''),
+            (!target ? ' · ' + t('Projectcontext ontbreekt') : ''),
           icon: bucket.icon,
           onSelect: () => {
             if (target) navigate(target);
@@ -135,14 +136,7 @@ export function SearchResultsPopover() {
         };
       }),
     );
-  }, [
-    apiSearch.data,
-    customerSearch.data,
-    platform,
-    navigate,
-    query,
-    setGlobalSearch,
-  ]);
+  })();
 
   const results = [...routeResults, ...apiResults].slice(0, 8);
 
@@ -151,26 +145,23 @@ export function SearchResultsPopover() {
   return (
     <div
       className="search-popover"
-      aria-label="Zoekresultaten"
+      aria-label={t("Zoekresultaten")}
       onKeyDown={(event) => {
         if (event.key === 'Escape') setGlobalSearch('');
       }}
     >
       {activeSearch.isFetching ? (
-        <div className="search-popover-empty">Zoekresultaten laden…</div>
+        <div className="search-popover-empty">{t("Zoekresultaten laden…")}</div>
       ) : null}
       {activeSearch.isError ? (
-        <div className="search-popover-empty" role="alert">
-          Zoeken is tijdelijk niet beschikbaar.{' '}
-          <button onClick={() => void activeSearch.refetch()}>
-            Opnieuw proberen
-          </button>
+        <div className="search-popover-empty" role="alert">{t("Zoeken is tijdelijk niet beschikbaar.")}{' '}
+          <button onClick={() => void activeSearch.refetch()}>{t("Opnieuw proberen")}</button>
         </div>
       ) : null}
       {!activeSearch.isError &&
       !activeSearch.isFetching &&
       results.length === 0 ? (
-        <div className="search-popover-empty">Geen resultaten gevonden.</div>
+        <div className="search-popover-empty">{t("Geen resultaten gevonden.")}</div>
       ) : null}
       {results.map((item) => {
         const Icon = item.icon;

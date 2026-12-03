@@ -17,7 +17,7 @@ export function startWeldEditSession(weldId: string): WeldEditSession {
 
   weldSessions.set(weldId, session);
 
-  console.info('[weld-session] started', {
+  console.info("[weld-session] started", {
     weldId,
   });
 
@@ -33,7 +33,7 @@ export function touchWeldEditSession(weldId: string): void {
 
   session.lastUpdatedAt = Date.now();
 
-  console.info('[weld-session] updated', {
+  console.info("[weld-session] updated", {
     weldId,
   });
 }
@@ -48,7 +48,7 @@ export function closeWeldEditSession(weldId: string): void {
   session.active = false;
   session.lastUpdatedAt = Date.now();
 
-  console.info('[weld-session] closed', {
+  console.info("[weld-session] closed", {
     weldId,
   });
 }

@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import { ChevronRight, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { SuperadminTenantSummary } from '@/api/superadminControlCenter';
@@ -13,10 +15,11 @@ function statusTone(status: string) {
 function dateLabel(v: string | null) {
   if (!v) return '—';
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('nl-NL');
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(getLocale());
 }
 
 export function SuperadminTenantTable({ tenants, onOpen360 }: { tenants: SuperadminTenantSummary[]; onOpen360: (tenantId: string) => void }) {
+  useLanguage();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -33,11 +36,11 @@ export function SuperadminTenantTable({ tenants, onOpen360 }: { tenants: Superad
   return (
     <div className="sacc-section">
       <div className="sacc-section-header">
-        <h3>Tenants ({tenants.length})</h3>
+        <h3>{t("Tenants (")}{tenants.length})</h3>
         <div className="sacc-filters">
-          <label className="sacc-search"><Search size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Zoek tenant…" /></label>
+          <label className="sacc-search"><Search size={14} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Zoek tenant…")} /></label>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">Alle statussen</option>
+            <option value="all">{t("Alle statussen")}</option>
             {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
@@ -47,14 +50,14 @@ export function SuperadminTenantTable({ tenants, onOpen360 }: { tenants: Superad
         <table className="sacc-table">
           <thead>
             <tr>
-              <th>Tenant</th>
-              <th>Status</th>
-              <th>Plan</th>
-              <th>Users</th>
-              <th>Projects</th>
-              <th>Welds</th>
-              <th>Inspections</th>
-              <th>Last login</th>
+              <th>{t("Tenant")}</th>
+              <th>{t("Status")}</th>
+              <th>{t("Plan")}</th>
+              <th>{t("Users")}</th>
+              <th>{t("Projects")}</th>
+              <th>{t("Welds")}</th>
+              <th>{t("Inspections")}</th>
+              <th>{t("Last login")}</th>
               <th></th>
             </tr>
           </thead>
@@ -72,7 +75,7 @@ export function SuperadminTenantTable({ tenants, onOpen360 }: { tenants: Superad
                 <td><ChevronRight size={14} /></td>
               </tr>
             ))}
-            {!filtered.length && <tr><td colSpan={9} className="sacc-empty">Geen tenants gevonden.</td></tr>}
+            {!filtered.length && <tr><td colSpan={9} className="sacc-empty">{t("Geen tenants gevonden.")}</td></tr>}
           </tbody>
         </table>
       </div>

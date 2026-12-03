@@ -1,3 +1,4 @@
+import { t , useLanguage } from '@/i18n';
 import {
   createContext,
   PropsWithChildren,
@@ -72,6 +73,7 @@ function readInitialProject(): ActiveProject | null {
 }
 
 export function ProjectProvider({ children }: PropsWithChildren) {
+  useLanguage();
   const [activeProject, setActiveProject] = useState<ActiveProject | null>(() =>
     readInitialProject(),
   );
@@ -93,7 +95,7 @@ export function ProjectProvider({ children }: PropsWithChildren) {
         activeProject?.projectnummer ||
         activeProject?.name ||
         activeProject?.id ||
-        'Geen project geselecteerd',
+        t("Geen project geselecteerd"),
       hasProject: Boolean(activeProject?.id),
       setProject: (project) => setActiveProject(normalizeProject(project)),
       clearProject: () => setActiveProject(null),
@@ -109,6 +111,6 @@ export function ProjectProvider({ children }: PropsWithChildren) {
 export function useProjectContext() {
   const context = useContext(ProjectContext);
   if (!context)
-    throw new Error('useProjectContext must be used inside ProjectProvider');
+    throw new Error(t("useProjectContext must be used inside ProjectProvider"));
   return context;
 }

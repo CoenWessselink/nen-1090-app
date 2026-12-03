@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest, listRequest } from "@/api/client";
 import {
   getNormTemplate,
@@ -91,7 +92,7 @@ function normalizeItem(
         raw.section_name ||
         raw.group_key ||
         raw.category ||
-        "Inspection",
+        t("Inspection"),
     ),
     section_code: String(
       raw.section_code || raw.group_key || raw.category || "inspection",
@@ -118,7 +119,7 @@ function normalizeItem(
 
 function sectionsFromItems(
   items: EvidenceInspectionItem[],
-  fallbackName = "Inspection",
+  fallbackName = t("Inspection"),
 ): EvidenceInspectionSection[] {
   const grouped = new Map<string, EvidenceInspectionSection>();
   items.forEach((item) => {
@@ -128,7 +129,7 @@ function sectionsFromItems(
         id: code,
         code,
         name: String(item.group || fallbackName),
-        phase: "Inspection",
+        phase: t("Inspection"),
         items: [],
       });
     grouped.get(code)!.items!.push(item);
@@ -148,7 +149,7 @@ function assertIdentity(
     (record.weld_id && String(record.weld_id) !== weldId)
   ) {
     throw new Error(
-      "Deze inspectie hoort bij een andere las of project. Open de geselecteerde las opnieuw.",
+      t("Deze inspectie hoort bij een andere las of project. Open de geselecteerde las opnieuw."),
     );
   }
 }
@@ -161,7 +162,7 @@ export function normalizeInspectionPayload(
 ): EvidenceInspectionRun | null {
   if (Array.isArray(payload) && payload.length > 1)
     throw new Error(
-      "De server gaf meerdere actuele inspecties terug. Open de las opnieuw.",
+      t("De server gaf meerdere actuele inspecties terug. Open de las opnieuw."),
     );
   const record = Array.isArray(payload)
     ? asRecord(payload[0])
@@ -179,7 +180,7 @@ export function normalizeInspectionPayload(
     ? sectionsWithItems.map((section) => ({
         ...section,
         code: String(section.code || section.id || "inspection"),
-        name: String(section.name || section.code || "Inspection"),
+        name: String(section.name || section.code || t("Inspection")),
         items: asArray<RuntimeRecord>(section.items).map((item, index) => {
           const code = String(
             item.code ||
@@ -220,7 +221,7 @@ export function normalizeInspectionPayload(
         checks.map((item, index) =>
           normalizeItem(item, index, record.persisted === false),
         ),
-        String(record.template_name || "Inspection"),
+        String(record.template_name || t("Inspection")),
       );
   const results = sections.flatMap((section) => section.items || []);
   return {
@@ -315,7 +316,7 @@ async function exactTemplateDraft(
   }
   if (!template || !Object.keys(template).length)
     throw new Error(
-      "Het gekoppelde inspectietemplate is niet beschikbaar. Herstel de koppeling voordat je de inspectie vastlegt.",
+      t("Het gekoppelde inspectietemplate is niet beschikbaar. Herstel de koppeling voordat je de inspectie vastlegt."),
     );
   const templateSections = asArray<RuntimeRecord>(template.sections);
   const rawItems = templateSections.length
@@ -341,7 +342,7 @@ async function exactTemplateDraft(
         ? template.version
         : undefined,
     norm_name: String(template.name || template.code || ""),
-    sections: sectionsFromItems(results, String(template.name || "Inspection")),
+    sections: sectionsFromItems(results, String(template.name || t("Inspection"))),
     results,
   };
 }
@@ -386,18 +387,18 @@ export async function saveSafeWeldInspection(
     {};
   if (!Object.prototype.hasOwnProperty.call(payload, "expected_revision"))
     throw new Error(
-      "De inspectieversie ontbreekt. Laad de actuele inspectie voordat je opslaat.",
+      t("De inspectieversie ontbreekt. Laad de actuele inspectie voordat je opslaat."),
     );
   const rows = asArray<RuntimeRecord>(payload.results ?? payload.checks);
   if (!rows.length)
     throw new Error(
-      "Er zijn geen controlepunten. Koppel eerst een inspectietemplate.",
+      t("Er zijn geen controlepunten. Koppel eerst een inspectietemplate."),
     );
   const overall = inspectionResultForApi(inspectionOverall(rows));
   const results = rows.map((row) => {
     const result = normalizeInspectionResult(row.result ?? row.status);
     if (result === "not_applicable" && !flag(row.allow_na))
-      throw new Error("N.v.t. is niet toegestaan voor dit controlepunt.");
+      throw new Error(t("N.v.t. is niet toegestaan voor dit controlepunt."));
     return {
       ...row,
       criterion_key:
@@ -429,7 +430,7 @@ export async function saveSafeWeldInspection(
   const run = normalizeInspectionPayload(saved, projectId, weldId);
   if (!run?.persisted)
     throw new Error(
-      "De server heeft het opslaan niet bevestigd. Laad de actuele inspectie voordat je opnieuw opslaat.",
+      t("De server heeft het opslaan niet bevestigd. Laad de actuele inspectie voordat je opnieuw opslaat."),
     );
   return run;
 }

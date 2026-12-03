@@ -22,7 +22,7 @@ export function registerFinalValidationEvent(
     finalValidationEvents.shift();
   }
 
-  console.info('[runtime-final-validation] event', event);
+  console.info("[runtime-final-validation] event", event);
 
   return event;
 }

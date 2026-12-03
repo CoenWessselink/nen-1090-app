@@ -58,10 +58,10 @@ export function registerWeldVirtualizationSnapshot(
     snapshots.shift();
   }
 
-  console.info('[weld-virtualization-runtime] snapshot', nextSnapshot);
+  console.info("[weld-virtualization-runtime] snapshot", nextSnapshot);
 
   if (nextSnapshot.virtualizationEnabled) {
-    console.info('[weld-virtualization-runtime] virtualization active', {
+    console.info("[weld-virtualization-runtime] virtualization active", {
       datasetId: nextSnapshot.datasetId,
       totalRows: nextSnapshot.totalRows,
       visibleRows: nextSnapshot.visibleRows,

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -17,23 +18,24 @@ export function UploadQueuePanel({
   accept?: string;
   camera?: boolean;
 }) {
+  useLanguage();
   return (
     <div className="wi-stack">
       <label className="wi-field">
         <span>
           <Upload size={15} />{" "}
-          {camera ? "Foto’s toevoegen" : "Bestanden toevoegen"}
+          {camera ? t("Foto’s toevoegen") : t("Bestanden toevoegen")}
         </span>
         <span className="wi-file-picker">
           <span aria-hidden="true">
-            {camera ? "Foto’s kiezen" : "Bestanden kiezen"}
+            {camera ? t("Foto’s kiezen") : t("Bestanden kiezen")}
           </span>
           <input
             type="file"
             accept={accept}
             capture={camera ? "environment" : undefined}
             multiple
-            aria-label={camera ? "Foto’s toevoegen" : "Bestanden toevoegen"}
+            aria-label={camera ? t("Foto’s toevoegen") : t("Bestanden toevoegen")}
             disabled={busy}
             onChange={(event) => {
               onAdd(Array.from(event.target.files || []));
@@ -41,10 +43,7 @@ export function UploadQueuePanel({
             }}
           />
         </span>
-        <small>
-          Per bestand zie je of de upload is gelukt. Alleen mislukte of nieuwe
-          bestanden worden opnieuw verstuurd.
-        </small>
+        <small>{t("Per bestand zie je of de upload is gelukt. Alleen mislukte of nieuwe bestanden worden opnieuw verstuurd.")}</small>
       </label>
       <div aria-live="polite">
         {entries.map((entry) => (
@@ -53,8 +52,7 @@ export function UploadQueuePanel({
               <strong>{entry.file.name}</strong>
               <small className="wi-muted">
                 {" "}
-                · {Math.ceil(entry.file.size / 1024)} kB
-              </small>
+                · {Math.ceil(entry.file.size / 1024)}{t(" kB")}</small>
               {entry.error ? <p role="alert">{entry.error}</p> : null}
             </div>
             <Badge
@@ -68,10 +66,10 @@ export function UploadQueuePanel({
             >
               {
                 {
-                  pending: "Klaar voor upload",
-                  uploading: "Uploaden…",
-                  done: "Opgeslagen",
-                  failed: "Opnieuw proberen",
+                  pending: t("Klaar voor upload"),
+                  uploading: t("Uploaden…"),
+                  done: t("Opgeslagen"),
+                  failed: t("Opnieuw proberen"),
                 }[entry.state]
               }
             </Badge>
@@ -79,7 +77,7 @@ export function UploadQueuePanel({
               <Button
                 variant="ghost"
                 disabled={busy}
-                aria-label={`${entry.file.name} uit uploadlijst verwijderen`}
+                aria-label={t("{value0} uit uploadlijst verwijderen", { value0: entry.file.name })}
                 onClick={() => onRemove(entry.key)}
               >
                 <X size={15} />

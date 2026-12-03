@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -69,6 +70,7 @@ function InspectionForm({
   projectId: string;
   weldId: string;
 }) {
+  useLanguage();
   const navigate = useNavigate();
   const cache = useQueryClient();
   const writable = useAccess("welds.write");
@@ -173,7 +175,7 @@ function InspectionForm({
     }
     if (run.persisted && !run.revision) {
       setError(
-        "De opgeslagen inspectie heeft geen versie. Laad de actuele serverversie voordat je verdergaat.",
+        t("De opgeslagen inspectie heeft geen versie. Laad de actuele serverversie voordat je verdergaat."),
       );
       return;
     }
@@ -202,13 +204,13 @@ function InspectionForm({
         reason: "inspection-saved",
       });
       setMessage(
-        "Inspectie opgeslagen. De resultaten en het bewijs zijn vastgelegd.",
+        t("Inspectie opgeslagen. De resultaten en het bewijs zijn vastgelegd."),
       );
       if (close) navigate(`/projecten/${projectId}/lassen`);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         setError(
-          "Deze inspectie is inmiddels door iemand anders gewijzigd. Vergelijk beide versies voordat je verdergaat.",
+          t("Deze inspectie is inmiddels door iemand anders gewijzigd. Vergelijk beide versies voordat je verdergaat."),
         );
         try {
           const latest = await getSafeWeldInspection(projectId, weldId);
@@ -217,12 +219,12 @@ function InspectionForm({
           setKeepNotes(false);
         } catch {
           setError(
-            "Versieconflict. De nieuwe serverversie kon niet worden geladen. Je lokale invoer is behouden. Probeer opnieuw.",
+            t("Versieconflict. De nieuwe serverversie kon niet worden geladen. Je lokale invoer is behouden. Probeer opnieuw."),
           );
         }
       } else
         setError(
-          normalizeApiError(e, "Opslaan mislukt. Je invoer blijft behouden."),
+          normalizeApiError(e, t("Opslaan mislukt. Je invoer blijft behouden.")),
         );
     } finally {
       lock.current = false;
@@ -242,11 +244,11 @@ function InspectionForm({
       });
       if (!success)
         setError(
-          "Enkele bestanden zijn niet opgeslagen. Je kunt deze uploads hervatten.",
+          t("Enkele bestanden zijn niet opgeslagen. Je kunt deze uploads hervatten."),
         );
       else
         setMessage(
-          "Bewijs geüpload. Selecteer de bestanden bij het bijbehorende controlepunt.",
+          t("Bewijs geüpload. Selecteer de bestanden bij het bijbehorende controlepunt."),
         );
     } finally {
       lock.current = false;
@@ -266,8 +268,8 @@ function InspectionForm({
     setError("");
     setMessage(
       keepLocal.length || keepNotes
-        ? "Je gekozen invoer is overgenomen op de actuele versie. Controleer en sla opnieuw op."
-        : "De actuele serverversie is geladen.",
+        ? t("Je gekozen invoer is overgenomen op de actuele versie. Controleer en sla opnieuw op.")
+        : t("De actuele serverversie is geladen."),
     );
   }
   const inspector =
@@ -280,19 +282,17 @@ function InspectionForm({
       : String(run?.inspector || "");
   return (
     <MobilePageScaffold
-      title={`Inspectie ${String(weld.data?.weld_no || weld.data?.weld_number || "")}`}
+      title={t("Inspectie {value0}", { value0: String(weld.data?.weld_no || weld.data?.weld_number || "") })}
       subtitle={String(
         project.data?.name ||
-          "Beoordeel de controlepunten en leg het bewijs vast.",
+          t("Beoordeel de controlepunten en leg het bewijs vast."),
       )}
       backTo={`/projecten/${projectId}/lassen`}
       rightSlot={
         <Link
           className="btn btn-secondary"
           to={`/projecten/${projectId}/lassen/${weldId}/bewerken`}
-        >
-          Lasgegevens
-        </Link>
+        >{t("Lasgegevens")}</Link>
       }
     >
       <ResourceState
@@ -304,34 +304,34 @@ function InspectionForm({
           <>
             <div className="wi-grid-3 wi-inspection-metrics">
               <Metric
-                label="Beoordeelde controlepunten"
+                label={t("Beoordeelde controlepunten")}
                 value={`${completed} / ${items.length}`}
                 note={
                   run.persisted
-                    ? "Opgeslagen inspectie"
-                    : "Nieuwe inspectie · nog niet opgeslagen"
+                    ? t("Opgeslagen inspectie")
+                    : t("Nieuwe inspectie · nog niet opgeslagen")
                 }
               />
               <Metric
-                label="Inspectieresultaat"
+                label={t("Inspectieresultaat")}
                 value={<InspectionStatus value={inspectionOverall(items)} />}
                 note={
                   dirty
-                    ? "Niet-opgeslagen wijzigingen"
-                    : "Gebaseerd op controlepunten"
+                    ? t("Niet-opgeslagen wijzigingen")
+                    : t("Gebaseerd op controlepunten")
                 }
               />
               <Metric
-                label="Laatste opslag"
+                label={t("Laatste opslag")}
                 value={
                   run.updated_at || run.inspected_at
                     ? dateTime(run.updated_at || run.inspected_at)
                     : "Nog niet opgeslagen"
                 }
-                note={inspector || "Inspecteur nog niet vastgelegd"}
+                note={inspector || t("Inspecteur nog niet vastgelegd")}
               />
             </div>
-            <nav className="wi-tabs" aria-label="Inspectieonderdelen">
+            <nav className="wi-tabs" aria-label={t("Inspectieonderdelen")}>
               <button
                 type="button"
                 className={!repairView ? "active" : ""}
@@ -340,9 +340,7 @@ function InspectionForm({
                   next.delete("view");
                   setParams(next);
                 }}
-              >
-                Controlepunten
-              </button>
+              >{t("Controlepunten")}</button>
               <button
                 type="button"
                 className={repairView ? "active" : ""}
@@ -351,30 +349,25 @@ function InspectionForm({
                   next.set("view", "repair");
                   setParams(next);
                 }}
-              >
-                Herstel en historie
-              </button>
+              >{t("Herstel en historie")}</button>
             </nav>
             {!writable ? (
-              <Message>Je bekijkt deze inspectie alleen-lezen.</Message>
+              <Message>{t("Je bekijkt deze inspectie alleen-lezen.")}</Message>
             ) : null}
             {error ? <Message tone="error">{error}</Message> : null}
             {message ? <Message tone="success">{message}</Message> : null}
             {conflict ? (
               <Card>
-                <h2>Wijzigingen vergelijken</h2>
-                <p>
-                  De serverversie blijft leidend. Selecteer alleen de lokale
-                  beoordelingen die je na vergelijking opnieuw wilt toepassen.
-                </p>
+                <h2>{t("Wijzigingen vergelijken")}</h2>
+                <p>{t("De serverversie blijft leidend. Selecteer alleen de lokale beoordelingen die je na vergelijking opnieuw wilt toepassen.")}</p>
                 <div className="wi-table-wrap">
                   <table className="wi-table">
                     <thead>
                       <tr>
-                        <th>Controlepunt</th>
-                        <th>Jouw invoer</th>
-                        <th>Actuele serverversie</th>
-                        <th>Lokale invoer behouden</th>
+                        <th>{t("Controlepunt")}</th>
+                        <th>{t("Jouw invoer")}</th>
+                        <th>{t("Actuele serverversie")}</th>
+                        <th>{t("Lokale invoer behouden")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -389,27 +382,25 @@ function InspectionForm({
                             <td>
                               <InspectionStatus value={local?.result} />
                               <small>
-                                {local?.comment || "Geen opmerking"}
+                                {local?.comment || t("Geen opmerking")}
                               </small>
-                              <small>
-                                Waarde: {local?.measured_value || "—"} · bewijs:{" "}
+                              <small>{t("Waarde: ")}{local?.measured_value || "—"}{t(" · bewijs:")}{" "}
                                 {local?.evidence_attachment_ids?.length || 0}
                               </small>
                             </td>
                             <td>
                               <InspectionStatus value={server.result} />
                               <small>
-                                {server.comment || "Geen opmerking"}
+                                {server.comment || t("Geen opmerking")}
                               </small>
-                              <small>
-                                Waarde: {server.measured_value || "—"} · bewijs:{" "}
+                              <small>{t("Waarde: ")}{server.measured_value || "—"}{t(" · bewijs:")}{" "}
                                 {server.evidence_attachment_ids?.length || 0}
                               </small>
                             </td>
                             <td>
                               <input
                                 type="checkbox"
-                                aria-label={`Lokale beoordeling ${server.label} behouden`}
+                                aria-label={t("Lokale beoordeling {value0} behouden", { value0: server.label })}
                                 checked={keepLocal.includes(key)}
                                 onChange={(e) =>
                                   setKeepLocal((current) =>
@@ -428,18 +419,15 @@ function InspectionForm({
                     </tbody>
                   </table>
                 </div>
-                <p>Actuele algemene opmerkingen: {conflict.notes || "Geen"}</p>
+                <p>{t("Actuele algemene opmerkingen: ")}{conflict.notes || t("Geen")}</p>
                 <label className="wi-checkbox">
                   <input
                     type="checkbox"
                     checked={keepNotes}
                     onChange={(e) => setKeepNotes(e.target.checked)}
-                  />{" "}
-                  Mijn algemene opmerkingen behouden: {notes || "Geen"}
+                  />{" "}{t("Mijn algemene opmerkingen behouden: ")}{notes || t("Geen")}
                 </label>
-                <Button onClick={resolveConflict}>
-                  Vergelijking bevestigen
-                </Button>
+                <Button onClick={resolveConflict}>{t("Vergelijking bevestigen")}</Button>
               </Card>
             ) : null}
             {repairView ? (
@@ -454,16 +442,14 @@ function InspectionForm({
                   next.delete("view");
                   setParams(next);
                   setMessage(
-                    "Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw.",
+                    t("Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw."),
                   );
                 }}
               />
             ) : items.length ? (
               <div className="wi-inspection-layout">
                 <Card>
-                  <label className="wi-field wi-mobile-criterion-select">
-                    Controlepunt
-                    <select
+                  <label className="wi-field wi-mobile-criterion-select">{t("Controlepunt")}<select
                       value={criterionKey(current)}
                       onChange={(e) => setSelected(e.target.value)}
                     >
@@ -475,23 +461,23 @@ function InspectionForm({
                           {index + 1}. {item.label} ·{" "}
                           {normalizeInspectionResult(item.result) ===
                           "uninspected"
-                            ? "Nog beoordelen"
+                            ? t("Nog beoordelen")
                             : normalizeInspectionResult(item.result) ===
                                 "conform"
-                              ? "Conform"
+                              ? t("Conform")
                               : normalizeInspectionResult(item.result) ===
                                   "not_conform"
-                                ? "Niet conform"
-                                : "In controle"}
+                                ? t("Niet conform")
+                                : t("In controle")}
                         </option>
                       ))}
                     </select>
                   </label>
                   <div className="wi-desktop-criteria">
-                    <h2>Controlepunten</h2>
+                    <h2>{t("Controlepunten")}</h2>
                     <div
                       className="wi-progress"
-                      aria-label={`${completed} van ${items.length} beoordeeld`}
+                      aria-label={t("{value0} van {value1} beoordeeld", { value0: completed, value1: items.length })}
                     >
                       <span
                         style={{
@@ -515,8 +501,8 @@ function InspectionForm({
                               {index + 1}. {item.label}
                             </strong>
                             <small>
-                              {item.group || "Inspectie"}
-                              {item.required ? " · Verplicht" : ""}
+                              {item.group || t("Inspectie")}
+                              {item.required ? t(" · Verplicht") : ""}
                             </small>
                           </span>
                           <InspectionStatus value={item.result} />
@@ -531,18 +517,18 @@ function InspectionForm({
                     <p className="wi-muted">
                       {current.norm_reference ||
                         current.norm_code ||
-                        "Geen normverwijzing vastgelegd"}
+                        t("Geen normverwijzing vastgelegd")}
                     </p>
                     {current.help_text ? <p>{current.help_text}</p> : null}
                     <div className="wi-result-buttons">
                       {[
-                        ["conform", "Conform"],
-                        ["not_conform", "Niet conform"],
-                        ["in_control", "In controle"],
+                        ["conform", t("Conform")],
+                        ["not_conform", t("Niet conform")],
+                        ["in_control", t("In controle")],
                         ...(current.allow_na
-                          ? [["not_applicable", "N.v.t."]]
+                          ? [["not_applicable", t("N.v.t.")]]
                           : []),
-                        ["uninspected", "Niet gecontroleerd"],
+                        ["uninspected", t("Niet gecontroleerd")],
                       ].map(([value, title]) => (
                         <Button
                           key={value}
@@ -562,9 +548,7 @@ function InspectionForm({
                       ))}
                     </div>
                     <div className="wi-form-grid">
-                      <label className="wi-field">
-                        Gemeten waarde
-                        <Input
+                      <label className="wi-field">{t("Gemeten waarde")}<Input
                           value={current.measured_value || ""}
                           disabled={saving || !writable}
                           onChange={(e) =>
@@ -572,29 +556,25 @@ function InspectionForm({
                           }
                           placeholder={
                             current.unit
-                              ? `Waarde in ${current.unit}`
-                              : "Waarde"
+                              ? t("Waarde in {value0}", { value0: current.unit })
+                              : t("Waarde")
                           }
                         />
                       </label>
-                      <label className="wi-field">
-                        Eenheid
-                        <Input
+                      <label className="wi-field">{t("Eenheid")}<Input
                           value={current.unit || ""}
                           disabled={saving || !writable}
                           onChange={(e) => patch({ unit: e.target.value })}
                         />
                       </label>
-                      <label className="wi-field wi-span-full">
-                        Toelichting / afwijking
-                        <textarea
+                      <label className="wi-field wi-span-full">{t("Toelichting / afwijking")}<textarea
                           value={current.comment || ""}
                           disabled={saving || !writable}
                           onChange={(e) => patch({ comment: e.target.value })}
                           placeholder={
                             current.result === "not_applicable"
-                              ? "Motiveer waarom dit controlepunt niet van toepassing is."
-                              : "Leg de waarneming of afwijking vast."
+                              ? t("Motiveer waarom dit controlepunt niet van toepassing is.")
+                              : t("Leg de waarneming of afwijking vast.")
                           }
                         />
                       </label>
@@ -606,13 +586,13 @@ function InspectionForm({
                           {issue.message}
                         </Message>
                       ))}
-                    <h3>Bewijs bij dit controlepunt</h3>
+                    <h3>{t("Bewijs bij dit controlepunt")}</h3>
                     <div className="wi-actions">
                       {current.requires_photo ? (
-                        <Badge tone="info">Foto verplicht</Badge>
+                        <Badge tone="info">{t("Foto verplicht")}</Badge>
                       ) : null}
                       {current.requires_document ? (
-                        <Badge tone="info">Document verplicht</Badge>
+                        <Badge tone="info">{t("Document verplicht")}</Badge>
                       ) : null}
                     </div>
                     <WeldEvidencePanel
@@ -636,9 +616,7 @@ function InspectionForm({
                         variant="secondary"
                         disabled={saving || !writable}
                         onClick={upload}
-                      >
-                        Bewijs uploaden
-                      </Button>
+                      >{t("Bewijs uploaden")}</Button>
                     ) : null}
                     <div className="wi-actions">
                       <Button
@@ -650,9 +628,7 @@ function InspectionForm({
                           );
                         }}
                         disabled={items.indexOf(current) === 0}
-                      >
-                        Vorige controle
-                      </Button>
+                      >{t("Vorige controle")}</Button>
                       <Button
                         variant="secondary"
                         onClick={() => {
@@ -664,15 +640,11 @@ function InspectionForm({
                           );
                         }}
                         disabled={items.indexOf(current) === items.length - 1}
-                      >
-                        Volgende controle
-                      </Button>
+                      >{t("Volgende controle")}</Button>
                     </div>
                   </Card>
                   <Card>
-                    <label className="wi-field">
-                      Algemene opmerkingen
-                      <textarea
+                    <label className="wi-field">{t("Algemene opmerkingen")}<textarea
                         value={notes}
                         disabled={saving || !writable}
                         onChange={(e) => {
@@ -685,18 +657,18 @@ function InspectionForm({
                     <DetailList
                       items={[
                         [
-                          "Template",
+                          t("Template"),
                           run.template_name ||
                             run.template_code ||
                             run.template_id ||
-                            "Niet gekoppeld",
+                            t("Niet gekoppeld"),
                         ],
-                        ["Versie", run.template_version || "Niet vastgelegd"],
+                        [t("Versie"), run.template_version || t("Niet vastgelegd")],
                         [
-                          "Inspectierevisie",
+                          t("Inspectierevisie"),
                           run.revision
                             ? run.revision.slice(0, 16)
-                            : "Nieuwe inspectie",
+                            : t("Nieuwe inspectie"),
                         ],
                       ]}
                     />
@@ -705,26 +677,21 @@ function InspectionForm({
               </div>
             ) : (
               <Card>
-                <h2>Geen controlepunten beschikbaar</h2>
-                <p>
-                  Koppel het juiste inspectietemplate aan de las. Er wordt geen
-                  resultaat toegekend zolang controlepunten ontbreken.
-                </p>
+                <h2>{t("Geen controlepunten beschikbaar")}</h2>
+                <p>{t("Koppel het juiste inspectietemplate aan de las. Er wordt geen resultaat toegekend zolang controlepunten ontbreken.")}</p>
                 <Link
                   className="btn btn-primary"
                   to={`/projecten/${projectId}/lassen/${weldId}/bewerken`}
-                >
-                  Template koppelen
-                </Link>
+                >{t("Template koppelen")}</Link>
               </Card>
             )}
             <div className="wi-sticky-actions">
               <span className="wi-muted">
                 {dirty
-                  ? "Niet-opgeslagen wijzigingen"
+                  ? t("Niet-opgeslagen wijzigingen")
                   : run.persisted
-                    ? "Opgeslagen versie"
-                    : "Nog niet opgeslagen"}
+                    ? t("Opgeslagen versie")
+                    : t("Nog niet opgeslagen")}
               </span>
               <div className="wi-actions">
                 <Button
@@ -738,7 +705,7 @@ function InspectionForm({
                   }
                   onClick={() => save(false)}
                 >
-                  {saving ? "Opslaan…" : "Tussentijds opslaan"}
+                  {saving ? t("Opslaan…") : t("Tussentijds opslaan")}
                 </Button>
                 <Button
                   disabled={
@@ -749,9 +716,7 @@ function InspectionForm({
                     uploads.pending > 0
                   }
                   onClick={() => save(true)}
-                >
-                  Opslaan en sluiten
-                </Button>
+                >{t("Opslaan en sluiten")}</Button>
               </div>
             </div>
           </>
@@ -759,9 +724,9 @@ function InspectionForm({
       </ResourceState>
       <ConfirmDialog
         open={blocker.state === "blocked"}
-        title="Niet-opgeslagen inspectie"
-        description="Bij verlaten gaan niet-opgeslagen wijzigingen en de lokale uploadselectie verloren. Reeds geüploade bestanden blijven bewaard. Wil je deze pagina verlaten?"
-        confirmLabel="Verlaten zonder opslaan"
+        title={t("Niet-opgeslagen inspectie")}
+        description={t("Bij verlaten gaan niet-opgeslagen wijzigingen en de lokale uploadselectie verloren. Reeds geüploade bestanden blijven bewaard. Wil je deze pagina verlaten?")}
+        confirmLabel={t("Verlaten zonder opslaan")}
         danger
         onConfirm={() => {
           dirtyRef.current = false;

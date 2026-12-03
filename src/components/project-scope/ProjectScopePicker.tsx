@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { FolderKanban, Search, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -23,7 +24,8 @@ function projectText(project: Project & Record<string, unknown>, key: string, fa
   return value === undefined || value === null ? fallback : String(value);
 }
 
-export function ProjectScopePicker({ description = 'Selecteer een projectcontext voor project-scoped schermen.' }: { description?: string }) {
+export function ProjectScopePicker({ description = t("Selecteer een projectcontext voor project-scoped schermen.") }: { description?: string }) {
+  useLanguage();
   const { activeProject, projectLabel, hasProject, setProject, clearProject } = useProjectContext();
   const [search, setSearch] = useState('');
   const location = useLocation();
@@ -35,16 +37,16 @@ export function ProjectScopePicker({ description = 'Selecteer een projectcontext
   return (
     <Card>
       <div className="section-title-row">
-        <h3><FolderKanban size={18} /> Projectscope</h3>
-        {hasProject ? <Button variant="secondary" onClick={() => { clearProject(); navigate('/projecten'); }}><X size={16} /> Wis project</Button> : null}
+        <h3><FolderKanban size={18} />{t(" Projectscope")}</h3>
+        {hasProject ? <Button variant="secondary" onClick={() => { clearProject(); navigate('/projecten'); }}><X size={16} />{t(" Wis project")}</Button> : null}
       </div>
       <div className="list-subtle" style={{ marginBottom: 12 }}>{description}</div>
-      {hasProject ? <InlineMessage tone="success">{`Actief project: ${projectLabel}`}</InlineMessage> : <InlineMessage tone="danger">Nog geen project geselecteerd. Kies hieronder een project om documenten, welds en CE-dossier project-scoped te openen.</InlineMessage>}
+      {hasProject ? <InlineMessage tone="success">{t("Actief project: {value0}", { value0: projectLabel })}</InlineMessage> : <InlineMessage tone="danger">{t("Nog geen project geselecteerd. Kies hieronder een project om documenten, welds en CE-dossier project-scoped te openen.")}</InlineMessage>}
       <div className="search-shell inline-search-shell" style={{ marginTop: 12 }}>
         <Search size={16} />
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Zoek project op nummer, naam of opdrachtgever" />
+        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Zoek project op nummer, naam of opdrachtgever")} />
       </div>
-      {projectsQuery.isLoading ? <LoadingState label="Projecten laden..." /> : null}
+      {projectsQuery.isLoading ? <LoadingState label={t("Projecten laden...")} /> : null}
       {!projectsQuery.isLoading ? (
         <div className="list-stack compact-list" style={{ marginTop: 12 }}>
           {rows.slice(0, 6).map((project) => {
@@ -58,7 +60,7 @@ export function ProjectScopePicker({ description = 'Selecteer een projectcontext
               <div className="list-row" key={id}>
                 <div>
                   <strong>{String(number || name || id)}</strong>
-                  <div className="list-subtle">{name} {client ? `· ${client}` : ''}</div>
+                  <div className="list-subtle">{name} {client ? t("· {value0}", { value0: client }) : ''}</div>
                 </div>
                 <div className="row-actions">
                   <Button
@@ -69,9 +71,9 @@ export function ProjectScopePicker({ description = 'Selecteer een projectcontext
                       if (target && location.pathname !== target) navigate(target);
                     }}
                   >
-                    {selected ? 'Actief' : 'Gebruik dit project'}
+                    {selected ? t("Actief") : t("Gebruik dit project")}
                   </Button>
-                  <Button variant="secondary" onClick={() => navigate(`/projecten/${id}`)}>Open project</Button>
+                  <Button variant="secondary" onClick={() => navigate(`/projecten/${id}`)}>{t("Open project")}</Button>
                 </div>
               </div>
             );

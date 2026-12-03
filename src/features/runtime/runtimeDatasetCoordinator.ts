@@ -22,7 +22,7 @@ export function registerDatasetRuntimeEvent(
     datasetRuntimeEvents.shift();
   }
 
-  console.info('[runtime-dataset] event', event);
+  console.info("[runtime-dataset] event", event);
 
   return event;
 }

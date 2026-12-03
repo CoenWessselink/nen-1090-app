@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { BookMarked, DatabaseZap, Layers3, Settings2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -13,7 +14,7 @@ type SettingsOverviewTilesProps = {
 
 function displayCompanyName(value?: string) {
   const trimmed = String(value || '').trim();
-  return trimmed || 'Organisatie';
+  return trimmed || t("Organisatie");
 }
 
 export function SettingsOverviewTiles({
@@ -23,6 +24,7 @@ export function SettingsOverviewTiles({
   companyName,
   onSelect,
 }: SettingsOverviewTilesProps) {
+  useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -48,33 +50,33 @@ export function SettingsOverviewTiles({
   const tiles = [
     {
       key: 'masterdata' as const,
-      label: 'Masterdata',
-      value: typeof masterDataCount === 'number' ? String(masterDataCount) : 'Data',
-      subtitle: 'WPS, materialen, lassers',
+      label: t("Masterdata"),
+      value: typeof masterDataCount === 'number' ? String(masterDataCount) : t("Data"),
+      subtitle: t("WPS, materialen, lassers"),
       icon: DatabaseZap,
       tone: 'primary',
     },
     {
       key: 'organisatie' as const,
-      label: 'Organisatie',
+      label: t("Organisatie"),
       value: displayCompanyName(companyName),
-      subtitle: 'Bedrijfsinstellingen',
+      subtitle: t("Bedrijfsinstellingen"),
       icon: Settings2,
       tone: 'success',
     },
     {
       key: 'templates' as const,
-      label: 'Inspection templates',
-      value: typeof inspectionTemplateCount === 'number' ? String(inspectionTemplateCount) : 'Templates',
-      subtitle: 'Templatebeheer',
+      label: t("Inspection templates"),
+      value: typeof inspectionTemplateCount === 'number' ? String(inspectionTemplateCount) : t("Templates"),
+      subtitle: t("Templatebeheer"),
       icon: Layers3,
       tone: 'danger',
     },
     {
       key: 'normeringen' as const,
-      label: 'Normeringen',
+      label: t("Normeringen"),
       value: 'NEN',
-      subtitle: 'Normprofielen',
+      subtitle: t("Normprofielen"),
       icon: BookMarked,
       tone: 'warning',
     },

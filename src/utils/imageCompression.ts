@@ -59,7 +59,7 @@ export async function compressImage(file: File): Promise<File> {
             lastModified: Date.now(),
           });
 
-          console.info('[image-compression] completed', {
+          console.info("[image-compression] completed", {
             originalSize: file.size,
             compressedSize: compressed.size,
             reduction: Math.round((1 - compressed.size / file.size) * 100),

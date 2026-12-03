@@ -22,7 +22,7 @@ export function registerSyncRecoveryEvent(
     syncRecoveryEvents.shift();
   }
 
-  console.info('[runtime-sync-recovery] event', event);
+  console.info("[runtime-sync-recovery] event", event);
 
   return event;
 }

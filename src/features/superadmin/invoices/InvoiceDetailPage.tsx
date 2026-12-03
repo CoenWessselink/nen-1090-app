@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import {
 import { InvoiceEditor } from "./InvoiceManagerPage";
 
 export default function InvoiceDetailPage() {
+  useLanguage();
   const { invoiceId = "" } = useParams();
   const navigate = useNavigate();
   const cache = useQueryClient();
@@ -52,11 +54,11 @@ export default function InvoiceDetailPage() {
       setMessage(
         action === "send"
           ? response.sent
-            ? "Verzending bevestigd door de maildienst."
-            : "Verzending niet bevestigd. Controleer de mailstatus voordat je opnieuw verstuurt."
+            ? t("Verzending bevestigd door de maildienst.")
+            : t("Verzending niet bevestigd. Controleer de mailstatus voordat je opnieuw verstuurt.")
           : action === "credit"
-            ? "Creditfactuur aangemaakt. Er is geen terugbetaling uitgevoerd."
-            : "Wijziging opgeslagen en geregistreerd.",
+            ? t("Creditfactuur aangemaakt. Er is geen terugbetaling uitgevoerd.")
+            : t("Wijziging opgeslagen en geregistreerd."),
       );
       await cache.invalidateQueries({ queryKey: ["invoices"] });
       await result.refetch();
@@ -69,9 +71,7 @@ export default function InvoiceDetailPage() {
   }
   return (
     <main className="wi-page" data-page="invoice-detail">
-      <Link className="customer-link" to="/superadmin/invoices">
-        Terug naar facturen
-      </Link>
+      <Link className="customer-link" to="/superadmin/invoices">{t("Terug naar facturen")}</Link>
       <State
         loading={result.isPending}
         error={result.error}
@@ -94,46 +94,44 @@ export default function InvoiceDetailPage() {
               <Link
                 className="btn btn-primary"
                 to={`/superadmin/invoices/${invoice.id}/pdf`}
-              >
-                PDF bekijken
-              </Link>
+              >{t("PDF bekijken")}</Link>
             </div>
             <Notice message={message} />
             <div className="wi-grid-3">
               <Metric
-                label="Factuur"
+                label={t("Factuur")}
                 value={invoiceStatusLabel(invoice.status)}
                 note={
                   invoice.status === "draft"
-                    ? "Nog niet uitgegeven"
-                    : "Opgeslagen document"
+                    ? t("Nog niet uitgegeven")
+                    : t("Opgeslagen document")
                 }
               />
               <Metric
-                label="Betaling"
+                label={t("Betaling")}
                 value={paymentStatusLabel(invoice.payment_status)}
                 note={
                   invoice.paid_at
-                    ? `Bevestigd ${date(invoice.paid_at, true)}`
-                    : "Geen betalingsbevestiging geregistreerd"
+                    ? t("Bevestigd {value0}", { value0: date(invoice.paid_at, true) })
+                    : t("Geen betalingsbevestiging geregistreerd")
                 }
               />
               <Metric
-                label="Bedrag"
+                label={t("Bedrag")}
                 value={money(invoice.total_cents, invoice.currency)}
-                note="Contractregels inclusief btw"
+                note={t("Contractregels inclusief btw")}
               />
             </div>
             <section className="wi-panel customer-panel-body">
-              <h2>Factuurregels</h2>
+              <h2>{t("Factuurregels")}</h2>
               <div className="customer-table-wrap">
                 <table className="wi-table">
                   <thead>
                     <tr>
-                      <th>Omschrijving</th>
-                      <th>Aantal</th>
-                      <th>Prijs excl. btw</th>
-                      <th>Totaal</th>
+                      <th>{t("Omschrijving")}</th>
+                      <th>{t("Aantal")}</th>
+                      <th>{t("Prijs excl. btw")}</th>
+                      <th>{t("Totaal")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -152,31 +150,31 @@ export default function InvoiceDetailPage() {
               </div>
               <dl className="customer-summary">
                 <div>
-                  <dt>Subtotaal</dt>
+                  <dt>{t("Subtotaal")}</dt>
                   <dd>{money(invoice.subtotal_cents, invoice.currency)}</dd>
                 </div>
                 <div>
-                  <dt>Btw</dt>
+                  <dt>{t("Btw")}</dt>
                   <dd>{money(invoice.vat_cents, invoice.currency)}</dd>
                 </div>
                 <div>
-                  <dt>Vervaldatum</dt>
+                  <dt>{t("Vervaldatum")}</dt>
                   <dd>{date(invoice.due_date)}</dd>
                 </div>
                 <div>
-                  <dt>Ontvanger</dt>
-                  <dd>{invoice.email || "Niet vastgelegd"}</dd>
+                  <dt>{t("Ontvanger")}</dt>
+                  <dd>{invoice.email || t("Niet vastgelegd")}</dd>
                 </div>
                 <div>
-                  <dt>Verzending</dt>
+                  <dt>{t("Verzending")}</dt>
                   <dd>
                     {{
-                      sent: "Verstuurd",
-                      not_sent: "Nog niet verstuurd",
-                      failed: "Mislukt",
-                      sending: "In behandeling",
+                      sent: t("Verstuurd"),
+                      not_sent: t("Nog niet verstuurd"),
+                      failed: t("Mislukt"),
+                      sending: t("In behandeling"),
                     }[invoice.send_status] || invoice.send_status}
-                    {invoice.sent_at && ` · ${date(invoice.sent_at, true)}`}
+                    {invoice.sent_at && t(" · {value0}", { value0: date(invoice.sent_at, true) })}
                   </dd>
                 </div>
               </dl>
@@ -184,17 +182,13 @@ export default function InvoiceDetailPage() {
                 <Link
                   className="customer-link"
                   to={`/superadmin/invoices/${invoice.credit_invoice_id}`}
-                >
-                  Gekoppelde creditfactuur
-                </Link>
+                >{t("Gekoppelde creditfactuur")}</Link>
               )}
               {invoice.source_invoice_id && (
                 <Link
                   className="customer-link"
                   to={`/superadmin/invoices/${invoice.source_invoice_id}`}
-                >
-                  Oorspronkelijke factuur
-                </Link>
+                >{t("Oorspronkelijke factuur")}</Link>
               )}
               <div className="customer-actions">
                 {invoice.status === "draft" ? (
@@ -202,15 +196,9 @@ export default function InvoiceDetailPage() {
                     <Button
                       variant="secondary"
                       onClick={() => setEditing(true)}
-                    >
-                      Concept bewerken
-                    </Button>
-                    <Button variant="danger" onClick={() => open("delete")}>
-                      Concept verwijderen
-                    </Button>
-                    <Button onClick={() => open("issue")}>
-                      Factuur uitgeven
-                    </Button>
+                    >{t("Concept bewerken")}</Button>
+                    <Button variant="danger" onClick={() => open("delete")}>{t("Concept verwijderen")}</Button>
+                    <Button onClick={() => open("issue")}>{t("Factuur uitgeven")}</Button>
                   </>
                 ) : (
                   <>
@@ -220,14 +208,10 @@ export default function InvoiceDetailPage() {
                         !invoice.email || invoice.send_status === "sending"
                       }
                       onClick={() => open("send")}
-                    >
-                      Factuur versturen
-                    </Button>
+                    >{t("Factuur versturen")}</Button>
                     {!["credited", "cancelled"].includes(invoice.status) &&
                       !invoice.source_invoice_id && (
-                        <Button variant="danger" onClick={() => open("credit")}>
-                          Crediteren
-                        </Button>
+                        <Button variant="danger" onClick={() => open("credit")}>{t("Crediteren")}</Button>
                       )}
                   </>
                 )}
@@ -244,7 +228,7 @@ export default function InvoiceDetailPage() {
               onClose={() => {
                 if (!busy) setAction(null);
               }}
-              title={`${action === "issue" ? "Factuur uitgeven" : action === "send" ? "Factuur versturen" : action === "credit" ? "Factuur crediteren" : "Concept verwijderen"} · ${invoice.tenant_name}`}
+              title={t("{value0} · {value1}", { value0: action === "issue" ? t("Factuur uitgeven") : action === "send" ? t("Factuur versturen") : action === "credit" ? t("Factuur crediteren") : t("Concept verwijderen"), value1: invoice.tenant_name })}
             >
               <Notice error={error} />
               <h3>
@@ -253,12 +237,12 @@ export default function InvoiceDetailPage() {
               </h3>
               <p>
                 {action === "issue"
-                  ? "Controleer de klant, datums, regels en totalen. Na uitgifte kan deze factuur niet meer als concept worden bewerkt."
+                  ? t("Controleer de klant, datums, regels en totalen. Na uitgifte kan deze factuur niet meer als concept worden bewerkt.")
                   : action === "send"
-                    ? `Versturen naar ${invoice.email}. Alleen een bevestigde maildienstrespons wordt als verzonden geregistreerd.`
+                    ? t("Versturen naar {value0}. Alleen een bevestigde maildienstrespons wordt als verzonden geregistreerd.", { value0: invoice.email })
                     : action === "credit"
-                      ? "Er wordt een volledige administratieve creditfactuur gemaakt en aan deze factuur gekoppeld. Deze actie betaalt geen geld terug."
-                      : "Alleen dit concept wordt verwijderd. De actie blijft in de historie staan."}
+                      ? t("Er wordt een volledige administratieve creditfactuur gemaakt en aan deze factuur gekoppeld. Deze actie betaalt geen geld terug.")
+                      : t("Alleen dit concept wordt verwijderd. De actie blijft in de historie staan.")}
               </p>
               <ReasonField value={reason} onChange={setReason} />
               <div className="customer-actions">
@@ -266,9 +250,7 @@ export default function InvoiceDetailPage() {
                   variant="secondary"
                   disabled={busy}
                   onClick={() => setAction(null)}
-                >
-                  Annuleren
-                </Button>
+                >{t("Annuleren")}</Button>
                 <Button
                   variant={
                     action === "credit" || action === "delete"
@@ -278,7 +260,7 @@ export default function InvoiceDetailPage() {
                   disabled={busy || reason.trim().length < 3}
                   onClick={() => void run()}
                 >
-                  {busy ? "Verwerken…" : "Bevestigen"}
+                  {busy ? t("Verwerken…") : t("Bevestigen")}
                 </Button>
               </div>
             </Modal>

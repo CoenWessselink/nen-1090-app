@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import type { ReactElement } from "react";
 import {
   inspectionResultLabel,
@@ -46,7 +47,7 @@ function controlPoint(item: R, index: number) {
       "item_code",
       "template_item_code",
     ],
-    `Controlepunt ${index + 1}`,
+    t("Controlepunt {value0}", { value0: index + 1 }),
   );
 }
 
@@ -110,25 +111,23 @@ export function RenderWeldControlsTable({
   weld: R;
   inspections: R[];
 }) {
+  useLanguage();
   const controls = controlsForWeld(weld, inspections);
   if (!controls.length) {
     return (
       <table className="rpt-table rpt-table-compact rpt-control-table">
         <thead>
           <tr>
-            <th>Volledigheid</th>
-            <th>Status</th>
-            <th>Detail</th>
+            <th>{t("Volledigheid")}</th>
+            <th>{t("Status")}</th>
+            <th>{t("Detail")}</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Opgeslagen controlepunten</td>
-            <td className="rpt-status-red">Ontbreekt</td>
-            <td>
-              Voor deze las zijn geen actuele opgeslagen controlepunten
-              gevonden. Het inspectieresultaat is niet vastgesteld.
-            </td>
+            <td>{t("Opgeslagen controlepunten")}</td>
+            <td className="rpt-status-red">{t("Ontbreekt")}</td>
+            <td>{t("Voor deze las zijn geen actuele opgeslagen controlepunten gevonden. Het inspectieresultaat is niet vastgesteld.")}</td>
           </tr>
         </tbody>
       </table>
@@ -140,11 +139,11 @@ export function RenderWeldControlsTable({
       <thead>
         <tr>
           <th>#</th>
-          <th>Groep / sectie</th>
-          <th>Controlepunt</th>
-          <th>Status</th>
-          <th>Waarde</th>
-          <th>Opmerking / bewijs</th>
+          <th>{t("Groep / sectie")}</th>
+          <th>{t("Controlepunt")}</th>
+          <th>{t("Status")}</th>
+          <th>{t("Waarde")}</th>
+          <th>{t("Opmerking / bewijs")}</th>
         </tr>
       </thead>
       <tbody>
@@ -156,7 +155,7 @@ export function RenderWeldControlsTable({
                 control.group ||
                   control.section_name ||
                   control.section_code ||
-                  "Inspectie",
+                  t("Inspectie"),
               )}
             </td>
             <td>{controlPoint(control, index)}</td>
@@ -170,8 +169,7 @@ export function RenderWeldControlsTable({
               control.evidence_attachment_ids.length ? (
                 <small>
                   {" "}
-                  · {control.evidence_attachment_ids.length} bewijsbestanden
-                </small>
+                  · {control.evidence_attachment_ids.length}{t(" bewijsbestanden")}</small>
               ) : null}
             </td>
           </tr>
@@ -188,28 +186,27 @@ export function RenderInspectionCompletenessRow({
   welds: R[];
   inspections: R[];
 }) {
+  useLanguage();
   const completeness = renderedControlsCompleteness(welds, inspections);
   const status =
     completeness.total > 0 && completeness.missing === 0
-      ? "Aanwezig"
+      ? t("Aanwezig")
       : completeness.withControls > 0
-        ? "Gedeeltelijk aanwezig"
-        : "Ontbreekt";
+        ? t("Gedeeltelijk aanwezig")
+        : t("Ontbreekt");
   return (
     <tr>
-      <td>Opgeslagen controlepunten per las</td>
+      <td>{t("Opgeslagen controlepunten per las")}</td>
       <td
         className={
-          status === "Ontbreekt" ? "rpt-status-red" : "rpt-status-blue"
+          completeness.withControls === 0 ? "rpt-status-red" : "rpt-status-blue"
         }
       >
         {status}
       </td>
       <td>
-        {completeness.withControls}/{completeness.total} lassen hebben
-        controlepunten; {completeness.rows} controlepunten weergegeven;{" "}
-        {completeness.missing} lassen zonder controlepunten.
-      </td>
+        {completeness.withControls}/{completeness.total}{t(" lassen hebben controlepunten; ")}{completeness.rows}{t(" controlepunten weergegeven;")}{" "}
+        {completeness.missing}{t(" lassen zonder controlepunten.")}</td>
     </tr>
   );
 }
@@ -221,21 +218,22 @@ export function RenderControlsAuditRows({
   welds: R[];
   inspections: R[];
 }) {
+  useLanguage();
   const completeness = renderedControlsCompleteness(welds, inspections);
   return (
     <>
       <tr>
-        <td>Aantal controlepunten</td>
+        <td>{t("Aantal controlepunten")}</td>
         <td>{completeness.rows}</td>
       </tr>
       <tr>
-        <td>Lassen met controlepunten</td>
+        <td>{t("Lassen met controlepunten")}</td>
         <td>
           {completeness.withControls}/{completeness.total}
         </td>
       </tr>
       <tr>
-        <td>Lassen zonder controlepunten</td>
+        <td>{t("Lassen zonder controlepunten")}</td>
         <td>{completeness.missing}</td>
       </tr>
     </>
@@ -244,5 +242,5 @@ export function RenderControlsAuditRows({
 
 export function controlRowsLabel(weld: R, inspections: R[]) {
   const count = controlsCountForWeld(weld, inspections);
-  return count ? String(count) : "Ontbreekt";
+  return count ? String(count) : t("Ontbreekt");
 }

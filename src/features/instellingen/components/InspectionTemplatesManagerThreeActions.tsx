@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useEffect } from 'react';
 import { InspectionTemplatesManager as BaseInspectionTemplatesManager } from './InspectionTemplatesManagerRuntime';
 
@@ -13,10 +14,10 @@ function makeReadOnlyDeleteButton(source: HTMLButtonElement) {
   const button = source.cloneNode(false) as HTMLButtonElement;
   button.type = 'button';
   button.className = source.className;
-  setButtonText(button, 'Verwijderen');
+  setButtonText(button, t("Verwijderen"));
   button.onclick = () => {
-    const message = 'Standaardtemplates zijn read-only en kunnen niet worden verwijderd. Dupliceer eerst naar een tenant-template.';
-    window.dispatchEvent(new CustomEvent('weldinspect:toast', { detail: { type: 'warning', title: 'Niet verwijderbaar', message } }));
+    const message = t("Standaardtemplates zijn read-only en kunnen niet worden verwijderd. Dupliceer eerst naar een tenant-template.");
+    window.dispatchEvent(new CustomEvent('weldinspect:toast', { detail: { type: 'warning', title: t("Niet verwijderbaar"), message } }));
     window.alert(message);
   };
   return button;
@@ -26,7 +27,7 @@ function makeDuplicateButton(source: HTMLButtonElement) {
   const button = source.cloneNode(false) as HTMLButtonElement;
   button.type = 'button';
   button.className = source.className;
-  setButtonText(button, 'Dupliceren');
+  setButtonText(button, t("Dupliceren"));
   button.onclick = () => source.click();
   return button;
 }
@@ -43,7 +44,7 @@ function enhanceLockedTemplateActionRow(container: HTMLElement, originalButton: 
   if (container.dataset.threeActionsReady === '1') return;
   container.dataset.threeActionsReady = '1';
   normalizeActionContainer(container);
-  setButtonText(originalButton, 'Edit');
+  setButtonText(originalButton, t("Edit"));
   originalButton.dataset.templateAction = 'edit';
 
   const duplicateButton = makeDuplicateButton(originalButton);
@@ -60,9 +61,9 @@ function normalizeTenantTemplateActionRow(container: HTMLElement) {
   const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
   for (const button of buttons) {
     const text = (button.textContent || '').toLowerCase();
-    if (text.includes('bewerken') || text === 'edit') setButtonText(button, 'Edit');
-    if (text.includes('duplic')) setButtonText(button, 'Dupliceren');
-    if (text.includes('verwij')) setButtonText(button, 'Verwijderen');
+    if (text.includes('bewerken') || text === 'edit') setButtonText(button, t("Edit"));
+    if (text.includes('duplic')) setButtonText(button, t("Dupliceren"));
+    if (text.includes('verwij')) setButtonText(button, t("Verwijderen"));
   }
 
   const edit = buttons.find((button) => /edit/i.test(button.textContent || ''));

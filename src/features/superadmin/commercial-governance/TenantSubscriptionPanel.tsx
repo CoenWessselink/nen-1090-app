@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -38,14 +39,14 @@ type Action =
   | "cancelChange"
   | "retryChange";
 const actionLabels: Record<Action, string> = {
-  edit: "Abonnement wijzigen",
-  trial: "Proefperiode verlengen",
-  suspend: "Toegang pauzeren",
-  reactivate: "Toegang heractiveren",
-  cancel: "Lokale toegang beëindigen",
-  cancelProvider: "Terugkerende betaling beëindigen",
-  cancelChange: "Geplande wijziging annuleren",
-  retryChange: "Providerwijziging opnieuw controleren",
+  get edit() { return t("Abonnement wijzigen"); },
+  get trial() { return t("Proefperiode verlengen"); },
+  get suspend() { return t("Toegang pauzeren"); },
+  get reactivate() { return t("Toegang heractiveren"); },
+  get cancel() { return t("Lokale toegang beëindigen"); },
+  get cancelProvider() { return t("Terugkerende betaling beëindigen"); },
+  get cancelChange() { return t("Geplande wijziging annuleren"); },
+  get retryChange() { return t("Providerwijziging opnieuw controleren"); },
 };
 
 export function TenantSubscriptionPanel({
@@ -59,6 +60,7 @@ export function TenantSubscriptionPanel({
   subscription: TenantSubscription | null;
   onRefresh: () => void | Promise<unknown>;
 }) {
+  useLanguage();
   const plans = useQuery({ queryKey: ["commercial-plans"], queryFn: getPlans });
   const [action, setAction] = useState<Action | null>(null);
   const [review, setReview] = useState(false);
@@ -136,10 +138,10 @@ export function TenantSubscriptionPanel({
       setAction(null);
       setMessage(
         changed?.pending_change?.status === "needs_review"
-          ? "De wijzigingsopdracht vraagt controle. De providerwijziging is nog niet bevestigd."
+          ? t("De wijzigingsopdracht vraagt controle. De providerwijziging is nog niet bevestigd.")
           : changed?.pending_change
-            ? "De wijziging is gepland. De huidige afspraak blijft gelden tot verwerking op de ingangsdatum."
-            : "Actie geregistreerd. De actuele afspraak en eventuele vervolgactie staan hieronder.",
+            ? t("De wijziging is gepland. De huidige afspraak blijft gelden tot verwerking op de ingangsdatum.")
+            : t("Actie geregistreerd. De actuele afspraak en eventuele vervolgactie staan hieronder."),
       );
       await onRefresh();
     } catch (failure) {
@@ -168,7 +170,7 @@ export function TenantSubscriptionPanel({
       dateMode === "later" &&
       (!effectiveDate || Date.parse(effectiveDate) <= Date.now())
     ) {
-      setError(new Error("Kies een toekomstige ingangsdatum."));
+      setError(new Error(t("Kies een toekomstige ingangsdatum.")));
       return;
     }
     setBusy(true);
@@ -192,16 +194,16 @@ export function TenantSubscriptionPanel({
   if (!subscription)
     return (
       <State
-        error={new Error("Abonnementsgegevens zijn niet beschikbaar.")}
+        error={new Error(t("Abonnementsgegevens zijn niet beschikbaar."))}
         onRetry={() => void onRefresh()}
       />
     );
   const period =
     subscription.interval === "yearly"
-      ? "jaar"
+      ? t("jaar")
       : subscription.interval === "monthly"
-        ? "maand"
-        : "onbekende periode";
+        ? t("maand")
+        : t("onbekende periode");
   const newEnd = before
     ? new Date(
         Math.max(
@@ -214,50 +216,50 @@ export function TenantSubscriptionPanel({
   return (
     <section className="wi-panel customer-panel-body">
       <div className="customer-panel-heading">
-        <h2>Abonnement</h2>
+        <h2>{t("Abonnement")}</h2>
         <CustomerBadge status={subscription.status} />
       </div>
       <Notice message={message} />
       <div className="wi-grid-2">
         <dl className="customer-summary">
           <div>
-            <dt>Plan</dt>
+            <dt>{t("Plan")}</dt>
             <dd>
               {subscription.plan_name ||
                 subscription.plan_code ||
-                "Niet beschikbaar"}
+                t("Niet beschikbaar")}
             </dd>
           </div>
           <div>
-            <dt>Afgesproken gebruikers</dt>
-            <dd>{subscription.seats ?? "Niet beschikbaar"}</dd>
+            <dt>{t("Afgesproken gebruikers")}</dt>
+            <dd>{subscription.seats ?? t("Niet beschikbaar")}</dd>
           </div>
           <div>
-            <dt>Contracttotaal</dt>
+            <dt>{t("Contracttotaal")}</dt>
             <dd>
               {money(subscription.amount_cents, subscription.currency || "EUR")}{" "}
               / {period}
             </dd>
           </div>
           <div>
-            <dt>Toegang</dt>
+            <dt>{t("Toegang")}</dt>
             <dd>
               {{
-                full_access: "Actief",
-                read_only: "Alleen lezen",
-                suspended: "Gepauzeerd",
-                blocked: "Geblokkeerd",
+                full_access: t("Actief"),
+                read_only: t("Alleen lezen"),
+                suspended: t("Gepauzeerd"),
+                blocked: t("Geblokkeerd"),
               }[subscription.access_mode || ""] ||
                 subscription.access_mode ||
-                "Niet beschikbaar"}
+                t("Niet beschikbaar")}
             </dd>
           </div>
           <div>
-            <dt>Proefperiode tot</dt>
+            <dt>{t("Proefperiode tot")}</dt>
             <dd>{date(subscription.trial_ends_at)}</dd>
           </div>
           <div>
-            <dt>Huidige periode</dt>
+            <dt>{t("Huidige periode")}</dt>
             <dd>
               {date(subscription.current_period_start)} –{" "}
               {date(subscription.current_period_end)}
@@ -265,37 +267,34 @@ export function TenantSubscriptionPanel({
           </div>
         </dl>
         <div>
-          <h3>Betaalafspraak</h3>
+          <h3>{t("Betaalafspraak")}</h3>
           <p>
             {subscription.billing_provider === "mollie"
-              ? "Mollie beheert de betaalafspraak. Een lokale toegangsactie wijzigt of beëindigt die betaalafspraak niet."
-              : "Deze afspraak wordt lokaal beheerd. Een opgeslagen bedrag is geen bewijs van betaling."}
+              ? t("Mollie beheert de betaalafspraak. Een lokale toegangsactie wijzigt of beëindigt die betaalafspraak niet.")
+              : t("Deze afspraak wordt lokaal beheerd. Een opgeslagen bedrag is geen bewijs van betaling.")}
           </p>
-          <p className="customer-subtle">
-            Wijzigingen tonen eerst het verschil en worden met je reden
-            opgeslagen.
-          </p>
-          <Button onClick={() => open("edit")}>Wijziging voorbereiden</Button>
+          <p className="customer-subtle">{t("Wijzigingen tonen eerst het verschil en worden met je reden opgeslagen.")}</p>
+          <Button onClick={() => open("edit")}>{t("Wijziging voorbereiden")}</Button>
         </div>
       </div>
       {subscription.pending_change && (
         <div className="customer-alert">
           <h3>
             {subscription.pending_change.action === "expire_access"
-              ? "Beëindiging bevestigd"
+              ? t("Beëindiging bevestigd")
               : subscription.pending_change.status === "needs_review"
-                ? "Wijziging vraagt controle"
-                : "Geplande wijziging"}
+                ? t("Wijziging vraagt controle")
+                : t("Geplande wijziging")}
           </h3>
           <p>
             {subscription.pending_change.action === "expire_access"
-              ? "De terugkerende betaling is beëindigd. De lokale toegang eindigt op"
-              : "Ingangsdatum:"}{" "}
+              ? t("De terugkerende betaling is beëindigd. De lokale toegang eindigt op")
+              : t("Ingangsdatum:")}{" "}
             {date(subscription.pending_change.effective_at, true)}
           </p>
           <p>{subscription.pending_change.reason}</p>
           {subscription.pending_change.error_code && (
-            <p>Controle: {subscription.pending_change.error_code}</p>
+            <p>{t("Controle: ")}{subscription.pending_change.error_code}</p>
           )}
           <div className="customer-actions">
             {subscription.pending_change.status === "pending" &&
@@ -303,47 +302,33 @@ export function TenantSubscriptionPanel({
                 <Button
                   variant="secondary"
                   onClick={() => open("cancelChange")}
-                >
-                  Geplande wijziging annuleren
-                </Button>
+                >{t("Geplande wijziging annuleren")}</Button>
               )}
             {subscription.pending_change.status === "needs_review" && (
-              <Button variant="secondary" onClick={() => open("retryChange")}>
-                Opnieuw controleren
-              </Button>
+              <Button variant="secondary" onClick={() => open("retryChange")}>{t("Opnieuw controleren")}</Button>
             )}
           </div>
         </div>
       )}
       {subscription.provider_subscription_id &&
         !subscription.cancel_at_period_end && (
-          <Button variant="secondary" onClick={() => open("cancelProvider")}>
-            Terugkerende betaling beëindigen
-          </Button>
+          <Button variant="secondary" onClick={() => open("cancelProvider")}>{t("Terugkerende betaling beëindigen")}</Button>
         )}
       <details>
-        <summary>Toegang en proefperiode beheren</summary>
+        <summary>{t("Toegang en proefperiode beheren")}</summary>
         <div className="customer-actions">
           {["trial", "trialing", "expired"].includes(subscription.status) && (
-            <Button variant="secondary" onClick={() => open("trial")}>
-              Proefperiode verlengen
-            </Button>
+            <Button variant="secondary" onClick={() => open("trial")}>{t("Proefperiode verlengen")}</Button>
           )}
           {subscription.status !== "suspended" && (
-            <Button variant="secondary" onClick={() => open("suspend")}>
-              Toegang pauzeren
-            </Button>
+            <Button variant="secondary" onClick={() => open("suspend")}>{t("Toegang pauzeren")}</Button>
           )}
           {["suspended", "cancelled", "expired", "past_due"].includes(
             subscription.status,
           ) && (
-            <Button variant="secondary" onClick={() => open("reactivate")}>
-              Heractiveren
-            </Button>
+            <Button variant="secondary" onClick={() => open("reactivate")}>{t("Heractiveren")}</Button>
           )}
-          <Button variant="danger" onClick={() => open("cancel")}>
-            Toegang beëindigen
-          </Button>
+          <Button variant="danger" onClick={() => open("cancel")}>{t("Toegang beëindigen")}</Button>
         </div>
       </details>
       <Modal
@@ -352,7 +337,7 @@ export function TenantSubscriptionPanel({
           if (!busy) setAction(null);
         }}
         title={
-          action ? `${actionLabels[action]} · ${tenantName || tenantId}` : ""
+          action ? t("{value0} · {value1}", { value0: actionLabels[action], value1: tenantName || tenantId }) : ""
         }
       >
         <Notice error={error} />
@@ -361,9 +346,7 @@ export function TenantSubscriptionPanel({
             variant="secondary"
             disabled={busy}
             onClick={() => void compareLatest()}
-          >
-            Actuele gegevens ophalen en opnieuw vergelijken
-          </Button>
+          >{t("Actuele gegevens ophalen en opnieuw vergelijken")}</Button>
         )}
         {action === "edit" && form && !review && (
           <State
@@ -372,9 +355,7 @@ export function TenantSubscriptionPanel({
             onRetry={() => void plans.refetch()}
           >
             <div className="customer-form-grid">
-              <label className="wi-field">
-                Abonnement
-                <select
+              <label className="wi-field">{t("Abonnement")}<select
                   value={form.plan_code}
                   onChange={(event) => {
                     const plan = plans.data?.find(
@@ -400,9 +381,7 @@ export function TenantSubscriptionPanel({
                     ))}
                 </select>
               </label>
-              <label className="wi-field">
-                Periode
-                <select
+              <label className="wi-field">{t("Periode")}<select
                   value={form.billing_cycle}
                   onChange={(event) =>
                     setForm({
@@ -411,13 +390,11 @@ export function TenantSubscriptionPanel({
                     })
                   }
                 >
-                  <option value="monthly">Maandelijks</option>
-                  <option value="yearly">Jaarlijks</option>
+                  <option value="monthly">{t("Maandelijks")}</option>
+                  <option value="yearly">{t("Jaarlijks")}</option>
                 </select>
               </label>
-              <label className="wi-field">
-                Afgesproken / gefactureerde gebruikers
-                <Input
+              <label className="wi-field">{t("Afgesproken / gefactureerde gebruikers")}<Input
                   type="number"
                   min={1}
                   required
@@ -427,8 +404,7 @@ export function TenantSubscriptionPanel({
                   }
                 />
               </label>
-              <label className="wi-field">
-                Contracttotaal per periode ({subscription.currency || "EUR"})
+              <label className="wi-field">{t("Contracttotaal per periode (")}{subscription.currency || t("EUR")})
                 <Input
                   type="number"
                   min={0}
@@ -452,22 +428,18 @@ export function TenantSubscriptionPanel({
               </label>
             </div>
             <div className="customer-form-grid">
-              <label className="wi-field">
-                Ingangsdatum
-                <select
+              <label className="wi-field">{t("Ingangsdatum")}<select
                   value={dateMode}
                   onChange={(event) =>
                     setDateMode(event.target.value as "now" | "later")
                   }
                 >
-                  <option value="now">Direct na bevestiging</option>
-                  <option value="later">Op een toekomstige datum</option>
+                  <option value="now">{t("Direct na bevestiging")}</option>
+                  <option value="later">{t("Op een toekomstige datum")}</option>
                 </select>
               </label>
               {dateMode === "later" && (
-                <label className="wi-field">
-                  Datum en tijd (lokale tijd)
-                  <Input
+                <label className="wi-field">{t("Datum en tijd (lokale tijd)")}<Input
                     type="datetime-local"
                     required
                     value={effectiveDate}
@@ -484,17 +456,12 @@ export function TenantSubscriptionPanel({
                   onChange={(event) =>
                     setForm({ ...form, sync_provider: event.target.checked })
                   }
-                />{" "}
-                Deze wijziging ook bij de betaalprovider doorvoeren. Het
-                providerbedrag wordt vóór bevestiging gecontroleerd.
-              </label>
+                />{" "}{t("Deze wijziging ook bij de betaalprovider doorvoeren. Het providerbedrag wordt vóór bevestiging gecontroleerd.")}</label>
             )}
           </State>
         )}
         {action === "trial" && (
-          <label className="wi-field">
-            Extra dagen
-            <Input
+          <label className="wi-field">{t("Extra dagen")}<Input
               type="number"
               min={1}
               max={365}
@@ -512,16 +479,16 @@ export function TenantSubscriptionPanel({
             <table className="customer-diff">
               <thead>
                 <tr>
-                  <th>Onderdeel</th>
-                  <th>Huidig</th>
-                  <th>Voorgesteld</th>
+                  <th>{t("Onderdeel")}</th>
+                  <th>{t("Huidig")}</th>
+                  <th>{t("Voorgesteld")}</th>
                 </tr>
               </thead>
               <tbody>
                 {action === "edit" ? (
                   <>
                     <tr>
-                      <th>Abonnement</th>
+                      <th>{t("Abonnement")}</th>
                       <td>{before.plan_name || before.plan_code}</td>
                       <td>
                         {plans.data?.find(
@@ -530,12 +497,12 @@ export function TenantSubscriptionPanel({
                       </td>
                     </tr>
                     <tr>
-                      <th>Gebruikers</th>
-                      <td>{before.seats ?? "Onbekend"}</td>
+                      <th>{t("Gebruikers")}</th>
+                      <td>{before.seats ?? t("Onbekend")}</td>
                       <td>{form.seats}</td>
                     </tr>
                     <tr>
-                      <th>Contracttotaal</th>
+                      <th>{t("Contracttotaal")}</th>
                       <td>
                         {money(before.amount_cents, before.currency || "EUR")} /{" "}
                         {period}
@@ -545,42 +512,42 @@ export function TenantSubscriptionPanel({
                           form.price_override_cents,
                           before.currency || "EUR",
                         )}{" "}
-                        / {form.billing_cycle === "monthly" ? "maand" : "jaar"}
+                        / {form.billing_cycle === "monthly" ? t("maand") : t("jaar")}
                       </td>
                     </tr>
                     <tr>
-                      <th>Ingang</th>
-                      <td>Huidige afspraak</td>
+                      <th>{t("Ingang")}</th>
+                      <td>{t("Huidige afspraak")}</td>
                       <td>
                         {dateMode === "later"
                           ? date(effectiveDate, true)
-                          : "Direct na bevestiging"}
+                          : t("Direct na bevestiging")}
                       </td>
                     </tr>
                   </>
                 ) : action === "trial" ? (
                   <tr>
-                    <th>Proefeinde</th>
+                    <th>{t("Proefeinde")}</th>
                     <td>{date(before.trial_ends_at, true)}</td>
                     <td>{date(newEnd, true)}</td>
                   </tr>
                 ) : (
                   <>
                     <tr>
-                      <th>Toegang</th>
+                      <th>{t("Toegang")}</th>
                       <td>{customerStatusLabel(before.status)}</td>
                       <td>
                         {action === "suspend"
-                          ? "Gepauzeerd"
+                          ? t("Gepauzeerd")
                           : action === "reactivate"
-                            ? "Actief"
-                            : "Beëindigd"}
+                            ? t("Actief")
+                            : t("Beëindigd")}
                       </td>
                     </tr>
                     <tr>
-                      <th>Betaalafspraak</th>
-                      <td>{before.billing_provider || "Onbekend"}</td>
-                      <td>Niet gewijzigd door deze toegangsactie</td>
+                      <th>{t("Betaalafspraak")}</th>
+                      <td>{before.billing_provider || t("Onbekend")}</td>
+                      <td>{t("Niet gewijzigd door deze toegangsactie")}</td>
                     </tr>
                   </>
                 )}
@@ -589,7 +556,7 @@ export function TenantSubscriptionPanel({
           )}
         {providerPreview && action === "edit" && review && (
           <div className="customer-alert">
-            <strong>Gecontroleerd bij de betaalprovider</strong>
+            <strong>{t("Gecontroleerd bij de betaalprovider")}</strong>
             <p>
               {money(
                 providerPreview.before_amount_cents,
@@ -599,36 +566,20 @@ export function TenantSubscriptionPanel({
               {money(
                 providerPreview.after_amount_cents,
                 providerPreview.currency,
-              )}{" "}
-              inclusief {providerPreview.vat_percent}% btw per nieuwe
-              facturatieperiode.
-            </p>
-            <small>
-              Gecontroleerd op {date(providerPreview.generated_at, true)}. Bij
-              verwerking wordt de afspraak opnieuw gecontroleerd.
-            </small>
+              )}{" "}{t("inclusief ")}{providerPreview.vat_percent}{t("% btw per nieuwe facturatieperiode.")}</p>
+            <small>{t("Gecontroleerd op ")}{date(providerPreview.generated_at, true)}{t(". Bij verwerking wordt de afspraak opnieuw gecontroleerd.")}</small>
           </div>
         )}
         {action === "cancelProvider" && (
-          <p>
-            De provider stopt toekomstige incasso's. De lokale toegang blijft
-            behouden tot het einde van de vastgelegde betaalde periode:{" "}
-            <strong>{date(before?.current_period_end, true)}</strong>. Er wordt
-            geen terugbetaling uitgevoerd.
-          </p>
+          <p>{t("De provider stopt toekomstige incasso's. De lokale toegang blijft behouden tot het einde van de vastgelegde betaalde periode:")}{" "}
+            <strong>{date(before?.current_period_end, true)}</strong>{t(". Er wordt geen terugbetaling uitgevoerd.")}</p>
         )}
         {action === "cancelChange" && (
-          <p>
-            De nog niet verwerkte wijziging van{" "}
-            {date(before?.pending_change?.effective_at, true)} vervalt. De
-            huidige afspraak blijft gelden.
-          </p>
+          <p>{t("De nog niet verwerkte wijziging van")}{" "}
+            {date(before?.pending_change?.effective_at, true)}{t(" vervalt. De huidige afspraak blijft gelden.")}</p>
         )}
         {action === "retryChange" && (
-          <p>
-            De app controleert eerst de actuele providerafspraak. Alleen een
-            aantoonbaar overeenkomende wijziging wordt opnieuw verwerkt.
-          </p>
+          <p>{t("De app controleert eerst de actuele providerafspraak. Alleen een aantoonbaar overeenkomende wijziging wordt opnieuw verwerkt.")}</p>
         )}
         <ReasonField value={reason} onChange={setReason} />
         <div className="customer-actions">
@@ -639,7 +590,7 @@ export function TenantSubscriptionPanel({
               review && action === "edit" ? setReview(false) : setAction(null)
             }
           >
-            {review && action === "edit" ? "Terug naar aanpassen" : "Annuleren"}
+            {review && action === "edit" ? t("Terug naar aanpassen") : t("Annuleren")}
           </Button>
           {action === "edit" && !review ? (
             <Button
@@ -652,9 +603,7 @@ export function TenantSubscriptionPanel({
                 (!!before?.provider_subscription_id && !form.sync_provider)
               }
               onClick={() => void checkEffect()}
-            >
-              Effect controleren
-            </Button>
+            >{t("Effect controleren")}</Button>
           ) : (
             <Button
               disabled={
@@ -666,7 +615,7 @@ export function TenantSubscriptionPanel({
               variant={action === "cancel" ? "danger" : "primary"}
               onClick={() => void save()}
             >
-              {busy ? "Opslaan…" : "Wijziging bevestigen"}
+              {busy ? t("Opslaan…") : t("Wijziging bevestigen")}
             </Button>
           )}
         </div>

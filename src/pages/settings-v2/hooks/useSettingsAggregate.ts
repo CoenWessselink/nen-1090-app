@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useEffect, useState } from 'react';
 
 import {
@@ -31,7 +32,7 @@ export function useSettingsAggregate() {
           return;
         }
 
-        setError(err instanceof Error ? err.message : 'Unknown runtime error');
+        setError(err instanceof Error ? err.message : t("Unknown runtime error"));
       } finally {
         if (mounted) {
           setLoading(false);

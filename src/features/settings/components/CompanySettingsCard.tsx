@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState, useRef } from 'react';
 import { Upload, X, Building } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -16,9 +17,9 @@ interface CompanySettings {
 }
 
 const ISO_LEVELS = [
-  { value: 'B', label: 'B — Zwaar' },
-  { value: 'C', label: 'C — Normaal (standaard)' },
-  { value: 'D', label: 'D — Licht' },
+  { value: 'B', get label() { return t("B — Zwaar"); } },
+  { value: 'C', get label() { return t("C — Normaal (standaard)"); } },
+  { value: 'D', get label() { return t("D — Licht"); } },
 ];
 
 export function CompanySettingsCard({
@@ -34,6 +35,7 @@ export function CompanySettingsCard({
   onLogoDelete?: () => Promise<void>;
   saving?: boolean;
 }) {
+  useLanguage();
   const [values, setValues] = useState<CompanySettings>({
     bedrijfsnaam: '',
     kvk_nummer: '',
@@ -63,7 +65,7 @@ export function CompanySettingsCard({
       setLogoPreview(url);
       setValues((v) => ({ ...v, logo_url: url }));
     } catch {
-      setSaveError('Logo uploaden mislukt.');
+      setSaveError(t("Logo uploaden mislukt."));
     } finally {
       setLogoUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -77,7 +79,7 @@ export function CompanySettingsCard({
       setLogoPreview(null);
       setValues((v) => ({ ...v, logo_url: undefined }));
     } catch {
-      setSaveError('Logo verwijderen mislukt.');
+      setSaveError(t("Logo verwijderen mislukt."));
     }
   };
 
@@ -90,25 +92,23 @@ export function CompanySettingsCard({
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Opslaan mislukt.');
+      setSaveError(err instanceof Error ? err.message : t("Opslaan mislukt."));
     }
   };
 
   return (
     <Card>
-      <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 16 }}>Bedrijfsinstellingen</div>
+      <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 16 }}>{t("Bedrijfsinstellingen")}</div>
 
       <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>
-            Bedrijfslogo
-          </div>
+          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>{t("Bedrijfslogo")}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {logoPreview ? (
               <div style={{ position: 'relative', display: 'inline-block' }}>
                 <img
                   src={logoPreview}
-                  alt="Bedrijfslogo"
+                  alt={t("Bedrijfslogo")}
                   style={{
                     height: 56,
                     maxWidth: 160,
@@ -167,12 +167,10 @@ export function CompanySettingsCard({
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <Upload size={13} />
-                  {logoUploading ? 'Uploaden…' : 'Logo uploaden'}
+                  {logoUploading ? t("Uploaden…") : t("Logo uploaden")}
                 </span>
               </Button>
-              <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4 }}>
-                PNG of JPG, max 2 MB. Wordt opgenomen in PDF-rapportage.
-              </div>
+              <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4 }}>{t("PNG of JPG, max 2 MB. Wordt opgenomen in PDF-rapportage.")}</div>
               <input
                 ref={fileRef}
                 type="file"
@@ -185,13 +183,13 @@ export function CompanySettingsCard({
         </div>
 
         <label>
-          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Bedrijfsnaam</span>
+          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("Bedrijfsnaam")}</span>
           <input value={values.bedrijfsnaam} onChange={(e) => set('bedrijfsnaam', e.target.value)} />
         </label>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <label>
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>KvK-nummer</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("KvK-nummer")}</span>
             <input
               value={values.kvk_nummer}
               onChange={(e) => set('kvk_nummer', e.target.value)}
@@ -200,48 +198,44 @@ export function CompanySettingsCard({
             />
           </label>
           <label>
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>BTW-nummer</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("BTW-nummer")}</span>
             <input
               value={values.btw_nummer}
               onChange={(e) => set('btw_nummer', e.target.value)}
-              placeholder="NL123456789B01"
+              placeholder={t("NL123456789B01")}
               maxLength={30}
             />
           </label>
         </div>
 
         <label>
-          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Adres</span>
-          <input value={values.adres} onChange={(e) => set('adres', e.target.value)} placeholder="Straat 1, 1234 AB Stad" />
+          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("Adres")}</span>
+          <input value={values.adres} onChange={(e) => set('adres', e.target.value)} placeholder={t("Straat 1, 1234 AB Stad")} />
         </label>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
           <label>
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Contactpersoon</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("Contactpersoon")}</span>
             <input value={values.contactpersoon} onChange={(e) => set('contactpersoon', e.target.value)} />
           </label>
           <label>
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Telefoon</span>
+            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("Telefoon")}</span>
             <input value={values.telefoon} onChange={(e) => set('telefoon', e.target.value)} type="tel" placeholder="+31 6 12345678" />
           </label>
           <label>
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>E-mailadres</span>
-            <input value={values.email} onChange={(e) => set('email', e.target.value)} type="email" placeholder="info@bedrijf.nl" />
+            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("E-mailadres")}</span>
+            <input value={values.email} onChange={(e) => set('email', e.target.value)} type="email" placeholder={t("info@bedrijf.nl")} />
           </label>
         </div>
 
         <label>
-          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
-            ISO-5817 standaard kwaliteitsniveau
-          </span>
+          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t("ISO-5817 standaard kwaliteitsniveau")}</span>
           <select value={values.iso5817_default_level} onChange={(e) => set('iso5817_default_level', e.target.value)}>
             {ISO_LEVELS.map((l) => (
               <option key={l.value} value={l.value}>{l.label}</option>
             ))}
           </select>
-          <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4 }}>
-            Wordt gebruikt als default bij defect-beoordeling.
-          </div>
+          <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4 }}>{t("Wordt gebruikt als default bij defect-beoordeling.")}</div>
         </label>
 
         {saveError && (
@@ -267,14 +261,12 @@ export function CompanySettingsCard({
               padding: '8px 12px',
               borderRadius: 'var(--border-radius-md)',
             }}
-          >
-            Instellingen opgeslagen.
-          </div>
+          >{t("Instellingen opgeslagen.")}</div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button type="submit" disabled={saving}>
-            {saving ? 'Opslaan…' : 'Instellingen opslaan'}
+            {saving ? t("Opslaan…") : t("Instellingen opslaan")}
           </Button>
         </div>
       </form>

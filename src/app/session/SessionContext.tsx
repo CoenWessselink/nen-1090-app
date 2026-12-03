@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import {
   createContext,
   PropsWithChildren,
@@ -205,6 +206,7 @@ function normalizeRefreshUser(input: unknown): SessionUser | null {
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
+  useLanguage();
   const support = useSupportSessionStore((state) => state.session);
   const token = useAuthStore((state) => state.token);
   const refreshToken = useAuthStore((state) => state.refreshToken);
@@ -248,7 +250,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
               me as Record<string, unknown>,
             );
             if (!normalizedUser.email || !normalizedUser.role)
-              throw new ApiError('De sessiegegevens zijn onvolledig.', 502);
+              throw new ApiError(t("De sessiegegevens zijn onvolledig."), 502);
             lastValidationRef.current = {
               token: cookieSessionMarker,
               timestamp: Date.now(),
@@ -258,10 +260,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
           return;
         } catch (error) {
           if (!isUnauthorized(error)) {
-            console.error('Session bootstrap failed', error);
+            console.error("Session bootstrap failed", error);
             if (!cancelled)
               setSessionError(
-                'De sessie kan momenteel niet worden gecontroleerd. Probeer het opnieuw.',
+                t("De sessie kan momenteel niet worden gecontroleerd. Probeer het opnieuw."),
               );
             return;
           }
@@ -282,12 +284,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
         } catch (refreshError) {
           if (!cancelled) {
             if (!isUnauthorized(refreshError))
-              console.error('Session refresh failed', refreshError);
+              console.error("Session refresh failed", refreshError);
             clearSession();
           }
         }
       } catch (bootstrapError) {
-        console.error('Critical bootstrap failure', bootstrapError);
+        console.error("Critical bootstrap failure", bootstrapError);
         if (!cancelled) clearSession();
       } finally {
         if (!cancelled) setIsBootstrapping(false);
@@ -361,7 +363,7 @@ export function useSession() {
   const context = useContext(SessionContext);
 
   if (!context) {
-    throw new Error('useSession must be used within SessionProvider.');
+    throw new Error(t("useSession must be used within SessionProvider."));
   }
 
   return context;

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { z } from 'zod';
 import { apiRequest } from '@/api/client';
 
@@ -23,7 +24,7 @@ export type CompanyMember = z.infer<typeof memberSchema>;
 export async function getCompanyMembers(): Promise<CompanyMember[]> {
   const result = teamSchema.safeParse(await apiRequest('/team/users'));
   if (!result.success) {
-    throw new Error('De gebruikersgegevens zijn onvolledig. Probeer opnieuw.');
+    throw new Error(t("De gebruikersgegevens zijn onvolledig. Probeer opnieuw."));
   }
   return result.data.users;
 }
@@ -31,30 +32,30 @@ export async function getCompanyMembers(): Promise<CompanyMember[]> {
 export function companyRoleLabel(value: string | null | undefined) {
   const key = String(value || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
   const labels: Record<string, string> = {
-    owner: 'Eigenaar',
-    tenantowner: 'Eigenaar',
-    admin: 'Beheerder',
-    tenantadmin: 'Beheerder',
-    platformadmin: 'Platformbeheerder',
-    superadmin: 'Platformbeheerder',
-    tenantuser: 'Medewerker',
-    user: 'Medewerker',
-    inspector: 'Inspecteur',
-    viewer: 'Lezer',
-    planner: 'Planner',
-    qc: 'Kwaliteitscontrole',
-    auditor: 'Auditor',
+    owner: t("Eigenaar"),
+    tenantowner: t("Eigenaar"),
+    admin: t("Beheerder"),
+    tenantadmin: t("Beheerder"),
+    platformadmin: t("Platformbeheerder"),
+    superadmin: t("Platformbeheerder"),
+    tenantuser: t("Medewerker"),
+    user: t("Medewerker"),
+    inspector: t("Inspecteur"),
+    viewer: t("Lezer"),
+    planner: t("Planner"),
+    qc: t("Kwaliteitscontrole"),
+    auditor: t("Auditor"),
   };
-  return labels[key] || value || 'Niet beschikbaar';
+  return labels[key] || value || t("Niet beschikbaar");
 }
 
 export function companyMemberStatusLabel(status: string) {
   const labels: Record<string, string> = {
-    active: 'Actief',
-    deactivated: 'Uitgeschakeld',
-    inactive: 'Niet actief',
-    invited: 'Uitgenodigd',
-    pending: 'In afwachting',
+    active: t("Actief"),
+    deactivated: t("Uitgeschakeld"),
+    inactive: t("Niet actief"),
+    invited: t("Uitgenodigd"),
+    pending: t("In afwachting"),
   };
   return labels[status] || status;
 }

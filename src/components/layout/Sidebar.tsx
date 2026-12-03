@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import {
   ArrowLeftRight,
   Building2,
@@ -26,28 +27,29 @@ const platformRoles = [
   'superadmin',
 ];
 const workItems = [
-  { path: '/dashboard', label: 'Overzicht', icon: LayoutDashboard, end: true },
-  { path: '/projecten', label: 'Projecten', icon: FolderKanban, end: false },
-  { path: '/rapportage', label: 'Rapportages', icon: FileCheck2, end: false },
-  { path: '/settings-v2', label: 'Instellingen', icon: Settings, end: false },
+  { path: '/dashboard', get label() { return t("Overzicht"); }, icon: LayoutDashboard, end: true },
+  { path: '/projecten', get label() { return t("Projecten"); }, icon: FolderKanban, end: false },
+  { path: '/rapportage', get label() { return t("Rapportages"); }, icon: FileCheck2, end: false },
+  { path: '/settings-v2', get label() { return t("Instellingen"); }, icon: Settings, end: false },
 ];
 const platformItems = [
-  { path: '/superadmin', label: 'Overzicht', icon: LayoutDashboard, end: true },
-  { path: '/superadmin/klanten', label: 'Klanten', icon: Users, end: false },
+  { path: '/superadmin', get label() { return t("Overzicht"); }, icon: LayoutDashboard, end: true },
+  { path: '/superadmin/klanten', get label() { return t("Klanten"); }, icon: Users, end: false },
   {
     path: '/superadmin/invoices',
-    label: 'Facturatie',
+    get label() { return t("Facturatie"); },
     icon: CreditCard,
     end: false,
   },
   {
     path: '/superadmin/control-center',
-    label: 'Systeem',
+    get label() { return t("Systeem"); },
     icon: Settings,
     end: false,
   },
 ];
 export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
+  useLanguage();
   const sidebarRef = useRef<HTMLElement>(null);
   const [mobile, setMobile] = useState(() =>
     window.matchMedia('(max-width: 1023px)').matches,
@@ -133,7 +135,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         )}
         onClick={close}
         tabIndex={mobileOpen ? 0 : -1}
-        aria-label="Navigatie sluiten"
+        aria-label={t("Navigatie sluiten")}
         aria-hidden={!mobileOpen}
       />
       <aside
@@ -142,30 +144,28 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         className={cn('sidebar', mobileOpen && 'sidebar-mobile-open')}
         role={mobile && mobileOpen ? 'dialog' : undefined}
         aria-modal={mobile && mobileOpen ? true : undefined}
-        aria-label={platform ? 'Platformnavigatie' : 'Werkomgeving'}
+        aria-label={platform ? t("Platformnavigatie") : t("Werkomgeving")}
       >
         <NavLink
           to={platform ? '/superadmin' : '/dashboard'}
           className="sidebar-brand"
           onClick={close}
         >
-          <span className="brand-mark" aria-hidden="true">
-            W
-          </span>
+          <span className="brand-mark" aria-hidden="true">{t("W")}</span>
           <span>
-            <strong className="brand-title">WeldInspect</strong>
-            <span className="brand-subtitle">Pro</span>
+            <strong className="brand-title">{t("WeldInspect")}</strong>
+            <span className="brand-subtitle">{t("Pro")}</span>
           </span>
         </NavLink>
         <button
           className="sidebar-close mobile-only"
           onClick={close}
-          aria-label="Menu sluiten"
+          aria-label={t("Menu sluiten")}
         >
           <X size={20} />
         </button>
         <p className="sidebar-section-label">
-          {platform ? 'Platform' : 'Werkomgeving'}
+          {platform ? t("Platform") : t("Werkomgeving")}
         </p>
         <nav className="sidebar-nav">
           {(platform && canManagePlatform
@@ -204,8 +204,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         <div className="sidebar-footer">
           {!supporting && (
             <NavLink className="sidebar-secondary-link" to="/beheer" onClick={close}>
-              <Building2 size={17} /> Bedrijfsbeheer
-            </NavLink>
+              <Building2 size={17} />{t(" Bedrijfsbeheer")}</NavLink>
           )}
           {canManagePlatform ? (
             <NavLink
@@ -214,7 +213,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
               onClick={close}
             >
               <ArrowLeftRight size={17} />
-              {platform ? 'Naar werkruimte' : 'Platformbeheer'}
+              {platform ? t("Naar werkruimte") : t("Platformbeheer")}
             </NavLink>
           ) : (
             <NavLink
@@ -222,20 +221,18 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
               to="/help"
               onClick={close}
             >
-              <CircleHelp size={17} />
-              Help & ondersteuning
-            </NavLink>
+              <CircleHelp size={17} />{t("Help & ondersteuning")}</NavLink>
           )}
           <div className="sidebar-account">
             <Building2 size={17} />
             <span>
               <strong>
                 {platform
-                  ? 'Platformbeheer'
-                  : session.user?.tenant || 'Mijn organisatie'}
+                  ? t("Platformbeheer")
+                  : session.user?.tenant || t("Mijn organisatie")}
               </strong>
               <small>
-                {session.user?.name || session.user?.email || 'Mijn account'}
+                {session.user?.name || session.user?.email || t("Mijn account")}
               </small>
             </span>
           </div>
@@ -244,9 +241,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
             to="/logout"
             onClick={close}
           >
-            <LogOut size={15} />
-            Uitloggen
-          </NavLink>
+            <LogOut size={15} />{t("Uitloggen")}</NavLink>
         </div>
       </aside>
     </>
