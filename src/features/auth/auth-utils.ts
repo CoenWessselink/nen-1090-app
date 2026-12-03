@@ -80,6 +80,11 @@ export function readBillingSelection(search: string): { cycle?: 'monthly' | 'yea
   };
 }
 
+export function readBillingLanguage(search: string): 'nl' | 'de' | 'en' {
+  const language = new URLSearchParams(search).get('lang');
+  return language === 'de' || language === 'en' ? language : 'nl';
+}
+
 export function getFriendlyAuthErrorMessage(
   error: unknown,
   fallback: string,

@@ -24,7 +24,7 @@ import { PaymentMethods } from './PaymentMethods';
 import { LegalDocuments } from './LegalDocuments';
 import { OrderConfirmationDetails } from './OrderConfirmationDetails';
 import './billing-checkout.css';
-import { readBillingSelection } from '@/features/auth/auth-utils';
+import { readBillingLanguage, readBillingSelection } from '@/features/auth/auth-utils';
 import {
   CustomerBadge,
   Metric,
@@ -163,6 +163,8 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   });
   const subscription = current.subscription;
   const initialSelection = readBillingSelection(window.location.search);
+  // Keep the language stable with this order's request key, including retries.
+  const [language] = useState(() => readBillingLanguage(window.location.search));
   const [seats, setSeats] = useState(
     Math.max(initialSelection.seats || subscription.seats || 1, current.users_count),
   );
@@ -214,6 +216,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         accepted_business_order: business,
         accepted_legal_version: quote.legal.version,
         accepted_legal_digest: quote.legal.manifest_sha256,
+        language,
       });
       setPaymentId(result.payment_id);
       if (!result.checkout_url)

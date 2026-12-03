@@ -134,6 +134,7 @@ export type BillingCheckoutRequest = {
   accepted_business_order: boolean;
   accepted_legal_version: string;
   accepted_legal_digest: string;
+  language?: 'nl' | 'de' | 'en';
   expected_revision: number;
   expected_total_cents: number;
   request_key: string;
@@ -156,6 +157,7 @@ export function checkoutPayload(payload: BillingCheckoutRequest) {
       accepted_business_order: z.literal(true),
       accepted_legal_version: legalVersionSchema,
       accepted_legal_digest: z.string().regex(/^[a-f0-9]{64}$/),
+      language: z.enum(['nl', 'de', 'en']).optional(),
       expected_revision: cents,
       expected_total_cents: cents.min(100),
       request_key: z.string().uuid(),

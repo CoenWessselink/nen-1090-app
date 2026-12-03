@@ -29,6 +29,7 @@ function renderPage() {
   return render(<MemoryRouter><QueryClientProvider client={client}><BillingPage /></QueryClientProvider></MemoryRouter>);
 }
 beforeEach(() => {
+  window.history.replaceState({}, '', '/billing');
   vi.mocked(getTenantBillingStatus).mockResolvedValue(current);
   vi.mocked(getTenantBillingPreview).mockResolvedValue(quote);
   vi.mocked(getBillingPlans).mockResolvedValue({ ok: true, plans: [], terms_url: legal.documents[0].url, checkout_configured: true, revision: 1, legal });
@@ -36,7 +37,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); clients.splice(0).forEach((client) => client.clear()); vi.resetAllMocks(); });
 
 describe('Version-bound legal acceptance', () => {
-  it('requires all three separate choices and sends exactly the displayed version and total', async () => {
+  it.each([['nl', 'nl'], ['de', 'de'], ['en', 'en'], ['unsupported', 'nl']] as const)('requires separate choices and preserves the %s order language as %s', async (selected, language) => {
+    window.history.replaceState({}, '', `/billing?lang=${selected}`);
     const user = userEvent.setup();
     vi.mocked(createTenantBillingCheckout).mockRejectedValue(new Error('Controlled fixture: no provider request'));
     renderPage();
@@ -50,11 +52,15 @@ describe('Version-bound legal acceptance', () => {
     await user.click(screen.getByRole('checkbox', { name: /Ik bestel voor mijn beroep/ }));
     await user.click(pay);
     await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(1));
-    expect(createTenantBillingCheckout).toHaveBeenCalledWith(expect.objectContaining({ accepted_business_order: true, accepted_terms: true, accepted_recurring_payment: true, accepted_legal_version: legal.version, accepted_legal_digest: legal.manifest_sha256, expected_total_cents: 5900 }));
+    expect(createTenantBillingCheckout).toHaveBeenCalledWith(expect.objectContaining({ accepted_business_order: true, accepted_terms: true, accepted_recurring_payment: true, accepted_legal_version: legal.version, accepted_legal_digest: legal.manifest_sha256, expected_total_cents: 5900, language }));
+    expect(checkoutPayload(vi.mocked(createTenantBillingCheckout).mock.calls[0][0]).language).toBe(language);
     await screen.findByText('Controlled fixture: no provider request');
+    window.history.replaceState({}, '', `/billing?lang=${language === 'de' ? 'en' : 'de'}`);
     await user.click(pay);
     await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(2));
     expect(vi.mocked(createTenantBillingCheckout).mock.calls[1][0].request_key).toBe(vi.mocked(createTenantBillingCheckout).mock.calls[0][0].request_key);
+    expect(vi.mocked(createTenantBillingCheckout).mock.calls[1][0].language).toBe(language);
+    expect(vi.mocked(createTenantBillingCheckout).mock.calls[1][0]).toEqual(vi.mocked(createTenantBillingCheckout).mock.calls[0][0]);
   });
   it('clears every choice after a stale legal version instead of silently accepting the replacement', async () => {
     const user = userEvent.setup();
