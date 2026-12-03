@@ -19,14 +19,14 @@
       "usage": "Illustrative industry photography. Do not identify these people or sites as customers, employees, users or owned projects, and do not imply endorsement.",
       "derivatives": [
         {
-          "path": "photos/welding-workshop.webp",
+          "path": "public/media/wip/welding-workshop.webp",
           "bytes": 85976,
           "sha256": "950fbbf3045704c0923b384c3ec7148889466b75f81d77eb1992103e1c2b62b0",
           "width": 1600,
           "height": 1067
         },
         {
-          "path": "photos/welding-workshop-800.webp",
+          "path": "public/media/wip/welding-workshop-800.webp",
           "bytes": 29644,
           "sha256": "69c6fdfbb469a8e98c21a7856a5ba5f61641d2a051ba3d13e75250b03c06a83a",
           "width": 800,
@@ -50,14 +50,14 @@
       "usage": "Illustrative industry photography. Do not identify these people or sites as customers, employees, users or owned projects, and do not imply endorsement.",
       "derivatives": [
         {
-          "path": "photos/welding-inspection.webp",
+          "path": "public/media/wip/welding-inspection.webp",
           "bytes": 73758,
           "sha256": "cb20edcb9813942f15f3fa2eee17b7ea2b5d4d40901471ea69ba72ee47ab3232",
           "width": 1600,
           "height": 1068
         },
         {
-          "path": "photos/welding-inspection-800.webp",
+          "path": "public/media/wip/welding-inspection-800.webp",
           "bytes": 31282,
           "sha256": "0f89fc7e419a2285f870ebde10b864224a47cc0bbdc82085cf9fd001e8a9264c",
           "width": 800,
@@ -82,14 +82,14 @@
       "usage": "Illustrative industry photography. Do not identify these people or sites as customers, employees, users or owned projects, and do not imply endorsement.",
       "derivatives": [
         {
-          "path": "photos/welding-project.webp",
+          "path": "public/media/wip/welding-project.webp",
           "bytes": 126656,
           "sha256": "803a4ebb59ede5ba588ebeb06405b21a5e355e729cdff6861ca0fde3a9a5359f",
           "width": 1500,
           "height": 1200
         },
         {
-          "path": "photos/welding-project-800.webp",
+          "path": "public/media/wip/welding-project-800.webp",
           "bytes": 28586,
           "sha256": "e1344e67ef11d294f8e2d237fd3bb33f874cf264b72d6c7fb353f5521cf761aa",
           "width": 800,
@@ -99,7 +99,7 @@
     }
   ],
   "video": {
-    "path": "product-demo.mp4",
+    "path": "public/media/wip/product-demo.mp4",
     "bytes": 4331440,
     "sha256": "ca12eb7923fb4a96db2c5e4a5348f40b166d533ddb61da420064992d36aece1a",
     "durationSeconds": 40.0,
@@ -130,12 +130,12 @@
       }
     ],
     "captions": {
-      "path": "product-demo.vtt",
+      "path": "public/media/wip/product-demo.vtt",
       "bytes": 726,
       "sha256": "9103e03ce8b18cd44704d92d801acc66937a5d7eaae7658211c16f723bf9fa6f"
     },
     "poster": {
-      "path": "product-demo-poster.webp",
+      "path": "public/media/wip/product-demo-poster.webp",
       "bytes": 82824,
       "sha256": "5be374cfe72111d7123e222fd8d5219439afd85743f6fc4010ff8aefe7f9501b",
       "width": 1600,
@@ -181,7 +181,7 @@
   },
   "paymentIcons": [
     {
-      "path": "payments/ideal.svg",
+      "path": "public/media/payments/ideal.svg",
       "bytes": 6179,
       "sha256": "91956881649391a8bff8a5d396f6723a632bb8d908e3d33843f0feb2d769becc",
       "methodId": "ideal",
@@ -191,7 +191,7 @@
       "usage": "Official unmodified method icon. Render only where appropriate for methods returned by the payment API. An included asset does not mean the method is enabled for this merchant."
     },
     {
-      "path": "payments/directdebit.svg",
+      "path": "public/media/payments/directdebit.svg",
       "bytes": 4598,
       "sha256": "979abeb13c9b660b1778e718a994b8a5f50820b1919f6d96c2fe5d9670054d2e",
       "methodId": "directdebit",
@@ -201,7 +201,7 @@
       "usage": "Official unmodified method icon. Render only where appropriate for methods returned by the payment API. An included asset does not mean the method is enabled for this merchant."
     },
     {
-      "path": "payments/creditcard.svg",
+      "path": "public/media/payments/creditcard.svg",
       "bytes": 4077,
       "sha256": "543c48dea3c80835602f9af0815fe90ec62c6a78b95e1656998f4716061131ad",
       "methodId": "creditcard",
@@ -211,7 +211,7 @@
       "usage": "Official unmodified method icon. Render only where appropriate for methods returned by the payment API. An included asset does not mean the method is enabled for this merchant."
     },
     {
-      "path": "payments/paypal.svg",
+      "path": "public/media/payments/paypal.svg",
       "bytes": 2054,
       "sha256": "60d42f5f61b67440706f3039386e532c5579d26eda4b8b1c20b2729d054d2eae",
       "methodId": "paypal",
@@ -221,7 +221,7 @@
       "usage": "Official unmodified method icon. Render only where appropriate for methods returned by the payment API. An included asset does not mean the method is enabled for this merchant."
     },
     {
-      "path": "payments/wero.svg",
+      "path": "public/media/payments/wero.svg",
       "bytes": 3595,
       "sha256": "3a1a56448dfb37278fdd87a5c31c81344fd760593d36a29ce5126aa0b5f23284",
       "methodId": "wero",

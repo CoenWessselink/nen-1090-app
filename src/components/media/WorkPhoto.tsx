@@ -9,7 +9,7 @@ const descriptions: Record<WorkPhotoKind, string> = {
 
 export function WorkPhoto({ kind, className = '', priority = false }: { kind: WorkPhotoKind; className?: string; priority?: boolean }) {
   const width = kind === 'project' ? 1500 : 1600;
-  const height = kind === 'project' ? 1200 : 1067;
+  const height = kind === 'project' ? 1200 : kind === 'inspection' ? 1068 : 1067;
   return (
     <img
       className={`wi-work-photo ${className}`}
