@@ -1,26 +1,38 @@
 import { expect, test, type Page } from '@playwright/test';
 import { legalFixture } from '../fixtures/legal';
+import { catalogueCases, cataloguePlansFixture, catalogueQuoteFixture, trialBillingFixture } from '../fixtures/billing-catalogue';
 
 // Loopback-only UI fixtures. These exercise the checkout review and responsive
 // media, not a real account login, provider transaction or bank settlement.
 const tenantId = 'c41b1ed3-1d5e-4411-a769-89e70e22bc46';
-async function fixture(page: Page) {
+async function fixture(page: Page, publicCatalogue = false) {
+  const checkoutRequests: Record<string, unknown>[] = [];
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
     let data: unknown;
     if (path.endsWith('/auth/me')) data = { email:'media@example.test', name:'Demo beheerder', role:'tenant_admin', tenant_id:tenantId, tenant:'Voorbeeldbedrijf · UI-controle' };
-    else if (path.endsWith('/billing/current')) data = {ok:true,tenant_id:tenantId,tenant_name:'Voorbeeldbedrijf · UI-controle',tenant_status:'trial',access_mode:'full_access',revision:1,users_count:1,subscription:{plan_code:'professional',plan_name:'Professional',status:'trial',seats:1,amount_cents:null,currency:'EUR',billing_cycle:'monthly',current_period_start:null,current_period_end:null,trial_ends_at:null,provider_subscription_id:null,revision:1}};
-    else if (path.endsWith('/billing/customer/plans')) data = {ok:true,plans:[{billing_cycle:'monthly',unit_amount_cents:4876,pricing_source:'configured'},{billing_cycle:'yearly',unit_amount_cents:49000,pricing_source:'configured'}],terms_url:legalFixture().documents[0].url,legal:legalFixture(),checkout_configured:true,revision:1};
+    else if (path.endsWith('/billing/current')) data = publicCatalogue ? trialBillingFixture() : {ok:true,tenant_id:tenantId,tenant_name:'Voorbeeldbedrijf · UI-controle',tenant_status:'trial',access_mode:'full_access',revision:1,users_count:1,subscription:{plan_code:'professional',plan_name:'Professional',status:'trial',seats:1,amount_cents:null,currency:'EUR',billing_cycle:'monthly',current_period_start:null,current_period_end:null,trial_ends_at:null,provider_subscription_id:null,revision:1}};
+    else if (path.endsWith('/billing/customer/plans')) data = publicCatalogue ? cataloguePlansFixture() : {ok:true,plans:[{billing_cycle:'monthly',unit_amount_cents:4876,pricing_source:'configured'},{billing_cycle:'yearly',unit_amount_cents:49000,pricing_source:'configured'}],terms_url:legalFixture().documents[0].url,legal:legalFixture(),checkout_configured:true,revision:1};
     else if (path.endsWith('/billing/preview')) {
       const body=route.request().postDataJSON();
+      if (publicCatalogue) {
+        const example = catalogueCases.find(example => example.seats === body.seats && example.cycle === body.billing_cycle);
+        if (!example) throw new Error('No catalogue example for this review.');
+        return route.fulfill({ status: 200, json: catalogueQuoteFixture(example) });
+      }
       const yearly=body.billing_cycle==='yearly';
       const net=yearly?49000:4876,vat=yearly?10290:1024;
       data={ok:true,seats:body.seats,billing_cycle:body.billing_cycle,plan_code:'professional',plan_name:'WeldInspectPro Professional',unit_amount_cents:net,subtotal_cents:net*body.seats,vat_percent:21,vat_cents:vat*body.seats,total_cents:(net+vat)*body.seats,currency:'EUR',pricing_source:'configured',revision:1,legal:legalFixture()};
     } else if (path.endsWith('/billing/payment-methods')) data={ok:true,provider_mode:'test',available:true,methods:[{id:'ideal',name:'iDEAL | Wero',image:null,recurring_method:'directdebit'}],recurring_methods:[{id:'directdebit',name:'SEPA-incasso',image:null}],message:null};
+    else if (path.endsWith('/billing/checkout/trial-upgrade')) {
+      checkoutRequests.push(route.request().postDataJSON());
+      return route.fulfill({ status: 502, json: { detail: 'Controlled UI fixture: no provider request.' } });
+    }
     else return route.fulfill({status:501,json:{detail:`No media display fixture: ${path}`}});
     return route.fulfill({status:200,json:data});
   });
+  return checkoutRequests;
 }
 test.beforeEach(({baseURL})=>{
   if(!baseURL || !['127.0.0.1','localhost','[::1]'].includes(new URL(baseURL).hostname)) throw new Error('Checkout display fixtures only run on loopback.');
@@ -70,6 +82,53 @@ for (const width of [1440,390,320]) {
     expect(errors).toEqual([]);
   });
 }
+for (const language of ['nl', 'de', 'en'] as const) {
+  const words = {
+    nl: { review: 'Bedrag controleren', inclusive: 'Inclusief btw', locale: 'nl-NL', width: 1440 },
+    de: { review: 'Betrag prüfen', inclusive: 'Inklusive MwSt.', locale: 'de-DE', width: 390 },
+    en: { review: 'Check amount', inclusive: 'Including VAT', locale: 'en-GB', width: 320 },
+  }[language];
+  for (const example of catalogueCases.filter(example => example.seats === 20)) {
+    test(`public catalogue ${language}: 20 ${example.cycle} seats retain the inclusive price through consent`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: words.width, height: 1000 });
+      const requests = await fixture(page, true);
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(`/billing?seats=20&cycle=${example.cycle}&lang=${language}`);
+      await page.getByRole('button', { name: words.review, exact: true }).click();
+      const money = (cents: number) => new Intl.NumberFormat(words.locale, { style: 'currency', currency: 'EUR' }).format(cents / 100);
+      const summary = page.locator('.customer-review .customer-summary');
+      await expect(summary.locator('> div:nth-child(2) dd')).toHaveText(`20 × ${money(example.unitGross)}${words.inclusive}`);
+      await expect(summary.locator('> div:nth-child(4) dd')).toHaveText(money(example.subtotal));
+      await expect(summary.locator('> div:nth-child(5) dd')).toHaveText(money(example.vat));
+      await expect(summary.locator('> div:last-child dd')).toHaveText(money(example.total));
+      const pay = page.getByRole('button', { name: /Mollie/ });
+      await expect(pay).toBeDisabled();
+      for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
+      await expect(pay).toBeEnabled();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(words.width);
+      await page.screenshot({ path: testInfo.outputPath(`catalogue-${language}-${example.cycle}.png`), fullPage: true });
+      await pay.click();
+      await expect.poll(() => requests.length).toBe(1);
+      expect(requests[0]).toMatchObject({ seats: 20, billing_cycle: example.cycle,
+        expected_total_cents: example.total, expected_revision: 1, language,
+        accepted_terms: true, accepted_recurring_payment: true, accepted_business_order: true });
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('a mismatched gross quote cannot reach payment consent', async ({ page }) => {
+  await fixture(page, true);
+  await page.route('**/api/v1/billing/preview', route => route.fulfill({ status: 200,
+    json: { ...catalogueQuoteFixture(catalogueCases[2]), subtotal_cents: 97520 } }));
+  await page.goto('/billing?seats=20&cycle=monthly&lang=nl');
+  await page.getByRole('button', { name: 'Bedrag controleren', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('De facturatiegegevens zijn onvolledig of sluiten niet aan.');
+  await expect(page.getByRole('button', { name: /Mollie/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+});
+
 test('help video waits for a user action and has an accessible sound control',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});
   await fixture(page);

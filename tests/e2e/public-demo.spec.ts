@@ -30,6 +30,45 @@ async function completeInspectionScenario(page: Page) {
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Public demo tests require loopback.');
 });
+test('built-in non-ASCII evidence decodes after saving and in the printable report', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  async function expectDecoded(selector: string) {
+    const image = page.locator(selector).first();
+    await expect(image).toBeVisible();
+    expect(await image.evaluate(async element => {
+      const picture = element as HTMLImageElement;
+      await picture.decode();
+      return { complete: picture.complete, width: picture.naturalWidth, height: picture.naturalHeight };
+    })).toEqual({ complete: true, width: 640, height: 360 });
+  }
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
+  await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken', exact: true }).click();
+  await expectDecoded('.demo-evidence img');
+  await page.getByRole('button', { name: 'Tussentijds opslaan', exact: true }).click();
+  // Reopen the exact bytes persisted by the previous deployed version as well.
+  await page.evaluate(() => {
+    const key = 'wip.public-demo.v1:inspectie';
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    for (const weld of saved.welds) {
+      for (const answer of Object.values(weld.answers) as Array<{ evidence: Array<{ data: string }> }>) {
+        for (const item of answer.evidence) {
+          const svg = new TextDecoder().decode(Uint8Array.from(atob(item.data.split(',')[1]), value => value.charCodeAt(0)));
+          item.data = 'data:image/svg+xml;base64,' + btoa(svg);
+        }
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload();
+  await expectDecoded('.demo-evidence img');
+  await page.locator('.demo-steps button').nth(3).click();
+  await expectDecoded('#demo-print-report img');
+  await page.emulateMedia({ media: 'print' });
+  await expectDecoded('#demo-print-report img');
+  await expect(page.locator('.demo-print-repeat')).toHaveText('DEMO');
+  expect(requests).toEqual([]);
+});
 test('demo starts a project, carries explicit basis, saves a draft and resumes without any API', async ({ page }) => {
   const requests = await isolatedDemo(page);
   await page.goto('/demo/?lang=nl');

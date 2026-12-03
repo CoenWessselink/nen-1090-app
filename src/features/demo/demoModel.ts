@@ -51,10 +51,13 @@ export function blankAnswers(): DemoAnswers {
 export function newDemoWeld(number: string, location = ''): DemoWeld {
   return { id: crypto.randomUUID(), number: number.trim(), location: location.trim(), answers: blankAnswers(), repair: null, reinspection: null, previousRounds: [] };
 }
+// Deliberately an illustration with a DEMO watermark, never a real inspection photo.
+const sampleSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#edf3fa"/><path d="M80 120H560V240H80Z" fill="#d3dfeb" stroke="#5d7186" stroke-width="3"/><path d="M320 120V240" stroke="#7791a8" stroke-width="14"/><path d="M314 130l12 10-12 10 12 10-12 10 12 10-12 10 12 10-12 10 12 10" fill="none" stroke="#fff" stroke-width="3"/><text x="320" y="72" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#172b40">DEMO</text><text x="320" y="310" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#5d7186">ILLUSTRATION · NO INSPECTION EVIDENCE</text></svg>';
+// SVG image decoders expect UTF-8 bytes; btoa alone encodes the middle dot as Latin-1.
+const sampleData = `data:image/svg+xml;base64,${btoa(String.fromCharCode(...new TextEncoder().encode(sampleSvg)))}`;
+const legacySampleData = `data:image/svg+xml;base64,${btoa(sampleSvg)}`;
 export function sampleEvidence(): DemoEvidence {
-  // Deliberately an illustration with a DEMO watermark, never a real inspection photo.
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#edf3fa"/><path d="M80 120H560V240H80Z" fill="#d3dfeb" stroke="#5d7186" stroke-width="3"/><path d="M320 120V240" stroke="#7791a8" stroke-width="14"/><path d="M314 130l12 10-12 10 12 10-12 10 12 10-12 10 12 10-12 10 12 10" fill="none" stroke="#fff" stroke-width="3"/><text x="320" y="72" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#172b40">DEMO</text><text x="320" y="310" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#5d7186">ILLUSTRATION · NO INSPECTION EVIDENCE</text></svg>';
-  return { id: crypto.randomUUID(), name: 'DEMO-illustration.svg', data: `data:image/svg+xml;base64,${btoa(svg)}` };
+  return { id: crypto.randomUUID(), name: 'DEMO-illustration.svg', data: sampleData };
 }
 function completedAnswers(): DemoAnswers {
   return Object.fromEntries(CHECK_IDS.map(id => [id, { result: 'conform', note: '', evidence: [] }])) as DemoAnswers;
@@ -81,7 +84,8 @@ export function readDemoState(scenario: DemoScenario, storage: Pick<Storage, 'ge
   try {
     const raw = storage.getItem(demoStorageKey(scenario));
     if (!raw) return { state: createDemoState(scenario), unavailable: false };
-    const state = validateDemoState(JSON.parse(raw), scenario);
+    // Repair only the exact old built-in illustration, preserving uploaded files and demo history.
+    const state = validateDemoState(JSON.parse(raw, (key, value: unknown) => key === 'data' && value === legacySampleData ? sampleData : value), scenario);
     return { state: state || createDemoState(scenario), unavailable: !state };
   } catch { return { state: createDemoState(scenario), unavailable: true }; }
 }
