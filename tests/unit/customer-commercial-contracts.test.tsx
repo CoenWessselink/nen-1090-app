@@ -18,6 +18,7 @@ import {
 } from "@/api/superadminCustomers";
 import BillingSuccessPage from "@/features/billing/BillingSuccessPage";
 import { apiRequest } from "@/api/client";
+import { legalFixture } from '../fixtures/legal';
 
 vi.mock("@/api/client", () => ({
   apiRequest: vi.fn(),
@@ -47,7 +48,7 @@ const dossier = {
 afterEach(() => vi.clearAllMocks());
 
 describe("Commercial confirmation contracts", () => {
-  it("requires both explicit consents and a previously reviewed total", () => {
+  it("requires the explicit consents, the exact legal version and a reviewed total", () => {
     const body = {
       seats: 2,
       billing_cycle: "monthly" as const,
@@ -56,6 +57,9 @@ describe("Commercial confirmation contracts", () => {
       request_key: crypto.randomUUID(),
       accepted_terms: true,
       accepted_recurring_payment: true,
+      accepted_business_order: true,
+      accepted_legal_version: legalFixture().version!,
+      accepted_legal_digest: legalFixture().manifest_sha256!,
     };
     expect(checkoutPayload(body)).toEqual(body);
     expect(() =>
@@ -89,6 +93,7 @@ describe("Commercial confirmation contracts", () => {
       currency: "EUR",
       pricing_source: "tenant",
       revision: 4,
+      legal: legalFixture(),
     };
     expect(billingQuoteSchema.safeParse(quote).success).toBe(true);
     expect(

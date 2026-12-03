@@ -35,3 +35,10 @@
 .wi-sepa-note{display:flex;gap:10px;padding:12px 0}
 @media(max-width:850px){.wi-checkout-activation .customer-review{grid-template-columns:1fr;padding:20px}.wi-checkout-activation .customer-review>.customer-summary{grid-column:1;grid-row:auto;position:static}.wi-checkout-activation .customer-form-grid{grid-template-columns:1fr}.wi-checkout-heading .wi-work-photo{width:110px;height:96px}}
 @media(max-width:480px){.wi-checkout-activation{padding:16px!important}.wi-checkout-heading{display:block}.wi-checkout-heading .wi-work-photo{width:100%;height:130px;margin-bottom:16px}.wi-checkout-heading h2{font-size:23px}.wi-checkout-steps{gap:10px;font-size:12px}.wi-checkout-activation .customer-review,.wi-checkout-activation .customer-form-grid{padding:16px}.wi-checkout-activation .customer-actions{display:grid;grid-template-columns:1fr}.wi-checkout-activation .customer-summary>div{gap:10px}.wi-checkout-period label{padding:12px 9px}}
+.wi-order-documents{margin-block:20px;padding:18px;border:1px solid #dce5ef;border-radius:10px;background:#f8fafc;overflow-wrap:anywhere}
+.wi-order-documents h4{margin:0 0 8px;font-size:1rem}
+.wi-order-documents p{margin:8px 0;font-size:.875rem;line-height:1.6}
+.wi-order-documents ul{margin:12px 0;padding-left:20px}
+.wi-order-documents li{margin-block:8px;line-height:1.5}
+.wi-order-documents a,.wi-order-confirmation a{color:#2358b8;text-decoration:underline;text-underline-offset:2px}
+.wi-order-confirmation{margin-block:20px;overflow-wrap:anywhere}

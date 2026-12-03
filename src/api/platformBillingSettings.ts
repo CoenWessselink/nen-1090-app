@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { apiRequest } from '@/api/client';
+import { legalSetSchema } from '@/api/legal';
 
 const nullableText = z.string().nullable();
 const cents = z.number().int().nonnegative();
@@ -39,6 +40,14 @@ export const platformBillingSettingsSchema = z.object({
   seller: z.object({ name: nullableText, address: nullableText, email: nullableText, vat_number: nullableText, kvk: nullableText, iban: nullableText }),
   urls: z.object({ app_url: nullableText, api_url: nullableText, marketing_url: nullableText, terms_url: nullableText, webhook_url: nullableText }),
   terms: z.object({ url: nullableText, version: nullableText, version_recorded: z.boolean() }),
+  legal: legalSetSchema.optional(),
+  confirmation: z.object({
+    configured: z.boolean(),
+    provider: z.literal('Resend'),
+    provider_verified: z.literal(false),
+    notice_days: z.literal(14),
+    admin_path: z.literal('/api/v1/superadmin/billing/notices'),
+  }).optional(),
   public_plans: z.array(publicPlan),
   tenant_prices: z.array(z.object({ billing_cycle: cycle, unit_amount_cents: cents.nullable(), pricing_basis: z.literal('net'), pricing_source: z.enum(['configured', 'unavailable']) })),
   issues: z.array(z.object({ code: z.string(), message: z.string(), fields: z.array(z.string()) })),

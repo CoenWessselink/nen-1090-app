@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { legalFixture } from '../fixtures/legal';
 
 // Real production SPA/router; API responses below are explicitly simulated.
 // These tests prove continuation and guard behaviour, not a provider payment.
@@ -14,7 +15,7 @@ async function fixture(page: Page) {
     if (path.endsWith('/auth/refresh')) return route.fulfill({ status: 401, json: { detail: 'Not authenticated' } });
     if (!signedIn) return route.fulfill({ status: 401, json: { detail: 'Not authenticated' } });
     if (path.endsWith('/billing/current')) return route.fulfill({ json: { ok: true, tenant_id: tenant, tenant_name: 'Routebedrijf', tenant_status: 'trial', access_mode: 'full_access', revision: 1, users_count: 1, subscription: { plan_code: 'professional', plan_name: 'Professional', status: 'trial', seats: 1, amount_cents: null, currency: 'EUR', billing_cycle: 'monthly', current_period_start: null, current_period_end: null, trial_ends_at: null, provider_subscription_id: null, revision: 1 } } });
-    if (path.endsWith('/billing/customer/plans')) return route.fulfill({ json: { ok: true, plans: [{ billing_cycle: 'monthly', unit_amount_cents: 4876, pricing_source: 'configured' }, { billing_cycle: 'yearly', unit_amount_cents: 49000, pricing_source: 'configured' }], terms_url: 'https://weldinspectpro.com/nl/algemene-voorwaarden/', checkout_configured: true, revision: 1 } });
+    if (path.endsWith('/billing/customer/plans')) return route.fulfill({ json: { ok: true, plans: [{ billing_cycle: 'monthly', unit_amount_cents: 4876, pricing_source: 'configured' }, { billing_cycle: 'yearly', unit_amount_cents: 49000, pricing_source: 'configured' }], terms_url: 'https://weldinspectpro.com/legal/versions/2026-12-03.1/terms.html', checkout_configured: true, revision: 1, legal: legalFixture() } });
     if (path.includes('/billing/payment-status/')) return route.fulfill({ json: { ok: true, payment_id: payment, status: 'paid', checkout_url: null, amount_cents: 5900, currency: 'EUR', seats: 1, billing_cycle: 'monthly', error_code: null, provider_subscription_ready: true } });
     return route.fulfill({ status: 501, json: { detail: 'Not part of this routing fixture' } });
   });

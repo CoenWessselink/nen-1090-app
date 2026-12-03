@@ -40,7 +40,7 @@ beforeEach(() => {
   context.permitted = true;
   context.impersonating = false;
   useSupportSessionStore.getState().clear();
-  vi.mocked(apiRequest).mockReset().mockResolvedValue(settings);
+  vi.mocked(apiRequest).mockReset().mockImplementation(async (path) => path.startsWith('/superadmin/billing/notices?') ? { ok: true, items: [] } : settings);
 });
 
 function renderSettings() {

@@ -10,6 +10,7 @@ import { SupportSessionBanner } from '@/components/layout/SupportSessionBanner';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
 import { ToastViewport } from '@/components/notifications/ToastViewport';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
+import { LegalFooter } from '@/components/layout/LegalFooter';
 
 type ManagementLink = { to: string; label: string; icon: LucideIcon; active: boolean };
 
@@ -111,6 +112,7 @@ export function ManagementShell({ children }: PropsWithChildren) {
           <main id="app-content" className="management-canvas" data-testid="app-main">
             <p className="management-eyebrow management-page-eyebrow">WeldInspectPro</p>
             {children}
+            <LegalFooter />
           </main>
         </div>
       </div>

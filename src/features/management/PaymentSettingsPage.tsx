@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { State, money } from '@/features/superadmin/customers/customer-ui';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
+import { LegalDocuments } from '@/features/billing/LegalDocuments';
+import BillingNoticesPanel from './BillingNoticesPanel';
 
 const sellerFields = [
   ['name', 'Bedrijfsnaam verkoper'], ['email', 'Contactadres verkoper'],
@@ -44,6 +46,7 @@ function PaymentSettingsContent() {
       <State loading={settings.isPending} error={settings.error} onRetry={() => void settings.refetch()}>
         {settings.data && <PaymentConfiguration settings={settings.data} />}
       </State>
+      <BillingNoticesPanel />
     </div>
   );
 }
@@ -71,6 +74,7 @@ function PaymentConfiguration({ settings }: { settings: PlatformBillingSettings 
         <label>Verkoopvoorwaarden<input className="input" value={settings.terms.url || ''} placeholder="Nog niet ingesteld" readOnly /></label>
       </div>
       {settings.terms.url?.startsWith('https://') && <p><a href={settings.terms.url} target="_blank" rel="noopener noreferrer" className="customer-link">Verkoopvoorwaarden bekijken <ExternalLink size={14} aria-hidden="true" /></a></p>}
+      {settings.legal && <LegalDocuments legal={settings.legal} />}
       <div className="management-section">
         <h2>Abonnementen</h2>
         <p className="customer-subtle">Publieke tarieven per gebruiker. Inclusief en exclusief btw staan afzonderlijk vermeld.</p>
@@ -93,7 +97,9 @@ function PaymentConfiguration({ settings }: { settings: PlatformBillingSettings 
         <div><dt>Omgeving</dt><dd>{provider.mode === 'live' ? 'Live' : provider.mode === 'test' ? 'Test' : 'Niet ingesteld'}</dd></div>
         <div><dt>Betaalconfiguratie</dt><dd>{settings.checkout_configured ? 'Compleet' : 'Nog niet compleet'}</dd></div>
         <div><dt>Geslaagde betaling</dt><dd>Bekijk de bevestigde betaalstatus bij de klant.</dd></div>
-        <div><dt>Terugkerende betaling</dt><dd>{settings.recurring.implementation_available ? 'Beschikbaar na een bevestigde betaling en geldige machtiging.' : 'Nog niet beschikbaar'}</dd></div>
+        <div><dt>Terugkerende betaling</dt><dd>{settings.recurring.implementation_available ? 'Na een bevestigde betaling, geldige machtiging en tijdige aankondiging.' : 'Nog niet beschikbaar'}</dd></div>
+        <div><dt>Bestelbevestigingen</dt><dd>{settings.confirmation?.configured ? 'Verzenddienst ingesteld; bekijk de afzonderlijke verzendstatus hieronder.' : 'Verzendinstellingen nog te controleren.'}</dd></div>
+        <div><dt>Aankondiging vervolgbetaling</dt><dd>Minimaal veertien kalenderdagen vóór de eerste vervolgbetaling.</dd></div>
       </dl>
       <p className="customer-subtle"><Info size={15} aria-hidden="true" /> Deze pagina leest de opgeslagen instellingen. Een werkende livebetaling of incasso wordt hier niet automatisch als getest aangemerkt.</p>
       <div className="management-settings-actions">

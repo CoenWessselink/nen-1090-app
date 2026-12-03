@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { legalFixture } from '../fixtures/legal';
 
 // Loopback-only UI fixtures. These exercise the checkout review and responsive
 // media, not a real account login, provider transaction or bank settlement.
@@ -10,12 +11,12 @@ async function fixture(page: Page) {
     let data: unknown;
     if (path.endsWith('/auth/me')) data = { email:'media@example.test', name:'Demo beheerder', role:'tenant_admin', tenant_id:tenantId, tenant:'Voorbeeldbedrijf · UI-controle' };
     else if (path.endsWith('/billing/current')) data = {ok:true,tenant_id:tenantId,tenant_name:'Voorbeeldbedrijf · UI-controle',tenant_status:'trial',access_mode:'full_access',revision:1,users_count:1,subscription:{plan_code:'professional',plan_name:'Professional',status:'trial',seats:1,amount_cents:null,currency:'EUR',billing_cycle:'monthly',current_period_start:null,current_period_end:null,trial_ends_at:null,provider_subscription_id:null,revision:1}};
-    else if (path.endsWith('/billing/customer/plans')) data = {ok:true,plans:[{billing_cycle:'monthly',unit_amount_cents:4876,pricing_source:'configured'},{billing_cycle:'yearly',unit_amount_cents:49000,pricing_source:'configured'}],terms_url:'https://weldinspectpro.com/nl/algemene-voorwaarden/',checkout_configured:true,revision:1};
+    else if (path.endsWith('/billing/customer/plans')) data = {ok:true,plans:[{billing_cycle:'monthly',unit_amount_cents:4876,pricing_source:'configured'},{billing_cycle:'yearly',unit_amount_cents:49000,pricing_source:'configured'}],terms_url:legalFixture().documents[0].url,legal:legalFixture(),checkout_configured:true,revision:1};
     else if (path.endsWith('/billing/preview')) {
       const body=route.request().postDataJSON();
       const yearly=body.billing_cycle==='yearly';
       const net=yearly?49000:4876,vat=yearly?10290:1024;
-      data={ok:true,seats:body.seats,billing_cycle:body.billing_cycle,plan_code:'professional',plan_name:'WeldInspectPro Professional',unit_amount_cents:net,subtotal_cents:net*body.seats,vat_percent:21,vat_cents:vat*body.seats,total_cents:(net+vat)*body.seats,currency:'EUR',pricing_source:'configured',revision:1};
+      data={ok:true,seats:body.seats,billing_cycle:body.billing_cycle,plan_code:'professional',plan_name:'WeldInspectPro Professional',unit_amount_cents:net,subtotal_cents:net*body.seats,vat_percent:21,vat_cents:vat*body.seats,total_cents:(net+vat)*body.seats,currency:'EUR',pricing_source:'configured',revision:1,legal:legalFixture()};
     } else if (path.endsWith('/billing/payment-methods')) data={ok:true,provider_mode:'test',available:true,methods:[{id:'ideal',name:'iDEAL | Wero',image:null,recurring_method:'directdebit'}],recurring_methods:[{id:'directdebit',name:'SEPA-incasso',image:null}],message:null};
     else return route.fulfill({status:501,json:{detail:`No media display fixture: ${path}`}});
     return route.fulfill({status:200,json:data});
@@ -38,6 +39,8 @@ for (const width of [1440,390,320]) {
     await page.getByRole('checkbox',{name:/Ik ga akkoord/}).check();
     await expect(pay).toBeDisabled();
     await page.getByRole('checkbox',{name:/Ik geef toestemming/}).check();
+    await expect(pay).toBeDisabled();
+    await page.getByRole('checkbox',{name:/Ik bestel voor mijn beroep/}).check();
     await expect(pay).toBeEnabled();
     await page.getByRole('radio',{name:'Jaarlijks',exact:true}).check();
     await expect(page.getByRole('checkbox')).toHaveCount(0);
@@ -46,6 +49,7 @@ for (const width of [1440,390,320]) {
     await expect(pay).toBeDisabled();
     await expect(page.getByRole('checkbox',{name:/Ik ga akkoord/})).not.toBeChecked();
     await expect(page.getByRole('checkbox',{name:/Ik geef toestemming/})).not.toBeChecked();
+    await expect(page.getByRole('checkbox',{name:/Ik bestel voor mijn beroep/})).not.toBeChecked();
     const photo=page.locator('.wi-checkout-heading img');
     await expect.poll(()=>photo.evaluate((image)=> (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

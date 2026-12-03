@@ -9,6 +9,7 @@ import { ToastViewport } from '@/components/notifications/ToastViewport';
 import { useUiStore } from '@/app/store/ui-store';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ManagementShell, isManagementRoute } from '@/components/layout/ManagementShell';
+import { LegalFooter } from '@/components/layout/LegalFooter';
 const scrollPositions = new Map<string, number>();
 export function AppShell({ children }: PropsWithChildren) {
   const sidebarOpen = useUiStore((state) => state.sidebarOpen);
@@ -56,6 +57,7 @@ export function AppShell({ children }: PropsWithChildren) {
               <Outlet />
             </Suspense>
           )}
+          <LegalFooter />
         </main>
         <MobileTabbar />
       </div>
