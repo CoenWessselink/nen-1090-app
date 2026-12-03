@@ -17,6 +17,7 @@ import {
 } from "./WorkflowUI";
 import { workItemPath } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
+import { WorkPhoto } from '@/components/media/WorkPhoto';
 
 function WorkQueueStatus({ item }: { item: WorkItem }) {
   return item.weld_id ? (
@@ -60,6 +61,7 @@ export function MobileDashboardPage() {
   return (
     <MobilePageScaffold
       title="Werkoverzicht"
+      photo="workshop"
       subtitle="Wat vraagt vandaag jouw aandacht?"
       rightSlot={
         <>
@@ -186,6 +188,7 @@ export function MobileDashboardPage() {
               )}
             </div>
             <Card className="wi-panel">
+              <WorkPhoto kind="inspection" className="wi-work-context-photo" />
               <h2>Mijn volgende stap</h2>
               {last ? (
                 <>

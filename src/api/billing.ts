@@ -87,6 +87,14 @@ export const paymentSchema = z.object({
 export type CustomerBillingStatus = z.infer<typeof billingStatusSchema>;
 export type BillingQuote = z.infer<typeof billingQuoteSchema>;
 export type BillingCheckoutResponse = z.infer<typeof paymentSchema>;
+const paymentMethodSchema = z.object({ id: z.string().regex(/^[a-z][a-z0-9_]{1,40}$/), name: z.string(), image: z.string().nullable(), recurring_method: z.string().optional() });
+const paymentMethodsSchema = z.object({
+  ok: z.literal(true), provider_mode: z.enum(['live', 'test', 'unavailable', 'disabled']), available: z.boolean(),
+  methods: z.array(paymentMethodSchema), recurring_methods: z.array(paymentMethodSchema), message: z.string().nullable(),
+});
+export async function getCheckoutPaymentMethods(amountCents: number, currency: string) {
+  return parse(paymentMethodsSchema, await apiRequest(`/billing/payment-methods?amount_cents=${cents.min(100).parse(amountCents)}&currency=${encodeURIComponent(currency)}`));
+}
 export type BillingPreviewRequest = {
   seats?: number;
   target_seats?: number;

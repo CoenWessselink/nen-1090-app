@@ -18,6 +18,9 @@ import {
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { WorkPhoto } from '@/components/media/WorkPhoto';
+import { PaymentMethods } from './PaymentMethods';
+import './billing-checkout.css';
 import {
   CustomerBadge,
   Metric,
@@ -298,12 +301,20 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
           </p>
         </section>
       ) : (
-        <section className="wi-panel customer-panel-body">
-          <h2>Abonnement activeren</h2>
+        <section className="wi-panel customer-panel-body wi-checkout-activation">
+          <div className="wi-checkout-heading">
+          <WorkPhoto kind="workshop" />
+          <div><h2>Abonnement activeren</h2>
           <p>
             Controleer eerst het bedrag en de periode. Uw toegang verandert pas
             nadat de betaalprovider de betaling heeft bevestigd.
           </p>
+          </div></div>
+          <ol className="wi-checkout-steps" aria-label="Stappen bij afrekenen">
+            <li aria-current={!quote && !paymentId ? 'step' : undefined}><span>1</span> Abonnement & gegevens</li>
+            <li aria-current={quote && !paymentId ? 'step' : undefined}><span>2</span> Controleren</li>
+            <li aria-current={paymentId ? 'step' : undefined}><span>3</span> Betalen</li>
+          </ol>
           <State
             loading={plans.isPending}
             error={plans.error}
@@ -333,20 +344,15 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       }}
                     />
                   </label>
-                  <label className="wi-field">
-                    Facturatieperiode
-                    <select
-                      disabled={busy || !!paymentId}
-                      value={cycle}
-                      onChange={(event) => {
-                        setCycle(event.target.value as "monthly" | "yearly");
-                        reset();
-                      }}
-                    >
-                      <option value="monthly">Maandelijks</option>
-                      <option value="yearly">Jaarlijks</option>
-                    </select>
-                  </label>
+                  <fieldset className="wi-checkout-period" disabled={busy || !!paymentId}>
+                    <legend>Facturatieperiode</legend>
+                    <div className="wi-checkout-period-options">
+                    {(['monthly', 'yearly'] as const).map((period) => <label key={period}>
+                      <input type="radio" name="billing-period" value={period} checked={cycle === period} onChange={() => {setCycle(period); reset();}} />
+                      <strong>{period === 'monthly' ? 'Maandelijks' : 'Jaarlijks'}</strong>
+                    </label>)}
+                    </div>
+                  </fieldset>
                 </div>
                 <Notice error={error} />
                 {paymentId ? (
@@ -396,6 +402,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         </dd>
                       </div>
                     </dl>
+                    <PaymentMethods amountCents={quote.total_cents} currency={quote.currency} />
                     <label className="customer-checkbox">
                       <input
                         type="checkbox"
@@ -450,7 +457,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       >
                         {busy
                           ? "Betaalpagina voorbereiden…"
-                          : "Naar betaalpagina"}
+                          : `Betaal ${money(quote.total_cents, quote.currency)} via Mollie`}
                       </Button>
                     </div>
                   </div>

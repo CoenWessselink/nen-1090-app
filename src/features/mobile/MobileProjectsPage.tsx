@@ -247,6 +247,7 @@ export function MobileProjectsPage() {
   return (
     <MobilePageScaffold
       title="Projecten"
+      photo="project"
       subtitle="Overzicht met behoud van filters en selectie."
       rightSlot={
         writable ? (
