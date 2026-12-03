@@ -25,7 +25,7 @@ export function registerReconnectEvent(online: boolean): RuntimeReconnectEvent {
     reconnectEvents.shift();
   }
 
-  console.info('[runtime-reconnect] event', event);
+  console.info("[runtime-reconnect] event", event);
 
   return event;
 }

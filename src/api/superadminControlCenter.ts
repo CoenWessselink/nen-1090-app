@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { apiRequest } from "@/api/client";
 import type { TenantUser } from "@/types/domain";
 
@@ -130,7 +131,7 @@ export async function getSuperadminHealth(): Promise<PlatformHealth> {
     !result.recent
   )
     throw new Error(
-      "Platformstatus is onvolledig. De werking kan niet worden vastgesteld.",
+      t("Platformstatus is onvolledig. De werking kan niet worden vastgesteld."),
     );
   return result;
 }
@@ -142,7 +143,7 @@ export async function getSuperadminTenants(): Promise<
     "/superadmin/control-center/tenants",
   );
   if (!Array.isArray(result?.items))
-    throw new Error("Klantenoverzicht is niet beschikbaar.");
+    throw new Error(t("Klantenoverzicht is niet beschikbaar."));
   return result.items;
 }
 
@@ -152,7 +153,7 @@ export async function getTenant360(tenantId: string): Promise<Tenant360> {
   );
   if (!result?.tenant || result.tenant.id !== tenantId)
     throw new Error(
-      "De klantgegevens zijn onvolledig of horen bij een andere klant.",
+      t("De klantgegevens zijn onvolledig of horen bij een andere klant."),
     );
   return result;
 }
@@ -163,7 +164,7 @@ export async function getSuperadminErrors(): Promise<SuperadminErrorRow[]> {
     error?: string;
   }>("/superadmin/control-center/errors");
   if (result?.error || !Array.isArray(result?.items))
-    throw new Error("De foutenregistratie is niet beschikbaar.");
+    throw new Error(t("De foutenregistratie is niet beschikbaar."));
   return result.items;
 }
 
@@ -172,7 +173,7 @@ export async function getSuperadminOnboarding(): Promise<OnboardingRow[]> {
     "/superadmin/control-center/onboarding",
   );
   if (!Array.isArray(result?.items))
-    throw new Error("De activatiegegevens zijn niet beschikbaar.");
+    throw new Error(t("De activatiegegevens zijn niet beschikbaar."));
   return result.items;
 }
 

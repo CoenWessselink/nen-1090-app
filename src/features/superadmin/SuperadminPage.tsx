@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { listCustomers } from "@/api/superadminCustomers";
@@ -6,6 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Metric, State, date, money } from "./customers/customer-ui";
 
 export function SuperadminPage() {
+  useLanguage();
   const customers = useQuery({
     queryKey: ["customers-attention"],
     queryFn: () => listCustomers({ attention: true }),
@@ -17,12 +19,10 @@ export function SuperadminPage() {
   return (
     <main className="wi-page" data-page="platform-overview">
       <PageHeader
-        title="Platformoverzicht"
-        description="Een korte actielijst, met de klant als vertrekpunt."
+        title={t("Platformoverzicht")}
+        description={t("Een korte actielijst, met de klant als vertrekpunt.")}
       >
-        <Link to="/superadmin/klanten" className="btn btn-primary">
-          Klanten openen
-        </Link>
+        <Link to="/superadmin/klanten" className="btn btn-primary">{t("Klanten openen")}</Link>
       </PageHeader>
       <State
         loading={overview.isPending}
@@ -32,20 +32,20 @@ export function SuperadminPage() {
         {overview.data && (
           <div className="wi-grid-4">
             <Metric
-              label="Actieve klanten"
+              label={t("Actieve klanten")}
               value={overview.data.active_tenants}
             />
-            <Metric label="Proefperiodes" value={overview.data.trial_tenants} />
+            <Metric label={t("Proefperiodes")} value={overview.data.trial_tenants} />
             <Metric
-              label="Betaling controleren"
+              label={t("Betaling controleren")}
               value={overview.data.past_due_tenants}
             />
             <Metric
-              label="Maandelijks contractvolume"
+              label={t("Maandelijks contractvolume")}
               value={money(overview.data.mrr_cents)}
               note={
                 overview.data.unavailable_metrics.mrr_cents ||
-                "Actieve lokale afspraken; geen geïncasseerde omzet"
+                t("Actieve lokale afspraken; geen geïncasseerde omzet")
               }
             />
           </div>
@@ -53,13 +53,11 @@ export function SuperadminPage() {
       </State>
       <section className="wi-panel customer-panel-body">
         <div className="customer-panel-heading">
-          <h2>Aandacht nodig</h2>
+          <h2>{t("Aandacht nodig")}</h2>
           <Link
             to="/superadmin/klanten?attention=true"
             className="customer-link"
-          >
-            Alle aandachtspunten
-          </Link>
+          >{t("Alle aandachtspunten")}</Link>
         </div>
         <State
           loading={customers.isPending}
@@ -72,9 +70,9 @@ export function SuperadminPage() {
                 <table className="wi-table">
                   <thead>
                     <tr>
-                      <th>Klant</th>
-                      <th>Waarom aandacht nodig?</th>
-                      <th>Volgende actie</th>
+                      <th>{t("Klant")}</th>
+                      <th>{t("Waarom aandacht nodig?")}</th>
+                      <th>{t("Volgende actie")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -87,9 +85,7 @@ export function SuperadminPage() {
                             <Link
                               className="customer-link"
                               to={`/superadmin/tenant/${customer.id}/profile?tab=${attention.tab}`}
-                            >
-                              Klant openen
-                            </Link>
+                            >{t("Klant openen")}</Link>
                           </td>
                         </tr>
                       )),
@@ -98,10 +94,9 @@ export function SuperadminPage() {
                 </table>
               </div>
               {customers.data.items.length === 0 && (
-                <p>Geen aandachtspunten gevonden.</p>
+                <p>{t("Geen aandachtspunten gevonden.")}</p>
               )}
-              <p className="customer-subtle">
-                Bijgewerkt {date(customers.data.generated_at, true)}
+              <p className="customer-subtle">{t("Bijgewerkt ")}{date(customers.data.generated_at, true)}
               </p>
             </>
           )}
@@ -109,24 +104,14 @@ export function SuperadminPage() {
       </section>
       <div className="wi-grid-2">
         <section className="wi-panel customer-panel-body">
-          <h2>Facturen en betalingen</h2>
-          <p>
-            Bekijk concepten, uitgifte, verzending en bevestigde
-            betaalinformatie bij de juiste klant.
-          </p>
-          <Link className="customer-link" to="/superadmin/invoices">
-            Facturatie openen
-          </Link>
+          <h2>{t("Facturen en betalingen")}</h2>
+          <p>{t("Bekijk concepten, uitgifte, verzending en bevestigde betaalinformatie bij de juiste klant.")}</p>
+          <Link className="customer-link" to="/superadmin/invoices">{t("Facturatie openen")}</Link>
         </section>
         <section className="wi-panel customer-panel-body">
-          <h2>Platformstatus</h2>
-          <p>
-            Servicestatus, meldingen en activatie staan los van het dagelijkse
-            klantbeheer.
-          </p>
-          <Link className="customer-link" to="/superadmin/control-center">
-            Platformstatus openen
-          </Link>
+          <h2>{t("Platformstatus")}</h2>
+          <p>{t("Servicestatus, meldingen en activatie staan los van het dagelijkse klantbeheer.")}</p>
+          <Link className="customer-link" to="/superadmin/control-center">{t("Platformstatus openen")}</Link>
         </section>
       </div>
     </main>

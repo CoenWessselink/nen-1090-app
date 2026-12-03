@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/overlays/Modal';
 import { Button } from '@/components/ui/Button';
@@ -19,11 +20,11 @@ export type ProjectEditValues = {
 const EXC_CLASSES = ['EXC1', 'EXC2', 'EXC3', 'EXC4'];
 const ACC_CLASSES = ['A', 'B', 'C', 'D'];
 const STATUSES = [
-  { value: 'concept', label: 'Concept' },
-  { value: 'in_controle', label: 'In controle' },
-  { value: 'in_uitvoering', label: 'In uitvoering' },
-  { value: 'gereed', label: 'Gereed' },
-  { value: 'gearchiveerd', label: 'Gearchiveerd' },
+  { value: 'concept', get label() { return t("Concept"); } },
+  { value: 'in_controle', get label() { return t("In controle"); } },
+  { value: 'in_uitvoering', get label() { return t("In uitvoering"); } },
+  { value: 'gereed', get label() { return t("Gereed"); } },
+  { value: 'gearchiveerd', get label() { return t("Gearchiveerd"); } },
 ];
 
 export function ProjectEditDialog({
@@ -39,6 +40,7 @@ export function ProjectEditDialog({
   onClose: () => void;
   onSubmit: (values: ProjectEditValues) => Promise<void>;
 }) {
+  useLanguage();
   const [values, setValues] = useState<ProjectEditValues | null>(initialValues);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function ProjectEditDialog({
   );
 
   return (
-    <Modal open={open} onClose={onClose} title="Project wijzigen" size="medium">
+    <Modal open={open} onClose={onClose} title={t("Project wijzigen")} size="medium">
       <form
         className="form-grid"
         onSubmit={async (e) => {
@@ -70,7 +72,7 @@ export function ProjectEditDialog({
             await onSubmit(values);
             onClose();
           } catch (err) {
-            setError(err instanceof Error ? err.message : 'Opslaan mislukt.');
+            setError(err instanceof Error ? err.message : t("Opslaan mislukt."));
           } finally {
             setSaving(false);
           }
@@ -79,15 +81,15 @@ export function ProjectEditDialog({
         {/* Rij 1: Projectnummer + Naam */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px' }}>
           <label>
-            <span>Projectnummer</span>
+            <span>{t("Projectnummer")}</span>
             <input
               value={values.projectnummer}
               onChange={(e) => set('projectnummer', e.target.value)}
-              placeholder="bijv. 2026-001"
+              placeholder={t("bijv. 2026-001")}
             />
           </label>
           <label>
-            <span>Projectnaam</span>
+            <span>{t("Projectnaam")}</span>
             <input
               value={values.name}
               onChange={(e) => set('name', e.target.value)}
@@ -98,7 +100,7 @@ export function ProjectEditDialog({
 
         {/* Opdrachtgever */}
         <label>
-          <span>Opdrachtgever</span>
+          <span>{t("Opdrachtgever")}</span>
           <input
             value={values.client_name}
             onChange={(e) => set('client_name', e.target.value)}
@@ -108,7 +110,7 @@ export function ProjectEditDialog({
         {/* Rij 2: EXC + Acceptatieklasse + Status */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
           <label>
-            <span>Executieklasse</span>
+            <span>{t("Executieklasse")}</span>
             <select
               value={values.execution_class}
               onChange={(e) => {
@@ -117,7 +119,7 @@ export function ProjectEditDialog({
                 set('inspection_template_id', '');
               }}
             >
-              <option value="">— kies —</option>
+              <option value="">{t("— kies —")}</option>
               {EXC_CLASSES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -125,12 +127,12 @@ export function ProjectEditDialog({
           </label>
 
           <label>
-            <span>Acceptatieklasse</span>
+            <span>{t("Acceptatieklasse")}</span>
             <select
               value={values.acceptance_class}
               onChange={(e) => set('acceptance_class', e.target.value)}
             >
-              <option value="">— kies —</option>
+              <option value="">{t("— kies —")}</option>
               {ACC_CLASSES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -138,7 +140,7 @@ export function ProjectEditDialog({
           </label>
 
           <label>
-            <span>Status</span>
+            <span>{t("Status")}</span>
             <select
               value={values.status}
               onChange={(e) => set('status', e.target.value)}
@@ -153,7 +155,7 @@ export function ProjectEditDialog({
         {/* Rij 3: Startdatum + Einddatum */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <label>
-            <span>Startdatum</span>
+            <span>{t("Startdatum")}</span>
             <input
               type="date"
               value={values.start_date ? values.start_date.substring(0, 10) : ''}
@@ -161,7 +163,7 @@ export function ProjectEditDialog({
             />
           </label>
           <label>
-            <span>Einddatum</span>
+            <span>{t("Einddatum")}</span>
             <input
               type="date"
               value={values.end_date ? values.end_date.substring(0, 10) : ''}
@@ -173,11 +175,8 @@ export function ProjectEditDialog({
         {/* Inspectietemplate */}
         {filteredTemplates.length > 0 && (
           <label>
-            <span>
-              Inspectietemplate
-              {values.execution_class && (
-                <span style={{ color: 'var(--color-text-secondary)', fontWeight: 400, marginLeft: 6 }}>
-                  (gefilterd op {values.execution_class})
+            <span>{t("Inspectietemplate")}{values.execution_class && (
+                <span style={{ color: 'var(--color-text-secondary)', fontWeight: 400, marginLeft: 6 }}>{t("(gefilterd op ")}{values.execution_class})
                 </span>
               )}
             </span>
@@ -185,7 +184,7 @@ export function ProjectEditDialog({
               value={values.inspection_template_id}
               onChange={(e) => set('inspection_template_id', e.target.value)}
             >
-              <option value="">— standaard template —</option>
+              <option value="">{t("— standaard template —")}</option>
               {filteredTemplates.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({t.exc_class})
@@ -197,7 +196,7 @@ export function ProjectEditDialog({
 
         {/* Omschrijving */}
         <label>
-          <span>Omschrijving <span style={{ color: 'var(--color-text-secondary)', fontWeight: 400 }}>(optioneel)</span></span>
+          <span>{t("Omschrijving ")}<span style={{ color: 'var(--color-text-secondary)', fontWeight: 400 }}>{t("(optioneel)")}</span></span>
           <textarea
             value={values.description}
             onChange={(e) => set('description', e.target.value)}
@@ -213,11 +212,9 @@ export function ProjectEditDialog({
         )}
 
         <div className="dialog-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', paddingTop: 8 }}>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
-            Annuleren
-          </Button>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>{t("Annuleren")}</Button>
           <Button type="submit" disabled={saving}>
-            {saving ? 'Opslaan…' : 'Opslaan'}
+            {saving ? t("Opslaan…") : t("Opslaan")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { PropsWithChildren, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -35,6 +36,7 @@ export function Modal({
   title: string;
   size?: ModalSize;
 }>) {
+  useLanguage();
   const titleId = useId();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -233,7 +235,7 @@ export function Modal({
             type="button"
             className="icon-button"
             onClick={onClose}
-            aria-label="Sluiten"
+            aria-label={t("Sluiten")}
           >
             <X size={16} />
           </button>

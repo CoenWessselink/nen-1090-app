@@ -116,3 +116,10 @@ img, svg, video, canvas {
   box-shadow: var(--enterprise-shadow);
   overflow-wrap: anywhere;
 }
+
+/* A single accessible language preference across app and checkout. */
+.wip-language-select{display:inline-flex;align-items:center;gap:.45rem;flex-shrink:0;font-size:.8rem;color:var(--text-secondary,#536079)}
+.wip-language-select select{max-width:8rem;border:1px solid var(--border,#d4dce6);border-radius:.5rem;padding:.45rem .55rem;background:var(--surface,#fff);color:var(--text-primary,#152238);font:inherit;min-height:36px}
+.wi-auth-content>.wip-language-select{align-self:flex-end;margin-bottom:1.5rem}
+@media(max-width:600px){.topbar-actions .wip-language-select>span,.management-account-actions .wip-language-select>span{display:none}.topbar-actions .wip-language-select select{max-width:6.5rem;font-size:.75rem}.management-account-actions .wip-language-select select{max-width:7rem}}
+@media print{.wip-language-select{display:none!important}}

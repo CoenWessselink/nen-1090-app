@@ -22,7 +22,7 @@ export function registerRuntimeConsolidationEvent(
     runtimeConsolidationEvents.shift();
   }
 
-  console.info('[runtime-consolidation] event', event);
+  console.info("[runtime-consolidation] event", event);
 
   return event;
 }

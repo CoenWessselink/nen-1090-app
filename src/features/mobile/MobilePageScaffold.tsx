@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -22,6 +23,7 @@ export function MobilePageScaffold({
   rightSlot,
   photo,
 }: Props) {
+  useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -37,8 +39,7 @@ export function MobilePageScaffold({
               className="wi-back"
               onClick={() => navigate(backTo)}
             >
-              <ChevronLeft size={16} /> Terug
-            </Button>
+              <ChevronLeft size={16} />{t(" Terug")}</Button>
           ) : null}
           {title ? <h1>{title}</h1> : null}
           {subtitle ? <p>{subtitle}</p> : null}

@@ -1,6 +1,7 @@
+import { t, useLanguage, translateSystemMessage } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 export function ErrorState({
-  title = 'Er is iets misgegaan.',
+  title = t("Er is iets misgegaan."),
   description,
   onRetry,
 }: {
@@ -8,14 +9,13 @@ export function ErrorState({
   description?: string;
   onRetry?: () => void;
 }) {
+  useLanguage();
   return (
     <div className="state-box state-error" role="alert">
-      <strong>{title}</strong>
-      {description ? <p>{description}</p> : null}
+      <strong>{translateSystemMessage(title)}</strong>
+      {description ? <p>{translateSystemMessage(description)}</p> : null}
       {onRetry ? (
-        <Button variant="secondary" onClick={onRetry}>
-          Opnieuw proberen
-        </Button>
+        <Button variant="secondary" onClick={onRetry}>{t("Opnieuw proberen")}</Button>
       ) : null}
     </div>
   );

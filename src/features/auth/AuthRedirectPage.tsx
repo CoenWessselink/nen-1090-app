@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +13,7 @@ type AuthRedirectPageProps = {
 };
 
 export function AuthRedirectPage({ target, title, description, includeNext = true }: AuthRedirectPageProps) {
+  useLanguage();
   const location = useLocation();
   const next = includeNext ? buildAppReturnTo(`${location.pathname}${location.search}${location.hash}`) : undefined;
   const destination = buildMarketingUrl(target, { next });
@@ -25,12 +27,12 @@ export function AuthRedirectPage({ target, title, description, includeNext = tru
     <div className="auth-layout">
       <Card className="auth-card">
         <div>
-          <div className="eyebrow">Centrale auth</div>
+          <div className="eyebrow">{t("Centrale auth")}</div>
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
-        <InlineMessage tone="neutral">Je wordt doorgestuurd naar de centrale marketing/auth-omgeving.</InlineMessage>
-        <p><a href={destination}>Klik hier als de redirect niet automatisch start.</a></p>
+        <InlineMessage tone="neutral">{t("Je wordt doorgestuurd naar de centrale marketing/auth-omgeving.")}</InlineMessage>
+        <p><a href={destination}>{t("Klik hier als de redirect niet automatisch start.")}</a></p>
       </Card>
     </div>
   );

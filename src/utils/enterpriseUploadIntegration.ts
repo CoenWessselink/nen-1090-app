@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { processUploadPipeline } from './uploadPipeline';
 import {
   startExportSession,
@@ -17,7 +18,7 @@ export async function executeEnterpriseUpload(
   file: File,
   upload: (processedFile: File) => Promise<unknown>,
 ): Promise<unknown> {
-  console.info('[enterprise-upload] integration started', {
+  console.info("[enterprise-upload] integration started", {
     fileName: file.name,
   });
 
@@ -26,7 +27,7 @@ export async function executeEnterpriseUpload(
     retries: 3,
   });
 
-  console.info('[enterprise-upload] integration completed', {
+  console.info("[enterprise-upload] integration completed", {
     fileName: file.name,
   });
 
@@ -48,13 +49,13 @@ export async function executeCeExportWorkflow(
     const validation = validateCeCompleteness(validationInput);
 
     if (!validation.valid) {
-      throw new Error(`CE dossier onvolledig: ${validation.missingItems.join(', ')}`);
+      throw new Error(t("CE dossier onvolledig: {value0}", { value0: validation.missingItems.join(', ') }));
     }
 
     const filename = buildCeExportFilename({
       projectName: validationInput.projectName,
       projectNumber: validationInput.projectNumber,
-      exportType: 'CE-Dossier',
+      exportType: t("CE-Dossier"),
       extension: 'pdf',
     });
 
@@ -73,7 +74,7 @@ export async function executeCeExportWorkflow(
 
     markExportCompleted(exportId);
 
-    console.info('[enterprise-export] workflow completed', {
+    console.info("[enterprise-export] workflow completed", {
       exportId,
       filename,
       folders,
@@ -89,7 +90,7 @@ export async function executeCeExportWorkflow(
 
     markExportFailed(exportId, error);
 
-    console.error('[enterprise-export] workflow failed', {
+    console.error("[enterprise-export] workflow failed", {
       exportId,
       error,
     });

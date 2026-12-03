@@ -1,7 +1,7 @@
 const PDF_MEMORY_WARNING_THRESHOLD = 150 * 1024 * 1024;
 
 export function logPdfRenderStart(context: string): void {
-  console.info('[pdf-render] started', {
+  console.info("[pdf-render] started", {
     context,
     timestamp: Date.now(),
   });
@@ -10,14 +10,14 @@ export function logPdfRenderStart(context: string): void {
 }
 
 export function logPdfRenderCompleted(context: string): void {
-  console.info('[pdf-render] completed', {
+  console.info("[pdf-render] completed", {
     context,
     timestamp: Date.now(),
   });
 }
 
 export function logPdfRenderFailed(context: string, error: unknown): void {
-  console.error('[pdf-render] failed', {
+  console.error("[pdf-render] failed", {
     context,
     error,
     timestamp: Date.now(),
@@ -37,7 +37,7 @@ export function monitorPdfMemory(context: string): void {
 
   const used = performanceMemory.usedJSHeapSize;
 
-  console.info('[pdf-render] memory usage', {
+  console.info("[pdf-render] memory usage", {
     context,
     usedMB: Math.round(used / 1024 / 1024),
   });

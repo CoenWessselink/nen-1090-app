@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/apiClient';
 import type { ReportItem, ReportsResponse } from '@/types/reports';
@@ -22,6 +23,7 @@ function normalizeReportsResponse(payload: unknown): ReportItem[] {
 }
 
 export default function ReportsPage() {
+  useLanguage();
   const [reports, setReports] = useState<ReportItem[]>([]);
 
   useEffect(() => {
@@ -50,9 +52,9 @@ export default function ReportsPage() {
 
   return (
     <div>
-      <h1>Rapportage</h1>
+      <h1>{t("Rapportage")}</h1>
       {reports.length === 0 ? (
-        <p>Geen rapporten</p>
+        <p>{t("Geen rapporten")}</p>
       ) : (
         reports.map((report) => <div key={report.id}>{report.title}</div>)
       )}

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 type DownloadCeReportRouteAsPdfOptions = {
   url: string;
   filename: string;
@@ -70,7 +71,7 @@ function loadScript(src: string) {
       script.dataset.loaded = '1';
       resolve();
     };
-    script.onerror = () => reject(new Error(`PDF runtime kon niet laden: ${src}`));
+    script.onerror = () => reject(new Error(t("PDF runtime kon niet laden: {value0}", { value0: src })));
     if (!existing) document.head.appendChild(script);
   });
 }
@@ -81,7 +82,7 @@ async function loadPdfRuntime() {
   const runtime = window as PdfRuntimeWindow;
   const html2canvas = runtime.html2canvas;
   const JsPDF = runtime.jspdf?.jsPDF;
-  if (!html2canvas || !JsPDF) throw new Error('PDF runtime is niet beschikbaar.');
+  if (!html2canvas || !JsPDF) throw new Error(t("PDF runtime is niet beschikbaar."));
   return { html2canvas, JsPDF };
 }
 
@@ -106,7 +107,7 @@ function getWindowDocument(reportWindow: Window) {
 async function waitForReportReady(reportWindow: Window, timeoutMs: number) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    if (reportWindow.closed) throw new Error('CE-report venster is gesloten.');
+    if (reportWindow.closed) throw new Error(t("CE-report venster is gesloten."));
     const doc = getWindowDocument(reportWindow);
     if (doc) {
       const ready = doc.documentElement.getAttribute('data-ce-report-ready') === '1';
@@ -121,7 +122,7 @@ async function waitForReportReady(reportWindow: Window, timeoutMs: number) {
     }
     await wait(200);
   }
-  throw new Error('CE-report pagina laden duurde te lang.');
+  throw new Error(t("CE-report pagina laden duurde te lang."));
 }
 
 function ensureDownloadBanner(doc: Document) {
@@ -129,7 +130,7 @@ function ensureDownloadBanner(doc: Document) {
   if (existing) return existing;
   const banner = doc.createElement('div');
   banner.id = 'ce-pdf-download-progress';
-  banner.textContent = 'PDF wordt gemaakt…';
+  banner.textContent = t("PDF wordt gemaakt…");
   banner.setAttribute('style', 'position:fixed;left:18px;right:18px;top:18px;z-index:2147483647;padding:14px 18px;border-radius:18px;background:#ffffff;color:#0f172a;font:700 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-shadow:0 18px 48px rgba(15,23,42,.22);text-align:center;');
   doc.body.appendChild(banner);
   return banner;
@@ -191,7 +192,7 @@ async function renderPageToPdf(
 }
 
 export async function downloadCeReportRouteAsPdf({ url, filename, timeoutMs = DEFAULT_TIMEOUT_MS }: DownloadCeReportRouteAsPdfOptions) {
-  if (!url) throw new Error('CE-report route ontbreekt.');
+  if (!url) throw new Error(t("CE-report route ontbreekt."));
 
   const finalFilename = safeFilename(filename);
   const reportWindow = openVisibleReportWindow(url);
@@ -206,11 +207,11 @@ export async function downloadCeReportRouteAsPdf({ url, filename, timeoutMs = DE
   const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
 
   for (let index = 0; index < pages.length; index += 1) {
-    banner.textContent = `PDF wordt gemaakt… ${index + 1}/${pages.length}`;
+    banner.textContent = t("PDF wordt gemaakt… {value0}/{value1}", { value0: index + 1, value1: pages.length });
     await renderPageToPdf(pdf, pages[index], html2canvas, index, doc);
   }
 
-  banner.textContent = 'PDF klaarzetten…';
+  banner.textContent = t("PDF klaarzetten…");
   const blob = pdf.output('blob');
   const file = new File([blob], finalFilename, { type: 'application/pdf' });
   const blobUrl = URL.createObjectURL(file);

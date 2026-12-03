@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 type RuntimeTraceEntry = {
   event: string;
   timestamp: string;
@@ -42,7 +43,7 @@ export function runtimeTrace(event: string, details?: Record<string, unknown>): 
   }
 
   if (import.meta.env.DEV) {
-    console.info(`[runtime-trace] ${event}`, entry);
+    console.info(t("[runtime-trace] {value0}", { value0: event }), entry);
   }
 }
 

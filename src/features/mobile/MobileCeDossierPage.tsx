@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -51,6 +52,7 @@ export function MobileCeDossierPage() {
   return <ProjectDossier key={projectId} projectId={projectId} />;
 }
 function ProjectDossier({ projectId }: { projectId: string }) {
+  useLanguage();
   const support = useSupportReadScope();
   const [params, setParams] = useSearchParams();
   const cache = useQueryClient();
@@ -97,21 +99,21 @@ function ProjectDossier({ projectId }: { projectId: string }) {
     (value) => value === "uninspected" || value === "in_control",
   ).length;
   const sections: Section[] = [
-    { key: "welds", title: "Lassen", to: `${base}/lassen` },
-    { key: "inspections", title: "Inspecties", to: `${base}/lassen` },
-    { key: "attachments", title: "Documenten", to: `${base}/documenten` },
-    { key: "welders", title: "Lassers", to: "/settings-v2?section=welders" },
+    { key: "welds", title: t("Lassen"), to: `${base}/lassen` },
+    { key: "inspections", title: t("Inspecties"), to: `${base}/lassen` },
+    { key: "attachments", title: t("Documenten"), to: `${base}/documenten` },
+    { key: "welders", title: t("Lassers"), to: "/settings-v2?section=welders" },
     {
       key: "materials",
-      title: "Materialen",
+      title: t("Materialen"),
       to: "/settings-v2?section=materials",
     },
-    { key: "wps", title: "WPS / WPQR", to: "/settings-v2?section=wps" },
+    { key: "wps", title: t("WPS / WPQR"), to: "/settings-v2?section=wps" },
   ];
   async function recordReview(decision: "approved" | "changes_requested") {
     if (!writable || !state || lock.current || stale) return;
     if (!reason.trim()) {
-      setError("Geef een toelichting bij de beoordeling.");
+      setError(t("Geef een toelichting bij de beoordeling."));
       return;
     }
     lock.current = true;
@@ -130,8 +132,8 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       setReason("");
       setMessage(
         decision === "approved"
-          ? "Beoordeling vastgelegd voor deze bronversie. Je kunt nu de formele vrijgave uitvoeren als er geen blokkades zijn."
-          : "Aanvulling gevraagd. De toelichting is aan de dossierhistorie toegevoegd.",
+          ? t("Beoordeling vastgelegd voor deze bronversie. Je kunt nu de formele vrijgave uitvoeren als er geen blokkades zijn.")
+          : t("Aanvulling gevraagd. De toelichting is aan de dossierhistorie toegevoegd."),
       );
       await cache.invalidateQueries({
         queryKey: ["project-history", projectId],
@@ -141,7 +143,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       setError(
         e instanceof Error
           ? e.message
-          : "De beoordeling kon niet worden opgeslagen.",
+          : t("De beoordeling kon niet worden opgeslagen."),
       );
     } finally {
       lock.current = false;
@@ -171,7 +173,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       setReleaseOpen(false);
       setReleaseReason("");
       setMessage(
-        "De formele vrijgave is geregistreerd met gebruiker, tijdstip en bronversie.",
+        t("De formele vrijgave is geregistreerd met gebruiker, tijdstip en bronversie."),
       );
       await cache.invalidateQueries({
         queryKey: ["project", projectId, "aggregate"],
@@ -181,7 +183,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       setError(
         e instanceof Error
           ? e.message
-          : "De vrijgave kon niet worden opgeslagen.",
+          : t("De vrijgave kon niet worden opgeslagen."),
       );
     } finally {
       lock.current = false;
@@ -208,25 +210,21 @@ function ProjectDossier({ projectId }: { projectId: string }) {
             row.title ||
             row.method ||
             row.id ||
-            "Onderdeel",
+            t("Onderdeel"),
         );
   }
   return (
     <MobilePageScaffold
-      title="CE-dossier"
+      title={t("CE-dossier")}
       subtitle={String(
-        project.data?.name || "Onderbouwing, beoordeling en formele vrijgave",
+        project.data?.name || t("Onderbouwing, beoordeling en formele vrijgave"),
       )}
       backTo={`${base}/overzicht`}
       rightSlot={
         <>
-          <Button variant="secondary" disabled={busy} onClick={refresh}>
-            Vernieuwen
-          </Button>
+          <Button variant="secondary" disabled={busy} onClick={refresh}>{t("Vernieuwen")}</Button>
           {!support ? (
-            <Link className="btn btn-primary" to={`${base}/ce-report`}>
-              Rapportvoorbeeld
-            </Link>
+            <Link className="btn btn-primary" to={`${base}/ce-report`}>{t("Rapportvoorbeeld")}</Link>
           ) : null}
         </>
       }
@@ -234,16 +232,16 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       <ProjectTabs projectId={projectId} active="ce-v2" />
       <div className="wi-grid-3">
         <Metric
-          label="Dossieronderdelen"
+          label={t("Dossieronderdelen")}
           value={
             state
               ? `${state.requirements.filter((item) => item.satisfied).length} / ${state.requirements.length}`
               : undefined
           }
-          note="Aanwezigheid en onderbouwing"
+          note={t("Aanwezigheid en onderbouwing")}
         />
         <Metric
-          label="Inspectieresultaten"
+          label={t("Inspectieresultaten")}
           value={
             aggregate.data
               ? failed
@@ -255,14 +253,14 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     : "Geen lassen"
               : undefined
           }
-          note="Afzonderlijk van dossiervolledigheid"
+          note={t("Afzonderlijk van dossiervolledigheid")}
         />
         <Metric
-          label="Formele vrijgave"
+          label={t("Formele vrijgave")}
           value={
             state
               ? released
-                ? "Vrijgegeven"
+                ? t("Vrijgegeven")
                 : reviewStatusLabel(
                     state.status === "released" ? "draft" : state.status,
                   )
@@ -271,12 +269,12 @@ function ProjectDossier({ projectId }: { projectId: string }) {
           note={
             released
               ? dateTime(state?.release?.released_at)
-              : "Expliciete beoordeling en vrijgave vereist"
+              : t("Expliciete beoordeling en vrijgave vereist")
           }
         />
       </div>
       {!support ? (
-        <nav className="wi-tabs" aria-label="Dossierweergave">
+        <nav className="wi-tabs" aria-label={t("Dossierweergave")}>
           <button
             type="button"
             className={!reviewTab ? "active" : ""}
@@ -285,9 +283,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
               next.delete("tab");
               setParams(next);
             }}
-          >
-            Dossieroverzicht
-          </button>
+          >{t("Dossieroverzicht")}</button>
           <button
             type="button"
             className={reviewTab ? "active" : ""}
@@ -296,25 +292,16 @@ function ProjectDossier({ projectId }: { projectId: string }) {
               next.set("tab", "review");
               setParams(next);
             }}
-          >
-            Beoordelen en vrijgeven
-          </button>
+          >{t("Beoordelen en vrijgeven")}</button>
         </nav>
       ) : (
-        <Message>
-          Je bekijkt de vastgelegde dossierbeoordeling. Documenten,
-          bronbestanden en wijzigingen vallen buiten deze meekijksessie.
-        </Message>
+        <Message>{t("Je bekijkt de vastgelegde dossierbeoordeling. Documenten, bronbestanden en wijzigingen vallen buiten deze meekijksessie.")}</Message>
       )}
       {error ? <Message tone="error">{error}</Message> : null}
       {message ? <Message tone="success">{message}</Message> : null}
       {stale ? (
-        <Message tone="warning">
-          De bron is gewijzigd sinds deze beoordeling werd geopend. Je
-          toelichting is behouden.{" "}
-          <Button variant="secondary" onClick={refresh}>
-            Actuele bron laden en opnieuw controleren
-          </Button>
+        <Message tone="warning">{t("De bron is gewijzigd sinds deze beoordeling werd geopend. Je toelichting is behouden.")}{" "}
+          <Button variant="secondary" onClick={refresh}>{t("Actuele bron laden en opnieuw controleren")}</Button>
         </Message>
       ) : null}
       <ResourceState
@@ -326,30 +313,28 @@ function ProjectDossier({ projectId }: { projectId: string }) {
         <>
           {state.blockers.length ? (
             <Card>
-              <h2>Open dossierpunten</h2>
+              <h2>{t("Open dossierpunten")}</h2>
               <div className="wi-table-wrap">
                 <table className="wi-table">
                   <thead>
                     <tr>
-                      <th>Onderdeel</th>
-                      <th>Waarom vrijgave geblokkeerd is</th>
-                      <th>Volgende stap</th>
+                      <th>{t("Onderdeel")}</th>
+                      <th>{t("Waarom vrijgave geblokkeerd is")}</th>
+                      <th>{t("Volgende stap")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {state.blockers.map((blocker, index) => (
                       <tr key={`${blocker.code}:${index}`}>
                         <td>
-                          {blocker.section || blocker.entity_type || "Dossier"}
+                          {blocker.section || blocker.entity_type || t("Dossier")}
                         </td>
                         <td>{blocker.message}</td>
                         <td>
                           {!support ? (
-                            <Link to={blockerDestination(projectId, blocker)}>
-                              Aanvullen
-                            </Link>
+                            <Link to={blockerDestination(projectId, blocker)}>{t("Aanvullen")}</Link>
                           ) : (
-                            "Alleen bekijken"
+                            t("Alleen bekijken")
                           )}
                         </td>
                       </tr>
@@ -359,19 +344,13 @@ function ProjectDossier({ projectId }: { projectId: string }) {
               </div>
             </Card>
           ) : (
-            <Message tone="success">
-              De server meldt geen open dossierpunten. Controleer de
-              onderbouwing voordat je beoordeelt.
-            </Message>
+            <Message tone="success">{t("De server meldt geen open dossierpunten. Controleer de onderbouwing voordat je beoordeelt.")}</Message>
           )}
           {reviewTab ? (
             <div className="wi-split">
               <Card>
-                <h2>Controle vóór vrijgave</h2>
-                <p className="wi-muted">
-                  Bevestig welke onderdelen je hebt beoordeeld. De registratie
-                  geldt voor de hieronder genoemde bronversie.
-                </p>
+                <h2>{t("Controle vóór vrijgave")}</h2>
+                <p className="wi-muted">{t("Bevestig welke onderdelen je hebt beoordeeld. De registratie geldt voor de hieronder genoemde bronversie.")}</p>
                 <div className="wi-stack">
                   {state.requirements.map((requirement) => (
                     <label className="wi-checkbox" key={requirement.key}>
@@ -396,8 +375,8 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                           tone={requirement.satisfied ? "success" : "warning"}
                         >
                           {requirement.satisfied
-                            ? "Onderbouwd"
-                            : "Aanvulling nodig"}
+                            ? t("Onderbouwd")
+                            : t("Aanvulling nodig")}
                         </Badge>
                         {typeof requirement.details === "string" ||
                         Array.isArray(requirement.details) ? (
@@ -411,13 +390,11 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     </label>
                   ))}
                 </div>
-                <label className="wi-field">
-                  Toelichting bij beoordeling
-                  <textarea
+                <label className="wi-field">{t("Toelichting bij beoordeling")}<textarea
                     disabled={!writable || busy}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="Beschrijf de beoordeling of de benodigde aanvulling."
+                    placeholder={t("Beschrijf de beoordeling of de benodigde aanvulling.")}
                   />
                 </label>
                 <div className="wi-actions">
@@ -431,9 +408,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                       !reason.trim()
                     }
                     onClick={() => recordReview("changes_requested")}
-                  >
-                    Aanvulling vragen
-                  </Button>
+                  >{t("Aanvulling vragen")}</Button>
                   <Button
                     disabled={
                       !writable ||
@@ -445,39 +420,37 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                       !reviewAcknowledgementsComplete(state, acknowledged)
                     }
                     onClick={() => recordReview("approved")}
-                  >
-                    Beoordeling goedkeuren
-                  </Button>
+                  >{t("Beoordeling goedkeuren")}</Button>
                 </div>
               </Card>
               <div className="wi-stack">
                 <Card>
-                  <h2>Vrijgave</h2>
+                  <h2>{t("Vrijgave")}</h2>
                   <DetailList
                     items={[
                       [
-                        "Status",
+                        t("Status"),
                         released
-                          ? "Vrijgegeven"
+                          ? t("Vrijgegeven")
                           : reviewStatusLabel(state.status),
                       ],
                       [
-                        "Beoordeeld door",
+                        t("Beoordeeld door"),
                         state.latest_review?.actor_name ||
-                          "Nog niet beoordeeld",
+                          t("Nog niet beoordeeld"),
                       ],
                       [
-                        "Beoordeling",
+                        t("Beoordeling"),
                         dateTime(state.latest_review?.created_at),
                       ],
                       [
-                        "Vrijgegeven door",
+                        t("Vrijgegeven door"),
                         released
-                          ? state.release?.actor_name || "Gebruiker vastgelegd"
-                          : "Nog niet vrijgegeven",
+                          ? state.release?.actor_name || t("Gebruiker vastgelegd")
+                          : t("Nog niet vrijgegeven"),
                       ],
                       [
-                        "Vrijgegeven op",
+                        t("Vrijgegeven op"),
                         released ? dateTime(state.release?.released_at) : "—",
                       ],
                     ]}
@@ -496,32 +469,25 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     }
                     onClick={() => setReleaseOpen(true)}
                   >
-                    {released ? "Vrijgave geregistreerd" : "Formeel vrijgeven"}
+                    {released ? t("Vrijgave geregistreerd") : t("Formeel vrijgeven")}
                   </Button>
-                  <small className="wi-muted">
-                    Een wijziging in de brongegevens vraagt een nieuwe
-                    beoordeling.
-                  </small>
+                  <small className="wi-muted">{t("Een wijziging in de brongegevens vraagt een nieuwe beoordeling.")}</small>
                 </Card>
                 <Card>
-                  <h2>Bron en rapport</h2>
+                  <h2>{t("Bron en rapport")}</h2>
                   <DetailList
                     items={[
-                      ["Bronversie", state.revision],
-                      ["SHA-256", state.source_hash || "Niet aangeleverd"],
+                      [t("Bronversie"), state.revision],
+                      ["SHA-256", state.source_hash || t("Niet aangeleverd")],
                     ]}
                   />
                   {!support ? (
                     <Link
                       className="btn btn-secondary"
                       to={`${base}/ce-report`}
-                    >
-                      Rapport controleren
-                    </Link>
+                    >{t("Rapport controleren")}</Link>
                   ) : null}
-                  <Link to={`${base}/historie`}>
-                    Alle dossieracties bekijken
-                  </Link>
+                  <Link to={`${base}/historie`}>{t("Alle dossieracties bekijken")}</Link>
                 </Card>
               </div>
             </div>
@@ -538,12 +504,12 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                       <h2>{section.title}</h2>
                       <Badge>
                         {aggregate.data
-                          ? `${rows.length} gekoppeld`
-                          : "Onbekend"}
+                          ? t("{value0} gekoppeld", { value0: rows.length })
+                          : t("Onbekend")}
                       </Badge>
                     </div>
                     <details className="wi-details">
-                      <summary>Gekoppelde onderdelen bekijken</summary>
+                      <summary>{t("Gekoppelde onderdelen bekijken")}</summary>
                       {rows.length ? (
                         <div className="wi-stack">
                           {rows.map((row, index) => {
@@ -558,8 +524,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                                   <strong>{itemName(row, section.key)}</strong>
                                   {row.valid_until ? (
                                     <small className="wi-muted">
-                                      {" "}
-                                      · geldig t/m {String(row.valid_until)}
+                                      {" "}{t("· geldig t/m ")}{String(row.valid_until)}
                                     </small>
                                   ) : null}
                                 </span>
@@ -596,14 +561,11 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                           })}
                         </div>
                       ) : (
-                        <p className="wi-muted">
-                          Nog geen gekoppelde onderdelen.
-                        </p>
+                        <p className="wi-muted">{t("Nog geen gekoppelde onderdelen.")}</p>
                       )}
                     </details>
                     {!support ? (
-                      <Link to={section.to}>
-                        Open {section.title.toLowerCase()}
+                      <Link to={section.to}>{t("Open ")}{section.title.toLowerCase()}
                       </Link>
                     ) : null}
                     {writable &&
@@ -615,9 +577,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                         onClick={() =>
                           setSourceKind(section.key as ProjectSourceKind)
                         }
-                      >
-                        Koppelingen beheren
-                      </Button>
+                      >{t("Koppelingen beheren")}</Button>
                     ) : null}
                   </Card>
                 );
@@ -629,7 +589,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       {sourceKind ? (
         <ProjectSourceLinksModal
           projectId={projectId}
-          projectName={String(project.data?.name || "Dit project")}
+          projectName={String(project.data?.name || t("Dit project"))}
           kind={sourceKind}
           onClose={() => setSourceKind(null)}
         />
@@ -637,24 +597,19 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       <Modal
         open={releaseOpen}
         onClose={() => !busy && setReleaseOpen(false)}
-        title="Dossier formeel vrijgeven"
+        title={t("Dossier formeel vrijgeven")}
       >
         <div className="wi-workflow-body">
-          <p>
-            Je geeft de beoordeelde bronversie van{" "}
-            {String(project.data?.name || "dit project")} vrij. Je identiteit en
-            het tijdstip worden bij deze vrijgave vastgelegd.
-          </p>
+          <p>{t("Je geeft de beoordeelde bronversie van")}{" "}
+            {String(project.data?.name || t("dit project"))}{t(" vrij. Je identiteit en het tijdstip worden bij deze vrijgave vastgelegd.")}</p>
           {error ? <Message tone="error">{error}</Message> : null}
           <DetailList
             items={[
-              ["Beoordeling", state?.latest_review?.id || "Niet beschikbaar"],
-              ["Bronversie", state?.revision || "Niet beschikbaar"],
+              [t("Beoordeling"), state?.latest_review?.id || t("Niet beschikbaar")],
+              [t("Bronversie"), state?.revision || t("Niet beschikbaar")],
             ]}
           />
-          <label className="wi-field">
-            Toelichting bij vrijgave
-            <textarea
+          <label className="wi-field">{t("Toelichting bij vrijgave")}<textarea
               value={releaseReason}
               disabled={busy}
               onChange={(e) => setReleaseReason(e.target.value)}
@@ -665,16 +620,14 @@ function ProjectDossier({ projectId }: { projectId: string }) {
               variant="secondary"
               disabled={busy}
               onClick={() => setReleaseOpen(false)}
-            >
-              Annuleren
-            </Button>
+            >{t("Annuleren")}</Button>
             <Button
               disabled={
                 busy || stale || !state?.can_release || !releaseReason.trim()
               }
               onClick={release}
             >
-              {busy ? "Vrijgeven…" : "Vrijgave bevestigen"}
+              {busy ? t("Vrijgeven…") : t("Vrijgave bevestigen")}
             </Button>
           </div>
         </div>

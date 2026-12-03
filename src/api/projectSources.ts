@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest } from "@/api/client";
 
 export type ProjectSourceKind = "wps" | "materials" | "welders";
@@ -18,7 +19,7 @@ function sources(payload: unknown): ProjectSource[] {
       : {};
   const rows = Array.isArray(payload) ? payload : record.items;
   if (!Array.isArray(rows) || record.success === false)
-    throw new ApiError("De projectbronnen kunnen niet worden geladen.", 502);
+    throw new ApiError(t("De projectbronnen kunnen niet worden geladen."), 502);
   return rows as ProjectSource[];
 }
 

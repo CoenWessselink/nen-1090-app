@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 /**
  * CeItemActionModal — D-01 fix.
  * Contextgevoelige popup per CE-regeltype met directe wijzigactie.
@@ -52,16 +53,16 @@ interface CeItemActionModalProps {
 
 // Mapping van CE-regelkey naar directe actie-beschrijving
 const SECTION_ACTIONS: Record<string, { label: string; description: string; cta: string }> = {
-  'project':      { label: 'Projectgegevens',    description: 'Vul de ontbrekende projectgegevens in.',          cta: 'Projectgegevens bijwerken' },
-  'welds':        { label: 'Lassen',              description: 'Voeg lassen toe of herstel de lasgegevens.',       cta: 'Naar lassen gaan' },
-  'inspections':  { label: 'Inspecties',          description: 'Voer de ontbrekende inspecties uit.',              cta: 'Naar inspecties gaan' },
-  'documents':    { label: 'Documenten',          description: 'Upload de vereiste documenten of certificaten.',   cta: 'Naar documenten gaan' },
-  'assemblies':   { label: 'Assemblies',          description: 'Voeg assemblies toe aan het project.',             cta: 'Naar assemblies gaan' },
-  'checklist':    { label: 'Checklist',           description: 'Herstel de openstaande checklist-items.',          cta: 'Naar checklist gaan' },
-  'materials':    { label: 'Materialen',          description: 'Koppel materiaalcertificaten aan het project.',    cta: 'Naar materialen gaan' },
-  'welders':      { label: 'Lassers',             description: 'Koppel gecertificeerde lassers aan het project.',  cta: 'Naar lassers gaan' },
-  'wps':          { label: 'WPS',                 description: 'Koppel een geldige WPS aan het project.',          cta: 'Naar WPS gaan' },
-  'ndt':          { label: 'NDT',                 description: 'Voeg NDT-resultaten toe aan het project.',         cta: 'Naar NDT gaan' },
+  'project':      { get label() { return t("Projectgegevens"); },    get description() { return t("Vul de ontbrekende projectgegevens in."); },          get cta() { return t("Projectgegevens bijwerken"); } },
+  'welds':        { get label() { return t("Lassen"); },              get description() { return t("Voeg lassen toe of herstel de lasgegevens."); },       get cta() { return t("Naar lassen gaan"); } },
+  'inspections':  { get label() { return t("Inspecties"); },          get description() { return t("Voer de ontbrekende inspecties uit."); },              get cta() { return t("Naar inspecties gaan"); } },
+  'documents':    { get label() { return t("Documenten"); },          get description() { return t("Upload de vereiste documenten of certificaten."); },   get cta() { return t("Naar documenten gaan"); } },
+  'assemblies':   { get label() { return t("Assemblies"); },          get description() { return t("Voeg assemblies toe aan het project."); },             get cta() { return t("Naar assemblies gaan"); } },
+  'checklist':    { get label() { return t("Checklist"); },           get description() { return t("Herstel de openstaande checklist-items."); },          get cta() { return t("Naar checklist gaan"); } },
+  'materials':    { get label() { return t("Materialen"); },          get description() { return t("Koppel materiaalcertificaten aan het project."); },    get cta() { return t("Naar materialen gaan"); } },
+  'welders':      { get label() { return t("Lassers"); },             get description() { return t("Koppel gecertificeerde lassers aan het project."); },  get cta() { return t("Naar lassers gaan"); } },
+  'wps':          { get label() { return t("WPS"); },                 get description() { return t("Koppel een geldige WPS aan het project."); },          get cta() { return t("Naar WPS gaan"); } },
+  'ndt':          { get label() { return t("NDT"); },                 get description() { return t("Voeg NDT-resultaten toe aan het project."); },         get cta() { return t("Naar NDT gaan"); } },
 };
 
 // Bepaal section op basis van CE-regelkey
@@ -89,12 +90,13 @@ export function CeItemActionModal({
   onNavigate,
   onRefresh,
 }: CeItemActionModalProps) {
+  useLanguage();
   const navigate = useNavigate();
   const [projectSaveSuccess, setProjectSaveSuccess] = useState(false);
 
   if (!item) return null;
 
-  const title = String(item.label || item.name || 'CE actie');
+  const title = String(item.label || item.name || t("CE actie"));
   const detail = String(item.reason || '');
   const resolvedSection = section || sectionFromKey(item.key);
   const actionInfo = SECTION_ACTIONS[resolvedSection] || SECTION_ACTIONS['checklist'];
@@ -125,31 +127,29 @@ export function CeItemActionModal({
       <div className="detail-stack">
         {/* Context info */}
         <InlineMessage tone="neutral">
-          {detail || `Open deze CE-regel om de gekoppelde bron direct te herstellen.`}
+          {detail || t("Open deze CE-regel om de gekoppelde bron direct te herstellen.", {  })}
         </InlineMessage>
 
         {/* Status overzicht */}
         <Card>
           <div className="section-title-row">
-            <h3>Huidige status</h3>
+            <h3>{t("Huidige status")}</h3>
             <Button variant="secondary" onClick={() => handleNavigate(resolvedSection)}>
-              <ExternalLink size={14} style={{ marginRight: 4 }} />
-              Open volledige pagina
-            </Button>
+              <ExternalLink size={14} style={{ marginRight: 4 }} />{t("Open volledige pagina")}</Button>
           </div>
           <div className="list-stack compact-list">
             <div className="list-row">
-              <div><strong>Doel</strong><div className="list-subtle">{title}</div></div>
+              <div><strong>{t("Doel")}</strong><div className="list-subtle">{title}</div></div>
             </div>
             <div className="list-row">
-              <div><strong>Waarom vereist</strong><div className="list-subtle">{detail || 'Vereist voor CE-dossier completeness.'}</div></div>
+              <div><strong>{t("Waarom vereist")}</strong><div className="list-subtle">{detail || t("Vereist voor CE-dossier completeness.")}</div></div>
             </div>
             <div className="list-row">
-              <div><strong>Gekoppelde sectie</strong><div className="list-subtle">{actionInfo.label}</div></div>
+              <div><strong>{t("Gekoppelde sectie")}</strong><div className="list-subtle">{actionInfo.label}</div></div>
             </div>
             {item.severity && (
               <div className="list-row">
-                <div><strong>Ernst</strong><div className="list-subtle">{item.severity}</div></div>
+                <div><strong>{t("Ernst")}</strong><div className="list-subtle">{item.severity}</div></div>
               </div>
             )}
           </div>
@@ -161,20 +161,19 @@ export function CeItemActionModal({
         {resolvedSection === 'project' && project ? (
           <Card>
             <div className="section-title-row">
-              <h3>Projectgegevens bijwerken</h3>
+              <h3>{t("Projectgegevens bijwerken")}</h3>
             </div>
             {projectSaveSuccess ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px',
                             background: 'var(--color-background-success)', borderRadius: 'var(--border-radius-md)',
                             color: 'var(--color-text-success)', fontSize: 13, fontWeight: 500 }}>
-                <CheckCircle2 size={16} /> Projectgegevens opgeslagen. CE-status wordt herberekend.
-              </div>
+                <CheckCircle2 size={16} />{t(" Projectgegevens opgeslagen. CE-status wordt herberekend.")}</div>
             ) : (
               <ProjectForm
                 initial={project as never}
                 onSubmit={handleProjectSubmit}
                 isSubmitting={updateProject.isPending}
-                submitLabel="Project bijwerken"
+                submitLabel={t("Project bijwerken")}
               />
             )}
           </Card>
@@ -184,22 +183,16 @@ export function CeItemActionModal({
         {resolvedSection === 'welds' && (
           <Card>
             <div className="section-title-row">
-              <h3>Directe acties voor lassen</h3>
+              <h3>{t("Directe acties voor lassen")}</h3>
             </div>
             <div className="toolbar-cluster" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
               {item.weld_id ? (
                 <Button onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen/${item.weld_id}/inspectie`)}>
-                  <ArrowRight size={14} style={{ marginRight: 4 }} />
-                  Open deze las
-                </Button>
+                  <ArrowRight size={14} style={{ marginRight: 4 }} />{t("Open deze las")}</Button>
               ) : null}
-              <Button variant="secondary" onClick={() => handleNavigate('welds')}>
-                Alle lassen bekijken
-              </Button>
+              <Button variant="secondary" onClick={() => handleNavigate('welds')}>{t("Alle lassen bekijken")}</Button>
               <Button variant="secondary"
-                onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen/nieuw`)}>
-                Nieuwe las toevoegen
-              </Button>
+                onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen/nieuw`)}>{t("Nieuwe las toevoegen")}</Button>
             </div>
           </Card>
         )}
@@ -208,18 +201,14 @@ export function CeItemActionModal({
         {resolvedSection === 'inspections' && (
           <Card>
             <div className="section-title-row">
-              <h3>Directe acties voor inspecties</h3>
+              <h3>{t("Directe acties voor inspecties")}</h3>
             </div>
             <div className="toolbar-cluster" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
               {item.weld_id ? (
                 <Button onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen/${item.weld_id}/inspectie`)}>
-                  <ArrowRight size={14} style={{ marginRight: 4 }} />
-                  Open inspectie voor deze las
-                </Button>
+                  <ArrowRight size={14} style={{ marginRight: 4 }} />{t("Open inspectie voor deze las")}</Button>
               ) : null}
-              <Button variant="secondary" onClick={() => handleNavigate('inspections')}>
-                Alle inspecties bekijken
-              </Button>
+              <Button variant="secondary" onClick={() => handleNavigate('inspections')}>{t("Alle inspecties bekijken")}</Button>
             </div>
           </Card>
         )}
@@ -228,7 +217,7 @@ export function CeItemActionModal({
         {['documents', 'materials', 'welders', 'wps', 'ndt', 'assemblies', 'checklist'].includes(resolvedSection) && (
           <Card>
             <div className="section-title-row">
-              <h3>Directe acties</h3>
+              <h3>{t("Directe acties")}</h3>
             </div>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
               {actionInfo.description}
@@ -239,17 +228,11 @@ export function CeItemActionModal({
                 {actionInfo.cta}
               </Button>
               <Button variant="secondary"
-                onClick={() => handleDirectNavigate(`/projecten/${projectId}/overzicht`)}>
-                Terug naar Project 360
-              </Button>
+                onClick={() => handleDirectNavigate(`/projecten/${projectId}/overzicht`)}>{t("Terug naar Project 360")}</Button>
               <Button variant="secondary"
-                onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen`)}>
-                Naar lassen
-              </Button>
+                onClick={() => handleDirectNavigate(`/projecten/${projectId}/lassen`)}>{t("Naar lassen")}</Button>
               <Button variant="secondary"
-                onClick={() => handleDirectNavigate(`/projecten/${projectId}/documenten`)}>
-                Naar documenten
-              </Button>
+                onClick={() => handleDirectNavigate(`/projecten/${projectId}/documenten`)}>{t("Naar documenten")}</Button>
             </div>
           </Card>
         )}

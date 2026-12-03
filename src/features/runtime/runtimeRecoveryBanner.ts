@@ -23,7 +23,7 @@ export function updateRuntimeRecoveryState(
     timestamp: Date.now(),
   };
 
-  console.info('[runtime-recovery-banner] state updated', currentState);
+  console.info("[runtime-recovery-banner] state updated", currentState);
 
   return currentState;
 }

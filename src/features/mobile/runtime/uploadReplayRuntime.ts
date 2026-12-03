@@ -22,7 +22,7 @@ export function registerUploadReplayEvent(
     uploadReplayEvents.shift();
   }
 
-  console.info('[upload-replay-runtime] replay event', event);
+  console.info("[upload-replay-runtime] replay event", event);
 
   return event;
 }
@@ -32,7 +32,7 @@ export function getUploadReplayEvents(): UploadReplayEvent[] {
 }
 
 export function triggerUploadReplayFlush(): void {
-  console.info('[upload-replay-runtime] replay flush triggered', {
+  console.info("[upload-replay-runtime] replay flush triggered", {
     online: navigator.onLine,
     queuedEvents: uploadReplayEvents.length,
   });

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { apiRequest } from "./client";
 import { uploadMany } from "./upload";
 import { runtimeTrace } from "@/utils/runtimeTracing";
@@ -58,7 +59,7 @@ export async function createWeld(
   trace("WELD_CREATE_REQUEST", { projectId: resolved.projectId });
   const body = { ...asRecord(resolved.payload) };
   if (!resolved.projectId)
-    throw new Error("Kies eerst een project voor deze las.");
+    throw new Error(t("Kies eerst een project voor deze las."));
   return apiRequest(`/projects/${resolved.projectId}/welds`, {
     method: "POST",
     headers: requestId ? { "Idempotency-Key": requestId } : undefined,

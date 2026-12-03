@@ -16,7 +16,7 @@ export async function processUploadPipeline(
 
   let processedFile = file;
 
-  console.info('[upload-pipeline] pipeline started', {
+  console.info("[upload-pipeline] pipeline started", {
     fileName: file.name,
     size: file.size,
     type: file.type,
@@ -33,7 +33,7 @@ export async function processUploadPipeline(
     },
   );
 
-  console.info('[upload-pipeline] pipeline completed', {
+  console.info("[upload-pipeline] pipeline completed", {
     fileName: processedFile.name,
     size: processedFile.size,
   });

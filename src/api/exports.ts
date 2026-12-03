@@ -1,8 +1,9 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest, downloadUrlAsBlob } from './client';
 
 const PDF_EXPORT_TIMEOUT_MS = 120_000;
 
-const safePart = (value?: string | null, fallback = 'Project') => {
+const safePart = (value?: string | null, fallback = t("Project")) => {
   const cleaned = String(value || '')
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '-')

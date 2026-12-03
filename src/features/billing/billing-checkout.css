@@ -25,6 +25,9 @@
 .wi-checkout-activation .customer-summary>div:last-child{border:0;padding-top:16px}
 .wi-checkout-activation .customer-summary>div:last-child dd{font-size:26px;color:#11243a;font-weight:750}
 .wi-checkout-activation .customer-checkbox{font-size:14px;line-height:1.6;align-items:start}
+.wi-checkout-activation .customer-checkbox input{flex:0 0 16px;width:16px;height:16px;margin-top:4px}
+.wi-checkout-activation .customer-checkbox>span{min-width:0}
+.wi-checkout-activation .customer-review>.list-subtle{grid-column:1}
 .wi-checkout-activation .customer-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0}
 .wi-checkout-activation .customer-actions .btn{min-height:46px}
 .wi-checkout-methods h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 8px}
@@ -35,3 +38,4 @@
 .wi-sepa-note{display:flex;gap:10px;padding:12px 0}
 @media(max-width:850px){.wi-checkout-activation .customer-review{grid-template-columns:1fr;padding:20px}.wi-checkout-activation .customer-review>.customer-summary{grid-column:1;grid-row:auto;position:static}.wi-checkout-activation .customer-form-grid{grid-template-columns:1fr}.wi-checkout-heading .wi-work-photo{width:110px;height:96px}}
 @media(max-width:480px){.wi-checkout-activation{padding:16px!important}.wi-checkout-heading{display:block}.wi-checkout-heading .wi-work-photo{width:100%;height:130px;margin-bottom:16px}.wi-checkout-heading h2{font-size:23px}.wi-checkout-steps{gap:10px;font-size:12px}.wi-checkout-activation .customer-review,.wi-checkout-activation .customer-form-grid{padding:16px}.wi-checkout-activation .customer-actions{display:grid;grid-template-columns:1fr}.wi-checkout-activation .customer-summary>div{gap:10px}.wi-checkout-period label{padding:12px 9px}}
+@media(max-width:380px){.wi-checkout-activation .customer-summary>div{flex-direction:column;align-items:stretch;gap:4px}.wi-checkout-activation .customer-summary dd{text-align:left}}

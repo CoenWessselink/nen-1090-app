@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { t, useLanguage, getLanguage } from '@/i18n';
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -9,6 +10,7 @@ import {
   getTenantBillingStatus,
   openTenantInvoice,
   type BillingQuote,
+  type BillingCheckoutRequest,
   type CustomerBillingStatus,
 } from "@/api/billing";
 import {
@@ -32,6 +34,7 @@ import {
 } from "@/features/superadmin/customers/customer-ui";
 
 export default function BillingPage() {
+  useLanguage();
   const [tab, setTab] = useState<"subscription" | "invoices">("subscription");
   const current = useQuery({
     queryKey: ["billing-status"],
@@ -59,31 +62,23 @@ export default function BillingPage() {
     <main className="wi-page" data-page="billing">
       <header className="customer-page-heading">
         <div>
-          <h1>Abonnement en facturen</h1>
+          <h1>{t("Abonnement en facturen")}</h1>
           <p>
-            {current.data?.tenant_name || "Uw organisatie"} · actuele afspraken
-            en betaalstatus
-          </p>
+            {current.data?.tenant_name || t("Uw organisatie")}{t(" · actuele afspraken en betaalstatus")}</p>
         </div>
-        <Link className="customer-link" to="/beheer?tab=bedrijfsgegevens">
-          Bedrijfsgegevens
-        </Link>
+        <Link className="customer-link" to="/beheer?tab=bedrijfsgegevens">{t("Bedrijfsgegevens")}</Link>
       </header>
-      <nav className="wi-tabs" aria-label="Facturatie">
+      <nav className="wi-tabs" aria-label={t("Facturatie")}>
         <button
           type="button"
           className={tab === "subscription" ? "active" : ""}
           onClick={() => setTab("subscription")}
-        >
-          Abonnement
-        </button>
+        >{t("Abonnement")}</button>
         <button
           type="button"
           className={tab === "invoices" ? "active" : ""}
           onClick={() => setTab("invoices")}
-        >
-          Facturen
-        </button>
+        >{t("Facturen")}</button>
       </nav>
       {tab === "subscription" ? (
         <State
@@ -105,19 +100,19 @@ export default function BillingPage() {
           onRetry={() => void invoices.refetch()}
         >
           <section className="wi-panel customer-panel-body">
-            <h2>Facturen</h2>
+            <h2>{t("Facturen")}</h2>
             <Notice error={downloadError} />
             <div className="customer-table-wrap">
               <table className="wi-table">
                 <thead>
                   <tr>
-                    <th>Nummer</th>
-                    <th>Datum</th>
-                    <th>Vervaldatum</th>
-                    <th>Bedrag incl. btw</th>
-                    <th>Document</th>
-                    <th>Betaling</th>
-                    <th>PDF</th>
+                    <th>{t("Nummer")}</th>
+                    <th>{t("Datum")}</th>
+                    <th>{t("Vervaldatum")}</th>
+                    <th>{t("Bedrag incl. btw")}</th>
+                    <th>{t("Document")}</th>
+                    <th>{t("Betaling")}</th>
+                    <th>{t("PDF")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -135,7 +130,7 @@ export default function BillingPage() {
                           disabled={downloading === invoice.id}
                           onClick={() => void download(invoice.id)}
                         >
-                          {downloading === invoice.id ? "Openen…" : "Open PDF"}
+                          {downloading === invoice.id ? t("Openen…") : t("Open PDF")}
                         </Button>
                       </td>
                     </tr>
@@ -144,7 +139,7 @@ export default function BillingPage() {
               </table>
             </div>
             {invoices.data?.items.length === 0 && (
-              <p>Er zijn nog geen facturen voor uw organisatie.</p>
+              <p>{t("Er zijn nog geen facturen voor uw organisatie.")}</p>
             )}
           </section>
         </State>
@@ -154,6 +149,7 @@ export default function BillingPage() {
 }
 
 function Subscription({ current }: { current: CustomerBillingStatus }) {
+  useLanguage();
   const plans = useQuery({
     queryKey: ["billing-plans", current.tenant_id],
     queryFn: getBillingPlans,
@@ -173,6 +169,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   const [error, setError] = useState<unknown>(null);
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  const checkoutAttempt = useRef<BillingCheckoutRequest | null>(null);
   function reset() {
     setQuote(null);
     setTerms(false);
@@ -180,6 +177,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     setError(null);
     setPaymentId(null);
     setRequestKey(crypto.randomUUID());
+    checkoutAttempt.current = null;
   }
   async function calculate() {
     setBusy(true);
@@ -197,7 +195,9 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     setBusy(true);
     setError(null);
     try {
-      const result = await createTenantBillingCheckout({
+      // Reusing an uncertain attempt must preserve the exact accepted payload,
+      // including its language, even if the interface language has changed.
+      checkoutAttempt.current ??= {
         seats: quote.seats,
         billing_cycle: quote.billing_cycle,
         expected_total_cents: quote.total_cents,
@@ -205,11 +205,13 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         request_key: requestKey,
         accepted_terms: terms,
         accepted_recurring_payment: recurring,
-      });
+        language: getLanguage(),
+      };
+      const result = await createTenantBillingCheckout(checkoutAttempt.current);
       setPaymentId(result.payment_id);
       if (!result.checkout_url)
         throw new Error(
-          "De betaalpagina is nog niet bevestigd. Controleer eerst de betaalstatus.",
+          t("De betaalpagina is nog niet bevestigd. Controleer eerst de betaalstatus."),
         );
       const url = new URL(result.checkout_url);
       if (
@@ -217,7 +219,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         !(url.hostname === "mollie.com" || url.hostname.endsWith(".mollie.com"))
       )
         throw new Error(
-          "De betaalprovider heeft geen geldige betaalpagina teruggegeven.",
+          t("De betaalprovider heeft geen geldige betaalpagina teruggegeven."),
         );
       window.location.assign(url.href);
     } catch (failure) {
@@ -242,80 +244,72 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     <>
       <div className="wi-grid-3">
         <Metric
-          label="Abonnement"
+          label={t("Abonnement")}
           value={
             subscription.plan_name ||
             subscription.plan_code ||
-            "Niet beschikbaar"
+            t("Niet beschikbaar")
           }
           note={<CustomerBadge status={current.tenant_status} />}
         />
         <Metric
-          label="Gebruikersplaatsen"
+          label={t("Gebruikersplaatsen")}
           value={subscription.seats}
-          note={`${current.users_count} gekoppelde gebruikers en uitnodigingen`}
+          note={t("{value0} gekoppelde gebruikers en uitnodigingen", { value0: current.users_count })}
         />
         <Metric
-          label={`Contractbedrag${subscription.billing_cycle ? ` per ${subscription.billing_cycle === "monthly" ? "maand" : "jaar"}` : ""}`}
+          label={subscription.billing_cycle === "monthly" ? t("Contractbedrag per maand") : subscription.billing_cycle === "yearly" ? t("Contractbedrag per jaar") : t("Contractbedrag")}
           value={
             subscription.currency
               ? money(subscription.amount_cents, subscription.currency)
-              : "Niet beschikbaar"
+              : t("Niet beschikbaar")
           }
-          note="Bedrag uit de abonnementsadministratie; betaalstatus staat bij de factuur."
+          note={t("Bedrag uit de abonnementsadministratie; betaalstatus staat bij de factuur.")}
         />
       </div>
       <section className="wi-panel customer-panel-body">
-        <h2>Huidige afspraak</h2>
+        <h2>{t("Huidige afspraak")}</h2>
         <dl className="customer-summary">
           <div>
-            <dt>Proefperiode tot</dt>
+            <dt>{t("Proefperiode tot")}</dt>
             <dd>{date(subscription.trial_ends_at)}</dd>
           </div>
           <div>
-            <dt>Lopende periode tot</dt>
+            <dt>{t("Lopende periode tot")}</dt>
             <dd>{date(subscription.current_period_end)}</dd>
           </div>
           <div>
-            <dt>Toegang</dt>
+            <dt>{t("Toegang")}</dt>
             <dd>
               {{
-                full_access: "Volledig",
-                read_only: "Alleen lezen",
-                suspended: "Gepauzeerd",
-                blocked: "Geblokkeerd",
-                billing_only: "Alleen facturatie",
+                full_access: t("Volledig"),
+                read_only: t("Alleen lezen"),
+                suspended: t("Gepauzeerd"),
+                blocked: t("Geblokkeerd"),
+                billing_only: t("Alleen facturatie"),
               }[current.access_mode || ""] ||
                 current.access_mode ||
-                "Niet beschikbaar"}
+                t("Niet beschikbaar")}
             </dd>
           </div>
         </dl>
       </section>
       {subscription.provider_subscription_id ? (
         <section className="wi-panel customer-panel-body">
-          <h2>Terugkerend abonnement</h2>
-          <p>
-            Uw bestaande betaalafspraak is gekoppeld aan de betaalprovider. Neem
-            voor een wijziging van plaatsen, prijs of beëindiging contact op met
-            uw platformbeheerder. Zo blijft de wijziging gekoppeld aan deze
-            betaalafspraak.
-          </p>
+          <h2>{t("Terugkerend abonnement")}</h2>
+          <p>{t("Uw bestaande betaalafspraak is gekoppeld aan de betaalprovider. Neem voor een wijziging van plaatsen, prijs of beëindiging contact op met uw platformbeheerder. Zo blijft de wijziging gekoppeld aan deze betaalafspraak.")}</p>
         </section>
       ) : (
         <section className="wi-panel customer-panel-body wi-checkout-activation">
           <div className="wi-checkout-heading">
           <WorkPhoto kind="workshop" />
-          <div><h2>Abonnement activeren</h2>
-          <p>
-            Controleer eerst het bedrag en de periode. Uw toegang verandert pas
-            nadat de betaalprovider de betaling heeft bevestigd.
-          </p>
+          <div><h2>{t("Abonnement activeren")}</h2>
+          <p>{t("Controleer eerst het bedrag en de periode. Uw toegang verandert pas nadat de betaalprovider de betaling heeft bevestigd.")}</p>
           </div></div>
-          <ol className="wi-checkout-steps" aria-label="Stappen bij afrekenen">
-            <li aria-current={!quote && !paymentId ? 'step' : undefined}><span>1</span> Abonnement & gegevens</li>
-            <li aria-current={quote && !paymentId ? 'step' : undefined}><span>2</span> Controleren</li>
-            <li aria-current={paymentId ? 'step' : undefined}><span>3</span> Betalen</li>
+          <ol className="wi-checkout-steps" aria-label={t("Stappen bij afrekenen")}>
+            <li aria-current={!quote && !paymentId ? 'step' : undefined}><span>1</span>{t(" Abonnement & gegevens")}</li>
+            <li aria-current={quote && !paymentId ? 'step' : undefined}><span>2</span>{t(" Controleren")}</li>
+            <li aria-current={paymentId ? 'step' : undefined}><span>3</span>{t(" Betalen")}</li>
           </ol>
           <State
             loading={plans.isPending}
@@ -325,15 +319,10 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
             {plans.data && (
               <>
                 {!plans.data.checkout_configured && (
-                  <div className="customer-alert">
-                    Online betalen is nog niet volledig geconfigureerd. Uw
-                    huidige abonnement blijft zichtbaar.
-                  </div>
+                  <div className="customer-alert">{t("Online betalen is nog niet volledig geconfigureerd. Uw huidige abonnement blijft zichtbaar.")}</div>
                 )}
                 <div className="customer-form-grid">
-                  <label className="wi-field">
-                    Aantal gebruikersplaatsen
-                    <Input
+                  <label className="wi-field">{t("Aantal gebruikersplaatsen")}<Input
                       type="number"
                       min={Math.max(current.users_count, 1)}
                       max={1000}
@@ -347,11 +336,11 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                     />
                   </label>
                   <fieldset className="wi-checkout-period" disabled={busy || !!paymentId}>
-                    <legend>Facturatieperiode</legend>
+                    <legend>{t("Facturatieperiode")}</legend>
                     <div className="wi-checkout-period-options">
                     {(['monthly', 'yearly'] as const).map((period) => <label key={period}>
                       <input type="radio" name="billing-period" value={period} checked={cycle === period} onChange={() => {setCycle(period); reset();}} />
-                      <strong>{period === 'monthly' ? 'Maandelijks' : 'Jaarlijks'}</strong>
+                      <strong>{period === 'monthly' ? t("Maandelijks") : t("Jaarlijks")}</strong>
                     </label>)}
                     </div>
                   </fieldset>
@@ -361,42 +350,40 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                   <Link
                     className="customer-link"
                     to={`/billing/success?payment_id=${encodeURIComponent(paymentId)}`}
-                  >
-                    Controleer dit betaalverzoek
-                  </Link>
+                  >{t("Controleer dit betaalverzoek")}</Link>
                 ) : quote ? (
                   <div className="customer-review">
-                    <h3>Controleer uw keuze</h3>
+                    <h3>{t("Controleer uw keuze")}</h3>
                     <dl className="customer-summary">
                       <div>
-                        <dt>Abonnement</dt>
+                        <dt>{t("Abonnement")}</dt>
                         <dd>{quote.plan_name}</dd>
                       </div>
                       <div>
-                        <dt>Gebruikersplaatsen</dt>
+                        <dt>{t("Gebruikersplaatsen")}</dt>
                         <dd>
-                          {quote.seats} ×{" "}
+                          {quote.seats}{t(" ×")}{" "}
                           {money(quote.unit_amount_cents, quote.currency)}
                         </dd>
                       </div>
                       <div>
-                        <dt>Periode</dt>
+                        <dt>{t("Periode")}</dt>
                         <dd>
                           {quote.billing_cycle === "monthly"
-                            ? "Per maand"
-                            : "Per jaar"}
+                            ? t("Per maand")
+                            : t("Per jaar")}
                         </dd>
                       </div>
                       <div>
-                        <dt>Exclusief btw</dt>
+                        <dt>{t("Exclusief btw")}</dt>
                         <dd>{money(quote.subtotal_cents, quote.currency)}</dd>
                       </div>
                       <div>
-                        <dt>Btw {quote.vat_percent}%</dt>
+                        <dt>{t("Btw ")}{quote.vat_percent}%</dt>
                         <dd>{money(quote.vat_cents, quote.currency)}</dd>
                       </div>
                       <div>
-                        <dt>Te betalen</dt>
+                        <dt>{t("Te betalen")}</dt>
                         <dd>
                           <strong>
                             {money(quote.total_cents, quote.currency)}
@@ -411,43 +398,38 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         checked={terms}
                         disabled={busy}
                         onChange={(event) => setTerms(event.target.checked)}
-                      />{" "}
-                      Ik ga akkoord met{" "}
+                      /><span>{t("Ik ga akkoord met")}{" "}
                       {plans.data.terms_url ? (
                         <a
                           href={plans.data.terms_url}
                           target="_blank"
                           rel="noreferrer"
-                        >
-                          de algemene voorwaarden
-                        </a>
+                        >{t("de algemene voorwaarden")}</a>
                       ) : (
-                        "de overeengekomen algemene voorwaarden"
+                        t("de overeengekomen algemene voorwaarden")
                       )}
-                      .
+                      .</span>
                     </label>
+                    {getLanguage() !== 'nl' && <p className="list-subtle">{t("De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.")}</p>}
                     <label className="customer-checkbox">
                       <input
                         type="checkbox"
                         checked={recurring}
                         disabled={busy}
                         onChange={(event) => setRecurring(event.target.checked)}
-                      />{" "}
-                      Ik geef toestemming voor een terugkerende betaling van{" "}
+                      /><span>{t("Ik geef toestemming voor een terugkerende betaling van")}{" "}
                       {money(quote.total_cents, quote.currency)}{" "}
                       {quote.billing_cycle === "monthly"
-                        ? "per maand"
-                        : "per jaar"}
-                      .
+                        ? t("per maand")
+                        : t("per jaar")}
+                      .</span>
                     </label>
                     <div className="customer-actions">
                       <Button
                         variant="secondary"
                         disabled={busy}
                         onClick={reset}
-                      >
-                        Keuze aanpassen
-                      </Button>
+                      >{t("Keuze aanpassen")}</Button>
                       <Button
                         disabled={
                           busy ||
@@ -458,8 +440,8 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         onClick={() => void checkout()}
                       >
                         {busy
-                          ? "Betaalpagina voorbereiden…"
-                          : `Betaal ${money(quote.total_cents, quote.currency)} via Mollie`}
+                          ? t("Betaalpagina voorbereiden…")
+                          : t("Betaal {value0} via Mollie", { value0: money(quote.total_cents, quote.currency) })}
                       </Button>
                     </div>
                   </div>
@@ -473,7 +455,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       }
                       onClick={() => void calculate()}
                     >
-                      {busy ? "Berekenen…" : "Bedrag controleren"}
+                      {busy ? t("Berekenen…") : t("Bedrag controleren")}
                     </Button>
                   </div>
                 )}

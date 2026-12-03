@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { ApiListResponse, ListParams, PaginatedApiResponse } from '@/types/api';
 
 type LooseListResponse<T> = T[] | ApiListResponse<T> | PaginatedApiResponse<T> | null | undefined;
@@ -45,18 +46,18 @@ export function extractApiMessage(details: unknown): string | null {
 }
 
 export function validateListPayload(payload: unknown): { ok: boolean; reason: string } {
-  if (Array.isArray(payload)) return { ok: true, reason: 'Array-contract bevestigd.' };
-  if (!payload || typeof payload !== 'object') return { ok: false, reason: 'Geen object- of arraypayload ontvangen.' };
+  if (Array.isArray(payload)) return { ok: true, reason: t("Array-contract bevestigd.") };
+  if (!payload || typeof payload !== 'object') return { ok: false, reason: t("Geen object- of arraypayload ontvangen.") };
 
   const source = payload as PaginatedApiResponse<unknown>;
   const items = source.items || source.data || source.results || source.rows;
-  if (!Array.isArray(items)) return { ok: false, reason: 'items/data/results/rows ontbreekt of is geen array.' };
-  return { ok: true, reason: 'Lijstcontract bevestigd.' };
+  if (!Array.isArray(items)) return { ok: false, reason: t("items/data/results/rows ontbreekt of is geen array.") };
+  return { ok: true, reason: t("Lijstcontract bevestigd.") };
 }
 
 export function validateObjectPayload(payload: unknown): { ok: boolean; reason: string } {
-  if (payload && typeof payload === 'object' && !Array.isArray(payload)) return { ok: true, reason: 'Object-contract bevestigd.' };
-  return { ok: false, reason: 'Verwacht objectpayload.' };
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) return { ok: true, reason: t("Object-contract bevestigd.") };
+  return { ok: false, reason: t("Verwacht objectpayload.") };
 }
 
 export function normalizeListParams(params?: ListParams): Record<string, string> {

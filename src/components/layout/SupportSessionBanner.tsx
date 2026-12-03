@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +7,7 @@ import { useSupportSessionStore } from '@/features/superadmin/customers/supportS
 import { endSupportSession } from '@/api/superadminCustomers';
 import { Button } from '@/components/ui/Button';
 export function SupportSessionBanner() {
+  useLanguage();
   const session = useSupportSessionStore((state) => state.session);
   const clear = useSupportSessionStore((state) => state.clear);
   const navigate = useNavigate();
@@ -40,7 +42,7 @@ export function SupportSessionBanner() {
       await endSupportSession(
         session.tenant_id,
         session.id,
-        'Meekijken beëindigd door beheerder',
+        t("Meekijken beëindigd door beheerder"),
       );
       await queryClient.cancelQueries();
       queryClient.clear();
@@ -50,26 +52,24 @@ export function SupportSessionBanner() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Stoppen is niet gelukt. Probeer opnieuw.',
+          : t("Stoppen is niet gelukt. Probeer opnieuw."),
       );
     } finally {
       setBusy(false);
     }
   }
   return (
-    <aside className="wi-support-banner" aria-label="Meekijksessie">
+    <aside className="wi-support-banner" aria-label={t("Meekijksessie")}>
       <Eye size={18} />
       <div>
-        <strong>Je kijkt mee bij {session.tenant_name}</strong>
-        <span>
-          Alleen lezen · {Math.floor(remaining / 60)}:
-          {String(remaining % 60).padStart(2, '0')} resterend
-        </span>
-        <small>Beschikbaar: werkoverzicht, projecten en inspecties.</small>
+        <strong>{t("Je kijkt mee bij ")}{session.tenant_name}</strong>
+        <span>{t("Alleen lezen · ")}{Math.floor(remaining / 60)}:
+          {String(remaining % 60).padStart(2, '0')}{t(" resterend")}</span>
+        <small>{t("Beschikbaar: werkoverzicht, projecten en inspecties.")}</small>
         {error ? <p role="alert">{error}</p> : null}
       </div>
       <Button variant="secondary" disabled={busy} onClick={() => void stop()}>
-        {busy ? 'Stoppen…' : 'Meekijken stoppen'}
+        {busy ? t("Stoppen…") : t("Meekijken stoppen")}
       </Button>
     </aside>
   );

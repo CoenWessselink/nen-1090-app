@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type ProfileValues = Record<string, string | null>;
 export type ProfileChoice = "local" | "server";
 
@@ -45,7 +46,7 @@ export function mergeProfile(
   const merged = { ...server };
   for (const entry of compareProfile(base, draft, server)) {
     if (entry.conflict && !choices[entry.field]) {
-      throw new Error("Kies voor ieder gelijktijdig gewijzigd veld welke waarde je wilt bewaren.");
+      throw new Error(t("Kies voor ieder gelijktijdig gewijzigd veld welke waarde je wilt bewaren."));
     }
     if (entry.changedLocally && (!entry.conflict || choices[entry.field] === "local")) {
       merged[entry.field] = entry.local;

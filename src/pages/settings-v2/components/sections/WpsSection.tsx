@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React from 'react';
 
 import EnterpriseCard from '../EnterpriseCard';
@@ -8,18 +9,19 @@ interface WpsSectionProps {
 }
 
 export default function WpsSection({ rows }: WpsSectionProps) {
+  useLanguage();
   return (
-    <EnterpriseCard title="WPS">
+    <EnterpriseCard title={t("WPS")}>
       <EnterpriseTable
         rows={rows}
         columns={[
           {
             key: 'id',
-            label: 'ID',
+            label: t("ID"),
           },
           {
             key: 'name',
-            label: 'Name',
+            label: t("Name"),
           },
         ]}
       />

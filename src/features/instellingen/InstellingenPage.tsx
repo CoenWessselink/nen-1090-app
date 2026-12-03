@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { useSession } from '@/app/session/SessionContext';
@@ -19,6 +20,7 @@ import {
 import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
 
 export function InstellingenPage() {
+  useLanguage();
   const [params] = useSearchParams();
   const organisation = params.get('tab') === 'organisatie';
   const requested = params.get('section');
@@ -38,11 +40,11 @@ export function InstellingenPage() {
   const selected = section !== 'inspection-templates' ? lists[section] : null;
   const title =
     masterDataSections.find((item) => item.key === section)?.label ||
-    'Stamgegevens';
+    t("Stamgegevens");
   return (
     <MobilePageScaffold
-      title="Instellingen"
-      subtitle="Beheer de gegevens die je in projecten en inspecties gebruikt."
+      title={t("Instellingen")}
+      subtitle={t("Beheer de gegevens die je in projecten en inspecties gebruikt.")}
     >
       <div className="settings-page wi-stack">
         <SettingsNav active={organisation ? 'organisatie' : 'masterdata'} />
@@ -50,24 +52,22 @@ export function InstellingenPage() {
           <div className="wi-grid-2 wi-settings-organisation">
             <CompanySettingsCard />
             <Card>
-              <h2>Mijn account</h2>
+              <h2>{t("Mijn account")}</h2>
               <dl className="wi-details">
-                <dt>Naam</dt>
-                <dd>{user?.name || 'Niet ingevuld'}</dd>
-                <dt>E-mail</dt>
-                <dd>{user?.email || 'Onbekend'}</dd>
-                <dt>Organisatie</dt>
-                <dd>{user?.tenant || 'Onbekend'}</dd>
-                <dt>Rol</dt>
+                <dt>{t("Naam")}</dt>
+                <dd>{user?.name || t("Niet ingevuld")}</dd>
+                <dt>{t("E-mail")}</dt>
+                <dd>{user?.email || t("Onbekend")}</dd>
+                <dt>{t("Organisatie")}</dt>
+                <dd>{user?.tenant || t("Onbekend")}</dd>
+                <dt>{t("Rol")}</dt>
                 <dd>
-                  {String(role || 'Onbekend')
+                  {String(role || t("Onbekend"))
                     .toLowerCase()
                     .replace(/_/g, ' ')}
                 </dd>
               </dl>
-              <Link className="btn btn-secondary" to="/change-password">
-                Wachtwoord wijzigen
-              </Link>
+              <Link className="btn btn-secondary" to="/change-password">{t("Wachtwoord wijzigen")}</Link>
             </Card>
           </div>
         ) : (

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getNormProfiles } from '@/api/norms';
@@ -186,10 +187,10 @@ function normalizeItems(source: unknown): TemplateItemDraft[] {
           record.criterion_key ||
           record.name ||
           record.code ||
-          `Controlepunt ${index + 1}`,
+          t("Controlepunt {value0}", { value0: index + 1 }),
       );
       const group = asString(
-        record.group || record.section_name || record.category || 'Algemeen',
+        record.group || record.section_name || record.category || t("Algemeen"),
       );
       return {
         temp_id: asString(
@@ -251,7 +252,7 @@ function createItem(index = 1): TemplateItemDraft {
     code: `ITEM_${index}`,
     title: '',
     label: '',
-    group: 'Algemeen',
+    group: t("Algemeen"),
     section_code: 'algemeen',
     norm_reference: '',
     description: '',
@@ -295,8 +296,8 @@ function draftFromRow(row?: TemplateRow): TemplateDraft {
 
 function itemPayload(item: TemplateItemDraft, index: number) {
   const title =
-    item.title.trim() || item.label.trim() || `Controlepunt ${index + 1}`;
-  const group = item.group.trim() || 'Algemeen';
+    item.title.trim() || item.label.trim() || t("Controlepunt {value0}", { value0: index + 1 });
+  const group = item.group.trim() || t("Algemeen");
   const code = item.code.trim() || codeFromTitle(title, index + 1);
   return {
     id: item.id,
@@ -358,6 +359,7 @@ function makeSummary(rows: TemplateRow[]): TemplateSummary {
 }
 
 export function InspectionTemplatesManager() {
+  useLanguage();
   const canWrite = useAccess('settings.write');
   const templates = useInspectionTemplates();
   const createMutation = useCreateMasterData();
@@ -397,7 +399,7 @@ export function InspectionTemplatesManager() {
     setMessage(null);
     if (asBool(row.is_locked, false)) {
       setMessage(
-        'Deze standaardtemplate is beveiligd. Maak een kopie om wijzigingen voor je organisatie vast te leggen.',
+        t("Deze standaardtemplate is beveiligd. Maak een kopie om wijzigingen voor je organisatie vast te leggen."),
       );
       return;
     }
@@ -455,13 +457,13 @@ export function InspectionTemplatesManager() {
           draftFromRow({ ...copy, is_locked: false, is_default: false }),
         );
         setEditorOpen(true);
-        setMessage('Kopie aangemaakt. Je kunt deze nu wijzigen.');
+        setMessage(t("Kopie aangemaakt. Je kunt deze nu wijzigen."));
       } else {
-        setMessage('Kopie aangemaakt voor je organisatie.');
+        setMessage(t("Kopie aangemaakt voor je organisatie."));
       }
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Dupliceren mislukt.',
+        error instanceof Error ? error.message : t("Dupliceren mislukt."),
       );
     }
   }
@@ -470,18 +472,18 @@ export function InspectionTemplatesManager() {
     if (!canWrite || createMutation.isPending || updateMutation.isPending)
       return;
     if (draft.is_locked) {
-      setMessage('Deze template is read-only. Dupliceer eerst.');
+      setMessage(t("Deze template is read-only. Dupliceer eerst."));
       return;
     }
     if (!draft.name.trim() || !draft.code.trim()) {
-      setMessage('Naam en code zijn verplicht.');
+      setMessage(t("Naam en code zijn verplicht."));
       return;
     }
     if (
       !draft.norm_profile_id &&
       !(draft.id && draft.source === 'legacy_plan')
     ) {
-      setMessage('Kies het normprofiel waarop deze template is gebaseerd.');
+      setMessage(t("Kies het normprofiel waarop deze template is gebaseerd."));
       return;
     }
     if (
@@ -489,12 +491,12 @@ export function InspectionTemplatesManager() {
       !Number.isInteger(draft.version) ||
       draft.version < 1
     ) {
-      setMessage('Vul een geldig versienummer in.');
+      setMessage(t("Vul een geldig versienummer in."));
       return;
     }
     if (draft.id && !draft.revision) {
       setMessage(
-        'De opgeslagen templateversie ontbreekt. Sluit de editor en laad de template opnieuw.',
+        t("De opgeslagen templateversie ontbreekt. Sluit de editor en laad de template opnieuw."),
       );
       return;
     }
@@ -503,7 +505,7 @@ export function InspectionTemplatesManager() {
       draft.items.some((item) => !item.title.trim() || !item.code.trim())
     ) {
       setMessage(
-        'Voeg minimaal één volledig controlepunt toe. Titel en code zijn verplicht.',
+        t("Voeg minimaal één volledig controlepunt toe. Titel en code zijn verplicht."),
       );
       return;
     }
@@ -511,7 +513,7 @@ export function InspectionTemplatesManager() {
       new Set(draft.items.map((item) => item.code.trim().toUpperCase()))
         .size !== draft.items.length
     ) {
-      setMessage('Ieder controlepunt moet een unieke code hebben.');
+      setMessage(t("Ieder controlepunt moet een unieke code hebben."));
       return;
     }
     const normalizedItems = draft.items.map(itemPayload);
@@ -539,26 +541,26 @@ export function InspectionTemplatesManager() {
           id: draft.id,
           payload,
         });
-        setMessage('Inspectietemplate bijgewerkt.');
+        setMessage(t("Inspectietemplate bijgewerkt."));
       } else {
         await createMutation.mutateAsync({
           type: 'inspection-templates',
           payload,
         });
-        setMessage('Inspectietemplate aangemaakt.');
+        setMessage(t("Inspectietemplate aangemaakt."));
       }
       await templates.refetch();
       setEditorOpen(false);
       setDraft(draftFromRow());
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Opslaan mislukt.');
+      setMessage(error instanceof Error ? error.message : t("Opslaan mislukt."));
     }
   }
 
   async function removeTemplate(row: TemplateRow) {
     if (!canWrite) return;
     if (asBool(row.is_locked, false)) {
-      setMessage('Standaardtemplates kunnen niet worden verwijderd.');
+      setMessage(t("Standaardtemplates kunnen niet worden verwijderd."));
       return;
     }
     try {
@@ -568,12 +570,12 @@ export function InspectionTemplatesManager() {
         expectedRevision: asString(row.revision),
       });
       await templates.refetch();
-      setMessage('Inspectietemplate verwijderd.');
+      setMessage(t("Inspectietemplate verwijderd."));
       setDeleteRow(null);
       if (draft.id && draft.id === row.id) setDraft(draftFromRow());
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Verwijderen mislukt.',
+        error instanceof Error ? error.message : t("Verwijderen mislukt."),
       );
       throw error;
     }
@@ -586,40 +588,35 @@ export function InspectionTemplatesManager() {
       <Card>
         <div className="section-title-row">
           <div>
-            <h2>Inspectietemplates</h2>
-            <p className="list-subtle">
-              Gebruik een standaardtemplate of maak een kopie voor je eigen
-              werkwijze.
-            </p>
+            <h2>{t("Inspectietemplates")}</h2>
+            <p className="list-subtle">{t("Gebruik een standaardtemplate of maak een kopie voor je eigen werkwijze.")}</p>
           </div>
           <Button onClick={openCreate} disabled={!canWrite}>
-            <Plus size={16} />
-            Template toevoegen
-          </Button>
+            <Plus size={16} />{t("Template toevoegen")}</Button>
         </div>
         <div className="toolbar-shell">
           <input
-            aria-label="Zoek inspectietemplate"
+            aria-label={t("Zoek inspectietemplate")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Zoek op naam, code, EXC of controlepunt"
+            placeholder={t("Zoek op naam, code, EXC of controlepunt")}
             style={fieldStyle}
           />
         </div>
         {templates.isLoading ? (
-          <LoadingState label="Inspectietemplates laden…" />
+          <LoadingState label={t("Inspectietemplates laden…")} />
         ) : null}
         {templates.isError ? (
           <ErrorState
-            title="Templates niet geladen"
-            description="De inspectietemplates zijn tijdelijk niet beschikbaar."
+            title={t("Templates niet geladen")}
+            description={t("De inspectietemplates zijn tijdelijk niet beschikbaar.")}
             onRetry={() => void templates.refetch()}
           />
         ) : null}
         {!templates.isLoading && !templates.isError && !filteredRows.length ? (
           <EmptyState
-            title="Geen templates gevonden"
-            description="Pas je zoekterm aan of voeg een template toe."
+            title={t("Geen templates gevonden")}
+            description={t("Pas je zoekterm aan of voeg een template toe.")}
           />
         ) : null}
         {!templates.isLoading && !templates.isError && filteredRows.length ? (
@@ -627,12 +624,12 @@ export function InspectionTemplatesManager() {
             <table className="wi-table">
               <thead>
                 <tr>
-                  <th>Template</th>
-                  <th>EXC</th>
-                  <th>Versie</th>
-                  <th>Controlepunten</th>
-                  <th>Herkomst</th>
-                  <th>Acties</th>
+                  <th>{t("Template")}</th>
+                  <th>{t("EXC")}</th>
+                  <th>{t("Versie")}</th>
+                  <th>{t("Controlepunten")}</th>
+                  <th>{t("Herkomst")}</th>
+                  <th>{t("Acties")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -646,7 +643,7 @@ export function InspectionTemplatesManager() {
                           className="wi-link-button"
                           onClick={() => setPreviewRow(row)}
                         >
-                          {asString(row.name || row.code || 'Naam ontbreekt')}
+                          {asString(row.name || row.code || t("Naam ontbreekt"))}
                         </button>
                         <small
                           className="list-subtle"
@@ -655,17 +652,17 @@ export function InspectionTemplatesManager() {
                           {asString(row.code)}
                         </small>
                       </td>
-                      <td>{excFromRow(row) || 'Onbekend'}</td>
+                      <td>{excFromRow(row) || t("Onbekend")}</td>
                       <td>
-                        {row.version ? `v${String(row.version)}` : 'Onbekend'}
+                        {row.version ? t("v{value0}", { value0: String(row.version) }) : t("Onbekend")}
                       </td>
                       <td>{items.length}</td>
                       <td>
                         <Badge tone="neutral">
-                          {locked ? 'Standaard' : 'Eigen template'}
+                          {locked ? t("Standaard") : t("Eigen template")}
                         </Badge>
                         {row.is_default ? (
-                          <Badge tone="info">Voorkeur</Badge>
+                          <Badge tone="info">{t("Voorkeur")}</Badge>
                         ) : null}
                       </td>
                       <td>
@@ -673,7 +670,7 @@ export function InspectionTemplatesManager() {
                           <Button
                             variant="ghost"
                             onClick={() => setPreviewRow(row)}
-                            aria-label={`Bekijk ${asString(row.name || row.code)}`}
+                            aria-label={t("Bekijk {value0}", { value0: asString(row.name || row.code) })}
                           >
                             <Eye size={16} />
                           </Button>
@@ -682,9 +679,7 @@ export function InspectionTemplatesManager() {
                             disabled={!canWrite || duplicateMutation.isPending}
                             onClick={() => void duplicateTemplate(row, true)}
                           >
-                            <Copy size={15} />
-                            Kopiëren
-                          </Button>
+                            <Copy size={15} />{t("Kopiëren")}</Button>
                           {!locked ? (
                             <>
                               <Button
@@ -692,14 +687,12 @@ export function InspectionTemplatesManager() {
                                 disabled={!canWrite}
                                 onClick={() => openEdit(row)}
                               >
-                                <Pencil size={15} />
-                                Wijzigen
-                              </Button>
+                                <Pencil size={15} />{t("Wijzigen")}</Button>
                               <Button
                                 variant="ghost"
                                 disabled={!canWrite}
                                 onClick={() => setDeleteRow(row)}
-                                aria-label={`Verwijder ${asString(row.name || row.code)}`}
+                                aria-label={t("Verwijder {value0}", { value0: asString(row.name || row.code) })}
                               >
                                 <Trash2 size={15} />
                               </Button>
@@ -716,53 +709,52 @@ export function InspectionTemplatesManager() {
         ) : null}
         {!templates.isLoading && !templates.isError ? (
           <p className="list-subtle">
-            {summary.total} templates · {summary.checks} controlepunten
-          </p>
+            {summary.total}{t(" templates · ")}{summary.checks}{t(" controlepunten")}</p>
         ) : null}
       </Card>
       <Modal
         open={Boolean(previewRow)}
         onClose={() => setPreviewRow(null)}
-        title={asString(previewRow?.name || 'Template bekijken')}
+        title={asString(previewRow?.name || t("Template bekijken"))}
         size="large"
       >
         {previewRow ? (
           <div className="wi-stack">
             <div style={badgeRowStyle}>
-              <Badge>{excFromRow(previewRow) || 'Klasse onbekend'}</Badge>
+              <Badge>{excFromRow(previewRow) || t("Klasse onbekend")}</Badge>
               <Badge tone="neutral">
-                {previewRow.is_locked ? 'Standaardtemplate' : 'Eigen template'}
+                {previewRow.is_locked ? t("Standaardtemplate") : t("Eigen template")}
               </Badge>
             </div>
             <p>
               {asString(
                 previewRow.description ||
                   previewRow.norm ||
-                  'Er is geen toelichting toegevoegd.',
+                  t("Er is geen toelichting toegevoegd."),
               )}
             </p>
             <div className="wi-panel">
-              <h3>Inspectiepunten</h3>
+              <h3>{t("Inspectiepunten")}</h3>
               {normalizeItems(previewRow.items_json || previewRow.items).map(
                 (item) => (
                   <section key={item.temp_id} className="wi-template-check">
                     <strong>{item.title}</strong>
                     <p className="list-subtle">
                       {item.group} ·{' '}
-                      {item.norm_reference || 'Geen normreferentie'}
+                      {item.norm_reference || t("Geen normreferentie")}
                     </p>
                     <div style={badgeRowStyle}>
                       {item.required ? (
-                        <Badge tone="neutral">Verplicht</Badge>
+                        <Badge tone="neutral">{t("Verplicht")}</Badge>
                       ) : null}
                       {item.requires_photo ? (
-                        <Badge tone="neutral">Foto vereist</Badge>
+                        <Badge tone="neutral">{t("Foto vereist")}</Badge>
                       ) : null}
                       {item.requires_document ? (
-                        <Badge tone="neutral">Document vereist</Badge>
+                        <Badge tone="neutral">{t("Document vereist")}</Badge>
                       ) : null}
                       {item.blocks_release ? (
-                        <Badge tone="warning">Controle voor vrijgave</Badge>
+                        <Badge tone="warning">{t("Controle voor vrijgave")}</Badge>
                       ) : null}
                     </div>
                     {item.description ? <p>{item.description}</p> : null}
@@ -770,22 +762,16 @@ export function InspectionTemplatesManager() {
                 ),
               )}
             </div>
-            <p className="list-subtle">
-              Een nieuwe inspectie begint met niet beoordeelde controlepunten.
-            </p>
+            <p className="list-subtle">{t("Een nieuwe inspectie begint met niet beoordeelde controlepunten.")}</p>
             <div className="wi-editor-footer">
-              <Button variant="secondary" onClick={() => setPreviewRow(null)}>
-                Sluiten
-              </Button>
+              <Button variant="secondary" onClick={() => setPreviewRow(null)}>{t("Sluiten")}</Button>
               <Button
                 disabled={!canWrite || duplicateMutation.isPending}
                 onClick={() => {
                   void duplicateTemplate(previewRow, true);
                   setPreviewRow(null);
                 }}
-              >
-                Kopie maken & wijzigen
-              </Button>
+              >{t("Kopie maken & wijzigen")}</Button>
             </div>
           </div>
         ) : null}
@@ -793,9 +779,9 @@ export function InspectionTemplatesManager() {
       <ConfirmDialog
         danger
         open={Boolean(deleteRow)}
-        title="Template verwijderen"
-        description={`Wil je ${asString(deleteRow?.name || 'deze template')} verwijderen? Bestaande inspecties behouden hun vastgelegde versie.`}
-        confirmLabel="Verwijderen"
+        title={t("Template verwijderen")}
+        description={t("Wil je {value0} verwijderen? Bestaande inspecties behouden hun vastgelegde versie.", { value0: asString(deleteRow?.name || t("deze template")) })}
+        confirmLabel={t("Verwijderen")}
         onClose={() => setDeleteRow(null)}
         onConfirm={async () => {
           if (deleteRow) await removeTemplate(deleteRow);
@@ -807,8 +793,8 @@ export function InspectionTemplatesManager() {
         onClose={() => setEditorOpen(false)}
         title={
           draft.id
-            ? 'Inspectietemplate wijzigen'
-            : 'Inspectietemplate toevoegen'
+            ? t("Inspectietemplate wijzigen")
+            : t("Inspectietemplate toevoegen")
         }
         size="fullscreen"
       >
@@ -819,35 +805,29 @@ export function InspectionTemplatesManager() {
           <Card>
             <div className="section-title-row">
               <div>
-                <h3>Templategegevens</h3>
-                <p className="list-subtle" style={{ marginTop: 6 }}>
-                  Geef de template een herkenbare naam en leg per controlepunt
-                  vast welk bewijs nodig is.
-                </p>
+                <h3>{t("Templategegevens")}</h3>
+                <p className="list-subtle" style={{ marginTop: 6 }}>{t("Geef de template een herkenbare naam en leg per controlepunt vast welk bewijs nodig is.")}</p>
               </div>
               <div className="toolbar-cluster">
                 <Button
                   variant="secondary"
                   onClick={() => setEditorOpen(false)}
-                >
-                  Annuleren
-                </Button>
+                >{t("Annuleren")}</Button>
                 <Button
                   onClick={() => void saveDraft()}
                   disabled={
                     createMutation.isPending || updateMutation.isPending
                   }
                 >
-                  <Save size={16} /> Opslaan
-                </Button>
+                  <Save size={16} />{t(" Opslaan")}</Button>
               </div>
             </div>
           </Card>
 
           {profiles.isError ? (
             <ErrorState
-              title="Normprofielen niet geladen"
-              description="Probeer de normprofielen opnieuw te laden."
+              title={t("Normprofielen niet geladen")}
+              description={t("Probeer de normprofielen opnieuw te laden.")}
               onRetry={() => void profiles.refetch()}
             />
           ) : null}
@@ -855,16 +835,13 @@ export function InspectionTemplatesManager() {
             <Card>
               {draft.id && draft.source === 'legacy_plan' ? (
                 <>
-                  <strong>Normprofiel</strong>
-                  <p className="list-subtle">
-                    Deze bestaande template heeft eigen vastgelegde
-                    normreferenties en geen gekoppeld normprofiel.
-                  </p>
+                  <strong>{t("Normprofiel")}</strong>
+                  <p className="list-subtle">{t("Deze bestaande template heeft eigen vastgelegde normreferenties en geen gekoppeld normprofiel.")}</p>
                 </>
               ) : (
                 <>
                   <label>
-                    <strong>Normprofiel</strong>
+                    <strong>{t("Normprofiel")}</strong>
                     <select
                       value={draft.norm_profile_id}
                       disabled={profiles.isPending || Boolean(draft.id)}
@@ -880,7 +857,7 @@ export function InspectionTemplatesManager() {
                       }}
                       style={fieldStyle}
                     >
-                      <option value="">Kies een normprofiel</option>
+                      <option value="">{t("Kies een normprofiel")}</option>
                       {profiles.data
                         ?.filter(
                           (profile) =>
@@ -895,17 +872,14 @@ export function InspectionTemplatesManager() {
                     </select>
                   </label>
                   {draft.id ? (
-                    <p className="list-subtle">
-                      Een bestaande template behoudt het normprofiel van de
-                      bron.
-                    </p>
+                    <p className="list-subtle">{t("Een bestaande template behoudt het normprofiel van de bron.")}</p>
                   ) : null}
                 </>
               )}
             </Card>
             <Card>
               <label>
-                <strong>Naam</strong>
+                <strong>{t("Naam")}</strong>
                 <input
                   value={draft.name}
                   onChange={(event) =>
@@ -920,7 +894,7 @@ export function InspectionTemplatesManager() {
             </Card>
             <Card>
               <label>
-                <strong>Code</strong>
+                <strong>{t("Code")}</strong>
                 <input
                   value={draft.code}
                   onChange={(event) =>
@@ -935,7 +909,7 @@ export function InspectionTemplatesManager() {
             </Card>
             <Card>
               <label>
-                <strong>Executieklasse</strong>
+                <strong>{t("Executieklasse")}</strong>
                 <select
                   value={draft.exc_class}
                   onChange={(event) =>
@@ -946,17 +920,17 @@ export function InspectionTemplatesManager() {
                   }
                   style={fieldStyle}
                 >
-                  <option value="">Niet vastgelegd</option>
-                  <option value="EXC1">EXC1</option>
-                  <option value="EXC2">EXC2</option>
-                  <option value="EXC3">EXC3</option>
-                  <option value="EXC4">EXC4</option>
+                  <option value="">{t("Niet vastgelegd")}</option>
+                  <option value="EXC1">{t("EXC1")}</option>
+                  <option value="EXC2">{t("EXC2")}</option>
+                  <option value="EXC3">{t("EXC3")}</option>
+                  <option value="EXC4">{t("EXC4")}</option>
                 </select>
               </label>
             </Card>
             <Card>
               <label>
-                <strong>Normkader</strong>
+                <strong>{t("Normkader")}</strong>
                 <input
                   value={draft.norm}
                   onChange={(event) =>
@@ -971,7 +945,7 @@ export function InspectionTemplatesManager() {
             </Card>
             <Card>
               <label>
-                <strong>Soort template</strong>
+                <strong>{t("Soort template")}</strong>
                 <input
                   value={draft.template_type}
                   onChange={(event) =>
@@ -986,7 +960,7 @@ export function InspectionTemplatesManager() {
             </Card>
             <Card>
               <label>
-                <strong>Versie</strong>
+                <strong>{t("Versie")}</strong>
                 <input
                   type="number"
                   min={1}
@@ -1005,7 +979,7 @@ export function InspectionTemplatesManager() {
             </Card>
             <Card>
               <label>
-                <strong>Omschrijving</strong>
+                <strong>{t("Omschrijving")}</strong>
                 <textarea
                   value={draft.description}
                   onChange={(event) =>
@@ -1038,7 +1012,7 @@ export function InspectionTemplatesManager() {
                     }))
                   }
                 />{' '}
-                <strong>Voorkeurstemplate voor mijn organisatie</strong>
+                <strong>{t("Voorkeurstemplate voor mijn organisatie")}</strong>
               </label>
             </Card>
           </div>
@@ -1046,10 +1020,8 @@ export function InspectionTemplatesManager() {
           <Card>
             <div className="section-title-row">
               <div>
-                <h3>Controlepunten</h3>
-                <p className="list-subtle" style={{ marginTop: 6 }}>
-                  Leg vast wat beoordeeld wordt en wat nodig is voor vrijgave.
-                </p>
+                <h3>{t("Controlepunten")}</h3>
+                <p className="list-subtle" style={{ marginTop: 6 }}>{t("Leg vast wat beoordeeld wordt en wat nodig is voor vrijgave.")}</p>
               </div>
               <Button
                 variant="secondary"
@@ -1063,8 +1035,7 @@ export function InspectionTemplatesManager() {
                   }))
                 }
               >
-                <Plus size={16} /> Controlepunt toevoegen
-              </Button>
+                <Plus size={16} />{t(" Controlepunt toevoegen")}</Button>
             </div>
             <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
               {draft.items.map((item, index) => (
@@ -1082,22 +1053,20 @@ export function InspectionTemplatesManager() {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <strong>{`Controlepunt ${index + 1}`}</strong>
+                    <strong>{t("Controlepunt {value0}", { value0: index + 1 })}</strong>
                     <div className="toolbar-cluster">
                       <Button
                         variant="secondary"
                         onClick={() => moveItem(item.temp_id, -1)}
                         disabled={index === 0}
                       >
-                        <ChevronUp size={16} /> Omhoog
-                      </Button>
+                        <ChevronUp size={16} />{t(" Omhoog")}</Button>
                       <Button
                         variant="secondary"
                         onClick={() => moveItem(item.temp_id, 1)}
                         disabled={index === draft.items.length - 1}
                       >
-                        <ChevronDown size={16} /> Omlaag
-                      </Button>
+                        <ChevronDown size={16} />{t(" Omlaag")}</Button>
                       <Button
                         variant="ghost"
                         onClick={() =>
@@ -1112,13 +1081,12 @@ export function InspectionTemplatesManager() {
                           }))
                         }
                       >
-                        <Trash2 size={16} /> Verwijderen
-                      </Button>
+                        <Trash2 size={16} />{t(" Verwijderen")}</Button>
                     </div>
                   </div>
                   <div style={editorGridStyle}>
                     <label>
-                      <strong>Code</strong>
+                      <strong>{t("Code")}</strong>
                       <input
                         value={item.code}
                         onChange={(event) =>
@@ -1128,7 +1096,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Titel</strong>
+                      <strong>{t("Titel")}</strong>
                       <input
                         value={item.title}
                         onChange={(event) =>
@@ -1141,7 +1109,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Label</strong>
+                      <strong>{t("Label")}</strong>
                       <input
                         value={item.label}
                         onChange={(event) =>
@@ -1151,7 +1119,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Sectie / groep</strong>
+                      <strong>{t("Sectie / groep")}</strong>
                       <input
                         value={item.group}
                         onChange={(event) =>
@@ -1166,7 +1134,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Sectiecode</strong>
+                      <strong>{t("Sectiecode")}</strong>
                       <input
                         value={item.section_code}
                         onChange={(event) =>
@@ -1178,7 +1146,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Normreferentie</strong>
+                      <strong>{t("Normreferentie")}</strong>
                       <input
                         value={item.norm_reference}
                         onChange={(event) =>
@@ -1190,7 +1158,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Soort invoer</strong>
+                      <strong>{t("Soort invoer")}</strong>
                       <select
                         value={item.input_type}
                         onChange={(event) =>
@@ -1200,15 +1168,15 @@ export function InspectionTemplatesManager() {
                         }
                         style={fieldStyle}
                       >
-                        <option value="status">Beoordeling</option>
-                        <option value="text">Tekst</option>
-                        <option value="number">Getal</option>
-                        <option value="date">Datum</option>
-                        <option value="select">Keuze</option>
+                        <option value="status">{t("Beoordeling")}</option>
+                        <option value="text">{t("Tekst")}</option>
+                        <option value="number">{t("Getal")}</option>
+                        <option value="date">{t("Datum")}</option>
+                        <option value="select">{t("Keuze")}</option>
                       </select>
                     </label>
                     <label>
-                      <strong>Soort resultaat</strong>
+                      <strong>{t("Soort resultaat")}</strong>
                       <select
                         value={item.result_type}
                         onChange={(event) =>
@@ -1218,14 +1186,14 @@ export function InspectionTemplatesManager() {
                         }
                         style={fieldStyle}
                       >
-                        <option value="conformity">Conformiteit</option>
-                        <option value="measurement">Meting</option>
-                        <option value="document">Document</option>
-                        <option value="photo">Foto</option>
+                        <option value="conformity">{t("Conformiteit")}</option>
+                        <option value="measurement">{t("Meting")}</option>
+                        <option value="document">{t("Document")}</option>
+                        <option value="photo">{t("Foto")}</option>
                       </select>
                     </label>
                     <label>
-                      <strong>Start van de inspectie</strong>
+                      <strong>{t("Start van de inspectie")}</strong>
                       <input
                         value="Niet beoordeeld"
                         readOnly
@@ -1233,7 +1201,7 @@ export function InspectionTemplatesManager() {
                       />
                     </label>
                     <label>
-                      <strong>Ernst bij afwijking</strong>
+                      <strong>{t("Ernst bij afwijking")}</strong>
                       <select
                         value={item.severity_on_fail}
                         onChange={(event) =>
@@ -1243,9 +1211,9 @@ export function InspectionTemplatesManager() {
                         }
                         style={fieldStyle}
                       >
-                        <option value="minor">Licht</option>
-                        <option value="major">Ernstig</option>
-                        <option value="critical">Kritiek</option>
+                        <option value="minor">{t("Licht")}</option>
+                        <option value="major">{t("Ernstig")}</option>
+                        <option value="critical">{t("Kritiek")}</option>
                       </select>
                     </label>
                   </div>
@@ -1259,9 +1227,7 @@ export function InspectionTemplatesManager() {
                             required: event.target.checked,
                           })
                         }
-                      />{' '}
-                      Verplicht
-                    </label>
+                      />{' '}{t("Verplicht")}</label>
                     <label>
                       <input
                         type="checkbox"
@@ -1271,9 +1237,7 @@ export function InspectionTemplatesManager() {
                             allow_na: event.target.checked,
                           })
                         }
-                      />{' '}
-                      N.v.t. toegestaan
-                    </label>
+                      />{' '}{t("N.v.t. toegestaan")}</label>
                     <label>
                       <input
                         type="checkbox"
@@ -1283,9 +1247,7 @@ export function InspectionTemplatesManager() {
                             requires_photo: event.target.checked,
                           })
                         }
-                      />{' '}
-                      Foto vereist
-                    </label>
+                      />{' '}{t("Foto vereist")}</label>
                     <label>
                       <input
                         type="checkbox"
@@ -1295,9 +1257,7 @@ export function InspectionTemplatesManager() {
                             requires_document: event.target.checked,
                           })
                         }
-                      />{' '}
-                      Document vereist
-                    </label>
+                      />{' '}{t("Document vereist")}</label>
                     <label>
                       <input
                         type="checkbox"
@@ -1307,9 +1267,7 @@ export function InspectionTemplatesManager() {
                             requires_comment_on_fail: event.target.checked,
                           })
                         }
-                      />{' '}
-                      Commentaar bij afkeur
-                    </label>
+                      />{' '}{t("Commentaar bij afkeur")}</label>
                     <label>
                       <input
                         type="checkbox"
@@ -1319,12 +1277,10 @@ export function InspectionTemplatesManager() {
                             blocks_release: event.target.checked,
                           })
                         }
-                      />{' '}
-                      Vereist voor vrijgave
-                    </label>
+                      />{' '}{t("Vereist voor vrijgave")}</label>
                   </div>
                   <label>
-                    <strong>Toelichting / helptekst</strong>
+                    <strong>{t("Toelichting / helptekst")}</strong>
                     <textarea
                       value={item.description}
                       onChange={(event) =>
@@ -1340,8 +1296,8 @@ export function InspectionTemplatesManager() {
               ))}
               {!draft.items.length ? (
                 <EmptyState
-                  title="Nog geen controlepunten"
-                  description="Voeg minimaal één controlepunt toe voor een bruikbare inspectietemplate."
+                  title={t("Nog geen controlepunten")}
+                  description={t("Voeg minimaal één controlepunt toe voor een bruikbare inspectietemplate.")}
                 />
               ) : null}
             </div>

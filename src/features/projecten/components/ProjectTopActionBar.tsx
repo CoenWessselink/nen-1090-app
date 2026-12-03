@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { ArrowLeft, FileText, FolderPlus, Hammer, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -20,8 +21,9 @@ export function ProjectTopActionBar({
   onCreateWeld,
   onExportSelectionPdf,
   exportSelectionDisabled = true,
-  exportSelectionLabel = 'PDF export',
+  exportSelectionLabel = t("PDF export"),
 }: ProjectTopActionBarProps) {
+  useLanguage();
   return (
     <div
       className="card project-top-actionbar"
@@ -29,29 +31,22 @@ export function ProjectTopActionBar({
       data-testid="project-top-actionbar"
     >
       <div className="project-top-actionbar-copy">
-        <div className="project-top-actionbar-kicker">Uniforme bedieningslaag</div>
-        <strong>Vaste hoofdacties op alle Project 360-tabbladen</strong>
-        <div className="list-subtle">
-          De knopvolgorde en uitlijning blijven op elk tabblad identiek zodat de projectflow overal hetzelfde aanvoelt.
-        </div>
+        <div className="project-top-actionbar-kicker">{t("Uniforme bedieningslaag")}</div>
+        <strong>{t("Vaste hoofdacties op alle Project 360-tabbladen")}</strong>
+        <div className="list-subtle">{t("De knopvolgorde en uitlijning blijven op elk tabblad identiek zodat de projectflow overal hetzelfde aanvoelt.")}</div>
       </div>
 
       <div className="project-top-actionbar-actions">
         <Button variant="secondary" className="project-top-action" onClick={onBack}>
-          <ArrowLeft size={16} /> Terug naar projecten
-        </Button>
+          <ArrowLeft size={16} />{t(" Terug naar projecten")}</Button>
         <Button variant="secondary" className="project-top-action" onClick={onCreateProject}>
-          <FolderPlus size={16} /> Nieuw project
-        </Button>
+          <FolderPlus size={16} />{t(" Nieuw project")}</Button>
         <Button variant="secondary" className="project-top-action" onClick={onEditProject}>
-          <Pencil size={16} /> Wijzig project
-        </Button>
+          <Pencil size={16} />{t(" Wijzig project")}</Button>
         <Button variant="secondary" className="project-top-action" onClick={onCreateAssembly}>
-          <Hammer size={16} /> Nieuwe assembly
-        </Button>
+          <Hammer size={16} />{t(" Nieuwe assembly")}</Button>
         <Button variant="secondary" className="project-top-action" onClick={onCreateWeld}>
-          <Plus size={16} /> Nieuwe las
-        </Button>
+          <Plus size={16} />{t(" Nieuwe las")}</Button>
         <Button
           variant="secondary"
           className="project-top-action"

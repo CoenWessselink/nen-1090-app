@@ -1,3 +1,4 @@
+import { t, useLanguage, getLocale } from '@/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -48,6 +49,7 @@ export function WeldForm({
   onSubmit: (values: WeldFormValues, files: File[]) => Promise<void> | void;
   isSubmitting?: boolean;
 }) {
+  useLanguage();
   const [files, setFiles] = useState<File[]>([]);
   const projectId = defaultProjectId || initial?.project_id || '';
   const projectLocked = Boolean(defaultProjectId);
@@ -121,72 +123,72 @@ export function WeldForm({
     if (fallback?.id) setValue('template_id', String(fallback.id));
   }, [filteredTemplateRows, projectTemplateId, selectedExecutionClass, setValue, watch]);
 
-  const totalSizeLabel = useMemo(() => {
+  const totalSizeLabel = (() => {
     const total = files.reduce((sum, file) => sum + file.size, 0);
-    if (!total) return 'Geen bijlagen geselecteerd';
-    return `${files.length} bestand(en) geselecteerd · ${(total / 1024 / 1024).toFixed(2)} MB`;
-  }, [files]);
+    if (!total) return t("Geen bijlagen geselecteerd");
+    return t("{value0} bestand(en) geselecteerd · {value1} MB", { value0: files.length, value1: (total / 1024 / 1024).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+  })();
 
   return (
     <form className="form-grid" onSubmit={handleSubmit(async (values) => onSubmit(values, files))}>
       <div className="two-column-grid">
-        <FormField label="Project" error={errors.project_id?.message}>
+        <FormField label={t("Project")} error={errors.project_id?.message}>
           {projectLocked ? (
             <div className="state-box">
-              <strong>{activeProject ? String(activeProject.projectnummer || activeProject.name || activeProject.id) : `Project ${projectId}`}</strong>
-              <div className="list-subtle">Nieuwe lassen worden direct in deze projectcontext opgeslagen.</div>
+              <strong>{activeProject ? String(activeProject.projectnummer || activeProject.name || activeProject.id) : t("Project {value0}", { value0: projectId })}</strong>
+              <div className="list-subtle">{t("Nieuwe lassen worden direct in deze projectcontext opgeslagen.")}</div>
               <input type="hidden" value={projectId} {...register('project_id')} />
             </div>
           ) : (
             <Select {...register('project_id')}>
-              <option value="">Selecteer project</option>
+              <option value="">{t("Selecteer project")}</option>
               {projectRows.map((project) => <option key={String(project.id)} value={String(project.id)}>{project.projectnummer || project.name || project.id}</option>)}
             </Select>
           )}
         </FormField>
-        <FormField label="Lasnummer" error={errors.weld_number?.message}>
-          <Input {...register('weld_number')} placeholder="Bijv. LAS-001" />
+        <FormField label={t("Lasnummer")} error={errors.weld_number?.message}>
+          <Input {...register('weld_number')} placeholder={t("Bijv. LAS-001")} />
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Assembly" error={errors.assembly_id?.message}>
+        <FormField label={t("Assembly")} error={errors.assembly_id?.message}>
           <Select {...register('assembly_id')}>
-            <option value="">Niet gekoppeld</option>
+            <option value="">{t("Niet gekoppeld")}</option>
             {assemblyRows.map((row) => (
               <option key={String(row.id)} value={String(row.id)}>
-                {optionLabel(row as Record<string, unknown>, ['code', 'name'], `Assembly ${String(row.id)}`)}
+                {optionLabel(row as Record<string, unknown>, ['code', 'name'], t("Assembly {value0}", { value0: String(row.id) }))}
               </option>
             ))}
           </Select>
         </FormField>
-        <FormField label="WPS" error={errors.wps_id?.message}>
+        <FormField label={t("WPS")} error={errors.wps_id?.message}>
           <Select {...register('wps_id')}>
-            <option value="">Selecteer WPS</option>
+            <option value="">{t("Selecteer WPS")}</option>
             {wpsRows.map((row) => <option key={String(row.id)} value={String(row.code || row.id)}>{String(row.code || row.name || row.id)}</option>)}
           </Select>
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Lasser" error={errors.welder_name?.message}>
+        <FormField label={t("Lasser")} error={errors.welder_name?.message}>
           <Select {...register('welder_name')}>
-            <option value="">Selecteer lasser</option>
+            <option value="">{t("Selecteer lasser")}</option>
             {welderRows.map((row) => <option key={String(row.id)} value={String(row.name || row.code || row.id)}>{String(row.name || row.code || row.id)}</option>)}
           </Select>
         </FormField>
-        <FormField label="Lascoördinator" error={errors.coordinator_id?.message}>
+        <FormField label={t("Lascoördinator")} error={errors.coordinator_id?.message}>
           <Select {...register('coordinator_id')}>
-            <option value="">Selecteer lascoördinator</option>
+            <option value="">{t("Selecteer lascoördinator")}</option>
             {coordinatorRows.map((row) => (
               <option key={String(row.id || row.code || '')} value={String(row.id || '')}>
-                {optionLabel(row, ['name', 'code'], 'Lascoördinator')}
+                {optionLabel(row, ['name', 'code'], t("Lascoördinator"))}
               </option>
             ))}
           </Select>
         </FormField>
 
-        <FormField label="Proces" error={errors.process?.message}>
+        <FormField label={t("Proces")} error={errors.process?.message}>
           <Select {...register('process')}>
-            {(processRows.length ? processRows : [{ value: '135', label: '135 (MAG)' }, { value: '111', label: '111 (BMBE)' }, { value: '141', label: '141 (TIG)' }]).map((row) => (
+            {(processRows.length ? processRows : [{ value: '135', label: t("135 (MAG)") }, { value: '111', label: t("111 (BMBE)") }, { value: '141', label: t("141 (TIG)") }]).map((row) => (
               <option key={String((row as Record<string, unknown>).value || (row as Record<string, unknown>).code || '')} value={String((row as Record<string, unknown>).value || (row as Record<string, unknown>).code || '')}>
                 {String((row as Record<string, unknown>).label || (row as Record<string, unknown>).title || (row as Record<string, unknown>).code || '')}
               </option>
@@ -195,46 +197,46 @@ export function WeldForm({
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Materiaal" error={errors.material?.message}>
+        <FormField label={t("Materiaal")} error={errors.material?.message}>
           <Select {...register('material')}>
-            <option value="">Selecteer materiaal</option>
+            <option value="">{t("Selecteer materiaal")}</option>
             {materialRows.map((row) => <option key={String(row.id || row.code || '')} value={String(row.code || row.title || row.id || '')}>{String(row.code || row.title || row.id || '')}</option>)}
           </Select>
         </FormField>
-        <FormField label="Executieklasse" error={errors.execution_class?.message}>
+        <FormField label={t("Executieklasse")} error={errors.execution_class?.message}>
           <Select {...register('execution_class')}>
-            <option value="">Overnemen van project</option>
-            <option value="EXC1">EXC1</option>
-            <option value="EXC2">EXC2</option>
-            <option value="EXC3">EXC3</option>
-            <option value="EXC4">EXC4</option>
+            <option value="">{t("Overnemen van project")}</option>
+            <option value="EXC1">{t("EXC1")}</option>
+            <option value="EXC2">{t("EXC2")}</option>
+            <option value="EXC3">{t("EXC3")}</option>
+            <option value="EXC4">{t("EXC4")}</option>
           </Select>
         </FormField>
-        <FormField label="Inspectietemplate" error={errors.template_id?.message}>
+        <FormField label={t("Inspectietemplate")} error={errors.template_id?.message}>
           <Select {...register('template_id')}>
-            <option value="">Automatisch kiezen</option>
+            <option value="">{t("Automatisch kiezen")}</option>
             {filteredTemplateRows.map((row) => <option key={String(row.id)} value={String(row.id)}>{String(row.name || row.code || row.id)}</option>)}
           </Select>
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Locatie" error={errors.location?.message}>
-          <Input {...register('location')} placeholder="Bijv. Hal A / spant 3" />
+        <FormField label={t("Locatie")} error={errors.location?.message}>
+          <Input {...register('location')} placeholder={t("Bijv. Hal A / spant 3")} />
         </FormField>
-        <FormField label="Status" error={errors.status?.message}>
+        <FormField label={t("Status")} error={errors.status?.message}>
           <Select {...register('status')}>
-            <option value="conform">Conform</option>
-            <option value="defect">Defect</option>
-            <option value="gerepareerd">Gerepareerd</option>
+            <option value="conform">{t("Conform")}</option>
+            <option value="defect">{t("Defect")}</option>
+            <option value="gerepareerd">{t("Gerepareerd")}</option>
           </Select>
         </FormField>
       </div>
 
       <div className="content-panel">
         <div className="section-title-row">
-          <h3>Foto's en documenten</h3>
+          <h3>{t("Foto's en documenten")}</h3>
         </div>
-        <div className="list-subtle">Voeg direct foto's, keuringsbladen of andere bewijsstukken toe aan deze las.</div>
+        <div className="list-subtle">{t("Voeg direct foto's, keuringsbladen of andere bewijsstukken toe aan deze las.")}</div>
         <UploadDropzone onFiles={(incoming) => setFiles((current) => [...current, ...incoming])} disabled={isSubmitting} />
         <div className="list-subtle">{totalSizeLabel}</div>
         {files.length ? (
@@ -243,16 +245,14 @@ export function WeldForm({
               <div key={`${file.name}-${index}`} className="list-row">
                 <div>
                   <strong>{file.name}</strong>
-                  <div className="list-subtle">{file.type || 'Bestand'} · {(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                  <div className="list-subtle">{file.type || t("Bestand")} · {(file.size / 1024 / 1024).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{t(" MB")}</div>
                 </div>
                 <button
                   type="button"
                   className="icon-button"
                   onClick={() => setFiles((current) => current.filter((_, currentIndex) => currentIndex !== index))}
-                  aria-label="Verwijder bestand"
-                >
-                  ×
-                </button>
+                  aria-label={t("Verwijder bestand")}
+                >{t("×")}</button>
               </div>
             ))}
           </div>
@@ -260,7 +260,7 @@ export function WeldForm({
       </div>
 
       <div className="form-actions">
-        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Opslaan...' : (submitLabel || 'Las opslaan')}</Button>
+        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("Opslaan...") : (submitLabel || t("Las opslaan"))}</Button>
       </div>
     </form>
   );

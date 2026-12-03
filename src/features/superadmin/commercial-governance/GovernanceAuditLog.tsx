@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import type { GovernanceAuditEvent } from "@/api/superadminCommercialGovernance";
 import { Button } from "@/components/ui/Button";
@@ -6,25 +7,25 @@ import { date } from "../customers/customer-ui";
 
 const actionLabel = (action: string) =>
   ({
-    "customer.created": "Klant aangemaakt",
-    "customer.profile_updated": "Bedrijfsgegevens gewijzigd",
-    "customer.user_added": "Gebruiker toegevoegd",
-    "customer.user_role_changed": "Gebruikersrol gewijzigd",
-    "customer.user_revoked": "Toegang ingetrokken",
-    "customer.invitation_sent": "Uitnodiging verstuurd",
-    "customer.invitation_failed": "Verzending mislukt",
-    "subscription.updated": "Abonnement gewijzigd",
-    "subscription.trial_extended": "Proefperiode verlengd",
-    "subscription.suspended": "Toegang gepauzeerd",
-    "subscription.active": "Toegang hersteld",
-    "subscription.cancelled": "Toegang beëindigd",
-    "limit.updated": "Gebruiksafspraak gewijzigd",
-    "limit.override_cleared": "Gebruiksafspraak teruggezet",
-    "feature_flag.updated": "Functie gewijzigd",
-    "feature_flag.override_cleared": "Functie teruggezet",
-    "support.started": "Ondersteuning gestart",
-    "support.ended": "Ondersteuning beëindigd",
-    "support.read": "Gegevens tijdens ondersteuning bekeken",
+    "customer.created": t("Klant aangemaakt"),
+    "customer.profile_updated": t("Bedrijfsgegevens gewijzigd"),
+    "customer.user_added": t("Gebruiker toegevoegd"),
+    "customer.user_role_changed": t("Gebruikersrol gewijzigd"),
+    "customer.user_revoked": t("Toegang ingetrokken"),
+    "customer.invitation_sent": t("Uitnodiging verstuurd"),
+    "customer.invitation_failed": t("Verzending mislukt"),
+    "subscription.updated": t("Abonnement gewijzigd"),
+    "subscription.trial_extended": t("Proefperiode verlengd"),
+    "subscription.suspended": t("Toegang gepauzeerd"),
+    "subscription.active": t("Toegang hersteld"),
+    "subscription.cancelled": t("Toegang beëindigd"),
+    "limit.updated": t("Gebruiksafspraak gewijzigd"),
+    "limit.override_cleared": t("Gebruiksafspraak teruggezet"),
+    "feature_flag.updated": t("Functie gewijzigd"),
+    "feature_flag.override_cleared": t("Functie teruggezet"),
+    "support.started": t("Ondersteuning gestart"),
+    "support.ended": t("Ondersteuning beëindigd"),
+    "support.read": t("Gegevens tijdens ondersteuning bekeken"),
   })[action] ?? action;
 function exportEvents(events: GovernanceAuditEvent[]) {
   const cell = (value: unknown) => {
@@ -32,7 +33,7 @@ function exportEvents(events: GovernanceAuditEvent[]) {
     return `"${(/^[=+@-]/.test(text) ? "'" + text : text).replace(/"/g, '""')}"`;
   };
   const content = [
-    ["Tijd", "Klant", "Actie", "Uitvoerder", "Reden"],
+    [t("Tijd"), t("Klant"), t("Actie"), t("Uitvoerder"), t("Reden")],
     ...events.map((event) => [
       event.created_at,
       event.tenant_id,
@@ -59,19 +60,18 @@ export function GovernanceAuditLog({
   events: GovernanceAuditEvent[];
   compact?: boolean;
 }) {
+  useLanguage();
   const [selected, setSelected] = useState<GovernanceAuditEvent | null>(null);
   return (
     <section className="wi-panel customer-panel-body">
       <div className="customer-panel-heading">
-        <h2>{compact ? "Recente activiteit" : "Historie"}</h2>
+        <h2>{compact ? t("Recente activiteit") : t("Historie")}</h2>
         {!compact && (
           <Button
             variant="secondary"
             disabled={!events.length}
             onClick={() => exportEvents(events)}
-          >
-            Export selectie
-          </Button>
+          >{t("Export selectie")}</Button>
         )}
       </div>
       {events.length ? (
@@ -79,13 +79,13 @@ export function GovernanceAuditLog({
           <table className="wi-table">
             <thead>
               <tr>
-                <th>Tijd</th>
-                <th>Actie</th>
-                <th>Uitvoerder</th>
+                <th>{t("Tijd")}</th>
+                <th>{t("Actie")}</th>
+                <th>{t("Uitvoerder")}</th>
                 {!compact && (
                   <>
-                    <th>Reden</th>
-                    <th>Detail</th>
+                    <th>{t("Reden")}</th>
+                    <th>{t("Detail")}</th>
                   </>
                 )}
               </tr>
@@ -98,18 +98,16 @@ export function GovernanceAuditLog({
                   <td>
                     {event.actor_email ||
                       event.actor_user_id ||
-                      "Niet vastgelegd"}
+                      t("Niet vastgelegd")}
                   </td>
                   {!compact && (
                     <>
-                      <td>{event.reason || "Niet vastgelegd"}</td>
+                      <td>{event.reason || t("Niet vastgelegd")}</td>
                       <td>
                         <Button
                           variant="ghost"
                           onClick={() => setSelected(event)}
-                        >
-                          Vóór / na
-                        </Button>
+                        >{t("Vóór / na")}</Button>
                       </td>
                     </>
                   )}
@@ -119,12 +117,12 @@ export function GovernanceAuditLog({
           </table>
         </div>
       ) : (
-        <p>Er zijn nog geen geregistreerde wijzigingen in deze selectie.</p>
+        <p>{t("Er zijn nog geen geregistreerde wijzigingen in deze selectie.")}</p>
       )}
       <Modal
         open={!!selected}
         onClose={() => setSelected(null)}
-        title="Wijziging bekijken"
+        title={t("Wijziging bekijken")}
       >
         {selected && (
           <>
@@ -132,22 +130,22 @@ export function GovernanceAuditLog({
               <strong>{actionLabel(selected.action)}</strong> ·{" "}
               {date(selected.created_at, true)}
             </p>
-            <p>{selected.reason || "Reden niet vastgelegd"}</p>
+            <p>{selected.reason || t("Reden niet vastgelegd")}</p>
             <div className="wi-grid-2">
               <div>
-                <h3>Vóór</h3>
+                <h3>{t("Vóór")}</h3>
                 <pre className="customer-json">
                   {selected.before_json
                     ? JSON.stringify(selected.before_json, null, 2)
-                    : "Niet vastgelegd"}
+                    : t("Niet vastgelegd")}
                 </pre>
               </div>
               <div>
-                <h3>Na</h3>
+                <h3>{t("Na")}</h3>
                 <pre className="customer-json">
                   {selected.after_json
                     ? JSON.stringify(selected.after_json, null, 2)
-                    : "Niet vastgelegd"}
+                    : t("Niet vastgelegd")}
                 </pre>
               </div>
             </div>

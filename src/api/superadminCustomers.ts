@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { z } from "zod";
 import { apiRequest } from "@/api/client";
 
@@ -83,7 +84,7 @@ export function parseCustomerResponse<T>(
   const parsed = schema.safeParse(value);
   if (!parsed.success)
     throw new Error(
-      "De klantgegevens van de server zijn onvolledig. De actie is niet bevestigd. Vernieuw de gegevens.",
+      t("De klantgegevens van de server zijn onvolledig. De actie is niet bevestigd. Vernieuw de gegevens."),
     );
   return parsed.data;
 }
@@ -92,7 +93,7 @@ const id = (value: string) =>
 const path = (customerId: string) => `/superadmin/customers/${id(customerId)}`;
 function mutation(body: CustomerMutation) {
   if (body.reason.trim().length < 3)
-    throw new Error("Vul een reden van minimaal 3 tekens in.");
+    throw new Error(t("Vul een reden van minimaal 3 tekens in."));
   return {
     ...body,
     reason: body.reason.trim(),
@@ -131,7 +132,7 @@ export async function getCustomer(customerId: string) {
     await apiRequest(path(customerId)),
   );
   if (result.customer.id !== customerId)
-    throw new Error("De gegevens horen bij een andere klant.");
+    throw new Error(t("De gegevens horen bij een andere klant."));
   return result;
 }
 export async function createCustomer(body: CreateCustomerInput) {
@@ -225,10 +226,10 @@ export function invitationDeliveryMessage(delivery: {
   message?: string | null;
 }) {
   if (delivery.superseded)
-    return delivery.message || "De uitnodiging is intussen gewijzigd. Controleer de actuele uitnodiging in het klantdossier.";
+    return delivery.message || t("De uitnodiging is intussen gewijzigd. Controleer de actuele uitnodiging in het klantdossier.");
   return delivery.sent
-    ? "Uitnodiging verstuurd."
-    : "Verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier.";
+    ? t("Uitnodiging verstuurd.")
+    : t("Verzending is niet bevestigd. Volg de uitnodiging op in het klantdossier.");
 }
 export async function createCustomerActivationLink(
   customerId: string,
@@ -311,7 +312,7 @@ export async function startSupportSession(
 export async function endSupportSession(
   customerId: string,
   sessionId: string,
-  reason = "Ondersteuningssessie beëindigd",
+  reason = t("Ondersteuningssessie beëindigd"),
 ) {
   return parseCustomerResponse(
     z.object({ ok: z.literal(true) }),
@@ -324,26 +325,26 @@ export async function endSupportSession(
 
 export const customerStatusLabel = (status: string) =>
   ({
-    active: "Actief",
-    trial: "Proefperiode",
-    trialing: "Proefperiode",
-    past_due: "Betaling controleren",
-    pending_payment: "Betaling in behandeling",
-    suspended: "Gepauzeerd",
-    cancelled: "Beëindigd",
-    canceled: "Beëindigd",
-    expired: "Verlopen",
-    inactive: "Niet actief",
+    active: t("Actief"),
+    trial: t("Proefperiode"),
+    trialing: t("Proefperiode"),
+    past_due: t("Betaling controleren"),
+    pending_payment: t("Betaling in behandeling"),
+    suspended: t("Gepauzeerd"),
+    cancelled: t("Beëindigd"),
+    canceled: t("Beëindigd"),
+    expired: t("Verlopen"),
+    inactive: t("Niet actief"),
   })[status] ?? status;
 export const invitationStatusLabel = (status: string) =>
   ({
-    draft: "Nog niet verstuurd",
-    sending: "Verzending in behandeling",
-    sent: "Verstuurd",
-    link_created: "Activatielink aangemaakt",
-    accepted: "Geaccepteerd",
-    expired: "Verlopen",
-    failed: "Verzending mislukt",
-    revoked: "Ingetrokken",
-    not_required: "Bestaand account",
+    draft: t("Nog niet verstuurd"),
+    sending: t("Verzending in behandeling"),
+    sent: t("Verstuurd"),
+    link_created: t("Activatielink aangemaakt"),
+    accepted: t("Geaccepteerd"),
+    expired: t("Verlopen"),
+    failed: t("Verzending mislukt"),
+    revoked: t("Ingetrokken"),
+    not_required: t("Bestaand account"),
   })[status] ?? status;

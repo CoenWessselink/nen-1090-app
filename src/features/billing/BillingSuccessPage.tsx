@@ -1,3 +1,4 @@
+import { t, useLanguage, LanguageSelect } from '@/i18n';
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice, money } from "@/features/superadmin/customers/customer-ui";
 
 export default function BillingSuccessPage() {
+  useLanguage();
   const [params] = useSearchParams();
   const paymentId = params.get("payment_id");
   const [payment, setPayment] = useState<BillingCheckoutResponse | null>(null);
@@ -72,45 +74,43 @@ export default function BillingSuccessPage() {
     payment?.status || "",
   );
   const title = !paymentId
-    ? "Betaalreferentie ontbreekt"
+    ? t("Betaalreferentie ontbreekt")
     : paid
-      ? "Betaling bevestigd"
+      ? t("Betaling bevestigd")
       : failed
-        ? "Betaling niet voltooid"
-        : "Betaling controleren";
+        ? t("Betaling niet voltooid")
+        : t("Betaling controleren");
   return (
     <main className="wi-page" data-page="payment-status">
+      <LanguageSelect />
       <section className="wi-panel customer-panel-body">
         <h1>{title}</h1>
         <Notice error={error} />
         {!paymentId ? (
-          <p>
-            Deze pagina bevat geen betaalreferentie. Controleer uw facturen; een
-            actief abonnement is geen bevestiging van een nieuwe betaling.
-          </p>
+          <p>{t("Deze pagina bevat geen betaalreferentie. Controleer uw facturen; een actief abonnement is geen bevestiging van een nieuwe betaling.")}</p>
         ) : (
           <>
             {payment && (
               <p>
                 {money(payment.amount_cents, payment.currency)} ·{" "}
-                {payment.seats} gebruikersplaatsen ·{" "}
+                {payment.seats}{t(" gebruikersplaatsen ·")}{" "}
                 {payment.billing_cycle === "monthly"
-                  ? "maandelijks"
-                  : "jaarlijks"}
+                  ? t("maandelijks")
+                  : t("jaarlijks")}
               </p>
             )}
             <p role="status">
               {paid
                 ? payment?.provider_subscription_ready
-                  ? "De betaalprovider heeft de betaling bevestigd. De factuur en terugkerende betaalafspraak zijn vastgelegd."
-                  : "De betaling is bevestigd. De terugkerende betaalafspraak vraagt nog controle; start geen tweede betaling."
+                  ? t("De betaalprovider heeft de betaling bevestigd. De factuur en terugkerende betaalafspraak zijn vastgelegd.")
+                  : t("De betaling is bevestigd. De terugkerende betaalafspraak vraagt nog controle; start geen tweede betaling.")
                 : failed
-                  ? "De betaalprovider heeft deze betaling niet voltooid. Uw bestaande gegevens blijven bewaard."
+                  ? t("De betaalprovider heeft deze betaling niet voltooid. Uw bestaande gegevens blijven bewaard.")
                   : payment?.status === "reconciliation_required"
-                    ? "De reactie van de betaalprovider moet worden gecontroleerd. Neem contact op met uw beheerder en start geen tweede betaling."
+                    ? t("De reactie van de betaalprovider moet worden gecontroleerd. Neem contact op met uw beheerder en start geen tweede betaling.")
                     : timedOut
-                      ? "Er is nog geen definitieve bevestiging. U kunt de status opnieuw opvragen of later terugkomen."
-                      : "We wachten op de bevestiging van de betaalprovider."}
+                      ? t("Er is nog geen definitieve bevestiging. U kunt de status opnieuw opvragen of later terugkomen.")
+                      : t("We wachten op de bevestiging van de betaalprovider.")}
             </p>
             {!paid && !failed && (
               <Button
@@ -119,19 +119,15 @@ export default function BillingSuccessPage() {
                 onClick={() => void refresh()}
               >
                 {busy
-                  ? "Controleren…"
-                  : "Status bij betaalprovider controleren"}
+                  ? t("Controleren…")
+                  : t("Status bij betaalprovider controleren")}
               </Button>
             )}
           </>
         )}
         <div className="customer-actions">
-          <Link className="customer-link" to="/billing">
-            Abonnement en facturen
-          </Link>
-          <Link className="customer-link" to="/dashboard">
-            Naar dashboard
-          </Link>
+          <Link className="customer-link" to="/billing">{t("Abonnement en facturen")}</Link>
+          <Link className="customer-link" to="/dashboard">{t("Naar dashboard")}</Link>
         </div>
       </section>
     </main>

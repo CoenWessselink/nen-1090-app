@@ -1,4 +1,6 @@
+import { t, useLanguage } from '@/i18n';
 
 export default function Breadcrumb({ project }: any) {
-  return <span>{project?.name || "Project"}</span>;
+  useLanguage();
+  return <span>{project?.name || t("Project")}</span>;
 }

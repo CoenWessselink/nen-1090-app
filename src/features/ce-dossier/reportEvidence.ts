@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { DossierReview } from "@/api/workflow";
 import { isCurrentDossierRelease } from "./dossierReviewModel";
 import {
@@ -47,9 +48,9 @@ export function documentEvidence(
       expiry.length === 10 ? `${expiry}T23:59:59.999Z` : expiry,
     );
     if (!Number.isFinite(expires))
-      return { label: "Geldigheid onbekend", tone: "blue", verified: false };
+      return { label: t("Geldigheid onbekend"), tone: "blue", verified: false };
     if (expires < at.getTime())
-      return { label: "Verlopen", tone: "red", verified: false };
+      return { label: t("Verlopen"), tone: "red", verified: false };
   }
   const status = text(
     row.approval_status ?? row.validation_status ?? row.status,
@@ -65,15 +66,15 @@ export function documentEvidence(
     ].includes(status)
   )
     return {
-      label: status === "expired" ? "Verlopen" : "Niet goedgekeurd",
+      label: status === "expired" ? t("Verlopen") : t("Niet goedgekeurd"),
       tone: "red",
       verified: false,
     };
   // Merely being present or having a future date is not an approval.
   if (["approved", "valid", "verified", "conform"].includes(status))
-    return { label: "Goedgekeurd", tone: "green", verified: true };
+    return { label: t("Goedgekeurd"), tone: "green", verified: true };
   return {
-    label: "Beoordeling niet vastgelegd",
+    label: t("Beoordeling niet vastgelegd"),
     tone: "blue",
     verified: false,
   };
@@ -172,10 +173,10 @@ export function reportEvidence(aggregate: RecordData) {
     text(review.source_hash) === currentHash,
   );
   const label = releaseVerified
-    ? "Vrijgegeven"
+    ? t("Vrijgegeven")
     : nonconform
-      ? "Niet conform · niet vrijgegeven"
-      : "Concept · niet vrijgegeven";
+      ? t("Niet conform · niet vrijgegeven")
+      : t("Concept · niet vrijgegeven");
   const tone = releaseVerified ? "green" : nonconform ? "red" : "blue";
   return {
     label,

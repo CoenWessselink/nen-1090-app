@@ -57,7 +57,7 @@ describe("Commercial confirmation contracts", () => {
       accepted_terms: true,
       accepted_recurring_payment: true,
     };
-    expect(checkoutPayload(body)).toEqual(body);
+    expect(checkoutPayload(body)).toEqual({ ...body, language: 'nl' });
     expect(() =>
       checkoutPayload({
         ...body,

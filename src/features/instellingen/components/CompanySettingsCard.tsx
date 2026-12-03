@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -29,6 +30,7 @@ const fields = [
   ['vat_number', 'Btw-nummer', 'text'],
 ] as const;
 export function CompanySettingsCard() {
+  useLanguage();
   const company = useCompanySettings();
   const updateMutation = useUpdateCompanySettings();
   const uploadMutation = useUploadCompanyLogo();
@@ -96,7 +98,7 @@ export function CompanySettingsCard() {
     const result = await company.refetch();
     if (result.isError || !result.data) {
       setMessage({
-        text: 'Actuele gegevens konden niet worden geladen. Je invoer blijft bewaard.',
+        text: t("Actuele gegevens konden niet worden geladen. Je invoer blijft bewaard."),
         error: true,
       });
       return;
@@ -128,14 +130,14 @@ export function CompanySettingsCard() {
       setComparison(null);
       setStale(false);
       setConfirmed(false);
-      setMessage({ text: 'Bedrijfsgegevens opgeslagen.', error: false });
+      setMessage({ text: t("Bedrijfsgegevens opgeslagen."), error: false });
     } catch (error) {
       setStale(error instanceof ApiError && error.status === 409);
       setMessage({
         text:
           error instanceof Error
             ? error.message
-            : 'Opslaan is niet gelukt. Je wijzigingen blijven staan.',
+            : t("Opslaan is niet gelukt. Je wijzigingen blijven staan."),
         error: true,
       });
     }
@@ -145,68 +147,57 @@ export function CompanySettingsCard() {
     setMessage(null);
     try {
       await uploadMutation.mutateAsync(file);
-      setMessage({ text: 'Logo opgeslagen.', error: false });
+      setMessage({ text: t("Logo opgeslagen."), error: false });
     } catch (error) {
       setMessage({
         text:
           error instanceof Error
             ? error.message
-            : 'Het logo is niet opgeslagen. Probeer opnieuw.',
+            : t("Het logo is niet opgeslagen. Probeer opnieuw."),
         error: true,
       });
     }
   }
-  if (company.isLoading) return <LoadingState label="Organisatie laden…" />;
+  if (company.isLoading) return <LoadingState label={t("Organisatie laden…")} />;
   if (company.isError)
     return (
       <ErrorState
-        title="Organisatie niet geladen"
-        description="Probeer de bedrijfsgegevens opnieuw op te halen."
+        title={t("Organisatie niet geladen")}
+        description={t("Probeer de bedrijfsgegevens opnieuw op te halen.")}
         onRetry={() => void company.refetch()}
       />
     );
   return (
     <Card>
-      <h2>Bedrijfsgegevens</h2>
-      <p className="list-subtle">
-        Dezelfde bedrijfsgegevens worden gebruikt in je klantdossier, facturatie
-        en rapporten.
-      </p>
+      <h2>{t("Bedrijfsgegevens")}</h2>
+      <p className="list-subtle">{t("Dezelfde bedrijfsgegevens worden gebruikt in je klantdossier, facturatie en rapporten.")}</p>
       {message ? (
         <InlineMessage tone={message.error ? 'danger' : 'success'}>
           {message.text}
         </InlineMessage>
       ) : null}
       {!canWrite ? (
-        <InlineMessage tone="neutral">
-          Je kunt deze gegevens bekijken. Wijzigen is voorbehouden aan een
-          beheerder.
-        </InlineMessage>
+        <InlineMessage tone="neutral">{t("Je kunt deze gegevens bekijken. Wijzigen is voorbehouden aan een beheerder.")}</InlineMessage>
       ) : null}
       {stale && !comparison ? (
         <Button
           type="button"
           variant="secondary"
           onClick={() => void compareLatest()}
-        >
-          Actuele gegevens vergelijken
-        </Button>
+        >{t("Actuele gegevens vergelijken")}</Button>
       ) : null}
       {comparison ? (
         <section className="wi-panel">
-          <h3>Controleer de gewijzigde gegevens</h3>
-          <p>
-            Je invoer is bewaard. Kies per verschil welke waarde je wilt
-            gebruiken.
-          </p>
+          <h3>{t("Controleer de gewijzigde gegevens")}</h3>
+          <p>{t("Je invoer is bewaard. Kies per verschil welke waarde je wilt gebruiken.")}</p>
           <div className="responsive-table-wrap">
             <table className="wi-table">
               <thead>
                 <tr>
-                  <th>Gegeven</th>
-                  <th>Jouw invoer</th>
-                  <th>Actueel opgeslagen</th>
-                  <th>Gebruiken</th>
+                  <th>{t("Gegeven")}</th>
+                  <th>{t("Jouw invoer")}</th>
+                  <th>{t("Actueel opgeslagen")}</th>
+                  <th>{t("Gebruiken")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -216,12 +207,12 @@ export function CompanySettingsCard() {
                   )
                   .map(([key, label]) => (
                     <tr key={key}>
-                      <th>{label}</th>
-                      <td>{value(key) || 'Leeg'}</td>
-                      <td>{String(comparison[key] ?? '') || 'Leeg'}</td>
+                      <th>{t(label)}</th>
+                      <td>{value(key) || t("Leeg")}</td>
+                      <td>{String(comparison[key] ?? '') || t("Leeg")}</td>
                       <td>
                         <select
-                          aria-label={`${label} na vergelijking`}
+                          aria-label={t("{value0} na vergelijking", { value0: label })}
                           value={
                             choices[key] === String(comparison[key] ?? '')
                               ? 'server'
@@ -237,8 +228,8 @@ export function CompanySettingsCard() {
                             }))
                           }
                         >
-                          <option value="server">Actuele waarde</option>
-                          <option value="local">Mijn invoer</option>
+                          <option value="server">{t("Actuele waarde")}</option>
+                          <option value="local">{t("Mijn invoer")}</option>
                         </select>
                       </td>
                     </tr>
@@ -256,27 +247,21 @@ export function CompanySettingsCard() {
               setMessage(null);
               setConfirmed(false);
             }}
-          >
-            Verder met gekozen waarden
-          </Button>
+          >{t("Verder met gekozen waarden")}</Button>
         </section>
       ) : null}
       {conflicts.length ? (
         <section className="wi-panel">
-          <h3>Controleer bestaande verschillen</h3>
-          <p>
-            Er waren verschillende bedrijfsgegevens opgeslagen. Het klantdossier
-            is de basis; hieronder blijven de andere waarden beschikbaar ter
-            vergelijking.
-          </p>
+          <h3>{t("Controleer bestaande verschillen")}</h3>
+          <p>{t("Er waren verschillende bedrijfsgegevens opgeslagen. Het klantdossier is de basis; hieronder blijven de andere waarden beschikbaar ter vergelijking.")}</p>
           <div className="responsive-table-wrap">
             <table className="wi-table">
               <thead>
                 <tr>
-                  <th>Gegeven</th>
-                  <th>Klantdossier</th>
-                  <th>Eerdere organisatiegegevens</th>
-                  <th>Keuze</th>
+                  <th>{t("Gegeven")}</th>
+                  <th>{t("Klantdossier")}</th>
+                  <th>{t("Eerdere organisatiegegevens")}</th>
+                  <th>{t("Keuze")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,8 +272,8 @@ export function CompanySettingsCard() {
                         ([key]) => key === formKey(conflict.field),
                       )?.[1] || conflict.field}
                     </th>
-                    <td>{conflict.profile_value || 'Leeg'}</td>
-                    <td>{conflict.legacy_value || 'Leeg'}</td>
+                    <td>{conflict.profile_value || t("Leeg")}</td>
+                    <td>{conflict.legacy_value || t("Leeg")}</td>
                     <td>
                       {canWrite &&
                       fields.some(
@@ -303,11 +288,9 @@ export function CompanySettingsCard() {
                               conflict.legacy_value || '',
                             )
                           }
-                        >
-                          Eerdere waarde overnemen
-                        </Button>
+                        >{t("Eerdere waarde overnemen")}</Button>
                       ) : (
-                        'Controleer in klantdossier'
+                        t("Controleer in klantdossier")
                       )}
                     </td>
                   </tr>
@@ -321,10 +304,7 @@ export function CompanySettingsCard() {
                 type="checkbox"
                 checked={confirmed}
                 onChange={(event) => setConfirmed(event.target.checked)}
-              />{' '}
-              Ik heb deze verschillen gecontroleerd en bevestig de hieronder
-              ingevulde gegevens.
-            </label>
+              />{' '}{t("Ik heb deze verschillen gecontroleerd en bevestig de hieronder ingevulde gegevens.")}</label>
           ) : null}
         </section>
       ) : null}
@@ -335,7 +315,7 @@ export function CompanySettingsCard() {
               key={key}
               className={key === 'company_name' ? 'wi-field-wide' : undefined}
             >
-              <span>{label}</span>
+              <span>{t(label)}</span>
               <Input
                 type={type}
                 required={key === 'company_name'}
@@ -359,17 +339,17 @@ export function CompanySettingsCard() {
               (!Object.keys(draft).length && !confirmed)
             }
           >
-            {updateMutation.isPending ? 'Opslaan…' : 'Wijzigingen opslaan'}
+            {updateMutation.isPending ? t("Opslaan…") : t("Wijzigingen opslaan")}
           </Button>
         </div>
       </form>
       <hr />
       <div className="wi-logo-settings">
-        <h3>Bedrijfslogo</h3>
+        <h3>{t("Bedrijfslogo")}</h3>
         {logoUrl ? (
           <img
             src={logoUrl}
-            alt="Huidig bedrijfslogo"
+            alt={t("Huidig bedrijfslogo")}
             style={{
               maxHeight: 80,
               maxWidth: 200,
@@ -378,27 +358,24 @@ export function CompanySettingsCard() {
             }}
           />
         ) : logoError ? (
-          <InlineMessage tone="warning">
-            Het logo kon niet worden geladen.{' '}
+          <InlineMessage tone="warning">{t("Het logo kon niet worden geladen.")}{' '}
             <Button
               type="button"
               variant="ghost"
               onClick={() => setLogoAttempt((value) => value + 1)}
-            >
-              Opnieuw proberen
-            </Button>
+            >{t("Opnieuw proberen")}</Button>
           </InlineMessage>
         ) : logoPath ? (
-          <p className="list-subtle">Logo laden…</p>
+          <p className="list-subtle">{t("Logo laden…")}</p>
         ) : (
-          <p className="list-subtle">Er is nog geen logo toegevoegd.</p>
+          <p className="list-subtle">{t("Er is nog geen logo toegevoegd.")}</p>
         )}
         <label className="btn btn-secondary">
           <Upload size={16} />
-          {uploadMutation.isPending ? 'Uploaden…' : 'Logo kiezen'}
+          {uploadMutation.isPending ? t("Uploaden…") : t("Logo kiezen")}
           <input
             type="file"
-            aria-label="Bedrijfslogo uploaden"
+            aria-label={t("Bedrijfslogo uploaden")}
             accept="image/png,image/jpeg,image/webp"
             disabled={!canWrite || uploadMutation.isPending}
             hidden

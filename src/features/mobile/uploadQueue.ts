@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useRef, useState } from "react";
 
 export type UploadEntry = {
@@ -37,7 +38,7 @@ export async function uploadPending(
         error:
           error instanceof Error
             ? error.message
-            : "Upload mislukt. Probeer opnieuw.",
+            : t("Upload mislukt. Probeer opnieuw."),
       };
     }
     results.push(next);

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +34,7 @@ export function InspectionForm({
   isSubmitting?: boolean;
   onSubmit: (values: InspectionFormValues) => Promise<void> | void;
 }) {
+  useLanguage();
   const { register, watch, setValue, reset, handleSubmit } = useForm<InspectionFormValues>({
     defaultValues: {
       weld_id: initial?.weld_id || defaultWeldId || '',
@@ -70,77 +72,77 @@ export function InspectionForm({
 
   useEffect(() => {
     if (!selectedTemplate) return;
-    const templateName = String(selectedTemplate.name || 'Inspectietemplate');
+    const templateName = String(selectedTemplate.name || t("Inspectietemplate"));
     const excClass = String(selectedTemplate.exc_class || '').trim();
     const itemCount = templateItems.length;
-    const note = `${templateName}${excClass ? ` · ${excClass}` : ''}${itemCount ? ` · ${itemCount} checklistpunten` : ''}`;
+    const note = `${templateName}${excClass ? ` · ${excClass}` : ""}${itemCount ? " · " + t("{value0} checklistpunten", { value0: itemCount }) : ""}`;
     if (!watchedNotes) setValue('notes', note, { shouldDirty: true });
   }, [selectedTemplate, setValue, templateItems.length, watchedNotes]);
 
   return (
     <form className="form-grid" onSubmit={handleSubmit(async (values) => onSubmit(values))}>
       <div className="two-column-grid">
-        <FormField label="Las">
+        <FormField label={t("Las")}>
           <Select {...register('weld_id')}>
-            <option value="">Selecteer las</option>
+            <option value="">{t("Selecteer las")}</option>
             {weldOptions.map((row) => <option key={row.id} value={row.id}>{row.label}</option>)}
           </Select>
         </FormField>
-        <FormField label="Methode">
+        <FormField label={t("Methode")}>
           <Select {...register('method')}>
-            <option value="VT">Visuele controle (VT)</option>
-            <option value="MT">Magnetisch onderzoek (MT)</option>
-            <option value="UT">Ultrasoon onderzoek (UT)</option>
-            <option value="RT">Radiografisch onderzoek (RT)</option>
+            <option value="VT">{t("Visuele controle (VT)")}</option>
+            <option value="MT">{t("Magnetisch onderzoek (MT)")}</option>
+            <option value="UT">{t("Ultrasoon onderzoek (UT)")}</option>
+            <option value="RT">{t("Radiografisch onderzoek (RT)")}</option>
           </Select>
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Template">
+        <FormField label={t("Template")}>
           <Select {...register('template_id')}>
-            <option value="">Geen template</option>
+            <option value="">{t("Geen template")}</option>
             {templateOptions.map((row) => <option key={String(row.id)} value={String(row.id)}>{String(row.name || row.code || row.id)}</option>)}
           </Select>
         </FormField>
-        <FormField label="Vervaldatum"><Input type="date" {...register('due_date')} /></FormField>
+        <FormField label={t("Vervaldatum")}><Input type="date" {...register('due_date')} /></FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="Status">
+        <FormField label={t("Status")}>
           <Select {...register('status')}>
-            <option value="conform">Conform</option>
-            <option value="defect">Defect</option>
-            <option value="gerepareerd">Gerepareerd</option>
+            <option value="conform">{t("Conform")}</option>
+            <option value="defect">{t("Defect")}</option>
+            <option value="gerepareerd">{t("Gerepareerd")}</option>
           </Select>
         </FormField>
-        <FormField label="Resultaat">
+        <FormField label={t("Resultaat")}>
           <Select {...register('result')}>
-            <option value="conform">Conform</option>
-            <option value="defect">Defect</option>
-            <option value="gerepareerd">Gerepareerd</option>
+            <option value="conform">{t("Conform")}</option>
+            <option value="defect">{t("Defect")}</option>
+            <option value="gerepareerd">{t("Gerepareerd")}</option>
           </Select>
         </FormField>
       </div>
-      <FormField label="Notitie"><Input {...register('notes')} /></FormField>
+      <FormField label={t("Notitie")}><Input {...register('notes')} /></FormField>
       {selectedTemplate ? (
         <div className="content-panel">
-          <div className="section-title-row"><h3>Template checklist</h3></div>
+          <div className="section-title-row"><h3>{t("Template checklist")}</h3></div>
           <div className="list-stack compact-list">
             {templateItems.length ? templateItems.map((item, index) => {
               const row = item as Record<string, unknown>;
               return (
                 <div key={`${String(row.key || row.label || index)}`} className="list-row">
                   <div>
-                    <strong>{String(row.label || row.key || `Punt ${index + 1}`)}</strong>
-                    <div className="list-subtle">{String(row.groep || row.group || row.category || 'Checklist')}</div>
+                    <strong>{String(row.label || row.key || t("Punt {value0}", { value0: index + 1 }))}</strong>
+                    <div className="list-subtle">{String(row.groep || row.group || row.category || t("Checklist"))}</div>
                   </div>
-                  <span className="badge badge-neutral">{row.required ? 'Verplicht' : 'Optioneel'}</span>
+                  <span className="badge badge-neutral">{row.required ? t("Verplicht") : t("Optioneel")}</span>
                 </div>
               );
-            }) : <div className="list-row"><div><strong>Geen checklistpunten</strong><div className="list-subtle">Template bevat nog geen items_json.</div></div></div>}
+            }) : <div className="list-row"><div><strong>{t("Geen checklistpunten")}</strong><div className="list-subtle">{t("Template bevat nog geen items_json.")}</div></div></div>}
           </div>
         </div>
       ) : null}
-      <div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Opslaan...' : 'Inspectie opslaan'}</Button></div>
+      <div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("Opslaan...") : t("Inspectie opslaan")}</Button></div>
     </form>
   );
 }

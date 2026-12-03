@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useAccess } from "@/hooks/useAccess";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ import { weldOutcome } from "./workflowModel";
 import type { Weld } from "@/types/domain";
 
 export function MobileWeldsPage() {
+  useLanguage();
   const writable = useAccess("welds.write");
   const { projectId = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -75,15 +77,15 @@ export function MobileWeldsPage() {
       await cache.invalidateQueries({ queryKey: ["project-welds", projectId] });
       await cache.invalidateQueries({ queryKey: ["projects", "overview"] });
     } catch (e) {
-      setError(normalizeApiError(e, "Las verwijderen mislukt."));
+      setError(normalizeApiError(e, t("Las verwijderen mislukt.")));
     } finally {
       setDeleting(false);
     }
   }
   return (
     <MobilePageScaffold
-      title="Lassen"
-      subtitle={String(project.data?.name || "Lasregistratie en inspecties")}
+      title={t("Lassen")}
+      subtitle={String(project.data?.name || t("Lasregistratie en inspecties"))}
       backTo={`/projecten/${projectId}/overzicht`}
       rightSlot={
         writable ? (
@@ -91,38 +93,31 @@ export function MobileWeldsPage() {
             className="btn btn-primary"
             to={`/projecten/${projectId}/lassen/nieuw${assembly ? `?assembly=${encodeURIComponent(assembly)}` : ""}`}
           >
-            <Plus size={16} /> Nieuwe las
-          </Link>
+            <Plus size={16} />{t(" Nieuwe las")}</Link>
         ) : null
       }
     >
       <ProjectTabs projectId={projectId} active="lassen" />
       <div className="wi-toolbar">
-        <label className="wi-field">
-          Zoeken
-          <Input
+        <label className="wi-field">{t("Zoeken")}<Input
             value={search}
-            placeholder="Lasnummer, locatie, WPS of lasser"
+            placeholder={t("Lasnummer, locatie, WPS of lasser")}
             onChange={(e) => filter("q", e.target.value)}
           />
         </label>
-        <label className="wi-field">
-          Inspectieresultaat
-          <select
+        <label className="wi-field">{t("Inspectieresultaat")}<select
             value={status}
             onChange={(e) => filter("status", e.target.value)}
           >
-            <option value="">Alle resultaten</option>
-            <option value="uninspected">Niet gecontroleerd</option>
-            <option value="not_conform">Niet conform</option>
-            <option value="in_control">In controle / herinspectie</option>
-            <option value="conform">Conform</option>
+            <option value="">{t("Alle resultaten")}</option>
+            <option value="uninspected">{t("Niet gecontroleerd")}</option>
+            <option value="not_conform">{t("Niet conform")}</option>
+            <option value="in_control">{t("In controle / herinspectie")}</option>
+            <option value="conform">{t("Conform")}</option>
           </select>
         </label>
         {assembly ? (
-          <Button variant="secondary" onClick={() => filter("assembly", "")}>
-            Alle assemblages
-          </Button>
+          <Button variant="secondary" onClick={() => filter("assembly", "")}>{t("Alle assemblages")}</Button>
         ) : null}
       </div>
       {error ? <Message tone="error">{error}</Message> : null}
@@ -132,7 +127,7 @@ export function MobileWeldsPage() {
         onRetry={() => query.refetch()}
         empty={
           !rows.length
-            ? "Geen lassen gevonden. Voeg een las toe of pas de filters aan."
+            ? t("Geen lassen gevonden. Voeg een las toe of pas de filters aan.")
             : undefined
         }
       >
@@ -140,12 +135,12 @@ export function MobileWeldsPage() {
           <table className="wi-table">
             <thead>
               <tr>
-                <th>Las</th>
-                <th>Locatie / assemblage</th>
-                <th>WPS / lasser</th>
-                <th>Resultaat</th>
-                <th>Laatst geïnspecteerd</th>
-                <th>Acties</th>
+                <th>{t("Las")}</th>
+                <th>{t("Locatie / assemblage")}</th>
+                <th>{t("WPS / lasser")}</th>
+                <th>{t("Resultaat")}</th>
+                <th>{t("Laatst geïnspecteerd")}</th>
+                <th>{t("Acties")}</th>
               </tr>
             </thead>
             <tbody>
@@ -158,7 +153,7 @@ export function MobileWeldsPage() {
                       {weldNumber(weld)}
                     </Link>
                     <small>
-                      {String(weld.execution_class || "Klasse niet ingesteld")}
+                      {String(weld.execution_class || t("Klasse niet ingesteld"))}
                     </small>
                   </td>
                   <td>
@@ -173,7 +168,7 @@ export function MobileWeldsPage() {
                       {String(
                         weld.welder_name ||
                           weld.welders ||
-                          "Geen lasser gekoppeld",
+                          t("Geen lasser gekoppeld"),
                       )}
                     </small>
                   </td>
@@ -186,22 +181,18 @@ export function MobileWeldsPage() {
                       <Link
                         to={`/projecten/${projectId}/lassen/${weld.id}/inspectie`}
                       >
-                        {writable ? "Inspecteren" : "Inspectie bekijken"}
+                        {writable ? t("Inspecteren") : t("Inspectie bekijken")}
                       </Link>
                       {writable ? (
                         <>
                           <Link
                             to={`/projecten/${projectId}/lassen/${weld.id}/bewerken`}
-                          >
-                            Bewerken
-                          </Link>
+                          >{t("Bewerken")}</Link>
                           <Button
                             variant="ghost"
                             disabled={deleting || !writable}
                             onClick={() => setSelected(weld)}
-                          >
-                            Verwijderen
-                          </Button>
+                          >{t("Verwijderen")}</Button>
                         </>
                       ) : null}
                     </div>
@@ -213,7 +204,7 @@ export function MobileWeldsPage() {
         </div>
         <div className="wi-pagination">
           <span>
-            {rows.length} lassen · pagina {page} van {pages}
+            {rows.length}{t(" lassen · pagina ")}{page}{t(" van ")}{pages}
           </span>
           <div className="wi-actions">
             <Button
@@ -224,9 +215,7 @@ export function MobileWeldsPage() {
                 next.set("page", String(page - 1));
                 setParams(next);
               }}
-            >
-              Vorige
-            </Button>
+            >{t("Vorige")}</Button>
             <Button
               variant="secondary"
               disabled={page === pages}
@@ -235,17 +224,15 @@ export function MobileWeldsPage() {
                 next.set("page", String(page + 1));
                 setParams(next);
               }}
-            >
-              Volgende
-            </Button>
+            >{t("Volgende")}</Button>
           </div>
         </div>
       </ResourceState>
       <ConfirmDialog
         open={Boolean(selected)}
-        title="Las verwijderen"
-        description={`Las ${selected ? weldNumber(selected) : ""} en gekoppelde inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.`}
-        confirmLabel={deleting ? "Verwijderen…" : "Las verwijderen"}
+        title={t("Las verwijderen")}
+        description={t("Las {value0} en gekoppelde inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.", { value0: selected ? weldNumber(selected) : "" })}
+        confirmLabel={deleting ? t("Verwijderen…") : t("Las verwijderen")}
         danger
         onConfirm={remove}
         onClose={() => !deleting && setSelected(null)}

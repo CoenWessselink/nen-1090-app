@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import {
   ApiError,
   apiRequest,
@@ -213,7 +214,7 @@ export function deleteInspectionTemplate(
   expectedRevision?: string,
 ) {
   if (!expectedRevision)
-    throw new Error('De templateversie ontbreekt. Laad de template opnieuw.');
+    throw new Error(t("De templateversie ontbreekt. Laad de template opnieuw."));
   return apiRequest<void>(
     `/settings/inspection-templates/${templateId}?expected_revision=${encodeURIComponent(expectedRevision)}`,
     {

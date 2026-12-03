@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,6 +17,7 @@ export function ApplicationErrorPanel({
   error: unknown;
   onReload?: () => void;
 }) {
+  useLanguage();
   const isPageLoad = isPageLoadError(error);
   const requestId = error instanceof ApiError ? error.requestId : null;
 
@@ -23,29 +25,26 @@ export function ApplicationErrorPanel({
     <div className="page-stack">
       <Card>
         <div className="empty-state" role="alert">
-          <h1>{isPageLoad ? 'De pagina kon niet worden geladen' : 'Er is iets misgegaan'}</h1>
+          <h1>{isPageLoad ? t("De pagina kon niet worden geladen") : t("Er is iets misgegaan")}</h1>
           <p>
             {isPageLoad
-              ? 'Dit onderdeel is mogelijk vernieuwd of de verbinding is onderbroken. Laad de app opnieuw om verder te gaan.'
-              : 'Deze pagina werkt op dit moment niet. Laad de app opnieuw. Blijft dit gebeuren? Neem dan contact op met de beheerder.'}
+              ? t("Dit onderdeel is mogelijk vernieuwd of de verbinding is onderbroken. Laad de app opnieuw om verder te gaan.")
+              : t("Deze pagina werkt op dit moment niet. Laad de app opnieuw. Blijft dit gebeuren? Neem dan contact op met de beheerder.")}
           </p>
-          <p>Bij opnieuw laden kunnen niet-opgeslagen wijzigingen verloren gaan.</p>
+          <p>{t("Bij opnieuw laden kunnen niet-opgeslagen wijzigingen verloren gaan.")}</p>
           {requestId ? (
-            <p className="list-subtle" style={{ wordBreak: 'break-all', fontFamily: 'ui-monospace, monospace' }}>
-              Referentie: {requestId}
+            <p className="list-subtle" style={{ wordBreak: 'break-all', fontFamily: 'ui-monospace, monospace' }}>{t("Referentie: ")}{requestId}
               <Button
                 variant="secondary"
                 style={{ marginLeft: 8 }}
                 type="button"
                 onClick={() => void navigator.clipboard?.writeText(requestId).catch(() => undefined)}
-              >
-                Kopiëren
-              </Button>
+              >{t("Kopiëren")}</Button>
             </p>
           ) : null}
           {/* Recovery is explicitly user initiated: never reload a dirty form
               or retry a failed module automatically after a deployment. */}
-          <Button type="button" onClick={onReload}>App opnieuw laden</Button>
+          <Button type="button" onClick={onReload}>{t("App opnieuw laden")}</Button>
         </div>
       </Card>
     </div>

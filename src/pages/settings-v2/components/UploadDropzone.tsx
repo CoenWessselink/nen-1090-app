@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import React, { ChangeEvent } from 'react';
 
 interface UploadDropzoneProps {
@@ -7,6 +8,7 @@ interface UploadDropzoneProps {
 export default function UploadDropzone({
   onFilesSelected,
 }: UploadDropzoneProps) {
+  useLanguage();
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     if (!event.target.files) {
       return;
@@ -24,9 +26,7 @@ export default function UploadDropzone({
         hidden
       />
 
-      <div>
-        Upload enterprise attachments
-      </div>
+      <div>{t("Upload enterprise attachments")}</div>
     </label>
   );
 }

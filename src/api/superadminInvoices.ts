@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { z } from "zod";
 import { apiRequest } from "@/api/client";
 import { parseCustomerResponse } from "@/api/superadminCustomers";
@@ -61,7 +62,7 @@ export const invoiceSchema = z
     )
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Factuurtotalen sluiten niet aan.",
+        message: t("Factuurtotalen sluiten niet aan."),
       });
   });
 export type Invoice = z.infer<typeof invoiceSchema>;
@@ -124,7 +125,7 @@ export async function invoiceAction(
   reason: string,
 ) {
   if (reason.trim().length < 3)
-    throw new Error("Vul een reden van minimaal 3 tekens in.");
+    throw new Error(t("Vul een reden van minimaal 3 tekens in."));
   const result = await apiRequest(
     `/superadmin/invoices/${id(invoice.id)}${action === "delete" ? "" : `/${action}`}`,
     {
@@ -150,20 +151,20 @@ export async function invoiceAction(
 }
 export const invoiceStatusLabel = (status: string) =>
   ({
-    draft: "Concept",
-    issued: "Uitgegeven",
-    sent: "Verzonden",
-    overdue: "Vervallen",
-    paid: "Betaald",
-    credited: "Gecrediteerd",
-    cancelled: "Geannuleerd",
+    draft: t("Concept"),
+    issued: t("Uitgegeven"),
+    sent: t("Verzonden"),
+    overdue: t("Vervallen"),
+    paid: t("Betaald"),
+    credited: t("Gecrediteerd"),
+    cancelled: t("Geannuleerd"),
   })[status] || status;
 export const paymentStatusLabel = (status: string) =>
   ({
-    paid: "Betaald",
-    open: "Openstaand",
-    credited: "Gecrediteerd",
-    unknown: "Niet bevestigd",
+    paid: t("Betaald"),
+    open: t("Openstaand"),
+    credited: t("Gecrediteerd"),
+    unknown: t("Niet bevestigd"),
   })[status] || status;
 export function invoiceCSV(invoices: Invoice[]) {
   const cell = (value: unknown) => {
@@ -172,16 +173,16 @@ export function invoiceCSV(invoices: Invoice[]) {
   };
   const rows = [
     [
-      "Nummer",
-      "Klant",
-      "Datum",
-      "Vervaldatum",
-      "Valuta",
+      t("Nummer"),
+      t("Klant"),
+      t("Datum"),
+      t("Vervaldatum"),
+      t("Valuta"),
       "Excl. btw",
-      "Btw",
+      t("Btw"),
       "Incl. btw",
-      "Documentstatus",
-      "Betaalstatus",
+      t("Documentstatus"),
+      t("Betaalstatus"),
     ],
     ...invoices.map((item) => [
       item.number,

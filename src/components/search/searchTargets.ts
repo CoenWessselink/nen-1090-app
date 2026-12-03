@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 export type SearchGroup =
   'projects' | 'assemblies' | 'welds' | 'documents' | 'inspections';
 export function searchTarget(
@@ -26,6 +27,6 @@ export function searchLabel(row: Record<string, unknown>) {
       row.filename ||
       row.weld_number ||
       row.code ||
-      'Naam ontbreekt',
+      t("Naam ontbreekt"),
   );
 }

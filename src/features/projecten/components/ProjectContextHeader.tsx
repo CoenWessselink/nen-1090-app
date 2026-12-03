@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { Card } from '@/components/ui/Card';
 import { useProject } from '@/hooks/useProjects';
 
@@ -14,6 +15,7 @@ export function ProjectContextHeader({
   projectId: string;
   title?: string;
 }) {
+  useLanguage();
   const projectQuery = useProject(projectId);
   const project = projectQuery.data;
 
@@ -33,20 +35,20 @@ export function ProjectContextHeader({
           }}
         >
           <div>
-            <div className="list-subtle">Projectnaam</div>
-            <strong>{textOf(project.name || project.omschrijving, 'Project')}</strong>
+            <div className="list-subtle">{t("Projectnaam")}</div>
+            <strong>{textOf(project.name || project.omschrijving, t("Project"))}</strong>
           </div>
           <div>
-            <div className="list-subtle">Projectnummer</div>
+            <div className="list-subtle">{t("Projectnummer")}</div>
             <strong>{textOf(project.projectnummer || project.code)}</strong>
           </div>
           <div>
-            <div className="list-subtle">Opdrachtgever</div>
-            <strong>{textOf(project.client_name || project.opdrachtgever, 'Geen opdrachtgever')}</strong>
+            <div className="list-subtle">{t("Opdrachtgever")}</div>
+            <strong>{textOf(project.client_name || project.opdrachtgever, t("Geen opdrachtgever"))}</strong>
           </div>
           <div>
-            <div className="list-subtle">Executieklasse</div>
-            <strong>{textOf(project.execution_class || project.executieklasse, 'Executieklasse onbekend')}</strong>
+            <div className="list-subtle">{t("Executieklasse")}</div>
+            <strong>{textOf(project.execution_class || project.executieklasse, t("Executieklasse onbekend"))}</strong>
           </div>
         </div>
       </div>

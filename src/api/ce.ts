@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { apiRequest, downloadRequest, listRequest } from '@/api/client';
 import { fetchCompliancePdfBlob } from '@/api/exports';
 import type { ListParams } from '@/types/api';
@@ -101,8 +102,8 @@ export async function createPdfExport(projectId: string | number) {
     type: 'pdf',
     export_type: 'pdf',
     project_id: String(projectId),
-    title: 'CE-dossier PDF',
-    label: 'CE-dossier downloaden',
+    title: t("CE-dossier PDF"),
+    label: t("CE-dossier downloaden"),
     download_url: downloadUrl,
     viewer_url: viewerUrl,
     fallback_download_url: premiumPdfPath,

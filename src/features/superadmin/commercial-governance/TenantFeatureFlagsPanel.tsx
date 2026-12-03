@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import {
   updateTenantFeatureFlag,
@@ -21,6 +22,7 @@ export function TenantFeatureFlagsPanel({
   features: TenantFeatureSummary;
   onRefresh: () => void | Promise<unknown>;
 }) {
+  useLanguage();
   const [editing, setEditing] = useState<TenantFeatureFlag | null>(null);
   const [reset, setReset] = useState(false);
   const [reason, setReason] = useState("");
@@ -56,7 +58,7 @@ export function TenantFeatureFlagsPanel({
           revision,
         );
       setEditing(null);
-      setMessage("Functie-instelling opgeslagen.");
+      setMessage(t("Functie-instelling opgeslagen."));
       await onRefresh();
     } catch (failure) {
       setError(failure);
@@ -66,17 +68,17 @@ export function TenantFeatureFlagsPanel({
   }
   return (
     <section className="wi-panel customer-panel-body">
-      <h2>Functies</h2>
-      <p>De effectieve keuze en de herkomst van iedere instelling.</p>
+      <h2>{t("Functies")}</h2>
+      <p>{t("De effectieve keuze en de herkomst van iedere instelling.")}</p>
       <Notice message={message} />
       <div className="customer-table-wrap">
         <table className="wi-table">
           <thead>
             <tr>
-              <th>Functie</th>
-              <th>Keuze</th>
-              <th>Herkomst</th>
-              <th>Actie</th>
+              <th>{t("Functie")}</th>
+              <th>{t("Keuze")}</th>
+              <th>{t("Herkomst")}</th>
+              <th>{t("Actie")}</th>
             </tr>
           </thead>
           <tbody>
@@ -86,9 +88,9 @@ export function TenantFeatureFlagsPanel({
                   <strong>{item.name}</strong>
                   <p className="customer-subtle">
                     {item.enforcement === "enforced"
-                      ? "Technisch gehandhaafd op de gekoppelde routes."
-                      : "Opgeslagen instelling; technische handhaving nog niet overal bevestigd."}
-                    {item.reason && ` ${item.reason}`}
+                      ? t("Technisch gehandhaafd op de gekoppelde routes.")
+                      : t("Opgeslagen instelling; technische handhaving nog niet overal bevestigd.")}
+                    {item.reason && t(" {value0}", { value0: item.reason })}
                   </p>
                 </td>
                 <td>
@@ -102,30 +104,26 @@ export function TenantFeatureFlagsPanel({
                     }
                   >
                     {item.source === "unknown"
-                      ? "Onbekend"
+                      ? t("Onbekend")
                       : item.enabled
-                        ? "Aan"
-                        : "Uit"}
+                        ? t("Aan")
+                        : t("Uit")}
                   </Badge>
                 </td>
                 <td>
                   {
                     {
-                      plan: "Abonnement",
-                      default: "Platforminstelling",
-                      tenant_override: "Klantafspraak",
-                      unknown: "Onbekend",
+                      plan: t("Abonnement"),
+                      default: t("Platforminstelling"),
+                      tenant_override: t("Klantafspraak"),
+                      unknown: t("Onbekend"),
                     }[item.source]
                   }
                 </td>
                 <td>
-                  <Button variant="ghost" onClick={() => open(item)}>
-                    Wijzigen
-                  </Button>
+                  <Button variant="ghost" onClick={() => open(item)}>{t("Wijzigen")}</Button>
                   {item.source === "tenant_override" && (
-                    <Button variant="ghost" onClick={() => open(item, true)}>
-                      Abonnement volgen
-                    </Button>
+                    <Button variant="ghost" onClick={() => open(item, true)}>{t("Abonnement volgen")}</Button>
                   )}
                 </td>
               </tr>
@@ -133,20 +131,20 @@ export function TenantFeatureFlagsPanel({
           </tbody>
         </table>
       </div>
-      {!features.items.length && <p>Geen functies in de catalogus.</p>}
+      {!features.items.length && <p>{t("Geen functies in de catalogus.")}</p>}
       <Modal
         open={!!editing}
         onClose={() => {
           if (!busy) setEditing(null);
         }}
-        title={`Functie wijzigen · ${tenantName || tenantId}`}
+        title={t("Functie wijzigen · {value0}", { value0: tenantName || tenantId })}
       >
         <Notice error={error} />
         <h3>{editing?.name}</h3>
         <p>
           {reset
-            ? "De klantafspraak wordt verwijderd. De instelling van het abonnement of platform geldt daarna."
-            : `Huidig: ${editing?.enabled ? "aan" : "uit"}. Voorgesteld: ${editing?.enabled ? "uit" : "aan"}.`}
+            ? t("De klantafspraak wordt verwijderd. De instelling van het abonnement of platform geldt daarna.")
+            : t("Huidig: {value0}. Voorgesteld: {value1}.", { value0: editing?.enabled ? "aan" : "uit", value1: editing?.enabled ? "uit" : "aan" })}
         </p>
         <ReasonField value={reason} onChange={setReason} />
         <div className="customer-actions">
@@ -154,14 +152,12 @@ export function TenantFeatureFlagsPanel({
             variant="secondary"
             disabled={busy}
             onClick={() => setEditing(null)}
-          >
-            Annuleren
-          </Button>
+          >{t("Annuleren")}</Button>
           <Button
             disabled={busy || reason.trim().length < 3}
             onClick={() => void save()}
           >
-            {busy ? "Opslaan…" : "Wijziging bevestigen"}
+            {busy ? t("Opslaan…") : t("Wijziging bevestigen")}
           </Button>
         </div>
       </Modal>

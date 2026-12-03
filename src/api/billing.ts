@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+import { getLanguage, type Language } from '@/i18n/language';
 import { z } from "zod";
 import { apiRequest, optionalRequest, openProtectedFile } from "@/api/client";
 import { invoiceSchema } from "@/api/superadminInvoices";
@@ -56,7 +58,7 @@ export const billingQuoteSchema = z
     )
       context.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "De betaalberekening sluit niet aan.",
+        message: t("De betaalberekening sluit niet aan."),
       });
   });
 const plansSchema = z.object({
@@ -105,6 +107,7 @@ export type BillingPreviewRequest = {
   plan?: string;
 };
 export type BillingCheckoutRequest = {
+  language?: Language;
   seats: number;
   billing_cycle: "monthly" | "yearly";
   accepted_terms: boolean;
@@ -117,13 +120,14 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success)
     throw new Error(
-      "De facturatiegegevens zijn onvolledig of sluiten niet aan. De betaling is niet bevestigd.",
+      t("De facturatiegegevens zijn onvolledig of sluiten niet aan. De betaling is niet bevestigd."),
     );
   return result.data;
 }
 export function checkoutPayload(payload: BillingCheckoutRequest) {
   return z
     .object({
+      language: z.enum(['nl', 'de', 'en']),
       seats: z.number().int().min(1).max(1000),
       billing_cycle: z.enum(["monthly", "yearly"]),
       accepted_terms: z.literal(true),
@@ -132,7 +136,7 @@ export function checkoutPayload(payload: BillingCheckoutRequest) {
       expected_total_cents: cents.min(100),
       request_key: z.string().uuid(),
     })
-    .parse(payload);
+    .parse({ language: getLanguage(), ...payload });
 }
 export async function getTenantBillingStatus() {
   return parse(billingStatusSchema, await apiRequest("/billing/current"));

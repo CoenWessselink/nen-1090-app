@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ const tabs = [
   ["audit", "Historie"],
 ];
 export function SuperadminControlCenterPage() {
+  useLanguage();
   const [params, setParams] = useSearchParams();
   const tab = tabs.some(([key]) => key === params.get("tab"))
     ? params.get("tab")!
@@ -64,30 +66,28 @@ export function SuperadminControlCenterPage() {
   );
   const statusLabel = (state: string) =>
     ({
-      healthy: "Gezond gemeten",
-      reachable: "Bereikbaar",
-      authenticated: "Sessie gecontroleerd",
-      configured: "Geconfigureerd",
-      not_configured: "Niet geconfigureerd",
-      unknown: "Niet vastgesteld",
-      down: "Niet bereikbaar",
-      degraded: "Controle vereist",
+      healthy: t("Gezond gemeten"),
+      reachable: t("Bereikbaar"),
+      authenticated: t("Sessie gecontroleerd"),
+      configured: t("Geconfigureerd"),
+      not_configured: t("Niet geconfigureerd"),
+      unknown: t("Niet vastgesteld"),
+      down: t("Niet bereikbaar"),
+      degraded: t("Controle vereist"),
     })[state] || state;
   return (
     <main className="wi-page" data-page="platform-status">
       <PageHeader
-        title="Platformstatus"
-        description="Technisch beheer staat apart van het dagelijkse klantwerk."
+        title={t("Platformstatus")}
+        description={t("Technisch beheer staat apart van het dagelijkse klantwerk.")}
       >
         <Button
           variant="secondary"
           disabled={current.isFetching}
           onClick={() => void current.refetch()}
-        >
-          Opnieuw controleren
-        </Button>
+        >{t("Opnieuw controleren")}</Button>
       </PageHeader>
-      <nav className="customer-tabs" aria-label="Platformstatus">
+      <nav className="customer-tabs" aria-label={t("Platformstatus")}>
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -95,7 +95,7 @@ export function SuperadminControlCenterPage() {
             className={tab === key ? "active" : ""}
             onClick={() => setParams({ tab: key })}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </nav>
@@ -108,18 +108,15 @@ export function SuperadminControlCenterPage() {
           {health.data && (
             <>
               <section className="wi-panel customer-panel-body">
-                <h2>Beschikbaarheid</h2>
-                <p className="customer-subtle">
-                  Gecontroleerd {date(health.data.api.current_time, true)}.
-                  Configuratie en bewezen werking zijn afzonderlijke controles.
-                </p>
+                <h2>{t("Beschikbaarheid")}</h2>
+                <p className="customer-subtle">{t("Gecontroleerd ")}{date(health.data.api.current_time, true)}{t(". Configuratie en bewezen werking zijn afzonderlijke controles.")}</p>
                 <div className="customer-table-wrap">
                   <table className="wi-table">
                     <thead>
                       <tr>
-                        <th>Onderdeel</th>
-                        <th>Status</th>
-                        <th>Betekenis</th>
+                        <th>{t("Onderdeel")}</th>
+                        <th>{t("Status")}</th>
+                        <th>{t("Betekenis")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -127,33 +124,33 @@ export function SuperadminControlCenterPage() {
                         [
                           "API",
                           health.data.api.status,
-                          "Deze API-aanvraag heeft een antwoord ontvangen.",
+                          t("Deze API-aanvraag heeft een antwoord ontvangen."),
                         ],
                         [
                           "Database",
                           health.data.database.status,
                           health.data.database.latency_ms == null
-                            ? "Geen succesvolle meetwaarde."
-                            : `Leescontrole in ${health.data.database.latency_ms} ms.`,
+                            ? t("Geen succesvolle meetwaarde.")
+                            : t("Leescontrole in {value0} ms.", { value0: health.data.database.latency_ms }),
                         ],
                         [
-                          "Aanmelding",
+                          t("Aanmelding"),
                           health.data.auth.status,
-                          "De huidige beheersessie is gecontroleerd.",
+                          t("De huidige beheersessie is gecontroleerd."),
                         ],
                         [
-                          "Maildienst",
+                          t("Maildienst"),
                           health.data.mail.status,
-                          `Provider: ${health.data.mail.provider}. Verzending wordt per bericht bevestigd.`,
+                          t("Provider: {value0}. Verzending wordt per bericht bevestigd.", { value0: health.data.mail.provider }),
                         ],
                         [
-                          "Opslag",
+                          t("Opslag"),
                           health.data.storage.status,
-                          "Een uploadtest is een afzonderlijke controle.",
+                          t("Een uploadtest is een afzonderlijke controle."),
                         ],
                       ].map(([label, state, meaning]) => (
-                        <tr key={label}>
-                          <td>{label}</td>
+                        <tr key={t(label)}>
+                          <td>{t(label)}</td>
                           <td>
                             <Badge
                               tone={
@@ -179,17 +176,17 @@ export function SuperadminControlCenterPage() {
                 </div>
               </section>
               <div className="wi-grid-4">
-                <Metric label="Klanten" value={health.data.counts.tenants} />
-                <Metric label="Gebruikers" value={health.data.counts.users} />
-                <Metric label="Projecten" value={health.data.counts.projects} />
+                <Metric label={t("Klanten")} value={health.data.counts.tenants} />
+                <Metric label={t("Gebruikers")} value={health.data.counts.users} />
+                <Metric label={t("Projecten")} value={health.data.counts.projects} />
                 <Metric
-                  label="Meldingen afgelopen 24 uur"
+                  label={t("Meldingen afgelopen 24 uur")}
                   value={health.data.recent.errors_24h}
                 />
               </div>
               {health.data.unavailable_metrics && (
                 <details className="wi-panel customer-panel-body">
-                  <summary>Niet beschikbare metingen</summary>
+                  <summary>{t("Niet beschikbare metingen")}</summary>
                   <ul>
                     {Object.entries(health.data.unavailable_metrics).map(
                       ([key, reason]) => (
@@ -206,12 +203,10 @@ export function SuperadminControlCenterPage() {
       {tab === "errors" && (
         <>
           <div className="customer-toolbar">
-            <label className="wi-field">
-              Zoeken
-              <Input
+            <label className="wi-field">{t("Zoeken")}<Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Klant, onderdeel of melding"
+                placeholder={t("Klant, onderdeel of melding")}
               />
             </label>
             <label className="customer-checkbox">
@@ -219,9 +214,7 @@ export function SuperadminControlCenterPage() {
                 type="checkbox"
                 checked={unresolved}
                 onChange={(event) => setUnresolved(event.target.checked)}
-              />{" "}
-              Alleen onopgelost
-            </label>
+              />{" "}{t("Alleen onopgelost")}</label>
           </div>
           <State
             loading={errors.isPending}
@@ -234,11 +227,11 @@ export function SuperadminControlCenterPage() {
                   <table className="wi-table">
                     <thead>
                       <tr>
-                        <th>Tijd</th>
-                        <th>Klant</th>
-                        <th>Melding</th>
-                        <th>Onderdeel</th>
-                        <th>Status</th>
+                        <th>{t("Tijd")}</th>
+                        <th>{t("Klant")}</th>
+                        <th>{t("Melding")}</th>
+                        <th>{t("Onderdeel")}</th>
+                        <th>{t("Status")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -253,18 +246,18 @@ export function SuperadminControlCenterPage() {
                                 {item.tenant_name || item.tenant_id.slice(0, 8)}
                               </Link>
                             ) : (
-                              "Niet gekoppeld"
+                              t("Niet gekoppeld")
                             )}
                           </td>
                           <td>
-                            {item.message || "Geen fouttekst geregistreerd"}
+                            {item.message || t("Geen fouttekst geregistreerd")}
                           </td>
                           <td>
                             {item.method} {item.path}
                           </td>
                           <td>
-                            {item.status_code || "Niet vastgelegd"} ·{" "}
-                            {item.resolved ? "Opgelost" : "Open"}
+                            {item.status_code || t("Niet vastgelegd")} ·{" "}
+                            {item.resolved ? t("Opgelost") : t("Open")}
                           </td>
                         </tr>
                       ))}
@@ -272,11 +265,9 @@ export function SuperadminControlCenterPage() {
                   </table>
                 </div>
                 {records.length === 0 && (
-                  <p>Geen meldingen gevonden in de geladen selectie.</p>
+                  <p>{t("Geen meldingen gevonden in de geladen selectie.")}</p>
                 )}
-                <p className="customer-subtle">
-                  De meest recente 100 geregistreerde meldingen.
-                </p>
+                <p className="customer-subtle">{t("De meest recente 100 geregistreerde meldingen.")}</p>
               </section>
             )}
           </State>
@@ -290,16 +281,16 @@ export function SuperadminControlCenterPage() {
         >
           {onboarding.data && (
             <section className="wi-panel customer-panel-body">
-              <h2>Accountactivatie</h2>
+              <h2>{t("Accountactivatie")}</h2>
               <div className="customer-table-wrap">
                 <table className="wi-table">
                   <thead>
                     <tr>
-                      <th>Klant</th>
-                      <th>Gebruiker</th>
-                      <th>Aangemaakt</th>
-                      <th>Account</th>
-                      <th>Actie</th>
+                      <th>{t("Klant")}</th>
+                      <th>{t("Gebruiker")}</th>
+                      <th>{t("Aangemaakt")}</th>
+                      <th>{t("Account")}</th>
+                      <th>{t("Actie")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -320,9 +311,9 @@ export function SuperadminControlCenterPage() {
                             }
                           >
                             {item.status === "activated"
-                              ? "Actief"
+                              ? t("Actief")
                               : item.status === "pending_activation"
-                                ? "Wacht op activatie"
+                                ? t("Wacht op activatie")
                                 : item.status}
                           </Badge>
                         </td>
@@ -330,9 +321,7 @@ export function SuperadminControlCenterPage() {
                           <Link
                             className="customer-link"
                             to={`/superadmin/tenant/${item.tenant_id}/profile?tab=users`}
-                          >
-                            Activatie beheren
-                          </Link>
+                          >{t("Activatie beheren")}</Link>
                         </td>
                       </tr>
                     ))}
@@ -340,13 +329,9 @@ export function SuperadminControlCenterPage() {
                 </table>
               </div>
               {onboarding.data.length === 0 && (
-                <p>Geen activatiegegevens gevonden.</p>
+                <p>{t("Geen activatiegegevens gevonden.")}</p>
               )}
-              <p className="customer-subtle">
-                Uitnodiging versturen, link maken en handmatige activatie
-                gebeuren in het klantdossier, met de juiste klantcontext en
-                reden.
-              </p>
+              <p className="customer-subtle">{t("Uitnodiging versturen, link maken en handmatige activatie gebeuren in het klantdossier, met de juiste klantcontext en reden.")}</p>
             </section>
           )}
         </State>

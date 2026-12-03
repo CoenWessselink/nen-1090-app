@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { AppProviders } from '@/app/providers/AppProviders';
@@ -10,7 +11,11 @@ import '@/styles/approved-design.css';
 import '@/styles/management.css';
 import { installCeReportPdfTitle } from '@/lib/ce-report-pdf-title';
 import { initSentry } from '@/lib/sentry';
+import { initializeLanguage } from '@/i18n/language';
+import { installLocalizedValidation } from '@/i18n/validation';
 
+initializeLanguage();
+installLocalizedValidation();
 void initSentry();
 installCeReportPdfTitle();
 
@@ -20,9 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <AppProviders>
         <React.Suspense
           fallback={
-            <main className="session-status" role="status">
-              Pagina laden…
-            </main>
+            <main className="session-status" role="status">{t("Pagina laden…")}</main>
           }
         >
           <AppRouter />

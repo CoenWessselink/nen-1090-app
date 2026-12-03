@@ -1,3 +1,4 @@
+import { t, useLanguage, LanguageSelect } from '@/i18n';
 import { Bell, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { SearchResultsPopover } from '@/components/search/SearchResultsPopover';
 import { useSupportSessionStore } from '@/features/superadmin/customers/supportSessionStore';
 export function Topbar() {
+  useLanguage();
   const {
     globalSearch,
     sidebarOpen,
@@ -38,7 +40,7 @@ export function Topbar() {
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
   }, [setGlobalSearch]);
-  const name = session.user?.name || session.user?.email || 'Account';
+  const name = session.user?.name || session.user?.email || t("Account");
   return (
     <header className="topbar-shell">
       <div className="topbar topbar-main">
@@ -51,7 +53,7 @@ export function Topbar() {
             event.currentTarget.focus({ preventScroll: true });
             toggleSidebar();
           }}
-          aria-label="Navigatie openen"
+          aria-label={t("Navigatie openen")}
         >
           <Menu size={20} />
         </button>
@@ -65,11 +67,11 @@ export function Topbar() {
               ref={search}
               value={globalSearch}
               onChange={(event) => setGlobalSearch(event.target.value)}
-              placeholder={platform ? 'Zoek klanten…' : 'Zoeken…'}
+              placeholder={platform ? t("Zoek klanten…") : t("Zoeken…")}
               aria-label={
                 platform
-                  ? 'Zoek klanten'
-                  : 'Zoek projecten, lassen en documenten'
+                  ? t("Zoek klanten")
+                  : t("Zoek projecten, lassen en documenten")
               }
               autoComplete="off"
             />
@@ -78,23 +80,24 @@ export function Topbar() {
                 className="icon-button"
                 type="button"
                 onClick={() => setGlobalSearch('')}
-                aria-label="Zoekopdracht wissen"
+                aria-label={t("Zoekopdracht wissen")}
               >
                 <X size={14} />
               </button>
             ) : (
-              <kbd aria-hidden="true">⌘ K</kbd>
+              <kbd aria-hidden="true">{t("⌘ K")}</kbd>
             )}
             <SearchResultsPopover />
           </div>
         ) : null}
         <div className="topbar-actions">
+          <LanguageSelect />
           <button
             type="button"
             className="icon-button has-badge"
             aria-label={
-              'Meldingen' +
-              (unreadCount ? ', ' + unreadCount + ' ongelezen' : '')
+              t("Meldingen") +
+              (unreadCount ? ', ' + unreadCount + t(" ongelezen") : '')
             }
             onClick={toggleNotificationCenter}
           >

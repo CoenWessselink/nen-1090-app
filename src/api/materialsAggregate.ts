@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { ApiError, apiRequest } from '@/api/client';
 import { getProjectSelectedMaterials } from '@/api/projects';
 import { getMaterials } from '@/api/settings';
@@ -95,7 +96,7 @@ export async function fetchProjectMaterialsAggregate(projectId: string | number)
     const raw = await apiRequest<unknown>(`/projects/${id}/materials-aggregate`);
 
     if (!isServerMaterialsAggregate(raw)) {
-      throw new ApiError('Ongeldig materials-aggregate antwoord.', 502);
+      throw new ApiError(t("Ongeldig materials-aggregate antwoord."), 502);
     }
 
     const metaBlock =

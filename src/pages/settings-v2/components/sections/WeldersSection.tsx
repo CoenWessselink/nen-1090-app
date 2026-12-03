@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import React, { useRef, useState } from 'react';
 
 import { createWelder, updateWelder } from '@/api/settings';
@@ -25,18 +27,18 @@ type WelderImportPayload = WelderImportRow & {
 
 const WELDER_EXPORT_COLUMNS = [
   { key: 'id', header: 'ID', width: 24 },
-  { key: 'name', header: 'Welder', width: 28, value: (row: any) => row.name || row.full_name || row.display_name || '' },
-  { key: 'qualification_expiry', header: 'Qualification Expiry', width: 20, value: (row: any) => row.qualification_expiry || row.valid_until || row.expiry_date || '' },
-  { key: 'certificate_number', header: 'Certificate Number', width: 24, value: (row: any) => row.certificate_number || row.wpq_number || row.qualification_number || '' },
-  { key: 'standard', header: 'Standard', width: 18, value: (row: any) => row.standard || row.norm || '' },
-  { key: 'process', header: 'Process', width: 18, value: (row: any) => row.process || row.welding_process || '' },
-  { key: 'material_group', header: 'Material Group', width: 18, value: (row: any) => row.material_group || row.material || '' },
-  { key: 'thickness_range', header: 'Thickness Range', width: 20, value: (row: any) => row.thickness_range || '' },
-  { key: 'diameter_range', header: 'Diameter Range', width: 20, value: (row: any) => row.diameter_range || '' },
-  { key: 'position', header: 'Position', width: 16, value: (row: any) => row.position || row.welding_position || '' },
-  { key: 'valid_from', header: 'Valid From', width: 16, value: (row: any) => row.valid_from || row.issue_date || '' },
-  { key: 'status', header: 'Status', width: 16, value: (row: any) => row.status || '' },
-  { key: 'certificates', header: 'Certificates', width: 14, type: 'integer' as const, value: (row: any) => Array.isArray(row.certificates) ? row.certificates.length : 0 },
+  { key: 'name', get header() { return t("Welder"); }, width: 28, value: (row: any) => row.name || row.full_name || row.display_name || '' },
+  { key: 'qualification_expiry', get header() { return t("Qualification Expiry"); }, width: 20, value: (row: any) => row.qualification_expiry || row.valid_until || row.expiry_date || '' },
+  { key: 'certificate_number', get header() { return t("Certificate Number"); }, width: 24, value: (row: any) => row.certificate_number || row.wpq_number || row.qualification_number || '' },
+  { key: 'standard', get header() { return t("Standard"); }, width: 18, value: (row: any) => row.standard || row.norm || '' },
+  { key: 'process', get header() { return t("Process"); }, width: 18, value: (row: any) => row.process || row.welding_process || '' },
+  { key: 'material_group', get header() { return t("Material Group"); }, width: 18, value: (row: any) => row.material_group || row.material || '' },
+  { key: 'thickness_range', get header() { return t("Thickness Range"); }, width: 20, value: (row: any) => row.thickness_range || '' },
+  { key: 'diameter_range', get header() { return t("Diameter Range"); }, width: 20, value: (row: any) => row.diameter_range || '' },
+  { key: 'position', get header() { return t("Position"); }, width: 16, value: (row: any) => row.position || row.welding_position || '' },
+  { key: 'valid_from', get header() { return t("Valid From"); }, width: 16, value: (row: any) => row.valid_from || row.issue_date || '' },
+  { key: 'status', get header() { return t("Status"); }, width: 16, value: (row: any) => row.status || '' },
+  { key: 'certificates', get header() { return t("Certificates"); }, width: 14, type: 'integer' as const, value: (row: any) => Array.isArray(row.certificates) ? row.certificates.length : 0 },
 ];
 
 const HEADER_TO_FIELD: Record<string, string> = {
@@ -133,7 +135,7 @@ function rowsToImportRows(table: string[][]): WelderImportRow[] {
     return false;
   });
 
-  if (headerIndex < 0) throw new Error('Geen geldige kolomkoppen gevonden. Gebruik minimaal Welder/Name en Qualification Expiry.');
+  if (headerIndex < 0) throw new Error(t("Geen geldige kolomkoppen gevonden. Gebruik minimaal Welder/Name en Qualification Expiry."));
 
   return table.slice(headerIndex + 1).map((line) => {
     const item: WelderImportRow = {};
@@ -147,7 +149,7 @@ function rowsToImportRows(table: string[][]): WelderImportRow[] {
 
 async function readWelderImportRows(file: File): Promise<WelderImportRow[]> {
   if (file.name.toLowerCase().endsWith('.xlsx')) {
-    throw new Error('Importeer voorlopig als .xls of CSV. Open het Excel-bestand en kies Opslaan als > Excel 97-2003 werkmap (.xls) of CSV.');
+    throw new Error(t("Importeer voorlopig als .xls of CSV. Open het Excel-bestand en kies Opslaan als > Excel 97-2003 werkmap (.xls) of CSV."));
   }
   const text = await file.text();
   const table = /<table|<tr|<html/i.test(text) ? parseHtmlTable(text) : parseDelimited(text);
@@ -169,6 +171,7 @@ function normalizeImportPayload(row: WelderImportRow): WelderImportPayload {
 }
 
 export default function WeldersSection({ rows }: WeldersSectionProps) {
+  useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -177,11 +180,11 @@ export default function WeldersSection({ rows }: WeldersSectionProps) {
     setMessage(null);
     await exportStyledXlsx({
       filename: `WeldInspect-Pro-Welders-${todayStamp()}.xls`,
-      sheetName: 'Welders',
-      title: 'WeldInspect Pro — Welders',
-      subtitle: `Export vanuit Instellingen > Welders · ${new Date().toLocaleString('nl-NL')} · ${rows.length} welders`,
+      sheetName: t("Welders"),
+      title: t("WeldInspect Pro — Welders"),
+      subtitle: t("Export vanuit Instellingen > Welders · {value0} · {value1} welders", { value0: new Date().toLocaleString(getLocale()), value1: rows.length }),
       summary: [
-        { label: 'Aantal welders', value: rows.length, type: 'integer' },
+        { label: t("Aantal welders"), value: rows.length, type: 'integer' },
       ],
       columns: WELDER_EXPORT_COLUMNS,
       rows,
@@ -194,7 +197,7 @@ export default function WeldersSection({ rows }: WeldersSectionProps) {
     setMessage(null);
     try {
       const importedRows = await readWelderImportRows(file);
-      if (!importedRows.length) throw new Error('Geen welders gevonden in het Excel-bestand.');
+      if (!importedRows.length) throw new Error(t("Geen welders gevonden in het Excel-bestand."));
 
       let created = 0;
       let updated = 0;
@@ -219,10 +222,10 @@ export default function WeldersSection({ rows }: WeldersSectionProps) {
         }
       }
 
-      setMessage(`Import gereed: ${created} nieuw, ${updated} bijgewerkt, ${skipped} overgeslagen. Pagina wordt vernieuwd.`);
+      setMessage(t("Import gereed: {value0} nieuw, {value1} bijgewerkt, {value2} overgeslagen. Pagina wordt vernieuwd.", { value0: created, value1: updated, value2: skipped }));
       window.setTimeout(() => window.location.reload(), 900);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Import mislukt. Controleer het Excel-bestand.');
+      setMessage(err instanceof Error ? err.message : t("Import mislukt. Controleer het Excel-bestand."));
     } finally {
       setBusy(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -230,13 +233,11 @@ export default function WeldersSection({ rows }: WeldersSectionProps) {
   }
 
   return (
-    <EnterpriseCard title="Welders">
+    <EnterpriseCard title={t("Welders")}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', marginBottom: 12 }}>
-        <button type="button" className="mobile-secondary-button" onClick={() => void handleExport()} disabled={busy || !rows.length}>
-          Export Excel
-        </button>
+        <button type="button" className="mobile-secondary-button" onClick={() => void handleExport()} disabled={busy || !rows.length}>{t("Export Excel")}</button>
         <button type="button" className="mobile-primary-button" onClick={() => fileInputRef.current?.click()} disabled={busy}>
-          {busy ? 'Importeren…' : 'Import Excel'}
+          {busy ? t("Importeren…") : t("Import Excel")}
         </button>
         <input
           ref={fileInputRef}
@@ -252,15 +253,15 @@ export default function WeldersSection({ rows }: WeldersSectionProps) {
         columns={[
           {
             key: 'id',
-            label: 'ID',
+            label: t("ID"),
           },
           {
             key: 'name',
-            label: 'Welder',
+            label: t("Welder"),
           },
           {
             key: 'qualification_expiry',
-            label: 'Qualification Expiry',
+            label: t("Qualification Expiry"),
           },
         ]}
       />

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
@@ -16,9 +17,9 @@ type DefectFormValues = {
 type WeldOption = { id: string; label: string };
 
 const ISO_5817_OPTIONS = [
-  { value: 'B', label: 'Niveau B — streng' },
-  { value: 'C', label: 'Niveau C — standaard' },
-  { value: 'D', label: 'Niveau D — ruim' },
+  { value: 'B', get label() { return t("Niveau B — streng"); } },
+  { value: 'C', get label() { return t("Niveau C — standaard"); } },
+  { value: 'D', get label() { return t("Niveau D — ruim"); } },
 ];
 
 const DEFECT_TYPES = [
@@ -44,6 +45,7 @@ export function DefectForm({
   isSubmitting?: boolean;
   onSubmit: (values: DefectFormValues) => Promise<void> | void;
 }) {
+  useLanguage();
   const { register, reset, handleSubmit } = useForm<DefectFormValues>({
     defaultValues: {
       weld_id: initial?.weld_id || defaultWeldId || '',
@@ -67,35 +69,35 @@ export function DefectForm({
   return (
     <form className="form-grid" onSubmit={handleSubmit(async (values) => onSubmit(values))}>
       <div className="two-column-grid">
-        <FormField label="Las">
+        <FormField label={t("Las")}>
           <Select {...register('weld_id')}>
-            <option value="">Selecteer las</option>
+            <option value="">{t("Selecteer las")}</option>
             {weldOptions.map((row) => <option key={row.id} value={row.id}>{row.label}</option>)}
           </Select>
         </FormField>
-        <FormField label="Defecttype">
+        <FormField label={t("Defecttype")}>
           <Select {...register('defect_type')}>
-            <option value="">Selecteer type</option>
-            {DEFECT_TYPES.map((item) => <option key={item} value={item}>{item}</option>)}
+            <option value="">{t("Selecteer type")}</option>
+            {DEFECT_TYPES.map((item) => <option key={item} value={item}>{t(item)}</option>)}
           </Select>
         </FormField>
       </div>
       <div className="two-column-grid">
-        <FormField label="ISO 5817 acceptatieniveau">
+        <FormField label={t("ISO 5817 acceptatieniveau")}>
           <Select {...register('severity')}>
             {ISO_5817_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </Select>
         </FormField>
-        <FormField label="Status">
+        <FormField label={t("Status")}>
           <Select {...register('status')}>
-            <option value="open">Open</option>
-            <option value="repairing">Herstel</option>
-            <option value="resolved">Opgelost</option>
+            <option value="open">{t("Open")}</option>
+            <option value="repairing">{t("Herstel")}</option>
+            <option value="resolved">{t("Opgelost")}</option>
           </Select>
         </FormField>
       </div>
-      <FormField label="Notitie"><Input {...register('notes')} placeholder="Korte omschrijving van bevinding / herstelactie" /></FormField>
-      <div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Opslaan...' : 'Defect opslaan'}</Button></div>
+      <FormField label={t("Notitie")}><Input {...register('notes')} placeholder={t("Korte omschrijving van bevinding / herstelactie")} /></FormField>
+      <div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("Opslaan...") : t("Defect opslaan")}</Button></div>
     </form>
   );
 }

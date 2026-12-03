@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
@@ -19,7 +20,7 @@ class EnterpriseErrorBoundary extends React.Component<
   }
 
   override componentDidCatch(error: unknown) {
-    console.error('Runtime boundary captured error', error);
+    console.error("Runtime boundary captured error", error);
     void captureClientException(error, { boundary: 'EnterpriseErrorBoundary' });
   }
 
@@ -48,10 +49,8 @@ class EnterpriseErrorBoundary extends React.Component<
               textAlign: 'center',
             }}
           >
-            <h2 style={{ marginTop: 0 }}>WeldInspect Pro</h2>
-            <p style={{ color: 'var(--enterprise-muted)' }}>
-              Er is een tijdelijke fout opgetreden. Vernieuw de pagina of probeer het opnieuw.
-            </p>
+            <h2 style={{ marginTop: 0 }}>{t("WeldInspect Pro")}</h2>
+            <p style={{ color: 'var(--enterprise-muted)' }}>{t("Er is een tijdelijke fout opgetreden. Vernieuw de pagina of probeer het opnieuw.")}</p>
           </div>
         </div>
       );

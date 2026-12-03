@@ -1,3 +1,5 @@
+import { getLocale } from '@/i18n/language';
+import { t, useLanguage } from '@/i18n';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
@@ -77,35 +79,35 @@ const WELDER_KEYS = [
   'notes',
 ];
 const LABEL_MAP: Record<string, string> = {
-  code: 'Code',
-  name: 'Naam',
-  title: 'Naam / titel',
-  kind: 'Type',
-  description: 'Omschrijving',
-  status: 'Status',
-  process: 'Lasproces',
-  welding_method: 'Lasmethode',
-  qualification: 'Kwalificatie',
-  material_group: 'Materiaalgroep',
-  thickness_range: 'Diktebereik',
-  welding_position: 'Lasposities',
+  get code() { return t("Code"); },
+  get name() { return t("Naam"); },
+  get title() { return t("Naam / titel"); },
+  get kind() { return t("Type"); },
+  get description() { return t("Omschrijving"); },
+  get status() { return t("Status"); },
+  get process() { return t("Lasproces"); },
+  get welding_method() { return t("Lasmethode"); },
+  get qualification() { return t("Kwalificatie"); },
+  get material_group() { return t("Materiaalgroep"); },
+  get thickness_range() { return t("Diktebereik"); },
+  get welding_position() { return t("Lasposities"); },
   certificate_no: 'Certificaatnummer (ISO 9606-1)',
-  type_of_weld: 'Lastype',
-  base_metal: 'Basismateriaal',
-  filler_material: 'Toevoegmateriaal',
-  range_material_thickness: 'Diktebereik',
-  range_outside_pipe_diameter: 'Buisdiameterbereik',
-  valid_until: 'Geldig tot',
-  document_no: 'Documentnummer',
-  norm: 'Norm',
-  level: 'Niveau',
-  email: 'E-mail',
-  notes: 'Opmerkingen',
-  exc_class: 'Executieklasse',
-  is_active: 'Actief',
-  is_default: 'Standaard',
-  version: 'Versie',
-  items_json: 'Inspectiepunten',
+  get type_of_weld() { return t("Lastype"); },
+  get base_metal() { return t("Basismateriaal"); },
+  get filler_material() { return t("Toevoegmateriaal"); },
+  get range_material_thickness() { return t("Diktebereik"); },
+  get range_outside_pipe_diameter() { return t("Buisdiameterbereik"); },
+  get valid_until() { return t("Geldig tot"); },
+  get document_no() { return t("Documentnummer"); },
+  get norm() { return t("Norm"); },
+  get level() { return t("Niveau"); },
+  get email() { return t("E-mail"); },
+  get notes() { return t("Opmerkingen"); },
+  get exc_class() { return t("Executieklasse"); },
+  get is_active() { return t("Actief"); },
+  get is_default() { return t("Standaard"); },
+  get version() { return t("Versie"); },
+  get items_json() { return t("Inspectiepunten"); },
 };
 const WELDER_IMPORT_HEADERS: Record<string, string> = {
   id: 'id',
@@ -223,7 +225,7 @@ function displayValue(row: MasterDataRow, key: string): string {
   const value = readValue(row, key);
   if (value === null || value === undefined || value === '') return '—';
   if (key === 'is_active')
-    return value === true || value === 'true' ? 'Actief' : 'Inactief';
+    return value === true || value === 'true' ? t("Actief") : t("Inactief");
   return String(value);
 }
 function exportCell(row: MasterDataRow, key: string): string {
@@ -252,7 +254,7 @@ function defaultDraft(
       [
         {
           code: 'VISUAL_BASE',
-          title: 'Visuele controle',
+          title: t("Visuele controle"),
           group: 'algemeen',
           required: true,
           default_status: 'not_reviewed',
@@ -359,7 +361,7 @@ function parseDelimited(text: string): string[][] {
   }
   if (quoted)
     throw new Error(
-      'Een aangehaald veld in het importbestand is niet afgesloten.',
+      t("Een aangehaald veld in het importbestand is niet afgesloten."),
     );
   row.push(cell.trim());
   if (row.some(Boolean)) rows.push(row);
@@ -418,7 +420,7 @@ export function parseImportRows(text: string): MasterDataRow[] {
   });
   if (headerIndex < 0)
     throw new Error(
-      'Geen geldige kolomkoppen gevonden. Gebruik minimaal Certificaatnummer, Lasser, Lasproces en Geldig tot.',
+      t("Geen geldige kolomkoppen gevonden. Gebruik minimaal Certificaatnummer, Lasser, Lasproces en Geldig tot."),
     );
   return table
     .slice(headerIndex + 1)
@@ -464,28 +466,28 @@ export function buildWelderImportPreview(
     const process = normalizeText(payload.process);
     const rowNumber = index + 1;
     const errors: string[] = [];
-    if (!certificate) errors.push('Certificaatnummer ontbreekt');
-    if (!name) errors.push('Naam van de lasser ontbreekt');
-    if (!validUntil) errors.push('Geldig-tot-datum ontbreekt');
+    if (!certificate) errors.push(t("Certificaatnummer ontbreekt"));
+    if (!name) errors.push(t("Naam van de lasser ontbreekt"));
+    if (!validUntil) errors.push(t("Geldig-tot-datum ontbreekt"));
     else {
       const date = importDate(validUntil);
       if (!date)
         errors.push(
-          'Geldig-tot-datum is ongeldig; gebruik JJJJ-MM-DD of DD-MM-JJJJ',
+          t("Geldig-tot-datum is ongeldig; gebruik JJJJ-MM-DD of DD-MM-JJJJ"),
         );
       else payload.valid_until = date;
     }
-    if (!process) errors.push('Lasproces ontbreekt');
+    if (!process) errors.push(t("Lasproces ontbreekt"));
     const certificateKey = normalizeKey(certificate);
     const nameKey = normalizeKey(name);
     if (certificateKey && seenCertificates.has(certificateKey))
       errors.push(
-        `Dubbel certificaat in importbestand: ook regel ${seenCertificates.get(certificateKey)}`,
+        t("Dubbel certificaat in importbestand: ook regel {value0}", { value0: seenCertificates.get(certificateKey) }),
       );
     if (certificateKey) seenCertificates.set(certificateKey, rowNumber);
     if (!certificateKey && nameKey && seenNamesWithoutCertificate.has(nameKey))
       errors.push(
-        `Dubbele lasser zonder certificaatnummer: ook regel ${seenNamesWithoutCertificate.get(nameKey)}`,
+        t("Dubbele lasser zonder certificaatnummer: ook regel {value0}", { value0: seenNamesWithoutCertificate.get(nameKey) }),
       );
     if (!certificateKey && nameKey)
       seenNamesWithoutCertificate.set(nameKey, rowNumber);
@@ -499,11 +501,11 @@ export function buildWelderImportPreview(
       return {
         rowNumber,
         action: 'update',
-        reason: 'Bestaand record met hetzelfde certificaatnummer',
+        reason: t("Bestaand record met hetzelfde certificaatnummer"),
         payload,
         existingId: existingId as string | number,
       };
-    return { rowNumber, action: 'create', reason: 'Nieuw record', payload };
+    return { rowNumber, action: 'create', reason: t("Nieuw record"), payload };
   });
   return {
     filename,
@@ -530,6 +532,7 @@ export function MasterDataManager({
   isError: boolean;
   refetch: () => void;
 }) {
+  useLanguage();
   const canWrite = useAccess('settings.write');
   const createMutation = useCreateMasterData();
   const updateMutation = useUpdateMasterData();
@@ -558,8 +561,8 @@ export function MasterDataManager({
   const scope = documentScopeFor(type);
   const documentLabel =
     type === 'welders' || type === 'weld-coordinators'
-      ? 'Certificaten'
-      : 'Documenten';
+      ? t("Certificaten")
+      : t("Documenten");
   useEffect(
     () => () => {
       if (preview?.url) window.URL.revokeObjectURL(preview.url);
@@ -609,7 +612,7 @@ export function MasterDataManager({
       setDocError(
         error instanceof Error
           ? error.message
-          : `${documentLabel} laden mislukt.`,
+          : t("{value0} laden mislukt.", { value0: documentLabel }),
       );
     } finally {
       setDocLoading(false);
@@ -659,7 +662,7 @@ export function MasterDataManager({
       );
       setPendingFiles([]);
       await refreshDocuments(entityId);
-      setMessage(`${documentLabel} toegevoegd.`);
+      setMessage(t("{value0} toegevoegd.", { value0: documentLabel }));
       return true;
     } catch (error) {
       setPendingFiles(
@@ -670,7 +673,7 @@ export function MasterDataManager({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Upload mislukt. Probeer opnieuw.',
+          : t("Upload mislukt. Probeer opnieuw."),
       );
       await refreshDocuments(entityId);
       return false;
@@ -707,7 +710,7 @@ export function MasterDataManager({
         await downloadEntityDocument(String(document.id)),
       );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Download mislukt.');
+      setMessage(error instanceof Error ? error.message : t("Download mislukt."));
     }
   }
   async function handleDocumentPreview(document: EntityDocument) {
@@ -720,7 +723,7 @@ export function MasterDataManager({
         filename: document.filename || 'document',
       });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Preview mislukt.');
+      setMessage(error instanceof Error ? error.message : t("Preview mislukt."));
     }
   }
   async function handleDocumentDelete(document: EntityDocument) {
@@ -729,11 +732,11 @@ export function MasterDataManager({
       setDocRows((current) =>
         current.filter((item) => String(item.id) !== String(document.id)),
       );
-      setMessage(`${documentLabel} verwijderd.`);
+      setMessage(t("{value0} verwijderd.", { value0: documentLabel }));
       setDocumentToDelete(null);
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Verwijderen mislukt.',
+        error instanceof Error ? error.message : t("Verwijderen mislukt."),
       );
       throw error;
     }
@@ -742,73 +745,73 @@ export function MasterDataManager({
     const columns: Array<XlsxColumn<MasterDataRow>> = [
       {
         key: 'certificate_no',
-        header: 'Certificate No. (9606-1)',
+        header: t("Certificate No. (9606-1)"),
         width: 28,
         value: (row) => exportCell(row, 'certificate_no'),
       },
       {
         key: 'process',
-        header: 'Welding process',
+        header: t("Welding process"),
         width: 18,
         value: (row) => exportCell(row, 'process'),
       },
       {
         key: 'type_of_weld',
-        header: 'Type of weld',
+        header: t("Type of weld"),
         width: 16,
         value: (row) => exportCell(row, 'type_of_weld'),
       },
       {
         key: 'base_metal',
-        header: 'Base metal',
+        header: t("Base metal"),
         width: 14,
         value: (row) => exportCell(row, 'base_metal'),
       },
       {
         key: 'filler_material',
-        header: 'Filler material',
+        header: t("Filler material"),
         width: 18,
         value: (row) => exportCell(row, 'filler_material'),
       },
       {
         key: 'welding_position',
-        header: 'Welding positions',
+        header: t("Welding positions"),
         width: 20,
         value: (row) => exportCell(row, 'welding_position'),
       },
       {
         key: 'range_material_thickness',
-        header: 'Range material thickness',
+        header: t("Range material thickness"),
         width: 24,
         value: (row) => exportCell(row, 'range_material_thickness'),
       },
       {
         key: 'range_outside_pipe_diameter',
-        header: 'Range outside pipe diameter',
+        header: t("Range outside pipe diameter"),
         width: 26,
         value: (row) => exportCell(row, 'range_outside_pipe_diameter'),
       },
       {
         key: 'name',
-        header: 'Lasser',
+        header: t("Lasser"),
         width: 24,
         value: (row) => exportCell(row, 'name'),
       },
       {
         key: 'valid_until',
-        header: 'Geldig tot',
+        header: t("Geldig tot"),
         width: 16,
         value: (row) => exportCell(row, 'valid_until'),
       },
     ];
     await exportStyledXlsx({
       filename: `WeldInspect-Pro-Welding-Qualification-Summary-${todayStamp()}.xls`,
-      sheetName: 'Welding Qualification',
-      title: 'WeldInspect Pro — Summary of Welding Qualification',
-      subtitle: `Lasserscertificeringsoverzicht · ${new Date().toLocaleString('nl-NL')} · ${filteredRows.length} lassers`,
+      sheetName: t("Welding Qualification"),
+      title: t("WeldInspect Pro — Summary of Welding Qualification"),
+      subtitle: t("Lasserscertificeringsoverzicht · {value0} · {value1} lassers", { value0: new Date().toLocaleString(getLocale()), value1: filteredRows.length }),
       summary: [
         {
-          label: 'Aantal lassers',
+          label: t("Aantal lassers"),
           value: filteredRows.length,
           type: 'integer',
         },
@@ -829,18 +832,18 @@ export function MasterDataManager({
       setImportPreview(nextPreview);
       setMessage(
         nextPreview.errors
-          ? `Import gecontroleerd: ${nextPreview.errors} fout(en). Los deze op voordat je definitief importeert.`
-          : 'Import gecontroleerd. Controleer de preview en klik daarna op Definitief importeren.',
+          ? t("Import gecontroleerd: {value0} fout(en). Los deze op voordat je definitief importeert.", { value0: nextPreview.errors })
+          : t("Import gecontroleerd. Controleer de preview en klik daarna op Definitief importeren."),
       );
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Welders import controleren mislukt.',
+          : t("Welders import controleren mislukt."),
       );
       pushNotification({
-        title: 'Welders import controleren mislukt',
-        description: error instanceof Error ? error.message : 'Onbekende fout',
+        title: t("Welders import controleren mislukt"),
+        description: error instanceof Error ? error.message : t("Onbekende fout"),
         tone: 'error',
       });
     } finally {
@@ -870,11 +873,11 @@ export function MasterDataManager({
         completed.add(item.rowNumber);
       }
       setMessage(
-        `${completed.size} lassers verwerkt. ${importPreview.skipped} regels overgeslagen.`,
+        t("{value0} lassers verwerkt. {value1} regels overgeslagen.", { value0: completed.size, value1: importPreview.skipped }),
       );
       pushNotification({
-        title: 'Lassers geïmporteerd',
-        description: `${completed.size} regels opgeslagen.`,
+        title: t("Lassers geïmporteerd"),
+        description: t("{value0} regels opgeslagen.", { value0: completed.size }),
         tone: 'success',
       });
       setImportPreview(null);
@@ -884,7 +887,7 @@ export function MasterDataManager({
         if (!current) return current;
         const items = current.items.map((item) =>
           completed.has(item.rowNumber)
-            ? { ...item, action: 'skip' as const, reason: 'Al opgeslagen' }
+            ? { ...item, action: 'skip' as const, reason: t("Al opgeslagen") }
             : item,
         );
         return {
@@ -896,7 +899,7 @@ export function MasterDataManager({
         };
       });
       setMessage(
-        `Import onderbroken na ${completed.size} opgeslagen regels. ${error instanceof Error ? error.message : 'Probeer de resterende regels opnieuw.'}`,
+        t("Import onderbroken na {value0} opgeslagen regels. {value1}", { value0: completed.size, value1: error instanceof Error ? error.message : t("Probeer de resterende regels opnieuw.") }),
       );
     } finally {
       setImporting(false);
@@ -924,7 +927,7 @@ export function MasterDataManager({
             '',
         ).trim()
       )
-        throw new Error('Vul een naam, code of certificaatnummer in.');
+        throw new Error(t("Vul een naam, code of certificaatnummer in."));
       let savedId = editingId && editingId !== 'new' ? String(editingId) : null;
       if (savedId)
         await updateMutation.mutateAsync({ type, id: savedId, payload });
@@ -934,7 +937,7 @@ export function MasterDataManager({
         );
         if (!savedId)
           throw new Error(
-            'De server gaf geen recordnummer terug. Controleer de lijst voordat je opnieuw opslaat.',
+            t("De server gaf geen recordnummer terug. Controleer de lijst voordat je opnieuw opslaat."),
           );
         setEditingId(savedId);
       }
@@ -945,10 +948,10 @@ export function MasterDataManager({
         !(await uploadFilesForEntity(savedId, pendingFiles))
       )
         return;
-      setMessage(`${title} opgeslagen.`);
+      setMessage(t("{value0} opgeslagen.", { value0: title }));
       pushNotification({
-        title: `${title} opgeslagen`,
-        description: 'Je wijzigingen zijn opgeslagen.',
+        title: t("{value0} opgeslagen", { value0: title }),
+        description: t("Je wijzigingen zijn opgeslagen."),
         tone: 'success',
       });
       setEditorOpen(false);
@@ -960,7 +963,7 @@ export function MasterDataManager({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Opslaan mislukt. Je wijzigingen blijven staan.',
+          : t("Opslaan mislukt. Je wijzigingen blijven staan."),
       );
     }
   };
@@ -972,21 +975,21 @@ export function MasterDataManager({
         type,
         id: deleteRow.id as string | number,
       });
-      setMessage(`${title} verwijderd.`);
+      setMessage(t("{value0} verwijderd.", { value0: title }));
       pushNotification({
-        title: `${title} verwijderd`,
-        description: 'Verwijderd.',
+        title: t("{value0} verwijderd", { value0: title }),
+        description: t("Verwijderd."),
         tone: 'success',
       });
       setDeleteRow(null);
       refetch();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Verwijderen mislukt.',
+        error instanceof Error ? error.message : t("Verwijderen mislukt."),
       );
       pushNotification({
-        title: `${title} verwijderen mislukt`,
-        description: error instanceof Error ? error.message : 'Onbekende fout',
+        title: t("{value0} verwijderen mislukt", { value0: title }),
+        description: error instanceof Error ? error.message : t("Onbekende fout"),
         tone: 'error',
       });
       throw error;
@@ -1001,16 +1004,14 @@ export function MasterDataManager({
     })),
     {
       key: 'actions',
-      header: 'Acties',
+      header: t("Acties"),
       cell: (row) => (
         <div className="row-actions">
           <Button
             variant="secondary"
             disabled={!canWrite}
             onClick={() => openEdit(row)}
-          >
-            Wijzigen
-          </Button>
+          >{t("Wijzigen")}</Button>
           {scope ? (
             <Button variant="secondary" onClick={() => openEdit(row)}>
               <Upload size={16} /> {documentLabel}
@@ -1021,8 +1022,7 @@ export function MasterDataManager({
             disabled={!canWrite}
             onClick={() => setDeleteRow(row)}
           >
-            <Trash2 size={16} /> Verwijderen
-          </Button>
+            <Trash2 size={16} />{t(" Verwijderen")}</Button>
         </div>
       ),
     },
@@ -1030,37 +1030,37 @@ export function MasterDataManager({
   const previewColumns: ColumnDef<WelderImportPreviewItem>[] = [
     {
       key: 'rowNumber',
-      header: 'Regel',
+      header: t("Regel"),
       cell: (item) => String(item.rowNumber),
     },
     {
       key: 'action',
-      header: 'Actie',
+      header: t("Actie"),
       cell: (item) =>
         item.action === 'create'
-          ? 'Nieuw'
+          ? t("Nieuw")
           : item.action === 'update'
-            ? 'Bijwerken'
+            ? t("Bijwerken")
             : item.action === 'error'
-              ? 'Fout'
-              : 'Overslaan',
+              ? t("Fout")
+              : t("Overslaan"),
     },
     {
       key: 'certificate',
-      header: 'Certificaatnummer',
+      header: t("Certificaatnummer"),
       cell: (item) => exportCell(item.payload, 'certificate_no') || '—',
     },
     {
       key: 'welder',
-      header: 'Lasser',
+      header: t("Lasser"),
       cell: (item) => exportCell(item.payload, 'name') || '—',
     },
     {
       key: 'validUntil',
-      header: 'Geldig tot',
+      header: t("Geldig tot"),
       cell: (item) => exportCell(item.payload, 'valid_until') || '—',
     },
-    { key: 'reason', header: 'Controle', cell: (item) => item.reason },
+    { key: 'reason', header: t("Controle"), cell: (item) => item.reason },
   ];
   const renderField = (key: string) => {
     if (key === 'is_active')
@@ -1075,8 +1075,8 @@ export function MasterDataManager({
             }))
           }
         >
-          <option value="true">Actief</option>
-          <option value="false">Inactief</option>
+          <option value="true">{t("Actief")}</option>
+          <option value="false">{t("Inactief")}</option>
         </select>
       );
     if (type === 'inspection-templates' && key === 'exc_class')
@@ -1087,10 +1087,10 @@ export function MasterDataManager({
             setDraft((current) => ({ ...current, [key]: event.target.value }))
           }
         >
-          <option value="EXC1">EXC1</option>
-          <option value="EXC2">EXC2</option>
-          <option value="EXC3">EXC3</option>
-          <option value="EXC4">EXC4</option>
+          <option value="EXC1">{t("EXC1")}</option>
+          <option value="EXC2">{t("EXC2")}</option>
+          <option value="EXC3">{t("EXC3")}</option>
+          <option value="EXC4">{t("EXC4")}</option>
         </select>
       );
     if (type === 'inspection-templates' && key === 'is_default')
@@ -1104,8 +1104,8 @@ export function MasterDataManager({
             }))
           }
         >
-          <option value="false">Nee</option>
-          <option value="true">Ja</option>
+          <option value="false">{t("Nee")}</option>
+          <option value="true">{t("Ja")}</option>
         </select>
       );
     if (key === 'items_json' || key === 'notes')
@@ -1126,8 +1126,8 @@ export function MasterDataManager({
             setDraft((current) => ({ ...current, [key]: event.target.value }))
           }
         >
-          <option value="WPS">WPS</option>
-          <option value="WPQR">WPQR</option>
+          <option value="WPS">{t("WPS")}</option>
+          <option value="WPQR">{t("WPQR")}</option>
         </select>
       );
     if (key === 'process')
@@ -1138,12 +1138,12 @@ export function MasterDataManager({
             setDraft((current) => ({ ...current, [key]: event.target.value }))
           }
         >
-          <option value="">Kies proces</option>
-          <option value="111">111 BMBE</option>
-          <option value="135">135 MAG</option>
-          <option value="136">136 MAG gevulde draad</option>
-          <option value="138">138 MAG metaalpoeder</option>
-          <option value="141">141 TIG</option>
+          <option value="">{t("Kies proces")}</option>
+          <option value="111">{t("111 BMBE")}</option>
+          <option value="135">{t("135 MAG")}</option>
+          <option value="136">{t("136 MAG gevulde draad")}</option>
+          <option value="138">{t("138 MAG metaalpoeder")}</option>
+          <option value="141">{t("141 TIG")}</option>
         </select>
       );
     if (key === 'level')
@@ -1154,10 +1154,10 @@ export function MasterDataManager({
             setDraft((current) => ({ ...current, [key]: event.target.value }))
           }
         >
-          <option value="IWE">IWE</option>
-          <option value="IWT">IWT</option>
-          <option value="IWS">IWS</option>
-          <option value="RWC">RWC</option>
+          <option value="IWE">{t("IWE")}</option>
+          <option value="IWT">{t("IWT")}</option>
+          <option value="IWS">{t("IWS")}</option>
+          <option value="RWC">{t("RWC")}</option>
         </select>
       );
     return (
@@ -1193,10 +1193,7 @@ export function MasterDataManager({
         <div className="section-title-row">
           <div>
             <h3 style={{ margin: 0 }}>{documentLabel}</h3>
-            <p className="list-subtle" style={{ margin: '4px 0 0' }}>
-              Upload certificaten, WPS/WPQR-documenten, PDF's en foto's direct
-              bij dit masterdata-record.
-            </p>
+            <p className="list-subtle" style={{ margin: '4px 0 0' }}>{t("Upload certificaten, WPS/WPQR-documenten, PDF's en foto's direct bij dit masterdata-record.")}</p>
           </div>
           <label
             className="button button-primary"
@@ -1208,7 +1205,7 @@ export function MasterDataManager({
             }}
           >
             <Upload size={16} />{' '}
-            {docUploading ? 'Uploaden...' : 'Bestanden toevoegen'}
+            {docUploading ? t("Uploaden...") : t("Bestanden toevoegen")}
             <input
               type="file"
               multiple
@@ -1220,10 +1217,7 @@ export function MasterDataManager({
           </label>
         </div>
         {!isExisting ? (
-          <InlineMessage tone="neutral">
-            Nieuwe bestanden worden gekoppeld nadat je dit record opslaat.
-            Geselecteerd: {pendingFiles.length} bestand(en).
-          </InlineMessage>
+          <InlineMessage tone="neutral">{t("Nieuwe bestanden worden gekoppeld nadat je dit record opslaat. Geselecteerd: ")}{pendingFiles.length}{t(" bestand(en).")}</InlineMessage>
         ) : null}
         {isExisting && pendingFiles.length > 0 ? (
           <Button
@@ -1231,9 +1225,7 @@ export function MasterDataManager({
             onClick={() =>
               void uploadFilesForEntity(String(editingId), pendingFiles)
             }
-          >
-            Resterende bestanden opnieuw uploaden
-          </Button>
+          >{t("Resterende bestanden opnieuw uploaden")}</Button>
         ) : null}
         {pendingFiles.length > 0 ? (
           <div className="list-stack compact-list">
@@ -1242,8 +1234,7 @@ export function MasterDataManager({
                 <div>
                   <strong>{file.name}</strong>
                   <div className="list-subtle">
-                    {Math.round(file.size / 1024)} KB · nog te uploaden
-                  </div>
+                    {Math.round(file.size / 1024)}{t(" KB · nog te uploaden")}</div>
                 </div>
                 <Button
                   variant="ghost"
@@ -1253,26 +1244,25 @@ export function MasterDataManager({
                     )
                   }
                 >
-                  <X size={16} /> Verwijderen
-                </Button>
+                  <X size={16} />{t(" Verwijderen")}</Button>
               </div>
             ))}
           </div>
         ) : null}
         {isExisting && docLoading ? (
-          <LoadingState label={`${documentLabel} laden...`} />
+          <LoadingState label={t("{value0} laden...", { value0: documentLabel })} />
         ) : null}
         {docError ? (
           <ErrorState
-            title="Documenten niet geladen"
+            title={t("Documenten niet geladen")}
             description={docError}
             onRetry={() => void refreshDocuments(String(editingId))}
           />
         ) : null}
         {isExisting && !docLoading && !docError && docRows.length === 0 ? (
           <EmptyState
-            title={`Geen ${documentLabel.toLowerCase()}`}
-            description={`Voeg hier documenten toe voor deze ${title.toLowerCase()}.`}
+            title={t("Geen {value0}", { value0: documentLabel.toLowerCase() })}
+            description={t("Voeg hier documenten toe voor deze {value0}.", { value0: title.toLowerCase() })}
           />
         ) : null}
         {isExisting && !docLoading && docRows.length > 0 ? (
@@ -1284,8 +1274,8 @@ export function MasterDataManager({
                     <FileText size={15} /> {document.filename}
                   </strong>
                   <div className="list-subtle">
-                    {document.mime_type || 'bestand'} ·{' '}
-                    {document.uploaded_at || 'onbekende datum'}
+                    {document.mime_type || t("bestand")} ·{' '}
+                    {document.uploaded_at || t("onbekende datum")}
                   </div>
                 </div>
                 <div className="inline-end-cluster">
@@ -1293,21 +1283,18 @@ export function MasterDataManager({
                     variant="secondary"
                     onClick={() => void handleDocumentPreview(document)}
                   >
-                    <Eye size={16} /> Bekijken
-                  </Button>
+                    <Eye size={16} />{t(" Bekijken")}</Button>
                   <Button
                     variant="secondary"
                     onClick={() => void handleDocumentDownload(document)}
                   >
-                    <Download size={16} /> Download
-                  </Button>
+                    <Download size={16} />{t(" Download")}</Button>
                   <Button
                     variant="ghost"
                     disabled={!canWrite}
                     onClick={() => setDocumentToDelete(document)}
                   >
-                    <Trash2 size={16} /> Verwijderen
-                  </Button>
+                    <Trash2 size={16} />{t(" Verwijderen")}</Button>
                 </div>
               </div>
             ))}
@@ -1332,8 +1319,7 @@ export function MasterDataManager({
                   setPreview(null);
                 }}
               >
-                <X size={16} /> Sluiten
-              </Button>
+                <X size={16} />{t(" Sluiten")}</Button>
             </div>
             {preview.mimeType.startsWith('image/') ? (
               <img
@@ -1353,10 +1339,7 @@ export function MasterDataManager({
                 style={{ width: '100%', height: 520, border: 0 }}
               />
             ) : (
-              <div style={{ padding: 16 }}>
-                Voorbeeld niet beschikbaar voor dit bestandstype. Gebruik
-                Download.
-              </div>
+              <div style={{ padding: 16 }}>{t("Voorbeeld niet beschikbaar voor dit bestandstype. Gebruik Download.")}</div>
             )}
           </div>
         ) : null}
@@ -1368,7 +1351,7 @@ export function MasterDataManager({
       <div className="section-title-row">
         <h3>{title}</h3>
         <div className="inline-end-cluster">
-          {!canWrite ? <Badge tone="neutral">Alleen lezen</Badge> : null}
+          {!canWrite ? <Badge tone="neutral">{t("Alleen lezen")}</Badge> : null}
           {type === 'welders' ? (
             <>
               <Button
@@ -1376,15 +1359,13 @@ export function MasterDataManager({
                 onClick={() => void exportWelders()}
                 disabled={!filteredRows.length}
               >
-                <Download size={16} /> Export Excel
-              </Button>
+                <Download size={16} />{t(" Export Excel")}</Button>
               <Button
                 variant="secondary"
                 onClick={() => welderImportRef.current?.click()}
                 disabled={!canWrite}
               >
-                <Upload size={16} /> Import Excel
-              </Button>
+                <Upload size={16} />{t(" Import Excel")}</Button>
               <input
                 ref={welderImportRef}
                 type="file"
@@ -1397,8 +1378,7 @@ export function MasterDataManager({
             </>
           ) : null}
           <Button onClick={openCreate} disabled={!canWrite}>
-            <Plus size={16} /> Toevoegen
-          </Button>
+            <Plus size={16} />{t(" Toevoegen")}</Button>
         </div>
       </div>
       {message ? (
@@ -1415,7 +1395,7 @@ export function MasterDataManager({
         </InlineMessage>
       ) : null}
       {!canWrite ? (
-        <InlineMessage tone="neutral">{`Je hebt geen schrijfrechten voor ${title.toLowerCase()}.`}</InlineMessage>
+        <InlineMessage tone="neutral">{t("Je hebt geen schrijfrechten voor {value0}.", { value0: title.toLowerCase() })}</InlineMessage>
       ) : null}
       <div className="toolbar-shell">
         <div className="search-shell inline-search-shell">
@@ -1423,22 +1403,22 @@ export function MasterDataManager({
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={`Zoek in ${title.toLowerCase()}`}
+            placeholder={t("Zoek in {value0}", { value0: title.toLowerCase() })}
           />
         </div>
       </div>
-      {isLoading ? <LoadingState label={`${title} laden...`} /> : null}
+      {isLoading ? <LoadingState label={t("{value0} laden...", { value0: title })} /> : null}
       {isError ? (
         <ErrorState
-          title={`${title} niet geladen`}
-          description="De gegevens zijn tijdelijk niet beschikbaar."
+          title={t("{value0} niet geladen", { value0: title })}
+          description={t("De gegevens zijn tijdelijk niet beschikbaar.")}
           onRetry={refetch}
         />
       ) : null}
       {!isLoading && !isError && filteredRows.length === 0 ? (
         <EmptyState
-          title={`Geen ${title.toLowerCase()}`}
-          description="Pas je zoekterm aan of maak een nieuw item aan."
+          title={t("Geen {value0}", { value0: title.toLowerCase() })}
+          description={t("Pas je zoekterm aan of maak een nieuw item aan.")}
         />
       ) : null}
       {!isLoading && !isError && filteredRows.length > 0 ? (
@@ -1453,7 +1433,7 @@ export function MasterDataManager({
       ) : null}
       <Modal
         open={editorOpen}
-        title={editingId ? `${title} wijzigen` : `${title} toevoegen`}
+        title={editingId ? t("{value0} wijzigen", { value0: title }) : t("{value0} toevoegen", { value0: title })}
         size="large"
         onClose={() => {
           if (
@@ -1495,33 +1475,24 @@ export function MasterDataManager({
                 updateMutation.isPending ||
                 docUploading
               }
-            >
-              Opslaan
-            </Button>
-            <Button variant="secondary" onClick={() => setEditorOpen(false)}>
-              Annuleren
-            </Button>
+            >{t("Opslaan")}</Button>
+            <Button variant="secondary" onClick={() => setEditorOpen(false)}>{t("Annuleren")}</Button>
           </div>
         </div>
       </Modal>
       <Modal
         open={Boolean(importPreview)}
-        title="Lassers import controleren"
+        title={t("Lassers import controleren")}
         onClose={() => {
           if (!importing) setImportPreview(null);
         }}
       >
         {importPreview ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <InlineMessage tone={importPreview.errors ? 'error' : 'success'}>
-              Bestand: {importPreview.filename} · Nieuw: {importPreview.created}{' '}
-              · Bijwerken: {importPreview.updated} · Fouten:{' '}
+            <InlineMessage tone={importPreview.errors ? 'error' : 'success'}>{t("Bestand: ")}{importPreview.filename}{t(" · Nieuw: ")}{importPreview.created}{' '}{t("· Bijwerken: ")}{importPreview.updated}{t(" · Fouten:")}{' '}
               {importPreview.errors}
             </InlineMessage>
-            <p className="list-subtle" style={{ margin: 0 }}>
-              Er wordt nog niets opgeslagen. Controleer eerst deze preview.
-              Definitief importeren is alleen mogelijk zonder foutregels.
-            </p>
+            <p className="list-subtle" style={{ margin: 0 }}>{t("Er wordt nog niets opgeslagen. Controleer eerst deze preview. Definitief importeren is alleen mogelijk zonder foutregels.")}</p>
             <DataTable
               columns={previewColumns}
               rows={importPreview.items}
@@ -1537,15 +1508,13 @@ export function MasterDataManager({
                   importPreview.created + importPreview.updated === 0
                 }
               >
-                {importing ? 'Importeren...' : 'Definitief importeren'}
+                {importing ? t("Importeren...") : t("Definitief importeren")}
               </Button>
               <Button
                 variant="secondary"
                 onClick={() => setImportPreview(null)}
                 disabled={importing}
-              >
-                Annuleren
-              </Button>
+              >{t("Annuleren")}</Button>
             </div>
           </div>
         ) : null}
@@ -1553,19 +1522,19 @@ export function MasterDataManager({
       <ConfirmDialog
         danger
         open={Boolean(deleteRow)}
-        title="Item verwijderen"
-        description={`Weet je zeker dat je ${String(deleteRow?.name || deleteRow?.certificate_no || deleteRow?.code || 'dit item')} wilt verwijderen?`}
-        confirmLabel="Verwijderen"
-        cancelLabel="Annuleren"
+        title={t("Item verwijderen")}
+        description={t("Weet je zeker dat je {value0} wilt verwijderen?", { value0: String(deleteRow?.name || deleteRow?.certificate_no || deleteRow?.code || t("dit item")) })}
+        confirmLabel={t("Verwijderen")}
+        cancelLabel={t("Annuleren")}
         onConfirm={removeRow}
         onClose={() => setDeleteRow(null)}
       />
       <ConfirmDialog
         danger
         open={Boolean(documentToDelete)}
-        title="Document verwijderen"
-        description={`Wil je ${documentToDelete?.filename || 'dit document'} verwijderen? Deze bijlage is daarna niet meer beschikbaar.`}
-        confirmLabel="Verwijderen"
+        title={t("Document verwijderen")}
+        description={t("Wil je {value0} verwijderen? Deze bijlage is daarna niet meer beschikbaar.", { value0: documentToDelete?.filename || t("dit document") })}
+        confirmLabel={t("Verwijderen")}
         onClose={() => setDocumentToDelete(null)}
         onConfirm={async () => {
           if (documentToDelete) await handleDocumentDelete(documentToDelete);

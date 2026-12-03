@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 const CE_REPORT_TITLE_INSTALLED = '__wipCeReportPdfTitleInstalled__';
 const TITLE_RESTORE_DELAY_MS = 3000;
 const FILENAME_ENCODER = new TextEncoder();
@@ -53,8 +54,8 @@ export function canonicalCeReportPdfFilename(
   const date = ['day', 'month', 'year']
     .map((type) => parts.find((part) => part.type === type)?.value)
     .join('-');
-  const name = cleanFilenamePart(project?.name, 'Project zonder naam');
-  const client = cleanFilenamePart(project?.client_name, 'Opdrachtgever niet vastgelegd');
+  const name = cleanFilenamePart(project?.name, t("Project zonder naam"));
+  const client = cleanFilenamePart(project?.client_name, t("Opdrachtgever niet vastgelegd"));
   return `${name}-${client}-${date}.pdf`;
 }
 

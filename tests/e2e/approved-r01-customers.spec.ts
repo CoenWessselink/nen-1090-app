@@ -254,9 +254,33 @@ test('support preserves the platform identity, scopes reads and blocks writes', 
   expect(customerProjects.request().headers()['x-support-session']).toBe(
     session.id,
   );
-  expect(await customerProjects.text()).toContain(
-    'Kwaliteitsdossier proefproject',
+  expect(customerProjects.status(), await customerProjects.text()).toBe(200);
+  // The optional performance fixture adds twenty newer projects, so the fixed
+  // customer project need not be on the first page. Find it through the real UI.
+  const projectName = 'Kwaliteitsdossier proefproject';
+  const projectId = '00000000-0000-4000-8000-000000000200';
+  const matchingProjects = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === '/api/v1/projects' &&
+      url.searchParams.get('search') === projectName &&
+      response.request().method() === 'GET'
+    );
+  });
+  await page.getByRole('textbox', { name: 'Zoeken', exact: true }).fill(projectName);
+  const matchingResponse = await matchingProjects;
+  expect(matchingResponse.request().headers()['x-support-session']).toBe(
+    session.id,
   );
+  expect(matchingResponse.status(), await matchingResponse.text()).toBe(200);
+  const matchingBody = await matchingResponse.json();
+  expect(matchingBody.total).toBe(1);
+  expect(matchingBody.items).toEqual([
+    expect.objectContaining({ id: projectId, name: projectName }),
+  ]);
+  await expect(
+    page.locator(`.project-list-table a[href="/projecten/${projectId}/overzicht"]`),
+  ).toContainText(projectName);
   const blocked = await page.request.post(`${API}/projects`, {
     headers: { 'X-Support-Session': session.id },
     data: { name: 'MUST NOT BE CREATED', code: 'BLOCKED' },

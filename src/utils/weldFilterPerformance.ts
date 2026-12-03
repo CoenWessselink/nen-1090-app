@@ -13,7 +13,7 @@ export function registerWeldFilterMetrics(metrics: WeldFilterMetrics): void {
     filterHistory.shift();
   }
 
-  console.info('[weld-filter] metrics registered', metrics);
+  console.info("[weld-filter] metrics registered", metrics);
 
   if (metrics.durationMs > 250) {
     console.warn('[weld-filter] slow filter detected', {

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { apiRequest, listRequest } from "@/api/client";
 import {
   normalizeInspectionPayload,
@@ -79,7 +80,7 @@ function inspectionResponse(
   );
   if (!inspection)
     throw new Error(
-      "De server gaf geen inspectie terug. Vernieuw de las voordat je verdergaat.",
+      t("De server gaf geen inspectie terug. Vernieuw de las voordat je verdergaat."),
     );
   return { repair: data.repair, inspection };
 }

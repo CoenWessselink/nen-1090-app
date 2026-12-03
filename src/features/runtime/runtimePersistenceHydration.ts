@@ -22,7 +22,7 @@ export function registerPersistenceHydration(
     hydrationEvents.shift();
   }
 
-  console.info('[runtime-persistence] hydration event', event);
+  console.info("[runtime-persistence] hydration event", event);
 
   return event;
 }
