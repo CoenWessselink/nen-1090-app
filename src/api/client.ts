@@ -205,7 +205,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
 
 async function refreshAuth(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = fetch(buildBasePath('/auth/refresh'), {
+    refreshPromise = fetchWithTimeout(buildBasePath('/auth/refresh'), {
       method: 'POST',
       credentials: 'include',
       headers: (() => {
@@ -275,6 +275,63 @@ async function fetchWithTimeout(
   }
 }
 
+async function waitForAuthRefresh(signal?: AbortSignal | null): Promise<boolean> {
+  if (!signal) return refreshAuth();
+  if (signal.aborted) throw signal.reason;
+  let abort!: () => void;
+  const cancelled = new Promise<never>((_resolve, reject) => {
+    abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
+  });
+  try {
+    // A caller leaving its viewer must not cancel another request's refresh.
+    return await Promise.race([refreshAuth(), cancelled]);
+  } finally {
+    signal.removeEventListener('abort', abort);
+  }
+}
+
+async function fetchWithAuthRefresh(
+  path: string,
+  init?: ApiRequestInit,
+  retryUnauthorized = true,
+): Promise<Response> {
+  const resolved = buildBasePath(path);
+  const target = new URL(resolved, window.location.origin);
+  const backend = new URL(apiRoot(), window.location.origin);
+  const trusted = target.origin === window.location.origin || target.origin === backend.origin;
+  const credentials = trusted ? (init?.credentials ?? 'include') : 'omit';
+  const apiPath = target.origin === backend.origin && target.pathname.startsWith(backend.pathname + '/')
+    ? target.pathname.slice(backend.pathname.length)
+    : target.pathname.replace(/^\/api\/v1(?=\/|$)/, '');
+  const authenticationRoute = /^\/auth(?:\/|$)/.test(apiPath);
+  const requestHeaders = new Headers(init?.headers);
+  if (!requestHeaders.has('X-Request-Id')) requestHeaders.set('X-Request-Id', newRequestId());
+  let supportScope: string | null | undefined;
+  const executeRequest = () => {
+    // Recheck expiry before each dispatch and never retry a customer read in a
+    // different support context. Preserve the request ID across this retry.
+    const headers = buildHeaders({ ...init, headers: requestHeaders }, path);
+    const activeScope = headers.get('X-Support-Session');
+    if (supportScope !== undefined && activeScope !== supportScope) {
+      throw new ApiError(t("De meekijksessie is verlopen. Ga terug naar het klantdossier."), 403);
+    }
+    supportScope = activeScope;
+    return fetchWithTimeout(resolved, { ...init, credentials, headers });
+  };
+  let response = await executeRequest();
+  const sendsCookies = credentials === 'include'
+    || (credentials === 'same-origin' && target.origin === window.location.origin);
+  if (response.status === 401 && retryUnauthorized && trusted && sendsCookies && !authenticationRoute) {
+    runtimeTrace('AUTH_REFRESH_RETRY_TRIGGERED', { path });
+    if (await waitForAuthRefresh(init?.signal)) {
+      if (init?.signal?.aborted) throw init.signal.reason;
+      response = await executeRequest();
+    }
+  }
+  return response;
+}
+
 export async function apiRequest<T = unknown>(
   path: string,
   init?: ApiRequestInit,
@@ -290,28 +347,7 @@ export async function apiRequest<T = unknown>(
     });
   }
 
-  const requestHeaders = buildHeaders(init, path);
-  const executeRequest = () =>
-    fetchWithTimeout(buildBasePath(path), {
-      credentials: 'include',
-      ...init,
-      headers: requestHeaders,
-    });
-
-  let response = await executeRequest();
-
-  if (response.status === 401 && !path.includes('/auth/')) {
-    runtimeTrace('AUTH_REFRESH_RETRY_TRIGGERED', {
-      path,
-    });
-
-    const refreshed = await refreshAuth();
-
-    if (refreshed) {
-      response = await executeRequest();
-    }
-  }
-
+  const response = await fetchWithAuthRefresh(path, init);
   return parseResponse<T>(response);
 }
 
@@ -442,11 +478,10 @@ export async function downloadUrlAsBlob(
   path: string,
   init?: ApiRequestInit,
 ): Promise<{ blob: Blob; filename: string }> {
-  const response = await fetchWithTimeout(buildBasePath(path), {
-    credentials: 'include',
-    ...init,
-    headers: buildHeaders(init, path),
-  });
+  // Existing POST exports can create server-side work. Only read-only
+  // downloads gain the automatic retry after a confirmed session refresh.
+  const readOnly = ['GET', 'HEAD', 'OPTIONS'].includes((init?.method || 'GET').toUpperCase());
+  const response = await fetchWithAuthRefresh(path, init, readOnly);
 
   if (!response.ok) {
     const requestId =

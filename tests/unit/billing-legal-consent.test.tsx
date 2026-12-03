@@ -40,6 +40,36 @@ beforeEach(() => {
 afterEach(() => { cleanup(); clients.splice(0).forEach((client) => client.clear()); setLanguage('nl', false); vi.resetAllMocks(); });
 
 describe('Version-bound legal acceptance', () => {
+  it('keeps a known receipt out of checkout and permits a fresh reviewed request only after its terminal status', async () => {
+    const user = userEvent.setup();
+    const paymentId = 'f190f9fe-561c-446d-9cea-542ee8ddec3b';
+    vi.mocked(createTenantBillingCheckout).mockRejectedValue(new ApiError('Check the existing request', 502, {
+      detail: { code: 'PROVIDER_RESPONSE_UNCONFIRMED', payment_id: paymentId },
+    }));
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Bedrag controleren' }));
+    for (const name of [/Ik bestel voor mijn beroep/, /Ik ga akkoord/, /Ik geef toestemming/]) await user.click(screen.getByRole('checkbox', { name }));
+    await user.click(screen.getByRole('button', { name: /Betaal.*via Mollie/ }));
+    expect(await screen.findByRole('link', { name: 'Controleer dit betaalverzoek' })).toHaveAttribute('href', `/billing/success?payment_id=${paymentId}&lang=nl`);
+    expect(screen.queryByRole('button', { name: /Betaal.*via Mollie/ })).not.toBeInTheDocument();
+    const original = vi.mocked(createTenantBillingCheckout).mock.calls[0][0];
+    await act(() => {
+      clients[0].setQueryData(['billing-status'], { ...current, latest_payment: {
+        ok: true, payment_id: paymentId, status: 'expired', checkout_url: null, amount_cents: 5900,
+        currency: 'EUR', seats: 1, billing_cycle: 'monthly', error_code: null, provider_subscription_ready: false,
+      } });
+    });
+    await user.click(await screen.findByRole('button', { name: 'Bedrag controleren' }));
+    expect(screen.getAllByRole('checkbox').every(item => !(item as HTMLInputElement).checked)).toBe(true);
+    vi.mocked(createTenantBillingCheckout).mockRejectedValue(new Error('Controlled second attempt'));
+    for (const name of [/Ik bestel voor mijn beroep/, /Ik ga akkoord/, /Ik geef toestemming/]) await user.click(screen.getByRole('checkbox', { name }));
+    await user.click(screen.getByRole('button', { name: /Betaal.*via Mollie/ }));
+    await waitFor(() => expect(createTenantBillingCheckout).toHaveBeenCalledTimes(2));
+    const next = vi.mocked(createTenantBillingCheckout).mock.calls[1][0];
+    expect(next.request_key).not.toBe(original.request_key);
+    expect(next.expected_total_cents).toBe(original.expected_total_cents);
+  });
+
   it.each([['nl', 'nl'], ['de', 'de'], ['en', 'en'], ['unsupported', 'nl']] as const)('requires separate choices and preserves the %s order language as %s', async (selected, language) => {
     window.history.replaceState({}, '', `/billing?lang=${selected}`);
     setLanguage(language, false);

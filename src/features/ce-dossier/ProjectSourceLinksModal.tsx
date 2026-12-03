@@ -17,6 +17,7 @@ import {
 } from "@/api/projectSources";
 import { Message, ResourceState } from "@/features/mobile/WorkflowUI";
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
+import { languageUrl } from '@/i18n/language';
 
 const titles: Record<ProjectSourceKind, string> = {
   get wps() { return t("WPS / WPQR"); },
@@ -206,7 +207,7 @@ export function ProjectSourceLinksModal({
         <p className="wi-muted">{t("Een gewijzigde projectkoppeling vraagt een nieuwe beoordeling van het dossier. Een vrijgave blijft bij de eerder beoordeelde bronversie bewaard.")}</p>
         <div className="wi-actions">
           <Button onClick={onClose} disabled={Boolean(busy)}>{t("Gereed")}</Button>
-          <Link to={`/instellingen?tab=${kind}`}>{t("Bibliotheek beheren")}</Link>
+          <Link to={languageUrl(`/settings-v2?section=${kind}`)}>{t("Bibliotheek beheren")}</Link>
         </div>
       </div>
     </Modal>
