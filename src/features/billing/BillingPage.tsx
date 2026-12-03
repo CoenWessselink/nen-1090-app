@@ -18,10 +18,13 @@ import {
   paymentStatusLabel,
 } from "@/api/superadminInvoices";
 import { ApiError } from "@/api/client";
+import { canAcceptLegalSet, legalDocument } from '@/api/legal';
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { WorkPhoto } from '@/components/media/WorkPhoto';
 import { PaymentMethods } from './PaymentMethods';
+import { LegalDocuments } from './LegalDocuments';
+import { OrderConfirmationDetails } from './OrderConfirmationDetails';
 import './billing-checkout.css';
 import { readBillingSelection } from '@/features/auth/auth-utils';
 import {
@@ -164,6 +167,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   );
   const [quote, setQuote] = useState<BillingQuote | null>(null);
   const [terms, setTerms] = useState(false);
+  const [business, setBusiness] = useState(false);
   const [recurring, setRecurring] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -173,6 +177,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   function reset() {
     setQuote(null);
     setTerms(false);
+    setBusiness(false);
     setRecurring(false);
     setError(null);
     setPaymentId(null);
@@ -191,7 +196,8 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     }
   }
   async function checkout() {
-    if (!quote || busy || !terms || !recurring) return;
+    if (!quote || busy || !terms || !business || !recurring || !canAcceptLegalSet(quote.legal)
+      || !quote.legal.version || !quote.legal.manifest_sha256) return;
     setBusy(true);
     setError(null);
     try {
@@ -205,6 +211,9 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         request_key: requestKey,
         accepted_terms: terms,
         accepted_recurring_payment: recurring,
+        accepted_business_order: business,
+        accepted_legal_version: quote.legal.version,
+        accepted_legal_digest: quote.legal.manifest_sha256,
         language: getLanguage(),
       };
       const result = await createTenantBillingCheckout(checkoutAttempt.current);
@@ -230,11 +239,23 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         typeof failure.details === "object"
       ) {
         const details = failure.details as {
+          code?: unknown;
           payment_id?: unknown;
-          detail?: { payment_id?: unknown };
+          detail?: { code?: unknown; payment_id?: unknown };
         };
         const value = details.payment_id ?? details.detail?.payment_id;
         if (typeof value === "string") setPaymentId(value);
+        const code = details.code ?? details.detail?.code;
+        if (code === 'BILLING_LEGAL_CHANGED' || code === 'BILLING_LEGAL_ACCEPTANCE_REQUIRED') {
+          setQuote(null);
+          setTerms(false);
+          setBusiness(false);
+          setRecurring(false);
+          setRequestKey(crypto.randomUUID());
+          checkoutAttempt.current = null;
+          setError(new Error(t('De voorwaarden bij deze bestelling zijn gewijzigd. Controleer het bedrag en de nieuwe versie opnieuw voordat u akkoord gaat.')));
+          void plans.refetch();
+        }
       }
     } finally {
       setBusy(false);
@@ -392,23 +413,32 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       </div>
                     </dl>
                     <PaymentMethods amountCents={quote.total_cents} currency={quote.currency} />
+                    <LegalDocuments legal={quote.legal} />
+                    <label className="customer-checkbox">
+                      <input type="checkbox" checked={business} disabled={busy || !canAcceptLegalSet(quote.legal)} onChange={(event) => setBusiness(event.target.checked)} />{' '}
+                      <span>{t('Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.')}</span>
+                    </label>
                     <label className="customer-checkbox">
                       <input
                         type="checkbox"
                         checked={terms}
-                        disabled={busy}
+                        disabled={busy || !canAcceptLegalSet(quote.legal)}
                         onChange={(event) => setTerms(event.target.checked)}
-                      /><span>{t("Ik ga akkoord met")}{" "}
-                      {plans.data.terms_url ? (
+                      />{" "}
+                      <span>{t('Ik ga akkoord met')}{" "}
+                      {legalDocument(quote.legal, 'terms') ? (
                         <a
-                          href={plans.data.terms_url}
+                          href={legalDocument(quote.legal, 'terms')!.url}
                           target="_blank"
                           rel="noreferrer"
                         >{t("de algemene voorwaarden")}</a>
                       ) : (
-                        t("de overeengekomen algemene voorwaarden")
+                        t('de algemene voorwaarden')
                       )}
-                      .</span>
+                      {legalDocument(quote.legal, 'dpa') && <>{' '}{t('en de')}{' '}
+                        <a href={legalDocument(quote.legal, 'dpa')!.url} target="_blank" rel="noopener noreferrer">{t('verwerkersovereenkomst')}</a>
+                      </>}
+                      {' '}{t('van versie {version}.', { version: quote.legal.version || t('nog niet beschikbaar') })}</span>
                     </label>
                     {getLanguage() !== 'nl' && <p className="list-subtle">{t("De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.")}</p>}
                     <label className="customer-checkbox">
@@ -424,6 +454,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         : t("per jaar")}
                       .</span>
                     </label>
+                    <p className="customer-subtle">{t('Het abonnement verlengt per {period}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via', { period: quote.billing_cycle === 'monthly' ? t('maand') : t('jaar') })}{' '}<a href="mailto:info@weldinspectpro.com?subject=WeldInspectPro%20abonnement%20opzeggen">info@weldinspectpro.com</a>. {t('De betaalde periode loopt bij gewone opzegging door.')}</p>
                     <div className="customer-actions">
                       <Button
                         variant="secondary"
@@ -434,7 +465,9 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         disabled={
                           busy ||
                           !terms ||
+                          !business ||
                           !recurring ||
+                          !canAcceptLegalSet(quote.legal) ||
                           !plans.data.checkout_configured
                         }
                         onClick={() => void checkout()}
@@ -464,6 +497,15 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
           </State>
         </section>
       )}
+      {current.latest_payment?.legal && current.latest_payment.legal_acceptance && <section className="wi-panel customer-panel-body">
+        <OrderConfirmationDetails payment={current.latest_payment} />
+      </section>}
+      <section className="wi-panel customer-panel-body">
+        <h2>{t('Voorwaarden en opzegging')}</h2>
+        <p>{t('Bekijk de')}{' '}<a href="https://weldinspectpro.com/terms/" target="_blank" rel="noopener noreferrer">{t('gepubliceerde voorwaarden')}</a>{' '}{t('en')}{' '}<a href="https://weldinspectpro.com/privacy/" target="_blank" rel="noopener noreferrer">{t('privacyverklaring')}</a>. {t('Uw eerder vastgelegde afspraak wordt niet automatisch door een nieuw gepubliceerde versie vervangen.')}</p>
+        <p>{t('Een volgende verlenging stopzetten of een gegevensoverdracht aanvragen kan via')}{' '}<a href="mailto:info@weldinspectpro.com">info@weldinspectpro.com</a>. {t('Vermeld uw bedrijf en accountadres. Stuur geen wachtwoorden of projectdossiers mee.')}</p>
+        <p><a href="https://weldinspectpro.com/cookies/" target="_blank" rel="noopener noreferrer">{t('Cookievoorkeuren beheren')}</a></p>
+      </section>
     </>
   );
 }

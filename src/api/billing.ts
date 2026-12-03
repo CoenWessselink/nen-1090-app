@@ -1,8 +1,9 @@
 import { t } from '@/i18n';
 import { getLanguage, type Language } from '@/i18n/language';
 import { z } from "zod";
-import { apiRequest, optionalRequest, openProtectedFile } from "@/api/client";
+import { apiRequest, optionalRequest, openProtectedFile, downloadUrlAsObjectUrl } from "@/api/client";
 import { invoiceSchema } from "@/api/superadminInvoices";
+import { legalAcceptanceSchema, legalSetSchema, legalVersionSchema } from '@/api/legal';
 import type {
   EnterpriseActionResponse,
   TeamUsersResponse,
@@ -20,6 +21,7 @@ export const billingStatusSchema = z.object({
   access_mode: nullableText,
   revision: cents,
   users_count: cents,
+  latest_payment: z.lazy(() => paymentSchema).nullish(),
   subscription: z.object({
     plan_code: nullableText,
     plan_name: nullableText,
@@ -50,6 +52,7 @@ export const billingQuoteSchema = z
     currency: z.string().length(3),
     pricing_source: z.enum(["tenant", "configured"]),
     revision: cents,
+    legal: legalSetSchema,
   })
   .superRefine((quote, context) => {
     if (
@@ -73,6 +76,7 @@ const plansSchema = z.object({
   terms_url: z.string().url().nullable(),
   checkout_configured: z.boolean(),
   revision: cents,
+  legal: legalSetSchema,
 });
 export const paymentSchema = z.object({
   ok: z.literal(true),
@@ -85,6 +89,24 @@ export const paymentSchema = z.object({
   billing_cycle: z.enum(["monthly", "yearly"]),
   error_code: nullableText,
   provider_subscription_ready: z.boolean(),
+  legal: legalSetSchema.nullish(),
+  legal_acceptance: legalAcceptanceSchema.nullish(),
+  confirmation: z.object({
+    status: z.enum(['pending', 'sending', 'provider_accepted', 'failed', 'unknown']),
+    delivery_confirmed: z.literal(false),
+    provider_accepted_at: nullableText,
+    first_charge_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    notice_days: z.number().int().min(14),
+    error_code: nullableText,
+    retry_block_reason: nullableText,
+  }).nullish(),
+}).superRefine((payment, context) => {
+  const acceptance = payment.legal_acceptance;
+  if (acceptance && (!payment.legal?.validated || acceptance.order_id !== payment.payment_id
+      || acceptance.version !== payment.legal.version
+      || acceptance.manifest_sha256 !== payment.legal.manifest_sha256)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Het bestelbewijs hoort niet bij deze bestelling of voorwaardenversie.' });
+  }
 });
 export type CustomerBillingStatus = z.infer<typeof billingStatusSchema>;
 export type BillingQuote = z.infer<typeof billingQuoteSchema>;
@@ -112,6 +134,9 @@ export type BillingCheckoutRequest = {
   billing_cycle: "monthly" | "yearly";
   accepted_terms: boolean;
   accepted_recurring_payment: boolean;
+  accepted_business_order: boolean;
+  accepted_legal_version: string;
+  accepted_legal_digest: string;
   expected_revision: number;
   expected_total_cents: number;
   request_key: string;
@@ -132,6 +157,9 @@ export function checkoutPayload(payload: BillingCheckoutRequest) {
       billing_cycle: z.enum(["monthly", "yearly"]),
       accepted_terms: z.literal(true),
       accepted_recurring_payment: z.literal(true),
+      accepted_business_order: z.literal(true),
+      accepted_legal_version: legalVersionSchema,
+      accepted_legal_digest: z.string().regex(/^[a-f0-9]{64}$/),
       expected_revision: cents,
       expected_total_cents: cents.min(100),
       request_key: z.string().uuid(),
@@ -163,6 +191,17 @@ export async function getTenantBillingInvoices() {
     z.object({ ok: z.literal(true), items: z.array(invoiceSchema) }),
     await apiRequest("/billing/invoices"),
   );
+}
+export async function saveBillingOrderProof(paymentId: string) {
+  const id = z.string().uuid().parse(paymentId);
+  const { url, filename } = await downloadUrlAsObjectUrl(`/billing/payment-status/${encodeURIComponent(id)}/order-proof`);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename || `WeldInspectPro-bestelling-${id}.json`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 export async function openTenantInvoice(invoiceId: string) {
   return openProtectedFile(

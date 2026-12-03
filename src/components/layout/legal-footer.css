@@ -1,0 +1,2 @@
+.wi-legal-footer { display: flex; flex-wrap: wrap; gap: .75rem 1rem; padding: 1.5rem 0 .5rem; font-size: .8rem; }
+.wi-legal-footer a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }

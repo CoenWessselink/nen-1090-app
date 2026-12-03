@@ -13743,5 +13743,480 @@
     "nl": "Er staat al een betaalverzoek open.",
     "en": "A payment request is already open.",
     "de": "Es besteht bereits eine offene Zahlungsanfrage."
+  },
+  "De voorwaarden bij deze bestelling zijn nog niet beschikbaar. Betalen is daarom nog niet mogelijk.": {
+    "nl": "De voorwaarden bij deze bestelling zijn nog niet beschikbaar. Betalen is daarom nog niet mogelijk.",
+    "en": "The terms for this order are not yet available. Payment is therefore not yet possible.",
+    "de": "Die Bedingungen für diese Bestellung sind noch nicht verfügbar. Eine Zahlung ist daher noch nicht möglich."
+  },
+  "Voorwaarden bij deze bestelling": {
+    "nl": "Voorwaarden bij deze bestelling",
+    "en": "Terms for this order",
+    "de": "Bedingungen für diese Bestellung"
+  },
+  "Versie {version}. Open en bewaar de documenten voordat u akkoord gaat.": {
+    "nl": "Versie {version}. Open en bewaar de documenten voordat u akkoord gaat.",
+    "en": "Version {version}. Open and save the documents before agreeing.",
+    "de": "Version {version}. Öffnen und speichern Sie die Dokumente, bevor Sie zustimmen."
+  },
+  "De contracttaal is Nederlands. Een andere interfacetaal verandert de voorwaarden niet.": {
+    "nl": "De contracttaal is Nederlands. Een andere interfacetaal verandert de voorwaarden niet.",
+    "en": "The contract language is Dutch. Choosing another interface language does not change the terms.",
+    "de": "Die Vertragssprache ist Niederländisch. Eine andere Sprache der Benutzeroberfläche ändert die Bedingungen nicht."
+  },
+  "{title} opslaan als tekstbestand": {
+    "nl": "{title} opslaan als tekstbestand",
+    "en": "Save {title} as a text file",
+    "de": "{title} als Textdatei speichern"
+  },
+  "Lees hoe wij gegevens verwerken:": {
+    "nl": "Lees hoe wij gegevens verwerken:",
+    "en": "Read how we process data:",
+    "de": "Lesen Sie, wie wir Daten verarbeiten:"
+  },
+  "Privacyverklaring": {
+    "nl": "Privacyverklaring",
+    "en": "Privacy notice",
+    "de": "Datenschutzerklärung"
+  },
+  "Het bestelbewijs en de voorwaarden sluiten niet aan. Laat deze bestelling controleren.": {
+    "nl": "Het bestelbewijs en de voorwaarden sluiten niet aan. Laat deze bestelling controleren.",
+    "en": "The order record and the terms do not match. Have this order checked.",
+    "de": "Der Bestellnachweis und die Bedingungen stimmen nicht überein. Lassen Sie diese Bestellung prüfen."
+  },
+  "Bestelbevestiging en voorwaarden": {
+    "nl": "Bestelbevestiging en voorwaarden",
+    "en": "Order confirmation and terms",
+    "de": "Bestellbestätigung und Bedingungen"
+  },
+  "Akkoord vastgelegd op {date} · versie {version}.": {
+    "nl": "Akkoord vastgelegd op {date} · versie {version}.",
+    "en": "Acceptance recorded on {date} · version {version}.",
+    "de": "Zustimmung erfasst am {date} · Version {version}."
+  },
+  "De maildienst heeft de bestelbevestiging aangenomen.": {
+    "nl": "De maildienst heeft de bestelbevestiging aangenomen.",
+    "en": "The email service has accepted the order confirmation.",
+    "de": "Der E-Mail-Dienst hat die Bestellbestätigung angenommen."
+  },
+  "De verzending van de bestelbevestiging vraagt controle. Neem contact op met uw beheerder; start geen tweede betaling.": {
+    "nl": "De verzending van de bestelbevestiging vraagt controle. Neem contact op met uw beheerder; start geen tweede betaling.",
+    "en": "Sending the order confirmation requires review. Contact your administrator; do not start a second payment.",
+    "de": "Der Versand der Bestellbestätigung muss geprüft werden. Kontaktieren Sie Ihren Administrator; starten Sie keine zweite Zahlung."
+  },
+  "De bestelbevestiging wordt voorbereid.": {
+    "nl": "De bestelbevestiging wordt voorbereid.",
+    "en": "The order confirmation is being prepared.",
+    "de": "Die Bestellbestätigung wird vorbereitet."
+  },
+  "De eerste vervolgbetaling is gepland op {date}. De vastgelegde planning staat in het bestelbewijs.": {
+    "nl": "De eerste vervolgbetaling is gepland op {date}. De vastgelegde planning staat in het bestelbewijs.",
+    "en": "The first recurring payment is scheduled for {date}. The recorded schedule is included in the order record.",
+    "de": "Die erste wiederkehrende Zahlung ist für den {date} geplant. Der festgehaltene Zahlungsplan steht im Bestellnachweis."
+  },
+  "De datum van de vervolgbetaling moet worden gecontroleerd. Neem contact op met uw beheerder.": {
+    "nl": "De datum van de vervolgbetaling moet worden gecontroleerd. Neem contact op met uw beheerder.",
+    "en": "The date of the recurring payment needs to be checked. Contact your administrator.",
+    "de": "Das Datum der wiederkehrenden Zahlung muss geprüft werden. Kontaktieren Sie Ihren Administrator."
+  },
+  "Automatische vervolgbetalingen starten pas nadat de bevestiging is verzonden en de aankondigingstermijn is gecontroleerd.": {
+    "nl": "Automatische vervolgbetalingen starten pas nadat de bevestiging is verzonden en de aankondigingstermijn is gecontroleerd.",
+    "en": "Automatic recurring payments only start after the confirmation has been sent and the advance notice period has been checked.",
+    "de": "Automatische wiederkehrende Zahlungen beginnen erst, nachdem die Bestätigung versendet und die Vorankündigungsfrist geprüft wurde."
+  },
+  "Bestelbewijs ophalen…": {
+    "nl": "Bestelbewijs ophalen…",
+    "en": "Retrieving order record…",
+    "de": "Bestellnachweis wird abgerufen…"
+  },
+  "Bestelbewijs opslaan (JSON)": {
+    "nl": "Bestelbewijs opslaan (JSON)",
+    "en": "Save order record (JSON)",
+    "de": "Bestellnachweis speichern (JSON)"
+  },
+  "De ontvanger ontbreekt. Controleer de bestelling voordat u verdergaat.": {
+    "nl": "De ontvanger ontbreekt. Controleer de bestelling voordat u verdergaat.",
+    "en": "The recipient is missing. Check the order before continuing.",
+    "de": "Der Empfänger fehlt. Prüfen Sie die Bestellung, bevor Sie fortfahren."
+  },
+  "Herhalen is voor deze bevestiging niet beschikbaar. Controleer de verzendstatus.": {
+    "nl": "Herhalen is voor deze bevestiging niet beschikbaar. Controleer de verzendstatus.",
+    "en": "Retry is not available for this confirmation. Check the sending status.",
+    "de": "Für diese Bestätigung ist kein erneuter Versand verfügbar. Prüfen Sie den Versandstatus."
+  },
+  "Herhalen is geweigerd. {reason}": {
+    "nl": "Herhalen is geweigerd. {reason}",
+    "en": "Retry was refused. {reason}",
+    "de": "Der erneute Versand wurde abgelehnt. {reason}"
+  },
+  "De verzendstatus is gewijzigd. Controleer de actuele gegevens.": {
+    "nl": "De verzendstatus is gewijzigd. Controleer de actuele gegevens.",
+    "en": "The sending status has changed. Check the current details.",
+    "de": "Der Versandstatus hat sich geändert. Prüfen Sie die aktuellen Angaben."
+  },
+  "De verzenduitkomst kon niet worden bevestigd. Een eerdere poging kan al door Resend zijn geaccepteerd. Controleer eerst de actuele status; er wordt niet automatisch opnieuw verstuurd.": {
+    "nl": "De verzenduitkomst kon niet worden bevestigd. Een eerdere poging kan al door Resend zijn geaccepteerd. Controleer eerst de actuele status; er wordt niet automatisch opnieuw verstuurd.",
+    "en": "The sending outcome could not be confirmed. Resend may already have accepted an earlier attempt. Check the current status first; the message will not be sent again automatically.",
+    "de": "Das Versandergebnis konnte nicht bestätigt werden. Resend hat möglicherweise bereits einen früheren Versuch angenommen. Prüfen Sie zuerst den aktuellen Status; es erfolgt kein automatischer erneuter Versand."
+  },
+  "Bestelbevestigingen": {
+    "nl": "Bestelbevestigingen",
+    "en": "Order confirmations",
+    "de": "Bestellbestätigungen"
+  },
+  "Verzendstatus van de bevestiging met bestelgegevens, voorwaarden en betaalplanning.": {
+    "nl": "Verzendstatus van de bevestiging met bestelgegevens, voorwaarden en betaalplanning.",
+    "en": "Sending status of the confirmation containing order details, terms and the payment schedule.",
+    "de": "Versandstatus der Bestätigung mit Bestelldaten, Bedingungen und Zahlungsplan."
+  },
+  "Een bericht dat Resend heeft geaccepteerd, is nog geen bewezen inboxbezorging. Een herhaalverzoek kan een echte e-mail versturen naar de vastgelegde ontvanger.": {
+    "nl": "Een bericht dat Resend heeft geaccepteerd, is nog geen bewezen inboxbezorging. Een herhaalverzoek kan een echte e-mail versturen naar de vastgelegde ontvanger.",
+    "en": "Acceptance by Resend does not prove delivery to an inbox. A retry request may send an actual email to the recorded recipient.",
+    "de": "Die Annahme durch Resend beweist keine Zustellung im Posteingang. Ein erneuter Versandauftrag kann eine tatsächliche E-Mail an den erfassten Empfänger senden."
+  },
+  "Verzendstatus": {
+    "nl": "Verzendstatus",
+    "en": "Sending status",
+    "de": "Versandstatus"
+  },
+  "Status ophalen…": {
+    "nl": "Status ophalen…",
+    "en": "Retrieving status…",
+    "de": "Status wird abgerufen…"
+  },
+  "Status opnieuw ophalen": {
+    "nl": "Status opnieuw ophalen",
+    "en": "Refresh status",
+    "de": "Status erneut abrufen"
+  },
+  "De bestelgegevens of verzendstatus zijn gewijzigd. Controleer de gegevens en bevestig opnieuw.": {
+    "nl": "De bestelgegevens of verzendstatus zijn gewijzigd. Controleer de gegevens en bevestig opnieuw.",
+    "en": "The order details or sending status have changed. Check the details and confirm again.",
+    "de": "Die Bestelldaten oder der Versandstatus haben sich geändert. Prüfen Sie die Angaben und bestätigen Sie erneut."
+  },
+  "Herhaalverzoek verwerkt. Status: {status}. Acceptatie door Resend is geen bewijs van bezorging in de inbox.": {
+    "nl": "Herhaalverzoek verwerkt. Status: {status}. Acceptatie door Resend is geen bewijs van bezorging in de inbox.",
+    "en": "Retry request processed. Status: {status}. Acceptance by Resend does not prove delivery to an inbox.",
+    "de": "Der erneute Versandauftrag wurde verarbeitet. Status: {status}. Die Annahme durch Resend beweist keine Zustellung im Posteingang."
+  },
+  "Herhalen van bestelbevestiging bevestigen": {
+    "nl": "Herhalen van bestelbevestiging bevestigen",
+    "en": "Confirm resending the order confirmation",
+    "de": "Erneuten Versand der Bestellbestätigung bestätigen"
+  },
+  "Verzending herhalen bevestigen": {
+    "nl": "Verzending herhalen bevestigen",
+    "en": "Confirm retrying delivery",
+    "de": "Erneuten Versand bestätigen"
+  },
+  "Controleer de ontvanger en bestelling. De oorspronkelijke bevestiging en betaalplanning worden opnieuw aangeboden aan Resend.": {
+    "nl": "Controleer de ontvanger en bestelling. De oorspronkelijke bevestiging en betaalplanning worden opnieuw aangeboden aan Resend.",
+    "en": "Check the recipient and order. The original confirmation and payment schedule will be submitted to Resend again.",
+    "de": "Prüfen Sie den Empfänger und die Bestellung. Die ursprüngliche Bestätigung und der Zahlungsplan werden erneut an Resend übermittelt."
+  },
+  "Bestelreferentie": {
+    "nl": "Bestelreferentie",
+    "en": "Order reference",
+    "de": "Bestellreferenz"
+  },
+  "Eerste aangekondigde afschrijving": {
+    "nl": "Eerste aangekondigde afschrijving",
+    "en": "First announced debit",
+    "de": "Erste angekündigte Abbuchung"
+  },
+  "De bestelgegevens of verzendstatus zijn gewijzigd. Annuleer deze bevestiging en controleer de actuele gegevens.": {
+    "nl": "De bestelgegevens of verzendstatus zijn gewijzigd. Annuleer deze bevestiging en controleer de actuele gegevens.",
+    "en": "The order details or sending status have changed. Cancel this confirmation and check the current details.",
+    "de": "Die Bestelldaten oder der Versandstatus haben sich geändert. Brechen Sie diese Bestätigung ab und prüfen Sie die aktuellen Angaben."
+  },
+  "Reden voor herhalen": {
+    "nl": "Reden voor herhalen",
+    "en": "Reason for retrying",
+    "de": "Grund für den erneuten Versand"
+  },
+  "Waarom moet deze bestelbevestiging opnieuw worden aangeboden?": {
+    "nl": "Waarom moet deze bestelbevestiging opnieuw worden aangeboden?",
+    "en": "Why should this order confirmation be submitted again?",
+    "de": "Warum soll diese Bestellbestätigung erneut übermittelt werden?"
+  },
+  "Herhaalverzoek verwerken…": {
+    "nl": "Herhaalverzoek verwerken…",
+    "en": "Processing retry request…",
+    "de": "Erneuter Versandauftrag wird verarbeitet…"
+  },
+  "Bevestigen en verzending herhalen": {
+    "nl": "Bevestigen en verzending herhalen",
+    "en": "Confirm and retry sending",
+    "de": "Bestätigen und erneut senden"
+  },
+  "Geen bestelbevestigingen met deze status.": {
+    "nl": "Geen bestelbevestigingen met deze status.",
+    "en": "No order confirmations have this status.",
+    "de": "Keine Bestellbestätigungen mit diesem Status."
+  },
+  "Geen verdere bestelbevestigingen.": {
+    "nl": "Geen verdere bestelbevestigingen.",
+    "en": "No further order confirmations.",
+    "de": "Keine weiteren Bestellbestätigungen."
+  },
+  "Er staan nog geen bestelbevestigingen in het verzendoverzicht.": {
+    "nl": "Er staan nog geen bestelbevestigingen in het verzendoverzicht.",
+    "en": "There are no order confirmations in the sending overview yet.",
+    "de": "In der Versandübersicht sind noch keine Bestellbestätigungen vorhanden."
+  },
+  "Bestelbevestiging {order}": {
+    "nl": "Bestelbevestiging {order}",
+    "en": "Order confirmation {order}",
+    "de": "Bestellbestätigung {order}"
+  },
+  "Controleren: ontvanger ontbreekt": {
+    "nl": "Controleren: ontvanger ontbreekt",
+    "en": "Review required: recipient missing",
+    "de": "Prüfung erforderlich: Empfänger fehlt"
+  },
+  "Controleren: datum ontbreekt": {
+    "nl": "Controleren: datum ontbreekt",
+    "en": "Review required: date missing",
+    "de": "Prüfung erforderlich: Datum fehlt"
+  },
+  "Voorwaardenversie": {
+    "nl": "Voorwaardenversie",
+    "en": "Terms version",
+    "de": "Version der Bedingungen"
+  },
+  "Controleren: versie ontbreekt": {
+    "nl": "Controleren: versie ontbreekt",
+    "en": "Review required: version missing",
+    "de": "Prüfung erforderlich: Version fehlt"
+  },
+  "Verzendpogingen": {
+    "nl": "Verzendpogingen",
+    "en": "Sending attempts",
+    "de": "Versandversuche"
+  },
+  "{attempts} verwerkingen · {requests} aanvragen bij Resend": {
+    "nl": "{attempts} verwerkingen · {requests} aanvragen bij Resend",
+    "en": "{attempts} processing attempts · {requests} requests to Resend",
+    "de": "{attempts} Verarbeitungsvorgänge · {requests} Anfragen an Resend"
+  },
+  "Laatste poging": {
+    "nl": "Laatste poging",
+    "en": "Last attempt",
+    "de": "Letzter Versuch"
+  },
+  "Geaccepteerd door Resend": {
+    "nl": "Geaccepteerd door Resend",
+    "en": "Accepted by Resend",
+    "de": "Von Resend angenommen"
+  },
+  "Laatste fout": {
+    "nl": "Laatste fout",
+    "en": "Last error",
+    "de": "Letzter Fehler"
+  },
+  "Het is nog onbekend of Resend deze poging heeft geaccepteerd. Herhalen is alleen beschikbaar zolang de server dit veilig kan uitvoeren.": {
+    "nl": "Het is nog onbekend of Resend deze poging heeft geaccepteerd. Herhalen is alleen beschikbaar zolang de server dit veilig kan uitvoeren.",
+    "en": "It is not yet known whether Resend accepted this attempt. Retry is only available while the server can perform it safely.",
+    "de": "Es ist noch nicht bekannt, ob Resend diesen Versuch angenommen hat. Ein erneuter Versand ist nur verfügbar, solange der Server ihn sicher ausführen kann."
+  },
+  "Herhalen bekijken": {
+    "nl": "Herhalen bekijken",
+    "en": "Review retry",
+    "de": "Erneuten Versand prüfen"
+  },
+  "Bladeren door bestelbevestigingen": {
+    "nl": "Bladeren door bestelbevestigingen",
+    "en": "Browse order confirmations",
+    "de": "Bestellbestätigungen durchblättern"
+  },
+  "Pagina {page}": {
+    "nl": "Pagina {page}",
+    "en": "Page {page}",
+    "de": "Seite {page}"
+  },
+  "In wachtrij": {
+    "nl": "In wachtrij",
+    "en": "Queued",
+    "de": "In der Warteschlange"
+  },
+  "Verzending bezig": {
+    "nl": "Verzending bezig",
+    "en": "Sending in progress",
+    "de": "Versand läuft"
+  },
+  "Door Resend geaccepteerd": {
+    "nl": "Door Resend geaccepteerd",
+    "en": "Accepted by Resend",
+    "de": "Von Resend angenommen"
+  },
+  "Uitkomst onbekend": {
+    "nl": "Uitkomst onbekend",
+    "en": "Outcome unknown",
+    "de": "Ergebnis unbekannt"
+  },
+  "Resend heeft dit bericht al geaccepteerd. Opnieuw versturen is geblokkeerd.": {
+    "nl": "Resend heeft dit bericht al geaccepteerd. Opnieuw versturen is geblokkeerd.",
+    "en": "Resend has already accepted this message. Resending is blocked.",
+    "de": "Resend hat diese Nachricht bereits angenommen. Ein erneuter Versand ist gesperrt."
+  },
+  "Er loopt al een verzendpoging. Haal de status later opnieuw op.": {
+    "nl": "Er loopt al een verzendpoging. Haal de status later opnieuw op.",
+    "en": "A sending attempt is already in progress. Refresh the status later.",
+    "de": "Ein Versandversuch läuft bereits. Rufen Sie den Status später erneut ab."
+  },
+  "De termijn voor veilig herhalen is verstreken. Controleer de oorspronkelijke uitkomst bij Resend.": {
+    "nl": "De termijn voor veilig herhalen is verstreken. Controleer de oorspronkelijke uitkomst bij Resend.",
+    "en": "The safe retry window has expired. Check the original outcome with Resend.",
+    "de": "Die Frist für einen sicheren erneuten Versand ist abgelaufen. Prüfen Sie das ursprüngliche Ergebnis bei Resend."
+  },
+  "De aangekondigde afschrijfdatum ligt te dichtbij. Controleer de betaalplanning voordat u verdergaat.": {
+    "nl": "De aangekondigde afschrijfdatum ligt te dichtbij. Controleer de betaalplanning voordat u verdergaat.",
+    "en": "The announced debit date is too close. Check the payment schedule before continuing.",
+    "de": "Der angekündigte Abbuchungstermin liegt zu nah. Prüfen Sie den Zahlungsplan, bevor Sie fortfahren."
+  },
+  "De vastgelegde bestelgegevens zijn onvolledig of ongeldig. Controleer de bestelling.": {
+    "nl": "De vastgelegde bestelgegevens zijn onvolledig of ongeldig. Controleer de bestelling.",
+    "en": "The recorded order details are incomplete or invalid. Check the order.",
+    "de": "Die erfassten Bestelldaten sind unvollständig oder ungültig. Prüfen Sie die Bestellung."
+  },
+  "Voorwaarden en privacy": {
+    "nl": "Voorwaarden en privacy",
+    "en": "Terms and privacy",
+    "de": "Bedingungen und Datenschutz"
+  },
+  "Voorwaarden": {
+    "nl": "Voorwaarden",
+    "en": "Terms",
+    "de": "Bedingungen"
+  },
+  "Privacy": {
+    "nl": "Privacy",
+    "en": "Privacy",
+    "de": "Datenschutz"
+  },
+  "Cookies en voorkeuren": {
+    "nl": "Cookies en voorkeuren",
+    "en": "Cookies and preferences",
+    "de": "Cookies und Einstellungen"
+  },
+  "De voorwaarden bij deze bestelling zijn gewijzigd. Controleer het bedrag en de nieuwe versie opnieuw voordat u akkoord gaat.": {
+    "nl": "De voorwaarden bij deze bestelling zijn gewijzigd. Controleer het bedrag en de nieuwe versie opnieuw voordat u akkoord gaat.",
+    "en": "The terms for this order have changed. Check the amount and the new version again before agreeing.",
+    "de": "Die Bedingungen für diese Bestellung haben sich geändert. Prüfen Sie den Betrag und die neue Version erneut, bevor Sie zustimmen."
+  },
+  "Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.": {
+    "nl": "Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.",
+    "en": "I am ordering for my professional or business activity and am authorised to represent this organisation.",
+    "de": "Ich bestelle für meine berufliche oder geschäftliche Tätigkeit und bin befugt, diese Organisation zu vertreten."
+  },
+  "en de": {
+    "nl": "en de",
+    "en": "and the",
+    "de": "und die"
+  },
+  "verwerkersovereenkomst": {
+    "nl": "verwerkersovereenkomst",
+    "en": "data processing agreement",
+    "de": "Auftragsverarbeitungsvereinbarung"
+  },
+  "van versie {version}.": {
+    "nl": "van versie {version}.",
+    "en": "in version {version}.",
+    "de": "in der Version {version}."
+  },
+  "nog niet beschikbaar": {
+    "nl": "nog niet beschikbaar",
+    "en": "not yet available",
+    "de": "noch nicht verfügbar"
+  },
+  "Het abonnement verlengt per {period}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via": {
+    "nl": "Het abonnement verlengt per {period}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via",
+    "en": "The subscription renews each {period}. You can stop the next renewal before its renewal date by contacting",
+    "de": "Das Abonnement verlängert sich jeweils um den gewählten Zeitraum ({period}). Sie können die nächste Verlängerung vor dem Verlängerungsdatum beenden. Kontaktieren Sie dazu"
+  },
+  "De betaalde periode loopt bij gewone opzegging door.": {
+    "nl": "De betaalde periode loopt bij gewone opzegging door.",
+    "en": "The paid period continues after ordinary cancellation.",
+    "de": "Bei einer ordentlichen Kündigung läuft der bezahlte Zeitraum weiter."
+  },
+  "Voorwaarden en opzegging": {
+    "nl": "Voorwaarden en opzegging",
+    "en": "Terms and cancellation",
+    "de": "Bedingungen und Kündigung"
+  },
+  "Bekijk de": {
+    "nl": "Bekijk de",
+    "en": "Read the",
+    "de": "Lesen Sie die"
+  },
+  "gepubliceerde voorwaarden": {
+    "nl": "gepubliceerde voorwaarden",
+    "en": "published terms",
+    "de": "veröffentlichten Bedingungen"
+  },
+  "en": {
+    "nl": "en",
+    "en": "and",
+    "de": "und"
+  },
+  "privacyverklaring": {
+    "nl": "privacyverklaring",
+    "en": "privacy notice",
+    "de": "Datenschutzerklärung"
+  },
+  "Uw eerder vastgelegde afspraak wordt niet automatisch door een nieuw gepubliceerde versie vervangen.": {
+    "nl": "Uw eerder vastgelegde afspraak wordt niet automatisch door een nieuw gepubliceerde versie vervangen.",
+    "en": "Your previously recorded agreement is not automatically replaced by a newly published version.",
+    "de": "Ihre zuvor festgehaltene Vereinbarung wird nicht automatisch durch eine neu veröffentlichte Version ersetzt."
+  },
+  "Een volgende verlenging stopzetten of een gegevensoverdracht aanvragen kan via": {
+    "nl": "Een volgende verlenging stopzetten of een gegevensoverdracht aanvragen kan via",
+    "en": "To stop a future renewal or request a data transfer, contact",
+    "de": "Um eine künftige Verlängerung zu beenden oder eine Datenübertragung zu beantragen, kontaktieren Sie"
+  },
+  "Vermeld uw bedrijf en accountadres. Stuur geen wachtwoorden of projectdossiers mee.": {
+    "nl": "Vermeld uw bedrijf en accountadres. Stuur geen wachtwoorden of projectdossiers mee.",
+    "en": "Include your company and account email address. Do not send passwords or project files.",
+    "de": "Geben Sie Ihr Unternehmen und die E-Mail-Adresse Ihres Kontos an. Senden Sie keine Passwörter oder Projektunterlagen mit."
+  },
+  "Cookievoorkeuren beheren": {
+    "nl": "Cookievoorkeuren beheren",
+    "en": "Manage cookie preferences",
+    "de": "Cookie-Einstellungen verwalten"
+  },
+  "Na een bevestigde betaling, geldige machtiging en tijdige aankondiging.": {
+    "nl": "Na een bevestigde betaling, geldige machtiging en tijdige aankondiging.",
+    "en": "After a confirmed payment, a valid mandate and timely advance notice.",
+    "de": "Nach einer bestätigten Zahlung, einem gültigen Mandat und einer rechtzeitigen Ankündigung."
+  },
+  "Verzenddienst ingesteld; bekijk de afzonderlijke verzendstatus hieronder.": {
+    "nl": "Verzenddienst ingesteld; bekijk de afzonderlijke verzendstatus hieronder.",
+    "en": "Sending service configured; check the individual sending status below.",
+    "de": "Versanddienst eingerichtet; prüfen Sie unten den jeweiligen Versandstatus."
+  },
+  "Verzendinstellingen nog te controleren.": {
+    "nl": "Verzendinstellingen nog te controleren.",
+    "en": "Sending settings still need to be checked.",
+    "de": "Versandeinstellungen müssen noch geprüft werden."
+  },
+  "Aankondiging vervolgbetaling": {
+    "nl": "Aankondiging vervolgbetaling",
+    "en": "Advance notice of the next payment",
+    "de": "Ankündigung der nächsten Zahlung"
+  },
+  "Minimaal veertien kalenderdagen vóór de eerste vervolgbetaling.": {
+    "nl": "Minimaal veertien kalenderdagen vóór de eerste vervolgbetaling.",
+    "en": "At least fourteen calendar days before the first recurring payment.",
+    "de": "Mindestens vierzehn Kalendertage vor der ersten wiederkehrenden Zahlung."
+  },
+  "De bestelbevestigingen zijn onvolledig of sluiten niet aan. Haal de status opnieuw op.": {
+    "nl": "De bestelbevestigingen zijn onvolledig of sluiten niet aan. Haal de status opnieuw op.",
+    "en": "The order confirmations are incomplete or do not match. Fetch the status again.",
+    "de": "Die Bestellbestätigungen sind unvollständig oder stimmen nicht überein. Rufen Sie den Status erneut ab."
+  },
+  "De verzenduitkomst kon niet aan deze bestelling worden gekoppeld. Controleer eerst de actuele status.": {
+    "nl": "De verzenduitkomst kon niet aan deze bestelling worden gekoppeld. Controleer eerst de actuele status.",
+    "en": "The sending result could not be matched to this order. Check the current status first.",
+    "de": "Das Versandergebnis konnte dieser Bestellung nicht zugeordnet werden. Prüfen Sie zuerst den aktuellen Status."
   }
 }

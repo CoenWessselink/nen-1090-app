@@ -8,6 +8,7 @@ import {
 } from "@/api/billing";
 import { Button } from "@/components/ui/Button";
 import { Notice, money } from "@/features/superadmin/customers/customer-ui";
+import { OrderConfirmationDetails } from './OrderConfirmationDetails';
 
 export default function BillingSuccessPage() {
   useLanguage();
@@ -112,7 +113,7 @@ export default function BillingSuccessPage() {
                       ? t("Er is nog geen definitieve bevestiging. U kunt de status opnieuw opvragen of later terugkomen.")
                       : t("We wachten op de bevestiging van de betaalprovider.")}
             </p>
-            {!paid && !failed && (
+            {!failed && (!paid || !payment?.provider_subscription_ready) && (
               <Button
                 variant="secondary"
                 disabled={busy}
@@ -123,6 +124,7 @@ export default function BillingSuccessPage() {
                   : t("Status bij betaalprovider controleren")}
               </Button>
             )}
+            {payment && <OrderConfirmationDetails payment={payment} />}
           </>
         )}
         <div className="customer-actions">

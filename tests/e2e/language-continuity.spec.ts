@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { legalFixture } from '../fixtures/legal';
 
 // Production SPA on loopback. Account/payment API responses are deliberately
 // simulated; real database activation and reset are verified in the API suite.
 const tenantId = 'c41b1ed3-1d5e-4411-a769-89e70e22bc46';
 const companyName = 'Opslaan <Klant & Partner> BV';
+const legal = legalFixture();
 type Language = 'nl' | 'en' | 'de';
 const words = {
   nl: { login: 'Inloggen', billing: 'Abonnement en facturen', company: 'Bedrijfsnaam', required: 'Vul dit veld in.' },
@@ -24,10 +26,10 @@ async function fixture(page: Page, initialSession = false) {
     if (/\/auth\/(forgot-password|activate|reset-password)$/.test(path)) return route.fulfill({ json: { ok: true, message: 'Fixture response' } });
     if (!signedIn) return route.fulfill({ status: 401, json: { detail: 'Not authenticated' } });
     if (path.endsWith('/billing/current')) return route.fulfill({ json: { ok: true, tenant_id: tenantId, tenant_name: companyName, tenant_status: 'trial', access_mode: 'full_access', revision: 1, users_count: 1, subscription: { plan_code: 'professional', plan_name: 'Professional', status: 'trial', seats: 1, amount_cents: null, currency: 'EUR', billing_cycle: 'monthly', current_period_start: null, current_period_end: null, trial_ends_at: null, provider_subscription_id: null, revision: 1 } } });
-    if (path.endsWith('/billing/customer/plans')) return route.fulfill({ json: { ok: true, plans: [{ billing_cycle: 'monthly', unit_amount_cents: 4876, pricing_source: 'configured' }, { billing_cycle: 'yearly', unit_amount_cents: 49000, pricing_source: 'configured' }], terms_url: 'https://weldinspectpro.com/nl/algemene-voorwaarden/', checkout_configured: true, revision: 1 } });
+    if (path.endsWith('/billing/customer/plans')) return route.fulfill({ json: { ok: true, plans: [{ billing_cycle: 'monthly', unit_amount_cents: 4876, pricing_source: 'configured' }, { billing_cycle: 'yearly', unit_amount_cents: 49000, pricing_source: 'configured' }], terms_url: legal.documents[0].url, checkout_configured: true, revision: 1, legal } });
     if (path.endsWith('/billing/preview')) {
       const body = request.postDataJSON(); const net = body.billing_cycle === 'yearly' ? 49000 : 4876; const vat = body.billing_cycle === 'yearly' ? 10290 : 1024;
-      return route.fulfill({ json: { ok: true, seats: body.seats, billing_cycle: body.billing_cycle, plan_code: 'professional', plan_name: 'Professional', unit_amount_cents: net, subtotal_cents: net * body.seats, vat_percent: 21, vat_cents: vat * body.seats, total_cents: (net + vat) * body.seats, currency: 'EUR', pricing_source: 'configured', revision: 1 } });
+      return route.fulfill({ json: { ok: true, seats: body.seats, billing_cycle: body.billing_cycle, plan_code: 'professional', plan_name: 'Professional', unit_amount_cents: net, subtotal_cents: net * body.seats, vat_percent: 21, vat_cents: vat * body.seats, total_cents: (net + vat) * body.seats, currency: 'EUR', pricing_source: 'configured', revision: 1, legal } });
     }
     if (path.endsWith('/billing/payment-methods')) return route.fulfill({ json: { ok: true, provider_mode: 'test', available: true, methods: [{ id: 'ideal', name: 'iDEAL | Wero', image: null, recurring_method: 'directdebit' }], recurring_methods: [{ id: 'directdebit', name: 'SEPA-incasso', image: null }], message: null } });
     if (path.endsWith('/billing/checkout/trial-upgrade')) return route.fulfill({ status: 502, json: { detail: { code: 'PROVIDER_RESPONSE_UNCONFIRMED', message: 'De reactie van de betaalprovider is niet bevestigd. Controleer dit betaalverzoek voordat u opnieuw begint.' } } });
@@ -109,9 +111,10 @@ test('quote and consent survive a language switch; an uncertain checkout reuses 
   const requests = await fixture(page, true);
   await page.goto('/billing?billing_cycle=yearly&seats=3&lang=de');
   await page.getByRole('button', { name: 'Betrag prüfen', exact: true }).click();
-  await page.getByRole('checkbox').nth(0).check(); await page.getByRole('checkbox').nth(1).check();
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
+  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
   await selector(page).selectOption('en');
-  await expect(page.getByRole('checkbox').nth(0)).toBeChecked(); await expect(page.getByRole('checkbox').nth(1)).toBeChecked();
+  for (const checkbox of await page.getByRole('checkbox').all()) await expect(checkbox).toBeChecked();
   const pay = page.getByRole('button', { name: /Pay .* via Mollie/ });
   await expect(pay).toContainText('1,778.70');
   await pay.click();
@@ -122,7 +125,7 @@ test('quote and consent survive a language switch; an uncertain checkout reuses 
   await expect.poll(() => requests.filter(request => request.path.endsWith('/trial-upgrade')).length).toBe(2);
   const attempts = requests.filter(request => request.path.endsWith('/trial-upgrade'));
   expect(attempts[1].body).toEqual(attempts[0].body);
-  expect(attempts[0].body).toMatchObject({ language: 'en', seats: 3, billing_cycle: 'yearly', expected_total_cents: 177870, accepted_terms: true, accepted_recurring_payment: true });
+  expect(attempts[0].body).toMatchObject({ language: 'en', seats: 3, billing_cycle: 'yearly', expected_total_cents: 177870, accepted_terms: true, accepted_recurring_payment: true, accepted_business_order: true, accepted_legal_version: legal.version, accepted_legal_digest: legal.manifest_sha256 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.evaluate(() => window.scrollTo(0, 0));
   for (const control of [page.locator('.management-header a[href="/logout"]'), page.locator('.management-header a[href="/dashboard"]'), selector(page)]) {

@@ -5,6 +5,7 @@ import { authContinuationPath } from '@/features/auth/auth-utils';
 import { checkoutPayload } from '@/api/billing';
 import { appRouteMeta } from '@/app/router/routes';
 import catalog from '@/i18n/messages.json';
+import { legalFixture } from '../fixtures/legal';
 
 afterEach(() => setLanguage('nl', false));
 describe('shared language contract', () => {
@@ -53,7 +54,8 @@ describe('shared language contract', () => {
   });
   it('sends the selected language without altering the accepted quote or consent', () => {
     setLanguage('de', false);
-    const request = { seats: 3, billing_cycle: 'yearly' as const, accepted_terms: true, accepted_recurring_payment: true, expected_revision: 5, expected_total_cents: 177870, request_key: '164f739d-0181-4261-8c43-e43693712dc0' };
+    const legal = legalFixture();
+    const request = { seats: 3, billing_cycle: 'yearly' as const, accepted_terms: true, accepted_recurring_payment: true, accepted_business_order: true, accepted_legal_version: legal.version!, accepted_legal_digest: legal.manifest_sha256!, expected_revision: 5, expected_total_cents: 177870, request_key: '164f739d-0181-4261-8c43-e43693712dc0' };
     expect(checkoutPayload(request)).toEqual({ ...request, language: 'de' });
     expect(() => checkoutPayload({ ...request, accepted_terms: false })).toThrow();
   });

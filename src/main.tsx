@@ -11,9 +11,11 @@ import '@/styles/approved-design.css';
 import '@/styles/management.css';
 import { installCeReportPdfTitle } from '@/lib/ce-report-pdf-title';
 import { initSentry } from '@/lib/sentry';
+import { clearUnconsentedAnalyticsIdentifiers } from '@/lib/privacy';
 import { initializeLanguage } from '@/i18n/language';
 import { installLocalizedValidation } from '@/i18n/validation';
 
+clearUnconsentedAnalyticsIdentifiers();
 initializeLanguage();
 installLocalizedValidation();
 void initSentry();
