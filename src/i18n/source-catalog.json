@@ -71,7 +71,7 @@
       "components/Breadcrumb.tsx:5",
       "components/layout/Breadcrumbs.tsx:47",
       "features/ce-dossier/CeReportAttachmentAppendixPages.tsx:56",
-      "features/ce-dossier/CeReportPrintPage.tsx:483",
+      "features/ce-dossier/CeReportPrintPage.tsx:480",
       "features/ce-dossier/components/DocumentUploadForm.tsx:25",
       "features/demo/DemoWorkspace.tsx:95",
       "features/demo/DemoWorkspace.tsx:95",
@@ -165,7 +165,7 @@
     ],
     "Controlepunten": [
       "api/norms.ts:245",
-      "features/ce-dossier/CeReportPrintPage.tsx:972",
+      "features/ce-dossier/CeReportPrintPage.tsx:974",
       "features/demo/DemoWorkspace.tsx:179",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:630",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1023",
@@ -179,7 +179,7 @@
       "features/lascontrole/components/InspectionForm.tsx:75",
       "features/lascontrole/components/WeldForm.tsx:215",
       "features/lascontrole/components/WeldInspectionModal.tsx:520",
-      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProject360Page.tsx:206",
       "features/mobile/MobileProjectCreatePage.tsx:193",
       "features/projecten/components/ProjectForm.tsx:219",
       "features/projects/components/ProjectEditDialog.tsx:178",
@@ -455,7 +455,7 @@
     "Datum": [
       "api/superadminInvoices.ts:178",
       "features/billing/BillingPage.tsx:114",
-      "features/ce-dossier/CeReportPrintPage.tsx:1522",
+      "features/ce-dossier/CeReportPrintPage.tsx:1524",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1174"
     ],
     "Vervaldatum": [
@@ -756,12 +756,12 @@
     ],
     "Projectnummer": [
       "components/dialogs/ProjectEditDialog.tsx:57",
-      "features/ce-dossier/CeReportPrintPage.tsx:677",
+      "features/ce-dossier/CeReportPrintPage.tsx:679",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/WeldInspectionModal.tsx:460",
-      "features/mobile/MobileProject360Page.tsx:197",
+      "features/mobile/MobileProject360Page.tsx:201",
       "features/mobile/MobileProjectCreatePage.tsx:173",
       "features/mobile/MobileProjectCreatePage.tsx:211",
       "features/projecten/components/ProjectContextHeader.tsx:42",
@@ -770,9 +770,9 @@
     ],
     "Projectnaam": [
       "components/dialogs/ProjectEditDialog.tsx:61",
-      "features/ce-dossier/CeReportPrintPage.tsx:673",
+      "features/ce-dossier/CeReportPrintPage.tsx:675",
       "features/demo/DemoWorkspace.tsx:110",
-      "features/mobile/MobileProject360Page.tsx:198",
+      "features/mobile/MobileProject360Page.tsx:202",
       "features/mobile/MobileProjectCreatePage.tsx:175",
       "features/mobile/MobileProjectCreatePage.tsx:211",
       "features/projecten/components/ProjectContextHeader.tsx:38",
@@ -783,7 +783,7 @@
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileProject360Page.tsx:197",
+      "features/mobile/MobileProject360Page.tsx:201",
       "features/mobile/MobileProjectCreatePage.tsx:174",
       "features/mobile/MobileProjectCreatePage.tsx:211",
       "features/mobile/MobileProjectsPage.tsx:334",
@@ -797,8 +797,8 @@
     ],
     "Executieklasse": [
       "components/dialogs/ProjectEditDialog.tsx:69",
-      "features/ce-dossier/CeReportPrintPage.tsx:693",
-      "features/ce-dossier/CeReportPrintPage.tsx:1093",
+      "features/ce-dossier/CeReportPrintPage.tsx:695",
+      "features/ce-dossier/CeReportPrintPage.tsx:1095",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:912",
       "features/instellingen/components/MasterDataManager.tsx:106",
       "features/lascontrole/components/WeldForm.tsx:206",
@@ -847,12 +847,12 @@
     ],
     "Status": [
       "components/dialogs/ProjectEditDialog.tsx:78",
-      "features/ce-dossier/CeReportPrintPage.tsx:790",
-      "features/ce-dossier/CeReportPrintPage.tsx:883",
-      "features/ce-dossier/CeReportPrintPage.tsx:917",
-      "features/ce-dossier/CeReportPrintPage.tsx:1230",
-      "features/ce-dossier/CeReportPrintPage.tsx:1260",
-      "features/ce-dossier/CeReportPrintPage.tsx:1291",
+      "features/ce-dossier/CeReportPrintPage.tsx:792",
+      "features/ce-dossier/CeReportPrintPage.tsx:885",
+      "features/ce-dossier/CeReportPrintPage.tsx:919",
+      "features/ce-dossier/CeReportPrintPage.tsx:1232",
+      "features/ce-dossier/CeReportPrintPage.tsx:1262",
+      "features/ce-dossier/CeReportPrintPage.tsx:1293",
       "features/ce-dossier/ceReportInspectionControls.tsx:122",
       "features/ce-dossier/ceReportInspectionControls.tsx:144",
       "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:123",
@@ -1018,7 +1018,7 @@
       "features/ce-dossier/components/CePdfBlocks.tsx:121",
       "features/demo/DemoWorkspace.tsx:95",
       "features/mobile/MobileCeDossierPage.tsx:111",
-      "features/mobile/MobileProject360Page.tsx:260",
+      "features/mobile/MobileProject360Page.tsx:264",
       "features/mobile/ProjectFlowNavigation.tsx:20",
       "features/projecten/components/ProjectContextTabs.tsx:12",
       "features/projecten/components/ProjectForm.tsx:273",
@@ -1056,8 +1056,8 @@
     "Document": [
       "components/layout/Breadcrumbs.tsx:22",
       "features/billing/BillingPage.tsx:117",
-      "features/ce-dossier/CeReportPrintPage.tsx:1257",
-      "features/ce-dossier/CeReportPrintPage.tsx:1391",
+      "features/ce-dossier/CeReportPrintPage.tsx:1259",
+      "features/ce-dossier/CeReportPrintPage.tsx:1393",
       "features/ce-dossier/components/CeDossierBlocks.tsx:327",
       "features/ce-dossier/components/DocumentUploadForm.tsx:27",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1191",
@@ -1118,8 +1118,8 @@
     ],
     "Onderdeel": [
       "components/layout/Breadcrumbs.tsx:48",
-      "features/ce-dossier/CeReportPrintPage.tsx:789",
-      "features/ce-dossier/CeReportPrintPage.tsx:1063",
+      "features/ce-dossier/CeReportPrintPage.tsx:791",
+      "features/ce-dossier/CeReportPrintPage.tsx:1065",
       "features/ce-dossier/ReportEvidenceSection.tsx:37",
       "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:81",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:482",
@@ -1303,7 +1303,7 @@
     "PRO": [
       "components/layout/SiteNavbar.tsx:54",
       "components/layout/SiteNavbar.tsx:114",
-      "features/ce-dossier/CeReportPrintPage.tsx:558"
+      "features/ce-dossier/CeReportPrintPage.tsx:560"
     ],
     "GLOBAL WELDING COMPLIANCE": [
       "components/layout/SiteNavbar.tsx:55",
@@ -2317,16 +2317,16 @@
     ],
     "Ontbreekt": [
       "features/ce-dossier/CeNormChecksPanel.tsx:35",
-      "features/ce-dossier/CeReportPrintPage.tsx:819",
-      "features/ce-dossier/CeReportPrintPage.tsx:846",
+      "features/ce-dossier/CeReportPrintPage.tsx:821",
+      "features/ce-dossier/CeReportPrintPage.tsx:848",
       "features/ce-dossier/ceReportInspectionControls.tsx:129",
       "features/ce-dossier/ceReportInspectionControls.tsx:196",
       "features/ce-dossier/ceReportInspectionControls.tsx:245"
     ],
     "Aanwezig": [
       "features/ce-dossier/CeNormChecksPanel.tsx:35",
-      "features/ce-dossier/CeReportPrintPage.tsx:819",
-      "features/ce-dossier/CeReportPrintPage.tsx:846",
+      "features/ce-dossier/CeReportPrintPage.tsx:821",
+      "features/ce-dossier/CeReportPrintPage.tsx:848",
       "features/ce-dossier/ceReportInspectionControls.tsx:193"
     ],
     "Goedgekeurd": [
@@ -2389,8 +2389,8 @@
     ],
     "Type": [
       "features/ce-dossier/CeReportAttachmentAppendixPages.tsx:126",
-      "features/ce-dossier/CeReportPrintPage.tsx:1258",
-      "features/ce-dossier/CeReportPrintPage.tsx:1333",
+      "features/ce-dossier/CeReportPrintPage.tsx:1260",
+      "features/ce-dossier/CeReportPrintPage.tsx:1335",
       "features/instellingen/NormsSettingsPage.tsx:340",
       "features/instellingen/components/MasterDataManager.tsx:85",
       "features/mobile/MobileDocumentsPage.tsx:354",
@@ -2473,7 +2473,7 @@
     ],
     "Fotobewijs": [
       "features/ce-dossier/CeReportPrintPage.tsx:130",
-      "features/ce-dossier/CeReportPrintPage.tsx:811"
+      "features/ce-dossier/CeReportPrintPage.tsx:813"
     ],
     "Certificaten en WPS-documenten": [
       "features/ce-dossier/CeReportPrintPage.tsx:131"
@@ -2483,7 +2483,7 @@
     ],
     "PDF- en documentbijlagen": [
       "features/ce-dossier/CeReportPrintPage.tsx:133",
-      "features/ce-dossier/CeReportPrintPage.tsx:824"
+      "features/ce-dossier/CeReportPrintPage.tsx:826"
     ],
     "Herkomst en auditspoor": [
       "features/ce-dossier/CeReportPrintPage.tsx:134"
@@ -2526,29 +2526,29 @@
       "features/ce-dossier/CeReportPrintPage.tsx:434"
     ],
     "Niet vastgesteld": [
-      "features/ce-dossier/CeReportPrintPage.tsx:445",
+      "features/ce-dossier/CeReportPrintPage.tsx:442",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:74",
       "features/superadmin/customers/CustomerPanels.tsx:864"
     ],
     "{value0} van {value1} onderbouwd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:447"
+      "features/ce-dossier/CeReportPrintPage.tsx:444"
     ],
     "Geen dossieronderbouwing aangeleverd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:448"
+      "features/ce-dossier/CeReportPrintPage.tsx:445"
     ],
     "Executieklasse niet aangeleverd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:489"
+      "features/ce-dossier/CeReportPrintPage.tsx:486"
     ],
     "Niet vastgelegd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:501",
+      "features/ce-dossier/CeReportPrintPage.tsx:498",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:923",
       "features/management/BillingNoticesPanel.tsx:173",
       "features/management/BillingNoticesPanel.tsx:192",
       "features/management/CompanyManagementPage.tsx:162",
       "features/management/PaymentSettingsPage.tsx:77",
       "features/mobile/MobilePdfViewerPage.tsx:309",
-      "features/mobile/MobileProject360Page.tsx:282",
       "features/mobile/MobileProject360Page.tsx:286",
+      "features/mobile/MobileProject360Page.tsx:290",
       "features/mobile/WorkflowUI.tsx:130",
       "features/mobile/WorkflowUI.tsx:172",
       "features/projecten/ProjectHistoryPage.tsx:109",
@@ -2568,208 +2568,208 @@
       "features/ce-dossier/CeReportPrintPage.tsx:546"
     ],
     "Niet aangeleverd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:549",
+      "features/ce-dossier/CeReportPrintPage.tsx:551",
       "features/ce-dossier/ReportPreviewCard.tsx:58",
       "features/mobile/MobileCeDossierPage.tsx:337"
     ],
     "EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties": [
-      "features/ce-dossier/CeReportPrintPage.tsx:551"
+      "features/ce-dossier/CeReportPrintPage.tsx:553"
     ],
     "WeldInspect Pro logo": [
-      "features/ce-dossier/CeReportPrintPage.tsx:557"
+      "features/ce-dossier/CeReportPrintPage.tsx:559"
     ],
     "WeldInspect ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:558"
-    ],
-    "Platform voor lasinspectie en dossierbeheer": [
       "features/ce-dossier/CeReportPrintPage.tsx:560"
     ],
+    "Platform voor lasinspectie en dossierbeheer": [
+      "features/ce-dossier/CeReportPrintPage.tsx:562"
+    ],
     "{value0} logo": [
-      "features/ce-dossier/CeReportPrintPage.tsx:573"
+      "features/ce-dossier/CeReportPrintPage.tsx:575"
     ],
     "Bedrijfslogo": [
-      "features/ce-dossier/CeReportPrintPage.tsx:577",
+      "features/ce-dossier/CeReportPrintPage.tsx:579",
       "features/instellingen/components/CompanySettingsCard.tsx:348",
       "features/settings/components/CompanySettingsCard.tsx:105",
       "features/settings/components/CompanySettingsCard.tsx:111"
     ],
     "Export ID ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:589"
+      "features/ce-dossier/CeReportPrintPage.tsx:591"
     ],
     " · Enterprise rapportindeling R01 · Pagina ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:590"
+      "features/ce-dossier/CeReportPrintPage.tsx:592"
     ],
     " van ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:590",
+      "features/ce-dossier/CeReportPrintPage.tsx:592",
       "features/management/CompanyManagementPage.tsx:209"
     ],
     "Rapport laden…": [
-      "features/ce-dossier/CeReportPrintPage.tsx:596"
+      "features/ce-dossier/CeReportPrintPage.tsx:598"
     ],
     "De rapportbron is niet beschikbaar.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:600"
+      "features/ce-dossier/CeReportPrintPage.tsx:602"
     ],
     "Er is geen rapport aangemaakt.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:601"
+      "features/ce-dossier/CeReportPrintPage.tsx:603"
     ],
     "Opnieuw laden": [
-      "features/ce-dossier/CeReportPrintPage.tsx:602",
-      "features/ce-dossier/CeReportPrintPage.tsx:631",
+      "features/ce-dossier/CeReportPrintPage.tsx:604",
+      "features/ce-dossier/CeReportPrintPage.tsx:633",
       "features/mobile/MobilePdfViewerPage.tsx:229",
       "features/welds/WeldFormPage.tsx:450"
     ],
     "Afdrukken / PDF opslaan": [
-      "features/ce-dossier/CeReportPrintPage.tsx:622",
+      "features/ce-dossier/CeReportPrintPage.tsx:624",
       "features/superadmin/invoices/InvoicePdfPage.tsx:29"
     ],
     "Concept afdrukken / PDF opslaan": [
-      "features/ce-dossier/CeReportPrintPage.tsx:623"
+      "features/ce-dossier/CeReportPrintPage.tsx:625"
     ],
     "Lasinspectie- en CE-rapport": [
-      "features/ce-dossier/CeReportPrintPage.tsx:638"
+      "features/ce-dossier/CeReportPrintPage.tsx:640"
     ],
     "EN 1090 · ISO 3834 · ISO 5817 · ISO 17637 · ISO 9606-1 · EN 10204": [
-      "features/ce-dossier/CeReportPrintPage.tsx:639"
+      "features/ce-dossier/CeReportPrintPage.tsx:641"
     ],
     "PROJECT": [
-      "features/ce-dossier/CeReportPrintPage.tsx:648"
-    ],
-    "Projectnummer ": [
       "features/ce-dossier/CeReportPrintPage.tsx:650"
     ],
+    "Projectnummer ": [
+      "features/ce-dossier/CeReportPrintPage.tsx:652"
+    ],
     "OPDRACHTGEVER": [
-      "features/ce-dossier/CeReportPrintPage.tsx:653"
+      "features/ce-dossier/CeReportPrintPage.tsx:655"
     ],
     "VOLLEDIGHEID": [
-      "features/ce-dossier/CeReportPrintPage.tsx:658"
+      "features/ce-dossier/CeReportPrintPage.tsx:660"
     ],
     "; vrijgave wordt afzonderlijk beoordeeld": [
-      "features/ce-dossier/CeReportPrintPage.tsx:661"
+      "features/ce-dossier/CeReportPrintPage.tsx:663"
     ],
     "Projectgegeven": [
-      "features/ce-dossier/CeReportPrintPage.tsx:667"
+      "features/ce-dossier/CeReportPrintPage.tsx:669"
     ],
     "Waarde": [
-      "features/ce-dossier/CeReportPrintPage.tsx:668",
-      "features/ce-dossier/CeReportPrintPage.tsx:1463",
+      "features/ce-dossier/CeReportPrintPage.tsx:670",
+      "features/ce-dossier/CeReportPrintPage.tsx:1465",
       "features/ce-dossier/ceReportInspectionControls.tsx:145",
       "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:123",
       "features/welds/InspectionRepairPanel.tsx:274",
       "features/welds/WeldInspectionDetailPage.tsx:577"
     ],
     "Opdrachtgever / bedrijf": [
-      "features/ce-dossier/CeReportPrintPage.tsx:681"
+      "features/ce-dossier/CeReportPrintPage.tsx:683"
     ],
     "Bedrijf / fabrikant": [
-      "features/ce-dossier/CeReportPrintPage.tsx:685",
-      "features/ce-dossier/CeReportPrintPage.tsx:1476"
+      "features/ce-dossier/CeReportPrintPage.tsx:687",
+      "features/ce-dossier/CeReportPrintPage.tsx:1478"
     ],
     "Adres / contact": [
-      "features/ce-dossier/CeReportPrintPage.tsx:689"
+      "features/ce-dossier/CeReportPrintPage.tsx:691"
     ],
     "Acceptatieniveau": [
-      "features/ce-dossier/CeReportPrintPage.tsx:697"
+      "features/ce-dossier/CeReportPrintPage.tsx:699"
     ],
     "Aangemaakt door": [
-      "features/ce-dossier/CeReportPrintPage.tsx:701",
-      "features/ce-dossier/CeReportPrintPage.tsx:1468",
-      "features/ce-dossier/CeReportPrintPage.tsx:1528"
+      "features/ce-dossier/CeReportPrintPage.tsx:703",
+      "features/ce-dossier/CeReportPrintPage.tsx:1470",
+      "features/ce-dossier/CeReportPrintPage.tsx:1530"
     ],
     "Bronhash": [
-      "features/ce-dossier/CeReportPrintPage.tsx:705",
-      "features/ce-dossier/CeReportPrintPage.tsx:1488"
+      "features/ce-dossier/CeReportPrintPage.tsx:707",
+      "features/ce-dossier/CeReportPrintPage.tsx:1490"
     ],
     "Rapport-ID": [
-      "features/ce-dossier/CeReportPrintPage.tsx:709",
-      "features/ce-dossier/CeReportPrintPage.tsx:1484"
+      "features/ce-dossier/CeReportPrintPage.tsx:711",
+      "features/ce-dossier/CeReportPrintPage.tsx:1486"
     ],
     "Inhoudsopgave": [
-      "features/ce-dossier/CeReportPrintPage.tsx:721"
+      "features/ce-dossier/CeReportPrintPage.tsx:723"
     ],
     "1. Project en inspectieresultaten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:740"
+      "features/ce-dossier/CeReportPrintPage.tsx:742"
     ],
     "DOSSIERSTATUS": [
-      "features/ce-dossier/CeReportPrintPage.tsx:743"
-    ],
-    "Gebaseerd op vastgelegde inspecties en vrijgave": [
       "features/ce-dossier/CeReportPrintPage.tsx:745"
     ],
+    "Gebaseerd op vastgelegde inspecties en vrijgave": [
+      "features/ce-dossier/CeReportPrintPage.tsx:747"
+    ],
     "DOSSIER": [
-      "features/ce-dossier/CeReportPrintPage.tsx:748"
+      "features/ce-dossier/CeReportPrintPage.tsx:750"
     ],
     "LASSEN": [
-      "features/ce-dossier/CeReportPrintPage.tsx:753"
-    ],
-    " inspectieregistraties": [
       "features/ce-dossier/CeReportPrintPage.tsx:755"
     ],
+    " inspectieregistraties": [
+      "features/ce-dossier/CeReportPrintPage.tsx:757"
+    ],
     "BIJLAGEN": [
-      "features/ce-dossier/CeReportPrintPage.tsx:758"
+      "features/ce-dossier/CeReportPrintPage.tsx:760"
     ],
     " photos · ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:761"
+      "features/ce-dossier/CeReportPrintPage.tsx:763"
     ],
     "documents": [
-      "features/ce-dossier/CeReportPrintPage.tsx:761"
+      "features/ce-dossier/CeReportPrintPage.tsx:763"
     ],
     "Volledigheid": [
-      "features/ce-dossier/CeReportPrintPage.tsx:766",
+      "features/ce-dossier/CeReportPrintPage.tsx:768",
       "features/ce-dossier/ceReportInspectionControls.tsx:121"
     ],
     "Beoordeelde lassen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:775"
+      "features/ce-dossier/CeReportPrintPage.tsx:777"
     ],
     "{value0}/{value1}": [
-      "features/ce-dossier/CeReportPrintPage.tsx:783"
+      "features/ce-dossier/CeReportPrintPage.tsx:785"
     ],
     "Geen lassen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:783"
+      "features/ce-dossier/CeReportPrintPage.tsx:785"
     ],
     "Toelichting": [
-      "features/ce-dossier/CeReportPrintPage.tsx:791",
-      "features/ce-dossier/CeReportPrintPage.tsx:918",
+      "features/ce-dossier/CeReportPrintPage.tsx:793",
+      "features/ce-dossier/CeReportPrintPage.tsx:920",
       "features/demo/DemoWorkspace.tsx:179"
     ],
     "Dossierstatus": [
-      "features/ce-dossier/CeReportPrintPage.tsx:796"
-    ],
-    "Een volledigheidspercentage verleent geen goedkeuring of vrijgave": [
       "features/ce-dossier/CeReportPrintPage.tsx:798"
     ],
+    "Een volledigheidspercentage verleent geen goedkeuring of vrijgave": [
+      "features/ce-dossier/CeReportPrintPage.tsx:800"
+    ],
     "Geregistreerde lassen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:801",
-      "features/mobile/MobileProject360Page.tsx:163"
+      "features/ce-dossier/CeReportPrintPage.tsx:803",
+      "features/mobile/MobileProject360Page.tsx:164"
     ],
     " weld records": [
-      "features/ce-dossier/CeReportPrintPage.tsx:803"
+      "features/ce-dossier/CeReportPrintPage.tsx:805"
     ],
     "Inspectieregistraties": [
-      "features/ce-dossier/CeReportPrintPage.tsx:806"
-    ],
-    " inspectieregistraties linked": [
       "features/ce-dossier/CeReportPrintPage.tsx:808"
     ],
+    " inspectieregistraties linked": [
+      "features/ce-dossier/CeReportPrintPage.tsx:810"
+    ],
     " linked inspection photos": [
-      "features/ce-dossier/CeReportPrintPage.tsx:821"
+      "features/ce-dossier/CeReportPrintPage.tsx:823"
     ],
     "Included": [
-      "features/ce-dossier/CeReportPrintPage.tsx:833"
+      "features/ce-dossier/CeReportPrintPage.tsx:835"
     ],
     "Geen aanvullende documenten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:834"
+      "features/ce-dossier/CeReportPrintPage.tsx:836"
     ],
     " non-image attachments in register and appendix pages": [
-      "features/ce-dossier/CeReportPrintPage.tsx:837"
+      "features/ce-dossier/CeReportPrintPage.tsx:839"
     ],
     "Totaal bijlagen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:840"
+      "features/ce-dossier/CeReportPrintPage.tsx:842"
     ],
     " linked documents, certificates and photos": [
-      "features/ce-dossier/CeReportPrintPage.tsx:849"
+      "features/ce-dossier/CeReportPrintPage.tsx:851"
     ],
     "Lassers": [
-      "features/ce-dossier/CeReportPrintPage.tsx:852",
+      "features/ce-dossier/CeReportPrintPage.tsx:854",
       "features/ce-dossier/ProjectSourceLinksModal.tsx:25",
       "features/ce-dossier/components/CeItemActionModal.tsx:63",
       "features/instellingen/components/SettingsNav.tsx:38",
@@ -2777,12 +2777,12 @@
       "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     " welder records linked; approval listed below": [
-      "features/ce-dossier/CeReportPrintPage.tsx:855"
+      "features/ce-dossier/CeReportPrintPage.tsx:857"
     ],
     "WPS": [
-      "features/ce-dossier/CeReportPrintPage.tsx:858",
-      "features/ce-dossier/CeReportPrintPage.tsx:969",
-      "features/ce-dossier/CeReportPrintPage.tsx:1083",
+      "features/ce-dossier/CeReportPrintPage.tsx:860",
+      "features/ce-dossier/CeReportPrintPage.tsx:971",
+      "features/ce-dossier/CeReportPrintPage.tsx:1085",
       "features/ce-dossier/components/CeItemActionModal.tsx:64",
       "features/demo/DemoWorkspace.tsx:110",
       "features/instellingen/components/MasterDataManager.tsx:1129",
@@ -2792,54 +2792,54 @@
       "pages/settings-v2/components/sections/WpsSection.tsx:14"
     ],
     " welding procedure specifications": [
-      "features/ce-dossier/CeReportPrintPage.tsx:860"
+      "features/ce-dossier/CeReportPrintPage.tsx:862"
     ],
     "2. Normverwijzingen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:875"
+      "features/ce-dossier/CeReportPrintPage.tsx:877"
     ],
     "The standards below are reference topics. Confirm applicability and edition against the approved project basis.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:876"
+      "features/ce-dossier/CeReportPrintPage.tsx:878"
     ],
     "Norm": [
-      "features/ce-dossier/CeReportPrintPage.tsx:880",
-      "features/ce-dossier/CeReportPrintPage.tsx:1289",
+      "features/ce-dossier/CeReportPrintPage.tsx:882",
+      "features/ce-dossier/CeReportPrintPage.tsx:1291",
       "features/instellingen/components/MasterDataManager.tsx:102"
     ],
     "Doel": [
-      "features/ce-dossier/CeReportPrintPage.tsx:881",
+      "features/ce-dossier/CeReportPrintPage.tsx:883",
       "features/ce-dossier/components/CeItemActionModal.tsx:142"
     ],
     "Onderbouwing in dossier": [
-      "features/ce-dossier/CeReportPrintPage.tsx:882"
+      "features/ce-dossier/CeReportPrintPage.tsx:884"
     ],
     "Toepasselijkheid op dit project niet vastgesteld": [
-      "features/ce-dossier/CeReportPrintPage.tsx:894"
+      "features/ce-dossier/CeReportPrintPage.tsx:896"
     ],
     "3. Volledigheid dossier": [
-      "features/ce-dossier/CeReportPrintPage.tsx:910"
+      "features/ce-dossier/CeReportPrintPage.tsx:912"
     ],
     "Volledigheid dossier ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:911"
+      "features/ce-dossier/CeReportPrintPage.tsx:913"
     ],
     "Controleonderdeel": [
-      "features/ce-dossier/CeReportPrintPage.tsx:916"
+      "features/ce-dossier/CeReportPrintPage.tsx:918"
     ],
     "De dossieronderbouwing is niet vastgesteld. Er zijn geen beoordeelbare dossieronderdelen aangeleverd.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:941"
+      "features/ce-dossier/CeReportPrintPage.tsx:943"
     ],
     "4. Lasregister": [
-      "features/ce-dossier/CeReportPrintPage.tsx:961"
+      "features/ce-dossier/CeReportPrintPage.tsx:963"
     ],
     "Lasnummer": [
-      "features/ce-dossier/CeReportPrintPage.tsx:965",
+      "features/ce-dossier/CeReportPrintPage.tsx:967",
       "features/demo/DemoWorkspace.tsx:122",
       "features/lascontrole/components/WeldForm.tsx:149",
       "features/lascontrole/components/WeldInspectionModal.tsx:477",
       "features/projecten/components/ProjectForm.tsx:278"
     ],
     "Locatie": [
-      "features/ce-dossier/CeReportPrintPage.tsx:966",
-      "features/ce-dossier/CeReportPrintPage.tsx:1059",
+      "features/ce-dossier/CeReportPrintPage.tsx:968",
+      "features/ce-dossier/CeReportPrintPage.tsx:1061",
       "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/WeldForm.tsx:223",
       "features/lascontrole/components/WeldInspectionModal.tsx:481",
@@ -2848,21 +2848,21 @@
       "features/welds/WeldFormPage.tsx:470"
     ],
     "Lasmethode": [
-      "features/ce-dossier/CeReportPrintPage.tsx:967",
-      "features/ce-dossier/CeReportPrintPage.tsx:1067",
+      "features/ce-dossier/CeReportPrintPage.tsx:969",
+      "features/ce-dossier/CeReportPrintPage.tsx:1069",
       "features/instellingen/components/MasterDataManager.tsx:89",
       "features/welds/WeldFormPage.tsx:500"
     ],
     "Materiaal": [
-      "features/ce-dossier/CeReportPrintPage.tsx:968",
-      "features/ce-dossier/CeReportPrintPage.tsx:1071",
-      "features/ce-dossier/CeReportPrintPage.tsx:1288",
+      "features/ce-dossier/CeReportPrintPage.tsx:970",
+      "features/ce-dossier/CeReportPrintPage.tsx:1073",
+      "features/ce-dossier/CeReportPrintPage.tsx:1290",
       "features/demo/DemoWorkspace.tsx:110",
       "features/lascontrole/components/WeldForm.tsx:200",
       "features/welds/WeldFormPage.tsx:502"
     ],
     "Lasser": [
-      "features/ce-dossier/CeReportPrintPage.tsx:970",
+      "features/ce-dossier/CeReportPrintPage.tsx:972",
       "features/demo/DemoWorkspace.tsx:110",
       "features/instellingen/components/MasterDataManager.tsx:796",
       "features/instellingen/components/MasterDataManager.tsx:1055",
@@ -2873,117 +2873,117 @@
       "features/welds/WeldFormPage.tsx:503"
     ],
     "Resultaat": [
-      "features/ce-dossier/CeReportPrintPage.tsx:971",
+      "features/ce-dossier/CeReportPrintPage.tsx:973",
       "features/lascontrole/components/InspectionForm.tsx:117",
       "features/mobile/MobileWeldsPage.tsx:110",
       "features/welds/InspectionRepairPanel.tsx:273"
     ],
     "Foto’s": [
-      "features/ce-dossier/CeReportPrintPage.tsx:973",
+      "features/ce-dossier/CeReportPrintPage.tsx:975",
       "features/ce-dossier/components/CeDossierBlocks.tsx:235"
     ],
     "Geen lassen geregistreerd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1019"
+      "features/ce-dossier/CeReportPrintPage.tsx:1021"
     ],
     ". Detailed weld inspection —": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1041"
+      "features/ce-dossier/CeReportPrintPage.tsx:1043"
     ],
     "Weld inspection —": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1046"
+      "features/ce-dossier/CeReportPrintPage.tsx:1048"
     ],
     "Dikte": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1077"
+      "features/ce-dossier/CeReportPrintPage.tsx:1079"
     ],
     "Lasser(s)": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1087"
+      "features/ce-dossier/CeReportPrintPage.tsx:1089"
     ],
     "Opgeslagen controlepunten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1101",
+      "features/ce-dossier/CeReportPrintPage.tsx:1103",
       "features/ce-dossier/ceReportInspectionControls.tsx:128"
     ],
     "Foto's per las / photos for this weld": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1104"
+      "features/ce-dossier/CeReportPrintPage.tsx:1106"
     ],
     "Linked scope:": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1119",
-      "features/ce-dossier/CeReportPrintPage.tsx:1185"
+      "features/ce-dossier/CeReportPrintPage.tsx:1121",
+      "features/ce-dossier/CeReportPrintPage.tsx:1187"
     ],
     "Uploaded:": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1126",
-      "features/ce-dossier/CeReportPrintPage.tsx:1192"
+      "features/ce-dossier/CeReportPrintPage.tsx:1128",
+      "features/ce-dossier/CeReportPrintPage.tsx:1194"
     ],
     "FOTOBEWIJS": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1134",
-      "features/ce-dossier/CeReportPrintPage.tsx:1200"
+      "features/ce-dossier/CeReportPrintPage.tsx:1136",
+      "features/ce-dossier/CeReportPrintPage.tsx:1202"
     ],
     "Geen foto's gekoppeld aan deze las.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1140"
+      "features/ce-dossier/CeReportPrintPage.tsx:1142"
     ],
     "5. Inspecties per las": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1155"
+      "features/ce-dossier/CeReportPrintPage.tsx:1157"
     ],
     "Geen lasinspecties beschikbaar.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1156"
+      "features/ce-dossier/CeReportPrintPage.tsx:1158"
     ],
     "6. Fotobewijs": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1169"
+      "features/ce-dossier/CeReportPrintPage.tsx:1171"
     ],
     "Inline photo previews are included below. Original files remain stored in the WeldInspect Pro attachment system and are linked to the relevant weld and inspectieregistraties.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1170"
+      "features/ce-dossier/CeReportPrintPage.tsx:1172"
     ],
     "Photo evidence ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1184"
+      "features/ce-dossier/CeReportPrintPage.tsx:1186"
     ],
     "Geen fotobewijs beschikbaar.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1206"
+      "features/ce-dossier/CeReportPrintPage.tsx:1208"
     ],
     "7. Certificaten en WPS-documenten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1219"
+      "features/ce-dossier/CeReportPrintPage.tsx:1221"
     ],
     "Lasserskwalificaties": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1222"
+      "features/ce-dossier/CeReportPrintPage.tsx:1224"
     ],
     "Persoon": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1226"
-    ],
-    "Certificaat": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1227"
-    ],
-    "Toepassing": [
       "features/ce-dossier/CeReportPrintPage.tsx:1228"
     ],
+    "Certificaat": [
+      "features/ce-dossier/CeReportPrintPage.tsx:1229"
+    ],
+    "Toepassing": [
+      "features/ce-dossier/CeReportPrintPage.tsx:1230"
+    ],
     "Geldig tot": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1229",
+      "features/ce-dossier/CeReportPrintPage.tsx:1231",
       "features/instellingen/components/MasterDataManager.tsx:100",
       "features/instellingen/components/MasterDataManager.tsx:802",
       "features/instellingen/components/MasterDataManager.tsx:1060"
     ],
     "WPS-documenten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1253"
+      "features/ce-dossier/CeReportPrintPage.tsx:1255"
     ],
     "Beschrijving": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1259"
+      "features/ce-dossier/CeReportPrintPage.tsx:1261"
     ],
     "WPS-document": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1269"
+      "features/ce-dossier/CeReportPrintPage.tsx:1271"
     ],
     "Materiaalcertificaten": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1284"
+      "features/ce-dossier/CeReportPrintPage.tsx:1286"
     ],
     "Kwaliteit": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1290"
+      "features/ce-dossier/CeReportPrintPage.tsx:1292"
     ],
     "Geen certificaten of WPS-documenten gekoppeld.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1314"
+      "features/ce-dossier/CeReportPrintPage.tsx:1316"
     ],
     "8. Bijlagenregister": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1327"
+      "features/ce-dossier/CeReportPrintPage.tsx:1329"
     ],
     "Alle gekoppelde foto’s, PDF-bijlagen en overige documenten zijn hieronder geregistreerd. PDF- en overige documentbijlagen krijgen daarnaast een eigen appendixpagina na dit register.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1328"
+      "features/ce-dossier/CeReportPrintPage.tsx:1330"
     ],
     "ID": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1332",
+      "features/ce-dossier/CeReportPrintPage.tsx:1334",
       "pages/settings-v2/components/sections/CompanySection.tsx:24",
       "pages/settings-v2/components/sections/CoordinatorsSection.tsx:23",
       "pages/settings-v2/components/sections/MaterialsSection.tsx:20",
@@ -2992,88 +2992,88 @@
       "pages/settings-v2/components/sections/WpsSection.tsx:20"
     ],
     "Bestandsnaam": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1334",
+      "features/ce-dossier/CeReportPrintPage.tsx:1336",
       "features/mobile/MobileDocumentsPage.tsx:220",
       "features/mobile/MobilePdfViewerPage.tsx:295"
     ],
     "Gekoppeld aan": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1335"
-    ],
-    "Geüpload": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1336"
-    ],
-    "Bijlage": [
       "features/ce-dossier/CeReportPrintPage.tsx:1337"
     ],
+    "Geüpload": [
+      "features/ce-dossier/CeReportPrintPage.tsx:1338"
+    ],
+    "Bijlage": [
+      "features/ce-dossier/CeReportPrintPage.tsx:1339"
+    ],
     "APP-": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1351",
-      "features/ce-dossier/CeReportPrintPage.tsx:1401"
+      "features/ce-dossier/CeReportPrintPage.tsx:1353",
+      "features/ce-dossier/CeReportPrintPage.tsx:1403"
     ],
     "Photo evidence section": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1371"
+      "features/ce-dossier/CeReportPrintPage.tsx:1373"
     ],
     "Document page {value0}": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1372"
+      "features/ce-dossier/CeReportPrintPage.tsx:1374"
     ],
     "Geen bijlagen": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1379"
+      "features/ce-dossier/CeReportPrintPage.tsx:1381"
     ],
     "PDF-bijlage is volledig opgenomen als eigen appendixpagina na dit register:": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1414"
+      "features/ce-dossier/CeReportPrintPage.tsx:1416"
     ],
     "open origineel": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1415"
+      "features/ce-dossier/CeReportPrintPage.tsx:1417"
     ],
     "Documentbijlage is opgenomen als eigen appendixpagina/registerregel": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1420"
+      "features/ce-dossier/CeReportPrintPage.tsx:1422"
     ],
     "open file": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1424"
+      "features/ce-dossier/CeReportPrintPage.tsx:1426"
     ],
     " additional attachments included in the register and appendix pages.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1435"
+      "features/ce-dossier/CeReportPrintPage.tsx:1437"
     ],
     "9. Herkomst en auditspoor": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1458"
+      "features/ce-dossier/CeReportPrintPage.tsx:1460"
     ],
     "Herkomstgegeven": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1462"
+      "features/ce-dossier/CeReportPrintPage.tsx:1464"
     ],
     "Aangemaakt op": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1472"
+      "features/ce-dossier/CeReportPrintPage.tsx:1474"
     ],
     "Project ID": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1480"
+      "features/ce-dossier/CeReportPrintPage.tsx:1482"
     ],
     "Rapportindeling": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1492"
+      "features/ce-dossier/CeReportPrintPage.tsx:1494"
     ],
     "2026.12.evidence-report.v5": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1493"
+      "features/ce-dossier/CeReportPrintPage.tsx:1495"
     ],
     "Gegevensbron": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1496"
+      "features/ce-dossier/CeReportPrintPage.tsx:1498"
     ],
     "Actuele projectbron voor het CE-dossier": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1497"
+      "features/ce-dossier/CeReportPrintPage.tsx:1499"
     ],
     "Bijlagenverwerking": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1500"
+      "features/ce-dossier/CeReportPrintPage.tsx:1502"
     ],
     " total · ": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1502"
+      "features/ce-dossier/CeReportPrintPage.tsx:1504"
     ],
     " photos ·": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1502"
+      "features/ce-dossier/CeReportPrintPage.tsx:1504"
     ],
     " PDF/other document appendix pages": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1503"
+      "features/ce-dossier/CeReportPrintPage.tsx:1505"
     ],
     "10. Beoordeling en vrijgave": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1516"
+      "features/ce-dossier/CeReportPrintPage.tsx:1518"
     ],
     "Rol": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1520",
+      "features/ce-dossier/CeReportPrintPage.tsx:1522",
       "features/instellingen/InstellingenPage.tsx:63",
       "features/management/CompanyManagementPage.tsx:206",
       "features/management/CompanyManagementPage.tsx:212",
@@ -3082,7 +3082,7 @@
       "features/superadmin/customers/CustomerPanels.tsx:269"
     ],
     "Naam": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1521",
+      "features/ce-dossier/CeReportPrintPage.tsx:1523",
       "features/instellingen/InstellingenPage.tsx:57",
       "features/instellingen/NormsSettingsPage.tsx:230",
       "features/instellingen/NormsSettingsPage.tsx:298",
@@ -3090,7 +3090,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:882",
       "features/instellingen/components/MasterDataManager.tsx:83",
       "features/mobile/MobileAssemblyCreatePage.tsx:85",
-      "features/mobile/MobileProject360Page.tsx:258",
+      "features/mobile/MobileProject360Page.tsx:262",
       "features/projecten/components/AssemblyForm.tsx:49",
       "features/projecten/components/ProjectForm.tsx:261",
       "features/settings/components/InspectionTemplatesManager.tsx:207",
@@ -3101,47 +3101,47 @@
       "features/superadmin/customers/CustomerPanels.tsx:117"
     ],
     "Vastlegging / goedkeuring": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1523"
+      "features/ce-dossier/CeReportPrintPage.tsx:1525"
     ],
     "Rapport aangemaakt; geen goedkeuring": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1531"
+      "features/ce-dossier/CeReportPrintPage.tsx:1533"
     ],
     "Beoordeeld door": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1534",
+      "features/ce-dossier/CeReportPrintPage.tsx:1536",
       "features/ce-dossier/ReportPreviewCard.tsx:59",
       "features/mobile/MobileCeDossierPage.tsx:303",
       "features/mobile/MobileCeDossierPage.tsx:338"
     ],
     "Vastgelegd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1545",
+      "features/ce-dossier/CeReportPrintPage.tsx:1547",
       "features/demo/DemoWorkspace.tsx:195",
       "features/demo/DemoWorkspace.tsx:195",
       "features/mobile/MobileCeDossierPage.tsx:301"
     ],
     "Niet vastgesteld voor deze bronversie": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1546"
+      "features/ce-dossier/CeReportPrintPage.tsx:1548"
     ],
     "Vrijgegeven door": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1550",
+      "features/ce-dossier/CeReportPrintPage.tsx:1552",
       "features/ce-dossier/ReportPreviewCard.tsx:61",
       "features/mobile/MobilePdfViewerPage.tsx:328"
     ],
     "Vrijgegeven": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1560",
+      "features/ce-dossier/CeReportPrintPage.tsx:1562",
       "features/ce-dossier/ReportPreviewCard.tsx:32",
       "features/ce-dossier/reportEvidence.ts:176",
       "features/mobile/MobileCeDossierPage.tsx:108",
       "features/mobile/MobileDashboardPage.tsx:30",
-      "features/mobile/MobileProject360Page.tsx:170",
+      "features/mobile/MobileProject360Page.tsx:171",
       "features/mobile/workflowModel.ts:55",
       "features/projecten/components/AssemblyForm.tsx:56"
     ],
     "Niet vrijgegeven": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1560",
+      "features/ce-dossier/CeReportPrintPage.tsx:1562",
       "features/mobile/MobilePdfViewerPage.tsx:329"
     ],
     "Dit rapport is aangemaakt met WeldInspect Pro op basis van de actuele projectbron. De gegevens komen uit geregistreerde lassen, inspecties, documenten en stamgegevens bij dit project.": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1565"
+      "features/ce-dossier/CeReportPrintPage.tsx:1567"
     ],
     "WPS / WPQR": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:23",
@@ -3230,7 +3230,7 @@
       "features/management/BillingNoticesPanel.tsx:207",
       "features/mobile/MobileDocumentsPage.tsx:311",
       "features/mobile/MobileDocumentsPage.tsx:400",
-      "features/mobile/MobileProject360Page.tsx:304",
+      "features/mobile/MobileProject360Page.tsx:308",
       "features/mobile/MobileProjectsPage.tsx:424",
       "features/mobile/MobileRapportagePage.tsx:158",
       "features/mobile/MobileWeldsPage.tsx:124",
@@ -3242,7 +3242,7 @@
       "features/management/BillingNoticesPanel.tsx:209",
       "features/mobile/MobileDocumentsPage.tsx:316",
       "features/mobile/MobileDocumentsPage.tsx:409",
-      "features/mobile/MobileProject360Page.tsx:309",
+      "features/mobile/MobileProject360Page.tsx:313",
       "features/mobile/MobileProjectsPage.tsx:429",
       "features/mobile/MobileRapportagePage.tsx:163",
       "features/mobile/MobileWeldsPage.tsx:125",
@@ -3316,7 +3316,7 @@
     "Open lasacties": [
       "features/ce-dossier/ReportPreviewCard.tsx:39",
       "features/mobile/MobileCeDossierPage.tsx:276",
-      "features/mobile/MobileProject360Page.tsx:166"
+      "features/mobile/MobileProject360Page.tsx:167"
     ],
     "Dossieronderdelen": [
       "features/ce-dossier/ReportPreviewCard.tsx:40"
@@ -3689,7 +3689,7 @@
     ],
     "Projectgegevens": [
       "features/ce-dossier/components/CeItemActionModal.tsx:56",
-      "features/mobile/MobileProject360Page.tsx:196",
+      "features/mobile/MobileProject360Page.tsx:200",
       "features/mobile/MobileProjectCreatePage.tsx:171"
     ],
     "Vul de ontbrekende projectgegevens in.": [
@@ -3944,10 +3944,10 @@
       "features/ce-dossier/dossierReviewLanguage.ts:86"
     ],
     "Dossieronderdeel {value0}": [
-      "features/ce-dossier/reportCompleteness.ts:35"
+      "features/ce-dossier/reportCompleteness.ts:43"
     ],
     "Geen toelichting aangeleverd.": [
-      "features/ce-dossier/reportCompleteness.ts:41"
+      "features/ce-dossier/reportCompleteness.ts:55"
     ],
     "Geldigheid onbekend": [
       "features/ce-dossier/reportEvidence.ts:51"
@@ -4116,7 +4116,7 @@
     "Uitgangspunten": [
       "features/demo/DemoWorkspace.tsx:95",
       "features/demo/DemoWorkspace.tsx:132",
-      "features/mobile/MobileProject360Page.tsx:200",
+      "features/mobile/MobileProject360Page.tsx:204",
       "features/mobile/MobileProjectCreatePage.tsx:158",
       "features/mobile/MobileProjectCreatePage.tsx:212",
       "features/mobile/ProjectFlowNavigation.tsx:19",
@@ -4228,7 +4228,7 @@
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileProject360Page.tsx:201",
+      "features/mobile/MobileProject360Page.tsx:205",
       "features/mobile/MobileProjectCreatePage.tsx:186"
     ],
     "Maak een keuze": [
@@ -4751,7 +4751,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:897",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1089",
       "features/instellingen/components/MasterDataManager.tsx:82",
-      "features/mobile/MobileProject360Page.tsx:257",
+      "features/mobile/MobileProject360Page.tsx:261",
       "features/projecten/components/ProjectForm.tsx:260",
       "features/settings/components/InspectionTemplatesManager.tsx:211",
       "features/settings/components/InspectionTemplatesManager.tsx:258"
@@ -5816,7 +5816,7 @@
     "Lascoördinator": [
       "features/lascontrole/components/WeldForm.tsx:178",
       "features/lascontrole/components/WeldForm.tsx:183",
-      "features/mobile/MobileProject360Page.tsx:198",
+      "features/mobile/MobileProject360Page.tsx:202",
       "features/mobile/MobileProjectCreatePage.tsx:198",
       "features/projecten/components/ProjectForm.tsx:287",
       "features/welds/WeldFormPage.tsx:506"
@@ -6530,7 +6530,7 @@
     ],
     "{value0} · {value1}": [
       "features/mobile/MobileAssemblyCreatePage.tsx:62",
-      "features/mobile/MobileProject360Page.tsx:124",
+      "features/mobile/MobileProject360Page.tsx:125",
       "features/projecten/ProjectHistoryPage.tsx:44",
       "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:168",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:340",
@@ -6624,7 +6624,7 @@
     ],
     "Dossier": [
       "features/mobile/MobileCeDossierPage.tsx:286",
-      "features/mobile/MobileProject360Page.tsx:191",
+      "features/mobile/MobileProject360Page.tsx:194",
       "features/mobile/MobileProjectsPage.tsx:344",
       "features/mobile/MobileProjectsPage.tsx:365"
     ],
@@ -6637,7 +6637,7 @@
     "Vrijgave geregistreerd": [
       "features/mobile/MobileCeDossierPage.tsx:298",
       "features/mobile/MobileCeDossierPage.tsx:352",
-      "features/mobile/MobileProject360Page.tsx:171"
+      "features/mobile/MobileProject360Page.tsx:172"
     ],
     "Alles voor de oplevering": [
       "features/mobile/MobileCeDossierPage.tsx:299"
@@ -6835,7 +6835,7 @@
     ],
     "Inspectie openen": [
       "features/mobile/MobileDashboardPage.tsx:206",
-      "features/mobile/MobileProject360Page.tsx:182",
+      "features/mobile/MobileProject360Page.tsx:183",
       "features/welds/WeldFormPage.tsx:572"
     ],
     "Inspectie bekijken": [
@@ -7043,145 +7043,145 @@
       "features/mobile/MobilePdfViewerPage.tsx:362"
     ],
     "Project verwijderen mislukt.": [
-      "features/mobile/MobileProject360Page.tsx:115",
+      "features/mobile/MobileProject360Page.tsx:116",
       "features/mobile/MobileProjectsPage.tsx:253"
     ],
     "Projectoverzicht": [
-      "features/mobile/MobileProject360Page.tsx:125"
+      "features/mobile/MobileProject360Page.tsx:126"
     ],
     "Projectcontext blijft zichtbaar bij iedere vervolgstap.": [
-      "features/mobile/MobileProject360Page.tsx:127"
+      "features/mobile/MobileProject360Page.tsx:128"
     ],
     "Projectgegevens wijzigen": [
-      "features/mobile/MobileProject360Page.tsx:140",
+      "features/mobile/MobileProject360Page.tsx:141",
       "features/mobile/MobileProjectCreatePage.tsx:158"
     ],
     " Las toevoegen": [
-      "features/mobile/MobileProject360Page.tsx:144"
+      "features/mobile/MobileProject360Page.tsx:145"
     ],
     "Eerstvolgende actie": [
-      "features/mobile/MobileProject360Page.tsx:158",
-      "features/mobile/MobileProject360Page.tsx:159"
+      "features/mobile/MobileProject360Page.tsx:159",
+      "features/mobile/MobileProject360Page.tsx:160"
     ],
     "Conforme lassen": [
-      "features/mobile/MobileProject360Page.tsx:163"
+      "features/mobile/MobileProject360Page.tsx:164"
     ],
     "Open een inspectie voor de beoordeling": [
-      "features/mobile/MobileProject360Page.tsx:165",
-      "features/mobile/MobileProject360Page.tsx:168"
-    ],
-    "Bron niet geladen": [
-      "features/mobile/MobileProject360Page.tsx:165",
-      "features/mobile/MobileProject360Page.tsx:168",
-      "features/mobile/MobileProject360Page.tsx:171",
-      "features/mobile/MobileProject360Page.tsx:190"
-    ],
-    "Gebaseerd op opgeslagen controlepunten": [
-      "features/mobile/MobileProject360Page.tsx:165"
-    ],
-    "{value0} niet gecontroleerd · {value1} afwijkingen · {value2} in controle": [
-      "features/mobile/MobileProject360Page.tsx:168"
-    ],
-    "Rapportstatus": [
+      "features/mobile/MobileProject360Page.tsx:166",
       "features/mobile/MobileProject360Page.tsx:169"
     ],
+    "Bron niet geladen": [
+      "features/mobile/MobileProject360Page.tsx:166",
+      "features/mobile/MobileProject360Page.tsx:169",
+      "features/mobile/MobileProject360Page.tsx:172",
+      "features/mobile/MobileProject360Page.tsx:191"
+    ],
+    "Gebaseerd op opgeslagen controlepunten": [
+      "features/mobile/MobileProject360Page.tsx:166"
+    ],
+    "{value0} niet gecontroleerd · {value1} afwijkingen · {value2} in controle": [
+      "features/mobile/MobileProject360Page.tsx:169"
+    ],
+    "Rapportstatus": [
+      "features/mobile/MobileProject360Page.tsx:170"
+    ],
     "Beoordeling blijft afzonderlijk": [
-      "features/mobile/MobileProject360Page.tsx:171"
+      "features/mobile/MobileProject360Page.tsx:172"
     ],
     "Open werk in dit project": [
-      "features/mobile/MobileProject360Page.tsx:175"
+      "features/mobile/MobileProject360Page.tsx:176"
     ],
     "Herstel bekijken": [
-      "features/mobile/MobileProject360Page.tsx:182"
+      "features/mobile/MobileProject360Page.tsx:183"
     ],
     "Volledige werklijst openen": [
-      "features/mobile/MobileProject360Page.tsx:185"
+      "features/mobile/MobileProject360Page.tsx:186"
     ],
     "Zoeken, filteren en verder controleren binnen dit project.": [
-      "features/mobile/MobileProject360Page.tsx:185"
+      "features/mobile/MobileProject360Page.tsx:186"
     ],
     "De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.": [
-      "features/mobile/MobileProject360Page.tsx:186"
+      "features/mobile/MobileProject360Page.tsx:187"
     ],
     "Voeg de eerste las toe om het inspectiewerk te starten.": [
-      "features/mobile/MobileProject360Page.tsx:186"
+      "features/mobile/MobileProject360Page.tsx:187"
     ],
     "Lassen en inspecties bekijken": [
-      "features/mobile/MobileProject360Page.tsx:187",
+      "features/mobile/MobileProject360Page.tsx:188",
       "features/mobile/projectFlowModel.ts:51"
     ],
     "Registraties binnen deze meekijksessie": [
-      "features/mobile/MobileProject360Page.tsx:187",
+      "features/mobile/MobileProject360Page.tsx:188",
       "features/mobile/projectFlowModel.ts:51"
     ],
     "Rapportage en onderbouwing": [
-      "features/mobile/MobileProject360Page.tsx:189"
-    ],
-    "{value0} van {value1} dossieronderdelen onderbouwd": [
       "features/mobile/MobileProject360Page.tsx:190"
     ],
+    "{value0} van {value1} dossieronderdelen onderbouwd": [
+      "features/mobile/MobileProject360Page.tsx:191"
+    ],
     "Rapportage openen": [
-      "features/mobile/MobileProject360Page.tsx:192",
+      "features/mobile/MobileProject360Page.tsx:196",
       "features/mobile/MobileProjectsPage.tsx:213",
       "features/mobile/MobileRapportagePage.tsx:200"
     ],
     "Onderbouwing, beoordeling en rapport bij elkaar.": [
-      "features/mobile/MobileProject360Page.tsx:192"
+      "features/mobile/MobileProject360Page.tsx:196"
     ],
     "Template gekoppeld": [
-      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProject360Page.tsx:206",
       "features/mobile/MobileProjectCreatePage.tsx:195"
     ],
     "Nog niet gekoppeld": [
-      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProject360Page.tsx:206",
       "features/mobile/MobileProjectCreatePage.tsx:193",
       "features/mobile/MobileProjectCreatePage.tsx:195"
     ],
     "Uitgangspunten bekijken of wijzigen": [
-      "features/mobile/MobileProject360Page.tsx:205"
+      "features/mobile/MobileProject360Page.tsx:209"
     ],
     "Onderdelen / assemblies": [
-      "features/mobile/MobileProject360Page.tsx:215"
+      "features/mobile/MobileProject360Page.tsx:219"
     ],
     " Onderdeel toevoegen": [
-      "features/mobile/MobileProject360Page.tsx:221"
+      "features/mobile/MobileProject360Page.tsx:225"
     ],
     "Geselecteerd onderdeel:": [
-      "features/mobile/MobileProject360Page.tsx:232"
+      "features/mobile/MobileProject360Page.tsx:236"
     ],
     "Lassen van dit onderdeel bekijken": [
-      "features/mobile/MobileProject360Page.tsx:241"
+      "features/mobile/MobileProject360Page.tsx:245"
     ],
     "Tekening / revisie": [
-      "features/mobile/MobileProject360Page.tsx:259"
+      "features/mobile/MobileProject360Page.tsx:263"
     ],
     "Lassen bekijken": [
-      "features/mobile/MobileProject360Page.tsx:290",
+      "features/mobile/MobileProject360Page.tsx:294",
       "features/mobile/projectFlowModel.ts:60"
     ],
     " onderdelen": [
-      "features/mobile/MobileProject360Page.tsx:298"
+      "features/mobile/MobileProject360Page.tsx:302"
     ],
     "Nog geen onderdelen geregistreerd.": [
-      "features/mobile/MobileProject360Page.tsx:314"
-    ],
-    "Projectbeheer": [
       "features/mobile/MobileProject360Page.tsx:318"
     ],
+    "Projectbeheer": [
+      "features/mobile/MobileProject360Page.tsx:322"
+    ],
     " Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:324"
+      "features/mobile/MobileProject360Page.tsx:328"
     ],
     "Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:330",
-      "features/mobile/MobileProject360Page.tsx:333",
+      "features/mobile/MobileProject360Page.tsx:334",
+      "features/mobile/MobileProject360Page.tsx:337",
       "features/mobile/MobileProjectsPage.tsx:436",
       "features/mobile/MobileProjectsPage.tsx:439"
     ],
     "Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.": [
-      "features/mobile/MobileProject360Page.tsx:331"
+      "features/mobile/MobileProject360Page.tsx:335"
     ],
     "Verwijderen…": [
-      "features/mobile/MobileProject360Page.tsx:333",
+      "features/mobile/MobileProject360Page.tsx:337",
       "features/mobile/MobileProjectsPage.tsx:439",
       "features/mobile/MobileWeldsPage.tsx:129"
     ],
@@ -10311,7 +10311,7 @@
     ]
   },
   "dynamicBindings": [
-    "features/ce-dossier/CeReportPrintPage.tsx:934",
+    "features/ce-dossier/CeReportPrintPage.tsx:936",
     "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:150",
     "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:171",
     "features/ce-dossier/dossierReviewLanguage.ts:54",

@@ -90,7 +90,7 @@ const STANDARDS = [
     get evidence() { return t("Weld register, materials, WPS"); },
   },
   {
-    code: "ISO 3834-2",
+    code: "ISO 3834",
     get purpose() { return t("Welding quality requirements"); },
     get evidence() { return t("WPS/WPQR, coordinator evidence"); },
   },
@@ -437,10 +437,7 @@ function ReportPrintDocument() {
     }
   }, [loading, error, assetError, aggregate]);
 
-  const completeness = useMemo(
-    () => reportCompleteness((aggregate as unknown as R | null)?.review_state),
-    [aggregate],
-  );
+  const completeness = reportCompleteness((aggregate as unknown as R | null)?.review_state);
   const score = completeness.percentage;
   const completenessLabel = score === null ? t("Niet vastgesteld") : `${score}%`;
   const completenessRatio = completeness.total
@@ -541,10 +538,15 @@ function ReportPrintDocument() {
       .filter((v) => v && v !== "—")
       .join(" · ") || "—";
   const acceptanceLevel = firstString(
-    payload,
-    ["acceptance_level", "acceptanceLevel", "quality_level", "qualityLevel"],
-    t("Niet vastgelegd in de projectbron"),
+    project as R | null,
+    ["acceptance_level", "acceptance_class"],
+    firstString(
+      payload,
+      ["acceptance_level", "acceptanceLevel", "quality_level", "qualityLevel"],
+      t("Niet vastgelegd in de projectbron"),
+    ),
   );
+  const iso3834Level = firstString(project as R | null, ["iso3834_level"], "ISO 3834");
   const evidence = reportEvidence((aggregate || {}) as unknown as R);
   const sourceHash = evidence.sourceHash || t("Niet aangeleverd");
   const reportStatusClass = `rpt-status-${evidence.tone}`;
@@ -887,7 +889,7 @@ function ReportPrintDocument() {
               {STANDARDS.map((std) => (
                 <tr key={std.code}>
                   <td>
-                    <strong>{std.code}</strong>
+                    <strong>{std.code === "ISO 3834" ? iso3834Level : std.code}</strong>
                   </td>
                   <td>{std.purpose}</td>
                   <td>{std.evidence}</td>
