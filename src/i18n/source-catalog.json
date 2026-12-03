@@ -3,10 +3,10 @@
   "note": "Static source bindings. Dynamic calls are restricted to source-owned label collections and system messages; user content is never translated.",
   "references": {
     "De betaalberekening sluit niet aan.": [
-      "api/billing.ts:64"
+      "api/billing.ts:84"
     ],
     "De facturatiegegevens zijn onvolledig of sluiten niet aan. De betaling is niet bevestigd.": [
-      "api/billing.ts:148"
+      "api/billing.ts:176"
     ],
     "De bestelbevestigingen zijn onvolledig of sluiten niet aan. Haal de status opnieuw op.": [
       "api/billingNotices.ts:66"
@@ -1990,119 +1990,123 @@
     " ×": [
       "features/billing/BillingPage.tsx:386"
     ],
+    "Inclusief btw": [
+      "features/billing/BillingPage.tsx:389"
+    ],
+    "Exclusief btw": [
+      "features/billing/BillingPage.tsx:389",
+      "features/billing/BillingPage.tsx:401",
+      "features/management/PaymentSettingsPage.tsx:90"
+    ],
     "Periode": [
-      "features/billing/BillingPage.tsx:391",
+      "features/billing/BillingPage.tsx:393",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:384"
     ],
     "Per maand": [
-      "features/billing/BillingPage.tsx:394"
+      "features/billing/BillingPage.tsx:396"
     ],
     "Per jaar": [
-      "features/billing/BillingPage.tsx:395"
-    ],
-    "Exclusief btw": [
-      "features/billing/BillingPage.tsx:399",
-      "features/management/PaymentSettingsPage.tsx:90"
+      "features/billing/BillingPage.tsx:397"
     ],
     "Btw ": [
-      "features/billing/BillingPage.tsx:403"
+      "features/billing/BillingPage.tsx:405"
     ],
     "Te betalen": [
-      "features/billing/BillingPage.tsx:407"
+      "features/billing/BillingPage.tsx:409"
     ],
     "Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.": [
-      "features/billing/BillingPage.tsx:419"
+      "features/billing/BillingPage.tsx:421"
     ],
     "Ik ga akkoord met": [
-      "features/billing/BillingPage.tsx:428"
+      "features/billing/BillingPage.tsx:430"
     ],
     "de algemene voorwaarden": [
-      "features/billing/BillingPage.tsx:434",
-      "features/billing/BillingPage.tsx:436"
-    ],
-    "en de": [
+      "features/billing/BillingPage.tsx:436",
       "features/billing/BillingPage.tsx:438"
     ],
+    "en de": [
+      "features/billing/BillingPage.tsx:440"
+    ],
     "verwerkersovereenkomst": [
-      "features/billing/BillingPage.tsx:439"
+      "features/billing/BillingPage.tsx:441"
     ],
     "van versie {version}.": [
-      "features/billing/BillingPage.tsx:441"
-    ],
-    "nog niet beschikbaar": [
-      "features/billing/BillingPage.tsx:441"
-    ],
-    "De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.": [
       "features/billing/BillingPage.tsx:443"
     ],
+    "nog niet beschikbaar": [
+      "features/billing/BillingPage.tsx:443"
+    ],
+    "De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.": [
+      "features/billing/BillingPage.tsx:445"
+    ],
     "Ik geef toestemming voor een terugkerende betaling van": [
-      "features/billing/BillingPage.tsx:450"
+      "features/billing/BillingPage.tsx:452"
     ],
     "per maand": [
-      "features/billing/BillingPage.tsx:453"
+      "features/billing/BillingPage.tsx:455"
     ],
     "per jaar": [
-      "features/billing/BillingPage.tsx:454"
+      "features/billing/BillingPage.tsx:456"
     ],
     "Het abonnement verlengt per {period}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via": [
-      "features/billing/BillingPage.tsx:457"
+      "features/billing/BillingPage.tsx:459"
     ],
     "maand": [
-      "features/billing/BillingPage.tsx:457",
+      "features/billing/BillingPage.tsx:459",
       "features/management/PaymentSettingsPage.tsx:88",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:205",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:515"
     ],
     "jaar": [
-      "features/billing/BillingPage.tsx:457",
+      "features/billing/BillingPage.tsx:459",
       "features/management/PaymentSettingsPage.tsx:88",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:203",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:515"
     ],
     "De betaalde periode loopt bij gewone opzegging door.": [
-      "features/billing/BillingPage.tsx:457"
+      "features/billing/BillingPage.tsx:459"
     ],
     "Keuze aanpassen": [
-      "features/billing/BillingPage.tsx:463"
+      "features/billing/BillingPage.tsx:465"
     ],
     "Betaalpagina voorbereiden…": [
-      "features/billing/BillingPage.tsx:476"
+      "features/billing/BillingPage.tsx:478"
     ],
     "Betaal {value0} via Mollie": [
-      "features/billing/BillingPage.tsx:477"
+      "features/billing/BillingPage.tsx:479"
     ],
     "Berekenen…": [
-      "features/billing/BillingPage.tsx:491"
+      "features/billing/BillingPage.tsx:493"
     ],
     "Bedrag controleren": [
-      "features/billing/BillingPage.tsx:491"
+      "features/billing/BillingPage.tsx:493"
     ],
     "Voorwaarden en opzegging": [
-      "features/billing/BillingPage.tsx:504"
+      "features/billing/BillingPage.tsx:506"
     ],
     "Bekijk de": [
-      "features/billing/BillingPage.tsx:505"
+      "features/billing/BillingPage.tsx:507"
     ],
     "gepubliceerde voorwaarden": [
-      "features/billing/BillingPage.tsx:505"
+      "features/billing/BillingPage.tsx:507"
     ],
     "en": [
-      "features/billing/BillingPage.tsx:505"
+      "features/billing/BillingPage.tsx:507"
     ],
     "privacyverklaring": [
-      "features/billing/BillingPage.tsx:505"
+      "features/billing/BillingPage.tsx:507"
     ],
     "Uw eerder vastgelegde afspraak wordt niet automatisch door een nieuw gepubliceerde versie vervangen.": [
-      "features/billing/BillingPage.tsx:505"
+      "features/billing/BillingPage.tsx:507"
     ],
     "Een volgende verlenging stopzetten of een gegevensoverdracht aanvragen kan via": [
-      "features/billing/BillingPage.tsx:506"
+      "features/billing/BillingPage.tsx:508"
     ],
     "Vermeld uw bedrijf en accountadres. Stuur geen wachtwoorden of projectdossiers mee.": [
-      "features/billing/BillingPage.tsx:506"
+      "features/billing/BillingPage.tsx:508"
     ],
     "Cookievoorkeuren beheren": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:509"
     ],
     "Betaalreferentie ontbreekt": [
       "features/billing/BillingSuccessPage.tsx:78"

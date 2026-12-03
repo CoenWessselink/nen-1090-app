@@ -13,6 +13,15 @@ import type {
 
 const cents = z.number().int().nonnegative();
 const nullableText = z.string().nullable();
+const netPricing = {
+  pricing_basis: z.literal("net").optional(),
+  unit_gross_cents: z.never().optional(),
+};
+const publicCataloguePricing = {
+  pricing_source: z.literal("public_catalogue"),
+  pricing_basis: z.literal("gross"),
+  unit_gross_cents: cents,
+};
 export const billingStatusSchema = z.object({
   ok: z.literal(true),
   tenant_id: z.string().uuid(),
@@ -37,26 +46,37 @@ export const billingStatusSchema = z.object({
     revision: cents,
   }),
 });
+const billingQuoteFields = z.object({
+  ok: z.literal(true),
+  seats: z.number().int().positive(),
+  billing_cycle: z.enum(["monthly", "yearly"]),
+  plan_code: z.string(),
+  plan_name: z.string(),
+  unit_amount_cents: cents,
+  subtotal_cents: cents,
+  vat_percent: z.number().min(0).max(100),
+  vat_cents: cents,
+  total_cents: cents,
+  currency: z.string().length(3),
+  revision: cents,
+  legal: legalSetSchema,
+});
 export const billingQuoteSchema = z
-  .object({
-    ok: z.literal(true),
-    seats: z.number().int().positive(),
-    billing_cycle: z.enum(["monthly", "yearly"]),
-    plan_code: z.string(),
-    plan_name: z.string(),
-    unit_amount_cents: cents,
-    subtotal_cents: cents,
-    vat_percent: z.number().min(0).max(100),
-    vat_cents: cents,
-    total_cents: cents,
-    currency: z.string().length(3),
-    pricing_source: z.enum(["tenant", "configured"]),
-    revision: cents,
-    legal: legalSetSchema,
-  })
+  .discriminatedUnion("pricing_source", [
+    billingQuoteFields.extend({
+      ...netPricing,
+      pricing_source: z.enum(["tenant", "configured"]),
+    }),
+    billingQuoteFields.extend(publicCataloguePricing),
+  ])
   .superRefine((quote, context) => {
+    // Public prices are fixed including VAT. Rounding each net unit first can
+    // differ from rounding the net subtotal, so each basis has its own check.
+    const unitsReconcile = quote.pricing_basis === "gross"
+      ? quote.unit_gross_cents * quote.seats === quote.total_cents
+      : quote.unit_amount_cents * quote.seats === quote.subtotal_cents;
     if (
-      quote.unit_amount_cents * quote.seats !== quote.subtotal_cents ||
+      !unitsReconcile ||
       quote.subtotal_cents + quote.vat_cents !== quote.total_cents
     )
       context.addIssue({
@@ -67,11 +87,19 @@ export const billingQuoteSchema = z
 const plansSchema = z.object({
   ok: z.literal(true),
   plans: z.array(
-    z.object({
-      billing_cycle: z.enum(["monthly", "yearly"]),
-      unit_amount_cents: cents.nullable(),
-      pricing_source: z.enum(["tenant", "configured", "unavailable"]),
-    }),
+    z.discriminatedUnion("pricing_source", [
+      z.object({
+        ...netPricing,
+        billing_cycle: z.enum(["monthly", "yearly"]),
+        unit_amount_cents: cents.nullable(),
+        pricing_source: z.enum(["tenant", "configured", "unavailable"]),
+      }),
+      z.object({
+        ...publicCataloguePricing,
+        billing_cycle: z.enum(["monthly", "yearly"]),
+        unit_amount_cents: cents,
+      }),
+    ]),
   ),
   terms_url: z.string().url().nullable(),
   checkout_configured: z.boolean(),

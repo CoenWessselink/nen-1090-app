@@ -384,7 +384,9 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         <dt>{t("Gebruikersplaatsen")}</dt>
                         <dd>
                           {quote.seats}{t(" ×")}{" "}
-                          {money(quote.unit_amount_cents, quote.currency)}
+                          {money(quote.pricing_basis === "gross" ? quote.unit_gross_cents : quote.unit_amount_cents, quote.currency)}
+                          <br />
+                          <small>{quote.pricing_basis === "gross" ? t("Inclusief btw") : t("Exclusief btw")}</small>
                         </dd>
                       </div>
                       <div>

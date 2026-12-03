@@ -18,6 +18,27 @@ function storage() {
   return { getItem: (key: string) => values.get(key) || null, setItem: (key: string, value: string) => { values.set(key, value); } };
 }
 describe('public demo business journey', () => {
+  it('encodes the non-ASCII sample illustration as valid UTF-8 image bytes', () => {
+    const sample = sampleEvidence();
+    const bytes = Uint8Array.from(atob(sample.data.split(',')[1]), value => value.charCodeAt(0));
+    const svg = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    expect(svg).toContain('ILLUSTRATION · NO INSPECTION EVIDENCE');
+    expect(svg).toContain('>DEMO</text>');
+    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+  });
+  it('repairs only the old built-in image when reopening a saved demo, retaining all other evidence and history', () => {
+    const state = releaseDemo(reviewDemo(ready()));
+    const sample = sampleEvidence();
+    const other = { ...sample, id: 'user-supplied-image', data: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg"><text>Custom example</text></svg>') };
+    state.welds[0].answers.identification.evidence = [sample, other];
+    const legacy = structuredClone(state);
+    const svg = new TextDecoder().decode(Uint8Array.from(atob(sample.data.split(',')[1]), value => value.charCodeAt(0)));
+    legacy.welds[0].answers.identification.evidence[0].data = 'data:image/svg+xml;base64,' + btoa(svg);
+    const store = storage();
+    store.setItem(demoStorageKey('inspectie'), JSON.stringify(legacy));
+    expect(readDemoState('inspectie', store)).toEqual({ state, unavailable: false });
+    expect(JSON.parse(store.getItem(demoStorageKey('inspectie'))!)).toEqual(legacy);
+  });
   it('starts new projects and welds without guessed basis or conform results', () => {
     const state = createDemoState('project');
     const weld = newDemoWeld('L-001');

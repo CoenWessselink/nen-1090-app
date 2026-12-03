@@ -2344,6 +2344,11 @@
     "en": "Per year",
     "de": "Pro Jahr"
   },
+  "Inclusief btw": {
+    "nl": "Inclusief btw",
+    "de": "Inklusive MwSt.",
+    "en": "Including VAT"
+  },
   "Exclusief btw": {
     "nl": "Exclusief btw",
     "en": "Excluding VAT",
