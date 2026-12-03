@@ -35,6 +35,7 @@ import {
   DetailList,
   InspectionStatus,
   Message,
+  ProjectTabs,
   ResourceState,
   textValue,
 } from "@/features/mobile/WorkflowUI";
@@ -45,6 +46,8 @@ import {
 import { UploadQueuePanel } from "@/features/mobile/UploadQueuePanel";
 import { useUploadQueue } from "@/features/mobile/uploadQueue";
 import { WeldEvidencePanel } from "./WeldEvidencePanel";
+import { weldInspectionPath, worklistPath, worklistSearch } from "./weldWorklistModel";
+import "./weld-flow.css";
 
 type Row = Record<string, unknown>;
 type Form = {
@@ -131,7 +134,7 @@ export function WeldFormPage({ edit = false }: { edit?: boolean }) {
     );
   return (
     <WeldForm
-      key={`${projectId}:${weldId || "new"}`}
+      key={`${projectId}:${weldId || "new"}:${params.get("entry") || ""}`}
       projectId={projectId}
       weldId={weldId || params.get("created") || ""}
       edit={edit}
@@ -154,6 +157,8 @@ function WeldForm({
   const writable = useAccess("welds.write");
   const navigate = useNavigate();
   const [queryParams, setQueryParams] = useSearchParams();
+  const listParams = worklistSearch(queryParams.get("list"));
+  const returnPath = worklistPath(projectId, listParams);
   const cache = useQueryClient();
   const uploads = useUploadQueue();
   const lock = useRef(false);
@@ -278,7 +283,7 @@ function WeldForm({
       </label>
     );
   }
-  async function save(startInspection: boolean) {
+  async function save(destination: "inspect" | "another" | "list") {
     if (!writable || lock.current) return;
     if (!form.weld_no.trim() || !form.execution_class) {
       setError(t("Vul het lasnummer en de executieklasse in."));
@@ -366,11 +371,14 @@ function WeldForm({
         );
         return;
       }
-      navigate(
-        startInspection
-          ? `/projecten/${projectId}/lassen/${id}/inspectie`
-          : `/projecten/${projectId}/lassen`,
-      );
+      if (destination === "another") {
+        const nextParams = new URLSearchParams();
+        if (form.assembly_id) nextParams.set("assembly", form.assembly_id);
+        if (listParams.size) nextParams.set("list", listParams.toString());
+        nextParams.set("entry", crypto.randomUUID());
+        nextParams.set("saved", form.weld_no.trim());
+        navigate(`/projecten/${projectId}/lassen/nieuw?${nextParams}`, { replace: true });
+      } else navigate(destination === "inspect" ? weldInspectionPath(projectId, id, listParams) : returnPath);
     } catch (e) {
       setError(
         normalizeApiError(e, t("Opslaan mislukt. Je invoer blijft behouden.")),
@@ -387,7 +395,7 @@ function WeldForm({
     try {
       await deleteWeld(projectId, savedRef.current);
       await invalidateProjectWorkflow(cache, projectId);
-      navigate(`/projecten/${projectId}/lassen`);
+      navigate(returnPath);
     } catch (e) {
       setError(normalizeApiError(e, t("Las verwijderen mislukt.")));
     } finally {
@@ -410,8 +418,10 @@ function WeldForm({
       subtitle={String(
         project.data?.name || t("Lasgegevens, uitvoering en bewijs"),
       )}
-      backTo={`/projecten/${projectId}/lassen`}
+      backTo={returnPath}
     >
+      <ProjectTabs projectId={projectId} active="lassen" />
+      {queryParams.get("saved") && !savedId ? <Message tone="success">{t("Las {number} is opgeslagen. Voeg nu de volgende las toe.", { number: queryParams.get("saved") || "" })}</Message> : null}
       <ResourceState
         loading={!initialized.current && (project.isPending || (Boolean(initialId) && weld.isPending))}
         error={project.error || weld.error}
@@ -457,6 +467,17 @@ function WeldForm({
                 />
               </label>
               {select("assembly_id", t("Assemblage"), list(assemblies.data))}
+              <label className="wi-field">{t("Locatie")}<Input value={form.location} disabled={saving || !writable} onChange={(e) => patch("location", e.target.value)} /></label>
+            </div>
+            <div className="wi-inspection-context">
+              <span>{t("Uitgangspunten")}</span><strong>{form.execution_class || t("Niet ingesteld")}</strong>
+              <span>{form.template_id ? label(list(templates.data).find(item => String(item.id) === form.template_id) || { id: form.template_id }) : t("Template niet gekoppeld")}</span>
+              <span>{form.wps_id ? code(list(wps.data).find(item => String(item.id) === form.wps_id)) || form.wps_id : t("WPS niet gekoppeld")}</span>
+            </div>
+            <details className="wi-weld-defaults" open={edit || !form.execution_class || !form.template_id ? true : undefined}>
+              <summary>{t("Uitgangspunten voor deze las bekijken of wijzigen")}</summary>
+              <p className="wi-muted">{t("De gekozen projectuitgangspunten worden overgenomen. Pas alleen aan wat voor deze las anders is.")}</p>
+              <div className="wi-form-grid">
               <label className="wi-field">{t("Executieklasse *")}<select
                   value={form.execution_class}
                   disabled={saving || !writable}
@@ -485,12 +506,6 @@ function WeldForm({
                 t("Lascoördinator"),
                 list(coordinators.data),
               )}
-              <label className="wi-field">{t("Locatie")}<Input
-                  value={form.location}
-                  disabled={saving || !writable}
-                  onChange={(e) => patch("location", e.target.value)}
-                />
-              </label>
               <div className="wi-span-full">
                 {select(
                   "template_id",
@@ -499,7 +514,8 @@ function WeldForm({
                 )}
                 <small className="wi-muted">{t("De expliciete projectkoppeling wordt overgenomen. Controleer of het gekozen template bij de uitvoering hoort.")}</small>
               </div>
-            </div>
+              </div>
+            </details>
             {!form.template_id ? (
               <Message tone="warning">{t("Je kunt de las vastleggen. Koppel een inspectietemplate voordat je de inspectie start.")}</Message>
             ) : null}
@@ -563,7 +579,7 @@ function WeldForm({
             <Button
               variant="secondary"
               disabled={saving || !writable}
-              onClick={() => navigate(`/projecten/${projectId}/lassen`)}
+              onClick={() => navigate(returnPath)}
             >{t("Annuleren")}</Button>
             {edit ? (
               <Button
@@ -577,7 +593,7 @@ function WeldForm({
             <Button
               variant="secondary"
               disabled={saving || !writable}
-              onClick={() => save(false)}
+              onClick={() => save("list")}
             >
               {saving
                 ? t("Opslaan…")
@@ -585,10 +601,11 @@ function WeldForm({
                   ? t("Opslaan en uploads hervatten")
                   : t("Opslaan")}
             </Button>
+            {!edit ? <Button variant="secondary" disabled={saving || !writable} onClick={() => save("another")}>{t("Opslaan en nog een las")}</Button> : null}
             <Button
               disabled={saving || !writable || !form.template_id}
-              onClick={() => save(true)}
-            >{t("Opslaan en inspecteren")}</Button>
+              onClick={() => save("inspect")}
+            >{t("Opslaan en controleren")}</Button>
           </div>
         </div>
       </ResourceState>

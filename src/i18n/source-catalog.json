@@ -72,13 +72,17 @@
       "features/ce-dossier/CeReportAttachmentAppendixPages.tsx:56",
       "features/ce-dossier/CeReportPrintPage.tsx:483",
       "features/ce-dossier/components/DocumentUploadForm.tsx:25",
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:95",
       "features/lascontrole/components/WeldForm.tsx:135",
       "features/lascontrole/components/WeldInspectionModal.tsx:460",
-      "features/mobile/MobileProjectCreatePage.tsx:431",
-      "features/mobile/MobileProjectsPage.tsx:354",
+      "features/mobile/MobileCeDossierPage.tsx:99",
+      "features/mobile/MobileProjectsPage.tsx:362",
       "features/mobile/MobileRapportagePage.tsx:85",
       "features/mobile/MobileRapportagePage.tsx:119",
       "features/mobile/MobileRapportagePage.tsx:179",
+      "features/mobile/ProjectFlowNavigation.tsx:18",
+      "features/mobile/ProjectFlowNavigation.tsx:18",
       "features/mobile/mobile-utils.ts:113",
       "features/planning/PlanningPage.tsx:33",
       "features/projecten/ProjectHistoryPage.tsx:112",
@@ -86,7 +90,7 @@
       "features/projecten/components/ProjectForm.tsx:299",
       "features/superadmin/control-center/Tenant360Drawer.tsx:101",
       "features/superadmin/customers/CustomerPanels.tsx:802",
-      "features/welds/WeldFormPage.tsx:540",
+      "features/welds/WeldFormPage.tsx:556",
       "utils/exportNaming.ts:27",
       "utils/exportNaming.ts:42"
     ],
@@ -161,20 +165,24 @@
     "Controlepunten": [
       "api/norms.ts:245",
       "features/ce-dossier/CeReportPrintPage.tsx:972",
+      "features/demo/DemoWorkspace.tsx:179",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:630",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1023",
-      "features/welds/WeldInspectionDetailPage.tsx:343",
-      "features/welds/WeldInspectionDetailPage.tsx:477"
+      "features/welds/WeldInspectionDetailPage.tsx:359",
+      "features/welds/WeldInspectionDetailPage.tsx:494"
     ],
     "Inspectietemplate": [
       "api/norms.ts:255",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/InspectionForm.tsx:75",
       "features/lascontrole/components/WeldForm.tsx:215",
       "features/lascontrole/components/WeldInspectionModal.tsx:520",
-      "features/mobile/MobileProjectCreatePage.tsx:386",
+      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProjectCreatePage.tsx:193",
       "features/projecten/components/ProjectForm.tsx:219",
       "features/projects/components/ProjectEditDialog.tsx:178",
-      "features/welds/WeldFormPage.tsx:497"
+      "features/welds/WeldFormPage.tsx:512"
     ],
     "De server gaf geen geldige projectnormkeuze terug.": [
       "api/norms.ts:302",
@@ -391,9 +399,11 @@
     "Concept": [
       "api/superadminInvoices.ts:154",
       "components/dialogs/ProjectEditDialog.tsx:80",
+      "features/ce-dossier/ReportPreviewCard.tsx:32",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/mobile/MobileDashboardPage.tsx:32",
       "features/mobile/MobileProjectsPage.tsx:33",
-      "features/mobile/workflowModel.ts:47",
+      "features/mobile/workflowModel.ts:51",
       "features/projecten/components/AssemblyForm.tsx:59",
       "features/projecten/components/ProjectForm.tsx:189",
       "features/projecten/components/ProjectsFilterDrawer.tsx:48",
@@ -494,6 +504,10 @@
     "De server gaf geen inspectie terug. Vernieuw de las voordat je verdergaat.": [
       "api/workflow.ts:83"
     ],
+    "Pagina laden…": [
+      "app/ProductionApp.tsx:15",
+      "main.tsx:25"
+    ],
     "Gegevens laden…": [
       "app/layout/AppShell.tsx:44",
       "app/layout/AppShell.tsx:56",
@@ -556,7 +570,6 @@
       "components/layout/Sidebar.tsx:30",
       "components/layout/Sidebar.tsx:36",
       "features/management/CompanyManagementPage.tsx:100",
-      "features/mobile/WorkflowUI.tsx:127",
       "features/projecten/components/ProjectContextTabs.tsx:9",
       "features/superadmin/control-center/Tenant360Drawer.tsx:38"
     ],
@@ -574,17 +587,16 @@
       "components/search/SearchResultsPopover.tsx:89",
       "features/help/HelpPage.tsx:23",
       "features/mobile/MobileDashboardPage.tsx:219",
-      "features/mobile/MobileProjectsPage.tsx:252",
-      "features/mobile/MobileProjectsPage.tsx:320",
-      "features/mobile/MobileProjectsPage.tsx:351",
+      "features/mobile/MobileProjectsPage.tsx:260",
+      "features/mobile/MobileProjectsPage.tsx:328",
+      "features/mobile/MobileProjectsPage.tsx:359",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:181"
     ],
-    "Rapportages": [
+    "Rapportarchief": [
       "app/router/routes.tsx:96",
       "app/router/routes.tsx:98",
       "components/layout/Breadcrumbs.tsx:7",
       "components/layout/Sidebar.tsx:32",
-      "features/mobile/MobileDashboardPage.tsx:225",
       "features/mobile/MobileRapportagePage.tsx:26",
       "features/mobile/MobileRapportagePage.tsx:54"
     ],
@@ -680,9 +692,9 @@
       "features/lascontrole/components/WeldInspectionModal.tsx:679",
       "features/management/BillingNoticesPanel.tsx:183",
       "features/mobile/MobileAssemblyCreatePage.tsx:113",
-      "features/mobile/MobileCeDossierPage.tsx:623",
+      "features/mobile/MobileCeDossierPage.tsx:364",
       "features/mobile/MobileDocumentsPage.tsx:416",
-      "features/mobile/MobileProjectCreatePage.tsx:499",
+      "features/mobile/MobileProjectCreatePage.tsx:206",
       "features/mobile/MobileRapportagePage.tsx:194",
       "features/projects/components/ProjectEditDialog.tsx:215",
       "features/settings/components/InspectionTemplatesManager.tsx:162",
@@ -694,7 +706,7 @@
       "features/superadmin/customers/CustomersPage.tsx:457",
       "features/superadmin/invoices/InvoiceDetailPage.tsx:253",
       "features/superadmin/invoices/InvoiceManagerPage.tsx:642",
-      "features/welds/WeldFormPage.tsx:567"
+      "features/welds/WeldFormPage.tsx:583"
     ],
     "De actie is niet uitgevoerd. Probeer opnieuw.": [
       "components/confirm-dialog/ConfirmDialog.tsx:44"
@@ -708,7 +720,6 @@
       "features/instellingen/components/MasterDataManager.tsx:1007",
       "features/mobile/MobileDocumentsPage.tsx:241",
       "features/mobile/MobileRapportagePage.tsx:88",
-      "features/mobile/MobileWeldsPage.tsx:143",
       "features/superadmin/control-center/SuperadminOnboardingCenter.tsx:98",
       "features/superadmin/customers/CustomerPanels.tsx:311"
     ],
@@ -736,7 +747,6 @@
     ],
     "Project wijzigen": [
       "components/dialogs/ProjectEditDialog.tsx:39",
-      "features/mobile/MobileProjectCreatePage.tsx:245",
       "features/projects/components/ProjectEditDialog.tsx:64"
     ],
     "Project opslaan mislukt.": [
@@ -745,9 +755,13 @@
     "Projectnummer": [
       "components/dialogs/ProjectEditDialog.tsx:57",
       "features/ce-dossier/CeReportPrintPage.tsx:677",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/WeldInspectionModal.tsx:460",
-      "features/mobile/MobileProject360Page.tsx:272",
-      "features/mobile/MobileProjectCreatePage.tsx:289",
+      "features/mobile/MobileProject360Page.tsx:197",
+      "features/mobile/MobileProjectCreatePage.tsx:173",
+      "features/mobile/MobileProjectCreatePage.tsx:211",
       "features/projecten/components/ProjectContextHeader.tsx:42",
       "features/projecten/components/ProjectForm.tsx:173",
       "features/projects/components/ProjectEditDialog.tsx:84"
@@ -755,17 +769,23 @@
     "Projectnaam": [
       "components/dialogs/ProjectEditDialog.tsx:61",
       "features/ce-dossier/CeReportPrintPage.tsx:673",
-      "features/mobile/MobileProjectCreatePage.tsx:296",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/mobile/MobileProject360Page.tsx:198",
+      "features/mobile/MobileProjectCreatePage.tsx:175",
+      "features/mobile/MobileProjectCreatePage.tsx:211",
       "features/projecten/components/ProjectContextHeader.tsx:38",
       "features/projects/components/ProjectEditDialog.tsx:92"
     ],
     "Opdrachtgever": [
       "components/dialogs/ProjectEditDialog.tsx:65",
-      "features/mobile/MobileProject360Page.tsx:270",
-      "features/mobile/MobileProjectCreatePage.tsx:302",
-      "features/mobile/MobileProjectCreatePage.tsx:432",
-      "features/mobile/MobileProjectsPage.tsx:326",
-      "features/mobile/MobileProjectsPage.tsx:355",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileProject360Page.tsx:197",
+      "features/mobile/MobileProjectCreatePage.tsx:174",
+      "features/mobile/MobileProjectCreatePage.tsx:211",
+      "features/mobile/MobileProjectsPage.tsx:334",
+      "features/mobile/MobileProjectsPage.tsx:363",
       "features/projecten/components/ProjectContextHeader.tsx:46",
       "features/projecten/components/ProjectForm.tsx:174",
       "features/projecten/components/ProjectForm.tsx:300",
@@ -835,6 +855,8 @@
       "features/ce-dossier/ceReportInspectionControls.tsx:144",
       "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:123",
       "features/ce-dossier/components/CeDossierBlocks.tsx:73",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/instellingen/NormsSettingsPage.tsx:232",
       "features/instellingen/NormsSettingsPage.tsx:266",
       "features/instellingen/NormsSettingsPage.tsx:303",
@@ -844,12 +866,10 @@
       "features/lascontrole/components/WeldForm.tsx:226",
       "features/management/CompanyManagementPage.tsx:207",
       "features/management/CompanyManagementPage.tsx:212",
-      "features/mobile/MobileCeDossierPage.tsx:432",
       "features/mobile/MobileDashboardPage.tsx:130",
       "features/mobile/MobileDashboardPage.tsx:163",
       "features/mobile/MobilePdfViewerPage.tsx:322",
-      "features/mobile/MobileProject360Page.tsx:212",
-      "features/mobile/MobileProjectsPage.tsx:278",
+      "features/mobile/MobileProjectsPage.tsx:286",
       "features/mobile/MobileRapportagePage.tsx:87",
       "features/planning/PlanningPage.tsx:37",
       "features/projecten/components/AssemblyForm.tsx:54",
@@ -879,8 +899,8 @@
       "features/projecten/components/ProjectForm.tsx:189",
       "features/projecten/components/ProjectsFilterDrawer.tsx:50",
       "features/projects/components/ProjectEditDialog.tsx:24",
-      "features/welds/WeldInspectionDetailPage.tsx:471",
-      "features/welds/WeldInspectionDetailPage.tsx:527"
+      "features/welds/WeldInspectionDetailPage.tsx:488",
+      "features/welds/WeldInspectionDetailPage.tsx:544"
     ],
     "In uitvoering": [
       "components/dialogs/ProjectEditDialog.tsx:82",
@@ -904,7 +924,8 @@
       "features/ce-dossier/ProjectSourceLinksModal.tsx:169",
       "features/instellingen/components/CompanySettingsCard.tsx:342",
       "features/mobile/MobileAssemblyCreatePage.tsx:107",
-      "features/mobile/MobileProjectCreatePage.tsx:477",
+      "features/mobile/MobileProjectCreatePage.tsx:205",
+      "features/mobile/MobileProjectCreatePage.tsx:207",
       "features/projects/components/ProjectEditDialog.tsx:217",
       "features/settings/components/CompanySettingsCard.tsx:269",
       "features/settings/components/InspectionTemplatesManager.tsx:164",
@@ -914,8 +935,8 @@
       "features/superadmin/customers/CustomerPanels.tsx:757",
       "features/superadmin/invoices/InvoiceManagerPage.tsx:647",
       "features/welds/InspectionRepairPanel.tsx:190",
-      "features/welds/WeldFormPage.tsx:583",
-      "features/welds/WeldInspectionDetailPage.tsx:708"
+      "features/welds/WeldFormPage.tsx:599",
+      "features/welds/WeldInspectionDetailPage.tsx:725"
     ],
     "Opslaan": [
       "components/dialogs/ProjectEditDialog.tsx:89",
@@ -923,22 +944,25 @@
       "features/instellingen/components/MasterDataManager.tsx:1478",
       "features/projects/components/ProjectEditDialog.tsx:217",
       "features/settings/components/InspectionTemplatesManager.tsx:164",
-      "features/welds/WeldFormPage.tsx:586"
+      "features/welds/WeldFormPage.tsx:602"
     ],
     "De pagina kon niet worden geladen": [
-      "components/error/ApplicationErrorPanel.tsx:28"
+      "components/error/ApplicationErrorPanel.tsx:28",
+      "components/error/EntryErrorBoundary.tsx:10"
     ],
     "Er is iets misgegaan": [
       "components/error/ApplicationErrorPanel.tsx:28"
     ],
     "Dit onderdeel is mogelijk vernieuwd of de verbinding is onderbroken. Laad de app opnieuw om verder te gaan.": [
-      "components/error/ApplicationErrorPanel.tsx:31"
+      "components/error/ApplicationErrorPanel.tsx:31",
+      "components/error/EntryErrorBoundary.tsx:11"
     ],
     "Deze pagina werkt op dit moment niet. Laad de app opnieuw. Blijft dit gebeuren? Neem dan contact op met de beheerder.": [
       "components/error/ApplicationErrorPanel.tsx:32"
     ],
     "Bij opnieuw laden kunnen niet-opgeslagen wijzigingen verloren gaan.": [
-      "components/error/ApplicationErrorPanel.tsx:34"
+      "components/error/ApplicationErrorPanel.tsx:34",
+      "components/error/EntryErrorBoundary.tsx:12"
     ],
     "Referentie: ": [
       "components/error/ApplicationErrorPanel.tsx:36"
@@ -948,7 +972,8 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:682"
     ],
     "App opnieuw laden": [
-      "components/error/ApplicationErrorPanel.tsx:47"
+      "components/error/ApplicationErrorPanel.tsx:47",
+      "components/error/EntryErrorBoundary.tsx:13"
     ],
     "Er is iets misgegaan.": [
       "components/feedback/ErrorState.tsx:4"
@@ -989,10 +1014,10 @@
       "features/ce-dossier/components/CeDossierBlocks.tsx:232",
       "features/ce-dossier/components/CeItemActionModal.tsx:57",
       "features/ce-dossier/components/CePdfBlocks.tsx:121",
-      "features/mobile/MobileCeDossierPage.tsx:102",
-      "features/mobile/MobileProject360Page.tsx:343",
-      "features/mobile/MobileWeldsPage.tsx:87",
-      "features/mobile/WorkflowUI.tsx:128",
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/mobile/MobileCeDossierPage.tsx:110",
+      "features/mobile/MobileProject360Page.tsx:260",
+      "features/mobile/ProjectFlowNavigation.tsx:20",
       "features/projecten/components/ProjectContextTabs.tsx:12",
       "features/projecten/components/ProjectForm.tsx:273",
       "features/projecten/components/ProjectForm.tsx:304"
@@ -1001,8 +1026,8 @@
       "components/layout/Breadcrumbs.tsx:20",
       "features/ce-dossier/ceReportInspectionControls.tsx:158",
       "features/ce-dossier/components/CeDossierBlocks.tsx:318",
-      "features/welds/WeldFormPage.tsx:529",
-      "features/welds/WeldInspectionDetailPage.tsx:504"
+      "features/welds/WeldFormPage.tsx:545",
+      "features/welds/WeldInspectionDetailPage.tsx:521"
     ],
     "Documenten": [
       "components/layout/Breadcrumbs.tsx:21",
@@ -1012,12 +1037,11 @@
       "features/ce-dossier/components/CeItemActionModal.tsx:59",
       "features/ce-dossier/components/CePdfBlocks.tsx:123",
       "features/instellingen/components/MasterDataManager.tsx:565",
-      "features/mobile/MobileCeDossierPage.tsx:104",
+      "features/mobile/MobileCeDossierPage.tsx:112",
       "features/mobile/MobileDashboardPage.tsx:109",
       "features/mobile/MobileDocumentsPage.tsx:46",
       "features/mobile/MobileDocumentsPage.tsx:163",
-      "features/mobile/MobileProject360Page.tsx:278",
-      "features/mobile/WorkflowUI.tsx:129",
+      "features/mobile/ProjectFlowNavigation.tsx:38",
       "features/mobile/mobile-utils.ts:116",
       "features/projecten/components/ProjectContextTabs.tsx:13",
       "features/settings/components/InspectionTemplatesManager.tsx:53",
@@ -1039,33 +1063,37 @@
       "features/mobile/MobileDocumentsPage.tsx:262",
       "features/mobile/MobileDocumentsPage.tsx:353",
       "features/mobile/MobilePdfViewerPage.tsx:86",
-      "features/mobile/WorkflowUI.tsx:193",
+      "features/mobile/WorkflowUI.tsx:169",
       "features/superadmin/invoices/InvoiceManagerPage.tsx:46"
     ],
     "Rapport": [
       "components/layout/Breadcrumbs.tsx:23",
       "components/layout/Breadcrumbs.tsx:25",
+      "features/demo/DemoWorkspace.tsx:95",
       "features/mobile/MobileRapportagePage.tsx:84",
-      "features/mobile/MobileRapportagePage.tsx:95"
+      "features/mobile/MobileRapportagePage.tsx:95",
+      "features/mobile/ProjectFlowNavigation.tsx:21"
     ],
-    "Dossier": [
+    "Rapportage": [
       "components/layout/Breadcrumbs.tsx:24",
-      "features/mobile/MobileCeDossierPage.tsx:330",
-      "features/mobile/MobileProjectsPage.tsx:336",
-      "features/mobile/MobileProjectsPage.tsx:357",
-      "features/mobile/WorkflowUI.tsx:130"
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileCeDossierPage.tsx:249",
+      "features/mobile/MobileProjectCreatePage.tsx:212",
+      "features/mobile/ProjectFlowNavigation.tsx:21",
+      "pages/ReportsPage.tsx:55"
     ],
     "Historie": [
       "components/layout/Breadcrumbs.tsx:26",
-      "features/mobile/MobileProject360Page.tsx:288",
-      "features/mobile/WorkflowUI.tsx:131",
+      "features/mobile/ProjectFlowNavigation.tsx:40",
       "features/projecten/components/ProjectContextTabs.tsx:14",
       "features/superadmin/commercial-governance/GovernanceAuditLog.tsx:68"
     ],
     "Onderdelen": [
       "components/layout/Breadcrumbs.tsx:27",
       "components/search/CommandPalette.tsx:68",
-      "components/search/SearchResultsPopover.tsx:95"
+      "components/search/SearchResultsPopover.tsx:95",
+      "features/mobile/ProjectFlowNavigation.tsx:39"
     ],
     "Inspectietemplates": [
       "components/layout/Breadcrumbs.tsx:28",
@@ -1090,9 +1118,7 @@
       "components/layout/Breadcrumbs.tsx:48",
       "features/ce-dossier/CeReportPrintPage.tsx:789",
       "features/ce-dossier/CeReportPrintPage.tsx:1063",
-      "features/mobile/MobileCeDossierPage.tsx:213",
-      "features/mobile/MobileCeDossierPage.tsx:321",
-      "features/mobile/MobileProject360Page.tsx:210",
+      "features/ce-dossier/ReportEvidenceSection.tsx:37",
       "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:81",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:482",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:117",
@@ -1104,7 +1130,8 @@
       "features/superadmin/commercial-governance/GovernanceAuditLog.tsx:88"
     ],
     "Je bent hier": [
-      "components/layout/Breadcrumbs.tsx:61"
+      "components/layout/Breadcrumbs.tsx:61",
+      "features/mobile/ProjectFlowNavigation.tsx:28"
     ],
     "Voorwaarden en privacy": [
       "components/layout/LegalFooter.tsx:6"
@@ -1229,7 +1256,8 @@
       "components/layout/MobileTabbar.tsx:64"
     ],
     "Meer": [
-      "components/layout/MobileTabbar.tsx:92"
+      "components/layout/MobileTabbar.tsx:92",
+      "features/mobile/MobileWeldsPage.tsx:71"
     ],
     "Werkgebied": [
       "components/layout/ModuleHero.tsx:32"
@@ -1509,9 +1537,9 @@
       "features/ce-dossier/components/CeDossierBlocks.tsx:233",
       "features/ce-dossier/components/CeItemActionModal.tsx:58",
       "features/ce-dossier/components/CePdfBlocks.tsx:122",
-      "features/mobile/MobileCeDossierPage.tsx:103",
-      "features/mobile/MobileProjectsPage.tsx:330",
-      "features/mobile/MobileProjectsPage.tsx:356"
+      "features/mobile/MobileCeDossierPage.tsx:111",
+      "features/mobile/MobileProjectsPage.tsx:338",
+      "features/mobile/MobileProjectsPage.tsx:364"
     ],
     "Zoek pagina's, projecten, lassen of documenten": [
       "components/search/CommandPalette.tsx:143"
@@ -1653,6 +1681,9 @@
     ],
     "Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.": [
       "features/auth/LoginPage.tsx:163"
+    ],
+    "Eerst zelf proberen? Open de demo": [
+      "features/auth/LoginPage.tsx:164"
     ],
     "Uitloggen kon niet worden bevestigd. Probeer opnieuw.": [
       "features/auth/LogoutPage.tsx:23"
@@ -1823,8 +1854,8 @@
       "features/billing/BillingPage.tsx:313",
       "features/management/CompanyManagementPage.tsx:96",
       "features/management/companyManagementApi.ts:49",
-      "features/mobile/MobileCeDossierPage.tsx:608",
-      "features/mobile/MobileCeDossierPage.tsx:609",
+      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobileCeDossierPage.tsx:362",
       "features/mobile/MobileProjectsPage.tsx:64",
       "features/mobile/MobileProjectsPage.tsx:120",
       "features/superadmin/TenantProfilePage.tsx:189",
@@ -2288,8 +2319,12 @@
     ],
     "N.v.t.": [
       "features/ce-dossier/CeNormChecksPanel.tsx:35",
-      "features/mobile/WorkflowUI.tsx:22",
-      "features/welds/WeldInspectionDetailPage.tsx:529",
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/WorkflowUI.tsx:25",
+      "features/welds/WeldInspectionDetailPage.tsx:546",
       "features/welds/inspectionEvidence.ts:78"
     ],
     "Afgekeurd": [
@@ -2449,8 +2484,8 @@
     ],
     "Rapportvoorbeeld": [
       "features/ce-dossier/CeReportPrintPage.tsx:295",
-      "features/mobile/MobileCeDossierPage.tsx:227",
-      "features/mobile/MobileProject360Page.tsx:284"
+      "features/ce-dossier/ReportPreviewCard.tsx:27",
+      "features/demo/DemoWorkspace.tsx:195"
     ],
     "Rapportexport valt buiten deze meekijksessie.": [
       "features/ce-dossier/CeReportPrintPage.tsx:296"
@@ -2496,12 +2531,10 @@
       "features/management/CompanyManagementPage.tsx:162",
       "features/management/PaymentSettingsPage.tsx:77",
       "features/mobile/MobilePdfViewerPage.tsx:309",
-      "features/mobile/MobileProject360Page.tsx:365",
-      "features/mobile/MobileProject360Page.tsx:369",
-      "features/mobile/MobileProjectCreatePage.tsx:456",
-      "features/mobile/MobileProjectCreatePage.tsx:456",
-      "features/mobile/WorkflowUI.tsx:154",
-      "features/mobile/WorkflowUI.tsx:196",
+      "features/mobile/MobileProject360Page.tsx:282",
+      "features/mobile/MobileProject360Page.tsx:286",
+      "features/mobile/WorkflowUI.tsx:130",
+      "features/mobile/WorkflowUI.tsx:172",
       "features/projecten/ProjectHistoryPage.tsx:109",
       "features/superadmin/commercial-governance/GovernanceAuditLog.tsx:101",
       "features/superadmin/commercial-governance/GovernanceAuditLog.tsx:105",
@@ -2513,14 +2546,15 @@
       "features/superadmin/invoices/InvoicePdfPage.tsx:76",
       "features/superadmin/invoices/InvoicePdfPage.tsx:78",
       "features/superadmin/invoices/InvoicePdfPage.tsx:79",
-      "features/welds/WeldInspectionDetailPage.tsx:666"
+      "features/welds/WeldInspectionDetailPage.tsx:679"
     ],
     "Niet vastgelegd in de projectbron": [
       "features/ce-dossier/CeReportPrintPage.tsx:546"
     ],
     "Niet aangeleverd": [
       "features/ce-dossier/CeReportPrintPage.tsx:549",
-      "features/mobile/MobileCeDossierPage.tsx:481"
+      "features/ce-dossier/ReportPreviewCard.tsx:58",
+      "features/mobile/MobileCeDossierPage.tsx:334"
     ],
     "EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties": [
       "features/ce-dossier/CeReportPrintPage.tsx:551"
@@ -2551,8 +2585,7 @@
     ],
     " van ": [
       "features/ce-dossier/CeReportPrintPage.tsx:590",
-      "features/management/CompanyManagementPage.tsx:209",
-      "features/mobile/MobileWeldsPage.tsx:207"
+      "features/management/CompanyManagementPage.tsx:209"
     ],
     "Rapport laden…": [
       "features/ce-dossier/CeReportPrintPage.tsx:596"
@@ -2567,7 +2600,7 @@
       "features/ce-dossier/CeReportPrintPage.tsx:602",
       "features/ce-dossier/CeReportPrintPage.tsx:631",
       "features/mobile/MobilePdfViewerPage.tsx:229",
-      "features/welds/WeldFormPage.tsx:440"
+      "features/welds/WeldFormPage.tsx:450"
     ],
     "Afdrukken / PDF opslaan": [
       "features/ce-dossier/CeReportPrintPage.tsx:622",
@@ -2606,7 +2639,7 @@
       "features/ce-dossier/ceReportInspectionControls.tsx:145",
       "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:123",
       "features/welds/InspectionRepairPanel.tsx:274",
-      "features/welds/WeldInspectionDetailPage.tsx:560"
+      "features/welds/WeldInspectionDetailPage.tsx:577"
     ],
     "Opdrachtgever / bedrijf": [
       "features/ce-dossier/CeReportPrintPage.tsx:681"
@@ -2679,7 +2712,8 @@
     ],
     "Toelichting": [
       "features/ce-dossier/CeReportPrintPage.tsx:791",
-      "features/ce-dossier/CeReportPrintPage.tsx:918"
+      "features/ce-dossier/CeReportPrintPage.tsx:918",
+      "features/demo/DemoWorkspace.tsx:179"
     ],
     "Dossierstatus": [
       "features/ce-dossier/CeReportPrintPage.tsx:796"
@@ -2689,7 +2723,7 @@
     ],
     "Geregistreerde lassen": [
       "features/ce-dossier/CeReportPrintPage.tsx:801",
-      "features/mobile/MobileProject360Page.tsx:152"
+      "features/mobile/MobileProject360Page.tsx:163"
     ],
     " weld records": [
       "features/ce-dossier/CeReportPrintPage.tsx:803"
@@ -2723,7 +2757,8 @@
       "features/ce-dossier/ProjectSourceLinksModal.tsx:24",
       "features/ce-dossier/components/CeItemActionModal.tsx:63",
       "features/instellingen/components/SettingsNav.tsx:38",
-      "features/mobile/MobileCeDossierPage.tsx:105"
+      "features/mobile/MobileCeDossierPage.tsx:113",
+      "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     " welder records linked; approval listed below": [
       "features/ce-dossier/CeReportPrintPage.tsx:855"
@@ -2733,6 +2768,7 @@
       "features/ce-dossier/CeReportPrintPage.tsx:969",
       "features/ce-dossier/CeReportPrintPage.tsx:1083",
       "features/ce-dossier/components/CeItemActionModal.tsx:64",
+      "features/demo/DemoWorkspace.tsx:110",
       "features/instellingen/components/MasterDataManager.tsx:1129",
       "features/lascontrole/components/WeldForm.tsx:164",
       "features/lascontrole/components/WeldInspectionModal.tsx:492",
@@ -2780,6 +2816,7 @@
     ],
     "Lasnummer": [
       "features/ce-dossier/CeReportPrintPage.tsx:965",
+      "features/demo/DemoWorkspace.tsx:122",
       "features/lascontrole/components/WeldForm.tsx:149",
       "features/lascontrole/components/WeldInspectionModal.tsx:477",
       "features/projecten/components/ProjectForm.tsx:278"
@@ -2787,38 +2824,42 @@
     "Locatie": [
       "features/ce-dossier/CeReportPrintPage.tsx:966",
       "features/ce-dossier/CeReportPrintPage.tsx:1059",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/WeldForm.tsx:223",
       "features/lascontrole/components/WeldInspectionModal.tsx:481",
       "features/projecten/components/ProjectForm.tsx:197",
       "features/projecten/components/ProjectForm.tsx:283",
-      "features/welds/WeldFormPage.tsx:488"
+      "features/welds/WeldFormPage.tsx:470"
     ],
     "Lasmethode": [
       "features/ce-dossier/CeReportPrintPage.tsx:967",
       "features/ce-dossier/CeReportPrintPage.tsx:1067",
       "features/instellingen/components/MasterDataManager.tsx:89",
-      "features/welds/WeldFormPage.tsx:479"
+      "features/welds/WeldFormPage.tsx:500"
     ],
     "Materiaal": [
       "features/ce-dossier/CeReportPrintPage.tsx:968",
       "features/ce-dossier/CeReportPrintPage.tsx:1071",
       "features/ce-dossier/CeReportPrintPage.tsx:1288",
+      "features/demo/DemoWorkspace.tsx:110",
       "features/lascontrole/components/WeldForm.tsx:200",
-      "features/welds/WeldFormPage.tsx:481"
+      "features/welds/WeldFormPage.tsx:502"
     ],
     "Lasser": [
       "features/ce-dossier/CeReportPrintPage.tsx:970",
+      "features/demo/DemoWorkspace.tsx:110",
       "features/instellingen/components/MasterDataManager.tsx:796",
       "features/instellingen/components/MasterDataManager.tsx:1055",
       "features/lascontrole/components/WeldForm.tsx:172",
       "features/lascontrole/components/WeldInspectionModal.tsx:499",
+      "features/mobile/MobileWeldsPage.tsx:120",
       "features/projecten/components/ProjectForm.tsx:286",
-      "features/welds/WeldFormPage.tsx:482"
+      "features/welds/WeldFormPage.tsx:503"
     ],
     "Resultaat": [
       "features/ce-dossier/CeReportPrintPage.tsx:971",
       "features/lascontrole/components/InspectionForm.tsx:117",
-      "features/mobile/MobileWeldsPage.tsx:141",
+      "features/mobile/MobileWeldsPage.tsx:110",
       "features/welds/InspectionRepairPanel.tsx:273"
     ],
     "Foto’s": [
@@ -3033,7 +3074,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:882",
       "features/instellingen/components/MasterDataManager.tsx:83",
       "features/mobile/MobileAssemblyCreatePage.tsx:85",
-      "features/mobile/MobileProject360Page.tsx:341",
+      "features/mobile/MobileProject360Page.tsx:258",
       "features/projecten/components/AssemblyForm.tsx:49",
       "features/projecten/components/ProjectForm.tsx:261",
       "features/settings/components/InspectionTemplatesManager.tsx:207",
@@ -3051,26 +3092,32 @@
     ],
     "Beoordeeld door": [
       "features/ce-dossier/CeReportPrintPage.tsx:1534",
-      "features/mobile/MobileCeDossierPage.tsx:438"
+      "features/ce-dossier/ReportPreviewCard.tsx:59",
+      "features/mobile/MobileCeDossierPage.tsx:301",
+      "features/mobile/MobileCeDossierPage.tsx:335"
     ],
     "Vastgelegd": [
-      "features/ce-dossier/CeReportPrintPage.tsx:1545"
+      "features/ce-dossier/CeReportPrintPage.tsx:1545",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileCeDossierPage.tsx:299"
     ],
     "Niet vastgesteld voor deze bronversie": [
       "features/ce-dossier/CeReportPrintPage.tsx:1546"
     ],
     "Vrijgegeven door": [
       "features/ce-dossier/CeReportPrintPage.tsx:1550",
-      "features/mobile/MobileCeDossierPage.tsx:447",
+      "features/ce-dossier/ReportPreviewCard.tsx:61",
       "features/mobile/MobilePdfViewerPage.tsx:328"
     ],
     "Vrijgegeven": [
       "features/ce-dossier/CeReportPrintPage.tsx:1560",
+      "features/ce-dossier/ReportPreviewCard.tsx:32",
       "features/ce-dossier/reportEvidence.ts:176",
-      "features/mobile/MobileCeDossierPage.tsx:263",
-      "features/mobile/MobileCeDossierPage.tsx:434",
+      "features/mobile/MobileCeDossierPage.tsx:107",
       "features/mobile/MobileDashboardPage.tsx:30",
-      "features/mobile/workflowModel.ts:51",
+      "features/mobile/MobileProject360Page.tsx:170",
+      "features/mobile/workflowModel.ts:55",
       "features/projecten/components/AssemblyForm.tsx:56"
     ],
     "Niet vrijgegeven": [
@@ -3083,13 +3130,15 @@
     "WPS / WPQR": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:22",
       "features/instellingen/components/SettingsNav.tsx:36",
-      "features/mobile/MobileCeDossierPage.tsx:111"
+      "features/mobile/MobileCeDossierPage.tsx:115",
+      "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     "Materialen": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:23",
       "features/ce-dossier/components/CeItemActionModal.tsx:62",
       "features/instellingen/components/SettingsNav.tsx:37",
-      "features/mobile/MobileCeDossierPage.tsx:108"
+      "features/mobile/MobileCeDossierPage.tsx:114",
+      "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     "{value0} is {value1}.": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:84"
@@ -3141,8 +3190,8 @@
       "features/ce-dossier/ProjectSourceLinksModal.tsx:155",
       "features/lascontrole/components/WeldForm.tsx:156",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:249",
-      "features/welds/WeldFormPage.tsx:549",
-      "features/welds/WeldInspectionDetailPage.tsx:664"
+      "features/welds/WeldFormPage.tsx:565",
+      "features/welds/WeldInspectionDetailPage.tsx:677"
     ],
     "Ontkoppelen": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:171"
@@ -3161,24 +3210,26 @@
     ],
     "Vorige": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:192",
+      "features/ce-dossier/ReportEvidenceSection.tsx:51",
       "features/management/BillingNoticesPanel.tsx:207",
       "features/mobile/MobileDocumentsPage.tsx:311",
       "features/mobile/MobileDocumentsPage.tsx:400",
-      "features/mobile/MobileProject360Page.tsx:387",
-      "features/mobile/MobileProjectsPage.tsx:416",
+      "features/mobile/MobileProject360Page.tsx:304",
+      "features/mobile/MobileProjectsPage.tsx:424",
       "features/mobile/MobileRapportagePage.tsx:158",
-      "features/mobile/MobileWeldsPage.tsx:218",
+      "features/mobile/MobileWeldsPage.tsx:124",
       "features/superadmin/customers/CustomersPage.tsx:186"
     ],
     "Volgende": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:200",
+      "features/ce-dossier/ReportEvidenceSection.tsx:51",
       "features/management/BillingNoticesPanel.tsx:209",
       "features/mobile/MobileDocumentsPage.tsx:316",
       "features/mobile/MobileDocumentsPage.tsx:409",
-      "features/mobile/MobileProject360Page.tsx:392",
-      "features/mobile/MobileProjectsPage.tsx:421",
+      "features/mobile/MobileProject360Page.tsx:309",
+      "features/mobile/MobileProjectsPage.tsx:429",
       "features/mobile/MobileRapportagePage.tsx:163",
-      "features/mobile/MobileWeldsPage.tsx:227",
+      "features/mobile/MobileWeldsPage.tsx:125",
       "features/superadmin/customers/CustomersPage.tsx:191"
     ],
     "Een gewijzigde projectkoppeling vraagt een nieuwe beoordeling van het dossier. Een vrijgave blijft bij de eerder beoordeelde bronversie bewaard.": [
@@ -3186,6 +3237,131 @@
     ],
     "Bibliotheek beheren": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:209"
+    ],
+    "{value0} gekoppeld": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:41",
+      "features/ce-dossier/components/CeDossierBlocks.tsx:262"
+    ],
+    "Onbekend": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:41",
+      "features/ce-dossier/ReportPreviewCard.tsx:38",
+      "features/ce-dossier/ReportPreviewCard.tsx:39",
+      "features/ce-dossier/ReportPreviewCard.tsx:40",
+      "features/instellingen/InstellingenPage.tsx:60",
+      "features/instellingen/InstellingenPage.tsx:62",
+      "features/instellingen/InstellingenPage.tsx:65",
+      "features/instellingen/NormsSettingsPage.tsx:80",
+      "features/instellingen/NormsSettingsPage.tsx:366",
+      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:655",
+      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:657",
+      "features/mobile/MobileDocumentsPage.tsx:386",
+      "features/mobile/MobilePdfViewerPage.tsx:301",
+      "features/mobile/MobilePdfViewerPage.tsx:325",
+      "features/mobile/MobileProjectsPage.tsx:51",
+      "features/mobile/MobileRapportagePage.tsx:151",
+      "features/mobile/WorkflowUI.tsx:53",
+      "features/mobile/WorkflowUI.tsx:156",
+      "features/mobile/WorkflowUI.tsx:159",
+      "features/mobile/workflowModel.ts:57",
+      "features/projecten/components/Project360Drawer.tsx:27",
+      "features/superadmin/commercial-governance/TenantFeatureFlagsPanel.tsx:107",
+      "features/superadmin/commercial-governance/TenantFeatureFlagsPanel.tsx:119",
+      "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:125",
+      "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:501",
+      "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:549"
+    ],
+    "Gekoppelde onderdelen bekijken": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:43"
+    ],
+    "· geldig t/m ": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:47"
+    ],
+    "Nog geen gekoppelde onderdelen.": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:52"
+    ],
+    "Open ": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:54"
+    ],
+    "Koppelingen beheren": [
+      "features/ce-dossier/ReportEvidenceSection.tsx:55"
+    ],
+    "Las- en inspectierapport": [
+      "features/ce-dossier/ReportPreviewCard.tsx:34",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobilePdfViewerPage.tsx:87"
+    ],
+    "Opdrachtgever niet vastgelegd": [
+      "features/ce-dossier/ReportPreviewCard.tsx:36",
+      "lib/ce-report-pdf-title.ts:58"
+    ],
+    "Lassen conform": [
+      "features/ce-dossier/ReportPreviewCard.tsx:38"
+    ],
+    "Open lasacties": [
+      "features/ce-dossier/ReportPreviewCard.tsx:39",
+      "features/mobile/MobileCeDossierPage.tsx:275",
+      "features/mobile/MobileProject360Page.tsx:166"
+    ],
+    "Dossieronderdelen": [
+      "features/ce-dossier/ReportPreviewCard.tsx:40"
+    ],
+    "Inspecties · Afwijkingen en herstel · Bijlagen": [
+      "features/ce-dossier/ReportPreviewCard.tsx:42"
+    ],
+    "Rapport bekijken": [
+      "features/ce-dossier/ReportPreviewCard.tsx:48",
+      "features/mobile/projectFlowModel.ts:78"
+    ],
+    "Concept bekijken": [
+      "features/ce-dossier/ReportPreviewCard.tsx:48"
+    ],
+    "Laad de actuele rapportbron om verder te gaan.": [
+      "features/ce-dossier/ReportPreviewCard.tsx:50"
+    ],
+    "Dit overzicht gebruikt de projectgegevens. Open het volledige rapport om de inhoud en bijlagen te controleren.": [
+      "features/ce-dossier/ReportPreviewCard.tsx:51"
+    ],
+    "Versie en historie bekijken": [
+      "features/ce-dossier/ReportPreviewCard.tsx:55"
+    ],
+    "Bronversie": [
+      "features/ce-dossier/ReportPreviewCard.tsx:57",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileCeDossierPage.tsx:334",
+      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobilePdfViewerPage.tsx:324"
+    ],
+    "Nog niet beoordeeld": [
+      "features/ce-dossier/ReportPreviewCard.tsx:59",
+      "features/mobile/MobileCeDossierPage.tsx:335"
+    ],
+    "Beoordeling": [
+      "features/ce-dossier/ReportPreviewCard.tsx:60",
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1171",
+      "features/mobile/MobileCeDossierPage.tsx:336",
+      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobileDocumentsPage.tsx:239"
+    ],
+    "Gebruiker vastgelegd": [
+      "features/ce-dossier/ReportPreviewCard.tsx:61",
+      "features/mobile/MobileCeDossierPage.tsx:296",
+      "features/mobile/MobileCeDossierPage.tsx:301",
+      "features/mobile/MobileCeDossierPage.tsx:321"
+    ],
+    "Nog niet vrijgegeven": [
+      "features/ce-dossier/ReportPreviewCard.tsx:61",
+      "features/mobile/MobileDashboardPage.tsx:116"
+    ],
+    "Vrijgegeven op": [
+      "features/ce-dossier/ReportPreviewCard.tsx:62"
+    ],
+    "Alle dossieracties bekijken": [
+      "features/ce-dossier/ReportPreviewCard.tsx:64",
+      "features/mobile/MobileCeDossierPage.tsx:337"
+    ],
+    "Een gewijzigde bronversie vraagt opnieuw beoordeling en vrijgave.": [
+      "features/ce-dossier/ReportPreviewCard.tsx:66"
     ],
     "Voor deze las zijn geen actuele opgeslagen controlepunten gevonden. Het inspectieresultaat is niet vastgesteld.": [
       "features/ce-dossier/ceReportInspectionControls.tsx:130"
@@ -3199,8 +3375,8 @@
       "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:123",
       "features/welds/InspectionRepairPanel.tsx:272",
       "features/welds/InspectionRepairPanel.tsx:292",
-      "features/welds/WeldInspectionDetailPage.tsx:367",
-      "features/welds/WeldInspectionDetailPage.tsx:452"
+      "features/welds/WeldInspectionDetailPage.tsx:384",
+      "features/welds/WeldInspectionDetailPage.tsx:469"
     ],
     "Opmerking / bewijs": [
       "features/ce-dossier/ceReportInspectionControls.tsx:146"
@@ -3265,6 +3441,7 @@
     ],
     "Openen": [
       "features/ce-dossier/components/CeDossierBlocks.tsx:39",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/superadmin/customers/CustomersPage.tsx:111",
       "features/superadmin/customers/CustomersPage.tsx:159"
     ],
@@ -3361,10 +3538,6 @@
       "features/ce-dossier/components/CeDossierBlocks.tsx:242",
       "features/ce-dossier/components/CeExportBlocks.tsx:98"
     ],
-    "{value0} gekoppeld": [
-      "features/ce-dossier/components/CeDossierBlocks.tsx:262",
-      "features/mobile/MobileCeDossierPage.tsx:507"
-    ],
     "Nog leeg": [
       "features/ce-dossier/components/CeDossierBlocks.tsx:262"
     ],
@@ -3390,13 +3563,14 @@
     "Las": [
       "features/ce-dossier/components/CeDossierBlocks.tsx:309",
       "features/ce-dossier/components/DocumentUploadForm.tsx:26",
+      "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/DefectForm.tsx:72",
       "features/lascontrole/components/InspectionForm.tsx:85",
-      "features/mobile/MobileWeldsPage.tsx:138"
+      "features/mobile/MobileWeldsPage.tsx:110"
     ],
     "Inspectie {value0}": [
       "features/ce-dossier/components/CeDossierBlocks.tsx:315",
-      "features/welds/WeldInspectionDetailPage.tsx:285"
+      "features/welds/WeldInspectionDetailPage.tsx:292"
     ],
     "Document {value0}": [
       "features/ce-dossier/components/CeDossierBlocks.tsx:324"
@@ -3499,8 +3673,8 @@
     ],
     "Projectgegevens": [
       "features/ce-dossier/components/CeItemActionModal.tsx:56",
-      "features/mobile/MobileProject360Page.tsx:267",
-      "features/mobile/MobileProjectCreatePage.tsx:264"
+      "features/mobile/MobileProject360Page.tsx:196",
+      "features/mobile/MobileProjectCreatePage.tsx:171"
     ],
     "Vul de ontbrekende projectgegevens in.": [
       "features/ce-dossier/components/CeItemActionModal.tsx:56"
@@ -3603,7 +3777,8 @@
       "features/ce-dossier/components/CeItemActionModal.tsx:191"
     ],
     "Alle lassen bekijken": [
-      "features/ce-dossier/components/CeItemActionModal.tsx:193"
+      "features/ce-dossier/components/CeItemActionModal.tsx:193",
+      "features/mobile/MobileWeldsPage.tsx:97"
     ],
     "Nieuwe las toevoegen": [
       "features/ce-dossier/components/CeItemActionModal.tsx:195"
@@ -3764,6 +3939,656 @@
     "Concept · niet vrijgegeven": [
       "features/ce-dossier/reportEvidence.ts:179"
     ],
+    "De demo kon niet worden geladen": [
+      "features/demo/DemoEntry.tsx:18"
+    ],
+    "Je bewaarde voorbeeldgegevens blijven in deze browser staan. Laad de demo opnieuw om verder te gaan.": [
+      "features/demo/DemoEntry.tsx:18"
+    ],
+    "Demo opnieuw laden": [
+      "features/demo/DemoEntry.tsx:18"
+    ],
+    "Begin een nieuw project": [
+      "features/demo/DemoWorkspace.tsx:19"
+    ],
+    "Ga verder met inspecteren": [
+      "features/demo/DemoWorkspace.tsx:19"
+    ],
+    "Volg een afwijking op": [
+      "features/demo/DemoWorkspace.tsx:19"
+    ],
+    "Identificatie en tekening": [
+      "features/demo/DemoWorkspace.tsx:20"
+    ],
+    "Visuele controle": [
+      "features/demo/DemoWorkspace.tsx:20",
+      "features/instellingen/components/MasterDataManager.tsx:257"
+    ],
+    "Afmetingen volgens tekening": [
+      "features/demo/DemoWorkspace.tsx:20"
+    ],
+    "Te controleren": [
+      "features/demo/DemoWorkspace.tsx:21",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileWeldsPage.tsx:49"
+    ],
+    "Conform": [
+      "features/demo/DemoWorkspace.tsx:21",
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/lascontrole/components/InspectionForm.tsx:112",
+      "features/lascontrole/components/InspectionForm.tsx:119",
+      "features/lascontrole/components/WeldForm.tsx:228",
+      "features/lascontrole/components/WeldInspectionModal.tsx:528",
+      "features/lascontrole/components/WeldInspectionModal.tsx:606",
+      "features/lascontrole/components/WeldInspectionModal.tsx:623",
+      "features/mobile/MobileCeDossierPage.tsx:274",
+      "features/mobile/MobileProjectsPage.tsx:36",
+      "features/mobile/WorkflowUI.tsx:23",
+      "features/mobile/mobile-utils.ts:61",
+      "features/projecten/ProjectQualityNormCard.tsx:46",
+      "features/welds/WeldInspectionDetailPage.tsx:484",
+      "features/welds/WeldInspectionDetailPage.tsx:542",
+      "features/welds/inspectionEvidence.ts:76"
+    ],
+    "Afwijking": [
+      "features/demo/DemoWorkspace.tsx:21",
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Herinspectie": [
+      "features/demo/DemoWorkspace.tsx:21",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:177",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileWeldsPage.tsx:51",
+      "features/welds/InspectionRepairPanel.tsx:194"
+    ],
+    "Tarieven": [
+      "features/demo/DemoWorkspace.tsx:28"
+    ],
+    "Eigen bedrijf starten": [
+      "features/demo/DemoWorkspace.tsx:28"
+    ],
+    "Interactieve demo": [
+      "features/demo/DemoWorkspace.tsx:36",
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Ervaar de hele inspectieflow.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Kies een voorbeeld en werk zelf van project naar rapport. Je wijzigingen blijven bij dit voorbeeld in deze browser bewaard.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Vul de projectgegevens in, kies uitgangspunten en registreer je eerste las.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Neem Staalhal Noord over. Twee lassen wachten nog op jouw controle.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Leg herstel vast, voer de herinspectie uit en rond het demorapport af.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Open dit voorbeeld": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Fictieve gegevens. Geen account nodig. Er worden geen klantgegevens, betalingen of officiële vrijgaven aangemaakt. Gebruik alleen voorbeeldbestanden.": [
+      "features/demo/DemoWorkspace.tsx:40"
+    ],
+    "Dit voorbeeld kon niet worden teruggelezen. Je kunt opnieuw beginnen; andere voorbeelden blijven bewaard.": [
+      "features/demo/DemoWorkspace.tsx:51"
+    ],
+    "Demo bewaard in deze browser.": [
+      "features/demo/DemoWorkspace.tsx:77"
+    ],
+    "Bewaren in deze browser is niet gelukt. Je invoer blijft staan. Maak ruimte vrij of sta lokale opslag toe en probeer opnieuw.": [
+      "features/demo/DemoWorkspace.tsx:79"
+    ],
+    "Demobediening": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Fictieve gegevens · alleen in deze browser": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Ander voorbeeld": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Rondleiding": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Opnieuw beginnen": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Nieuw project": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileProjectCreatePage.tsx:158",
+      "features/welds/WeldFormPage.tsx:130"
+    ],
+    "Start je project": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Projectgegevens invullen": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Bronversie {revision}": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Projectstappen": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/mobile/ProjectFlowNavigation.tsx:25"
+    ],
+    "Uitgangspunten": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileProject360Page.tsx:200",
+      "features/mobile/MobileProjectCreatePage.tsx:158",
+      "features/mobile/MobileProjectCreatePage.tsx:212",
+      "features/mobile/ProjectFlowNavigation.tsx:19",
+      "features/welds/WeldFormPage.tsx:473"
+    ],
+    "Lassen controleren": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileProjectsPage.tsx:212",
+      "features/mobile/MobileWeldsPage.tsx:88",
+      "features/mobile/ProjectFlowNavigation.tsx:20"
+    ],
+    "Basis": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/mobile/ProjectFlowNavigation.tsx:19"
+    ],
+    "Probeer het zelf": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Stap {step} van 4": [
+      "features/demo/DemoWorkspace.tsx:95",
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Open een las, beoordeel de drie controlepunten en kies Opslaan en volgende las. Bij een afwijking leg je eerst herstel vast.": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Los open punten op, bevestig elk dossieronderdeel en voer daarna de afzonderlijke demobeoordeling en demovrijgave uit.": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Rondleiding sluiten": [
+      "features/demo/DemoWorkspace.tsx:95"
+    ],
+    "Vul eerst de uitgangspunten aan.": [
+      "features/demo/DemoWorkspace.tsx:97",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:122",
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Nieuwe lassen nemen deze projectinstellingen over. Elke controle blijft een bewuste beoordeling.": [
+      "features/demo/DemoWorkspace.tsx:97",
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Uitgangspunten openen": [
+      "features/demo/DemoWorkspace.tsx:97",
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "{count} lassen · {pending} controles open": [
+      "features/demo/DemoWorkspace.tsx:102"
+    ],
+    "Demovrijgave vastgelegd": [
+      "features/demo/DemoWorkspace.tsx:102",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Klaar voor demobeoordeling": [
+      "features/demo/DemoWorkspace.tsx:102"
+    ],
+    "Dossier in opbouw": [
+      "features/demo/DemoWorkspace.tsx:102"
+    ],
+    "Dit voorbeeld opnieuw beginnen?": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Demorapport vrijgeven?": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Niet-opgeslagen invoer verlaten?": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Alleen dit voorbeeld wordt teruggezet. Wijzigingen in andere voorbeelden blijven bewaard.": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Je legt een gesimuleerde vrijgave vast voor de huidige bronversie. Het rapport blijft gemarkeerd als DEMO en heeft geen officiële status.": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "De invoer sinds de laatste keer opslaan gaat verloren. Je bewaarde demo blijft beschikbaar.": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Dit voorbeeld terugzetten": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Demovrijgave bevestigen": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Invoer verlaten": [
+      "features/demo/DemoWorkspace.tsx:103"
+    ],
+    "Vul projectnummer, projectnaam en opdrachtgever in.": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/mobile/MobileProjectCreatePage.tsx:115",
+      "features/mobile/MobileProjectCreatePage.tsx:126"
+    ],
+    "Begin met de basis.": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Leg één keer je uitgangspunten vast.": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Deze gegevens komen terug op je laslijst en rapport.": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Uitvoeringsklasse": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileProject360Page.tsx:201",
+      "features/mobile/MobileProjectCreatePage.tsx:186"
+    ],
+    "Maak een keuze": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Visuele controle · demotemplate v1": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:177",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Tekening en revisie": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Standaardwaarden voor nieuwe lassen": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Pas bewaard na opslaan": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Verder naar uitgangspunten": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/mobile/MobileProjectCreatePage.tsx:207"
+    ],
+    "Opslaan en naar lassen": [
+      "features/demo/DemoWorkspace.tsx:110",
+      "features/mobile/MobileProjectCreatePage.tsx:207"
+    ],
+    "Jouw project": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Nog kiezen": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Dit demotemplate toont het werkproces. Het is geen normtekst of projectspecifieke acceptatiebasis.": [
+      "features/demo/DemoWorkspace.tsx:110"
+    ],
+    "Vul een lasnummer in.": [
+      "features/demo/DemoWorkspace.tsx:116"
+    ],
+    "Dit lasnummer bestaat al in dit project.": [
+      "features/demo/DemoWorkspace.tsx:117"
+    ],
+    "Terug naar de laslijst": [
+      "features/demo/DemoWorkspace.tsx:122",
+      "features/demo/DemoWorkspace.tsx:177"
+    ],
+    "Een las toevoegen": [
+      "features/demo/DemoWorkspace.tsx:122"
+    ],
+    "Locatie of samenstelling": [
+      "features/demo/DemoWorkspace.tsx:122"
+    ],
+    "Overgenomen uit dit project": [
+      "features/demo/DemoWorkspace.tsx:122"
+    ],
+    "Opslaan en nog een las": [
+      "features/demo/DemoWorkspace.tsx:122",
+      "features/welds/WeldFormPage.tsx:604"
+    ],
+    "Opslaan en controleren": [
+      "features/demo/DemoWorkspace.tsx:122",
+      "features/welds/WeldFormPage.tsx:608"
+    ],
+    "{done} van {total} lassen conform": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Las toevoegen": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Volgende las controleren": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileWeldsPage.tsx:95",
+      "features/mobile/projectFlowModel.ts:75"
+    ],
+    "Naar rapportage": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Lasfilter": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Afwijkingen": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileDashboardPage.tsx:104",
+      "features/mobile/MobileWeldsPage.tsx:50"
+    ],
+    "Alle lassen": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileWeldsPage.tsx:52"
+    ],
+    "Zoek een las": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Zoek op nummer of locatie": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Las / locatie": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Volgende actie": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileWeldsPage.tsx:110",
+      "features/superadmin/SuperadminPage.tsx:75"
+    ],
+    "Afwijking opvolgen": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Herinspecteren": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Controle bekijken": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Controleren": [
+      "features/demo/DemoWorkspace.tsx:132",
+      "features/mobile/MobileWeldsPage.tsx:67"
+    ],
+    "Geen lassen in deze selectie.": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Voeg je eerste las toe.": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Kies een ander filter of open de rapportage om de volgende actie te zien.": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Projectinstellingen worden automatisch meegenomen. De inspectie begint met lege beoordelingen.": [
+      "features/demo/DemoWorkspace.tsx:132"
+    ],
+    "Kies een JPG-, PNG- of WebP-afbeelding van maximaal 1 MB.": [
+      "features/demo/DemoWorkspace.tsx:142"
+    ],
+    "De afbeelding kon niet worden gelezen. Kies het bestand opnieuw.": [
+      "features/demo/DemoWorkspace.tsx:147"
+    ],
+    "Gebruik een voorbeeldillustratie of een eigen voorbeeldbestand. Dit bestand verlaat je browser niet.": [
+      "features/demo/DemoWorkspace.tsx:150"
+    ],
+    "Bewijs verwijderen: {name}": [
+      "features/demo/DemoWorkspace.tsx:150"
+    ],
+    "Voorbeeldbewijs gebruiken": [
+      "features/demo/DemoWorkspace.tsx:150"
+    ],
+    "Afbeelding lezen…": [
+      "features/demo/DemoWorkspace.tsx:150"
+    ],
+    "Voorbeeldfoto kiezen": [
+      "features/demo/DemoWorkspace.tsx:150"
+    ],
+    "Beoordeel alle controlepunten. Een afwijking vraagt een toelichting en bewijs; N.v.t. vraagt een reden.": [
+      "features/demo/DemoWorkspace.tsx:167"
+    ],
+    "Beschrijf het herstel en voeg ten minste één bewijsbestand toe.": [
+      "features/demo/DemoWorkspace.tsx:173"
+    ],
+    "Dit voorbeeld heeft het maximum aantal herstelrondes bereikt. Begin opnieuw om verder te oefenen.": [
+      "features/demo/DemoWorkspace.tsx:174"
+    ],
+    "Herstel vastleggen": [
+      "features/demo/DemoWorkspace.tsx:177",
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/mobile/MobileWeldsPage.tsx:67",
+      "features/welds/InspectionRepairPanel.tsx:190"
+    ],
+    "Las controleren": [
+      "features/demo/DemoWorkspace.tsx:177"
+    ],
+    "Oorspronkelijke bevinding en herstelhistorie": [
+      "features/demo/DemoWorkspace.tsx:178"
+    ],
+    "Herstelronde {number}": [
+      "features/demo/DemoWorkspace.tsx:178",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Herstel vastgelegd": [
+      "features/demo/DemoWorkspace.tsx:178",
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/welds/InspectionRepairPanel.tsx:258"
+    ],
+    "De herinspectie bevat nog een afwijking. Leg een nieuwe herstelronde vast.": [
+      "features/demo/DemoWorkspace.tsx:178"
+    ],
+    "Wat is er hersteld?": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Omschrijving herstel": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Bewijs van het herstel": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Herstel maakt de las nog niet conform. Na het opslaan volgt een afzonderlijke herinspectie.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Herstel opslaan en herinspecteren": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Deze las vraagt opvolging.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "De vastgelegde bevinding blijft behouden. Beschrijf eerst het herstel en voeg bewijs toe; beoordeel de las daarna opnieuw.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "{done} van {total} controlepunten ingevuld": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Controlepunt {number} van 3": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Controleer of lasnummer, locatie en tekening overeenkomen met het werkstuk.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Beoordeel het zichtbare lasoppervlak aan de hand van de gekozen projectafspraken.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Controleer de relevante afmetingen aan de hand van de projecttekening. Gebruik N.v.t. alleen met een reden.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Reden niet van toepassing": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Foto bij dit controlepunt": [
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/welds/CriterionEvidenceCapture.tsx:17"
+    ],
+    "Voeg een toelichting en bewijs toe bij deze afwijking.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Vorig controlepunt": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Volgend controlepunt": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Alle controlepunten ingevuld": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Je kunt tussentijds opslaan.": [
+      "features/demo/DemoWorkspace.tsx:179"
+    ],
+    "Tussentijds opslaan": [
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/welds/WeldInspectionDetailPage.tsx:725"
+    ],
+    "Opslaan en volgende las": [
+      "features/demo/DemoWorkspace.tsx:179",
+      "features/welds/WeldInspectionDetailPage.tsx:737"
+    ],
+    "Van open punten naar een beoordeeld demorapport.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demovrijgave": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demo beoordeeld": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Wat staat nog open?": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Project of uitgangspunten aanvullen": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Aanvullen": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileCeDossierPage.tsx:288",
+      "features/mobile/MobileCeDossierPage.tsx:288"
+    ],
+    "Er zijn nog geen lassen geregistreerd.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Alle lassen zijn beoordeeld en de open bevindingen zijn afgehandeld.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Dossier controleren": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Bevestig elk onderdeel voor deze bronversie.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Project, tekening en uitgangspunten gecontroleerd": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Inspectieresultaten en bewijs gecontroleerd": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Afwijkingen, herstel en herinspecties gecontroleerd": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Beoordelen en vrijgeven": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "De brongegevens zijn gewijzigd. Controleer het dossier opnieuw en leg een nieuwe demobeoordeling vast.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "De beoordeling en vrijgave horen bij bronversie {revision}.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demobeoordeling": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Leg vast dat je het complete voorbeeld hebt gecontroleerd.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demobeoordeling vastleggen": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Afzonderlijke demovrijgave": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Bevestig de vrijgave bewust in de volgende stap.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demovrijgave voorbereiden": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Dit is een simulatie. Alleen in je eigen bedrijfsomgeving kan een bevoegde gebruiker een officieel projectrapport vrijgeven.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Historie van dit voorbeeld": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Project opgeslagen": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Uitgangspunten opgeslagen": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Las geregistreerd": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Inspectie opgeslagen": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/welds/InspectionRepairPanel.tsx:257"
+    ],
+    "Herinspectie opgeslagen": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Demobeoordeling vastgelegd": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Nog geen wijzigingen in dit voorbeeld.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Afdrukken / opslaan als PDF": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Geen officiële status": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Gesimuleerde vrijgave": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Conceptrapport": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "lassen conform": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Inspectieresultaten": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/mobile/MobileCeDossierPage.tsx:272"
+    ],
+    "Herstel": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/lascontrole/components/DefectForm.tsx:94"
+    ],
+    "Nog niet vastgelegd": [
+      "features/demo/DemoWorkspace.tsx:195",
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "DEMO — fictief voorbeeld, zonder officiële status. Dit rapport is uitsluitend bedoeld om het werkproces uit te proberen.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
+    "Kies Opslaan als PDF in het afdrukvenster. Elk rapport blijft zichtbaar gemarkeerd als DEMO.": [
+      "features/demo/DemoWorkspace.tsx:195"
+    ],
     "Van project naar een controleerbaar dossier.": [
       "features/help/HelpPage.tsx:14"
     ],
@@ -3849,31 +4674,6 @@
       "features/superadmin/customers/CustomerPanels.tsx:669",
       "features/superadmin/customers/CustomerPanels.tsx:670"
     ],
-    "Onbekend": [
-      "features/instellingen/InstellingenPage.tsx:60",
-      "features/instellingen/InstellingenPage.tsx:62",
-      "features/instellingen/InstellingenPage.tsx:65",
-      "features/instellingen/NormsSettingsPage.tsx:80",
-      "features/instellingen/NormsSettingsPage.tsx:366",
-      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:655",
-      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:657",
-      "features/mobile/MobileCeDossierPage.tsx:508",
-      "features/mobile/MobileDocumentsPage.tsx:386",
-      "features/mobile/MobilePdfViewerPage.tsx:301",
-      "features/mobile/MobilePdfViewerPage.tsx:325",
-      "features/mobile/MobileProjectsPage.tsx:51",
-      "features/mobile/MobileRapportagePage.tsx:151",
-      "features/mobile/WorkflowUI.tsx:50",
-      "features/mobile/WorkflowUI.tsx:180",
-      "features/mobile/WorkflowUI.tsx:183",
-      "features/mobile/workflowModel.ts:53",
-      "features/projecten/components/Project360Drawer.tsx:27",
-      "features/superadmin/commercial-governance/TenantFeatureFlagsPanel.tsx:107",
-      "features/superadmin/commercial-governance/TenantFeatureFlagsPanel.tsx:119",
-      "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:125",
-      "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:501",
-      "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:549"
-    ],
     "Normsystemen": [
       "features/instellingen/NormsSettingsPage.tsx:35"
     ],
@@ -3926,7 +4726,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:897",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1089",
       "features/instellingen/components/MasterDataManager.tsx:82",
-      "features/mobile/MobileProject360Page.tsx:340",
+      "features/mobile/MobileProject360Page.tsx:257",
       "features/projecten/components/ProjectForm.tsx:260",
       "features/settings/components/InspectionTemplatesManager.tsx:211",
       "features/settings/components/InspectionTemplatesManager.tsx:258"
@@ -3955,7 +4755,7 @@
       "features/mobile/MobileDocumentsPage.tsx:355",
       "features/mobile/MobilePdfViewerPage.tsx:305",
       "features/settings/components/InspectionTemplatesManager.tsx:215",
-      "features/welds/WeldInspectionDetailPage.tsx:666"
+      "features/welds/WeldInspectionDetailPage.tsx:679"
     ],
     "Geen normen": [
       "features/instellingen/NormsSettingsPage.tsx:285"
@@ -4049,7 +4849,7 @@
     ],
     "Jouw invoer": [
       "features/instellingen/components/CompanySettingsCard.tsx:198",
-      "features/welds/WeldInspectionDetailPage.tsx:368"
+      "features/welds/WeldInspectionDetailPage.tsx:385"
     ],
     "Actueel opgeslagen": [
       "features/instellingen/components/CompanySettingsCard.tsx:199"
@@ -4100,8 +4900,7 @@
       "features/instellingen/components/CompanySettingsCard.tsx:307"
     ],
     "Wijzigingen opslaan": [
-      "features/instellingen/components/CompanySettingsCard.tsx:342",
-      "features/mobile/MobileProjectCreatePage.tsx:480"
+      "features/instellingen/components/CompanySettingsCard.tsx:342"
     ],
     "Huidig bedrijfslogo": [
       "features/instellingen/components/CompanySettingsCard.tsx:352"
@@ -4119,7 +4918,8 @@
       "features/instellingen/components/CompanySettingsCard.tsx:375",
       "features/mobile/MobileDocumentsPage.tsx:202",
       "features/mobile/UploadQueuePanel.tsx:70",
-      "features/settings/components/CompanySettingsCard.tsx:170"
+      "features/settings/components/CompanySettingsCard.tsx:170",
+      "features/welds/CriterionEvidenceCapture.tsx:26"
     ],
     "Logo kiezen": [
       "features/instellingen/components/CompanySettingsCard.tsx:375"
@@ -4214,10 +5014,10 @@
     "Template": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:627",
       "features/lascontrole/components/InspectionForm.tsx:101",
-      "features/mobile/MobileProjectCreatePage.tsx:441",
+      "features/mobile/MobileProjectCreatePage.tsx:195",
       "features/projecten/components/ProjectForm.tsx:51",
-      "features/welds/WeldFormPage.tsx:542",
-      "features/welds/WeldInspectionDetailPage.tsx:660",
+      "features/welds/WeldFormPage.tsx:558",
+      "features/welds/WeldInspectionDetailPage.tsx:673",
       "pages/settings-v2/components/sections/TemplatesSection.tsx:26"
     ],
     "Herkomst": [
@@ -4242,7 +5042,7 @@
     ],
     "Verwijder {value0}": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:695",
-      "features/mobile/MobileProjectsPage.tsx:225"
+      "features/mobile/MobileProjectsPage.tsx:233"
     ],
     " templates · ": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:712"
@@ -4298,10 +5098,10 @@
       "features/instellingen/components/InspectionTemplatesManagerThreeActions.tsx:66",
       "features/instellingen/components/MasterDataManager.tsx:1527",
       "features/instellingen/components/MasterDataManager.tsx:1537",
-      "features/mobile/MobileWeldsPage.tsx:195",
+      "features/mobile/MobileWeldsPage.tsx:73",
       "features/welds/WeldEvidencePanel.tsx:185",
       "features/welds/WeldEvidencePanel.tsx:218",
-      "features/welds/WeldFormPage.tsx:573"
+      "features/welds/WeldFormPage.tsx:589"
     ],
     "Inspectietemplate wijzigen": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:796"
@@ -4324,8 +5124,7 @@
     "Normprofiel": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:838",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:844",
-      "features/mobile/MobileProjectCreatePage.tsx:359",
-      "features/mobile/MobileProjectCreatePage.tsx:435"
+      "features/mobile/MobileProjectCreatePage.tsx:188"
     ],
     "Deze bestaande template heeft eigen vastgelegde normreferenties en geen gekoppeld normprofiel.": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:839"
@@ -4391,12 +5190,6 @@
     ],
     "Soort invoer": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1161"
-    ],
-    "Beoordeling": [
-      "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1171",
-      "features/mobile/MobileCeDossierPage.tsx:443",
-      "features/mobile/MobileCeDossierPage.tsx:608",
-      "features/mobile/MobileDocumentsPage.tsx:239"
     ],
     "Tekst": [
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1172"
@@ -4506,9 +5299,6 @@
       "features/superadmin/invoices/InvoiceManagerPage.tsx:626",
       "features/superadmin/invoices/InvoicePdfPage.tsx:138"
     ],
-    "Visuele controle": [
-      "features/instellingen/components/MasterDataManager.tsx:257"
-    ],
     "Een aangehaald veld in het importbestand is niet afgesloten.": [
       "features/instellingen/components/MasterDataManager.tsx:364"
     ],
@@ -4553,10 +5343,12 @@
     ],
     "Upload mislukt. Probeer opnieuw.": [
       "features/instellingen/components/MasterDataManager.tsx:676",
-      "features/mobile/uploadQueue.ts:41"
+      "features/mobile/uploadQueue.ts:41",
+      "features/welds/useCriterionEvidence.ts:47"
     ],
     "Download mislukt.": [
       "features/instellingen/components/MasterDataManager.tsx:713",
+      "features/mobile/MobileCeDossierPage.tsx:236",
       "features/mobile/MobileDocumentsPage.tsx:158",
       "features/mobile/MobileRapportagePage.tsx:135"
     ],
@@ -4895,9 +5687,6 @@
     "ISO 5817 acceptatieniveau": [
       "features/lascontrole/components/DefectForm.tsx:86"
     ],
-    "Herstel": [
-      "features/lascontrole/components/DefectForm.tsx:94"
-    ],
     "Opgelost": [
       "features/lascontrole/components/DefectForm.tsx:95",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:260",
@@ -4945,22 +5734,6 @@
     ],
     "Geen template": [
       "features/lascontrole/components/InspectionForm.tsx:103"
-    ],
-    "Conform": [
-      "features/lascontrole/components/InspectionForm.tsx:112",
-      "features/lascontrole/components/InspectionForm.tsx:119",
-      "features/lascontrole/components/WeldForm.tsx:228",
-      "features/lascontrole/components/WeldInspectionModal.tsx:528",
-      "features/lascontrole/components/WeldInspectionModal.tsx:606",
-      "features/lascontrole/components/WeldInspectionModal.tsx:623",
-      "features/mobile/MobileProjectsPage.tsx:36",
-      "features/mobile/MobileWeldsPage.tsx:116",
-      "features/mobile/WorkflowUI.tsx:20",
-      "features/mobile/mobile-utils.ts:61",
-      "features/projecten/ProjectQualityNormCard.tsx:46",
-      "features/welds/WeldInspectionDetailPage.tsx:467",
-      "features/welds/WeldInspectionDetailPage.tsx:525",
-      "features/welds/inspectionEvidence.ts:76"
     ],
     "Defect": [
       "features/lascontrole/components/InspectionForm.tsx:113",
@@ -5018,10 +5791,10 @@
     "Lascoördinator": [
       "features/lascontrole/components/WeldForm.tsx:178",
       "features/lascontrole/components/WeldForm.tsx:183",
-      "features/mobile/MobileProject360Page.tsx:273",
-      "features/mobile/MobileProjectCreatePage.tsx:410",
+      "features/mobile/MobileProject360Page.tsx:198",
+      "features/mobile/MobileProjectCreatePage.tsx:198",
       "features/projecten/components/ProjectForm.tsx:287",
-      "features/welds/WeldFormPage.tsx:485"
+      "features/welds/WeldFormPage.tsx:506"
     ],
     "Selecteer lascoördinator": [
       "features/lascontrole/components/WeldForm.tsx:180",
@@ -5143,11 +5916,10 @@
       "features/lascontrole/components/WeldInspectionModal.tsx:607",
       "features/lascontrole/components/WeldInspectionModal.tsx:624",
       "features/mobile/MobileProjectsPage.tsx:35",
-      "features/mobile/MobileWeldsPage.tsx:114",
-      "features/mobile/WorkflowUI.tsx:21",
+      "features/mobile/WorkflowUI.tsx:24",
       "features/mobile/mobile-utils.ts:63",
-      "features/welds/WeldInspectionDetailPage.tsx:470",
-      "features/welds/WeldInspectionDetailPage.tsx:526",
+      "features/welds/WeldInspectionDetailPage.tsx:487",
+      "features/welds/WeldInspectionDetailPage.tsx:543",
       "features/welds/inspectionEvidence.ts:77"
     ],
     "In controle / herstel": [
@@ -5443,8 +6215,8 @@
     ],
     "Vernieuwen": [
       "features/management/CompanyManagementPage.tsx:202",
-      "features/mobile/MobileCeDossierPage.tsx:225",
-      "features/mobile/MobileProjectsPage.tsx:308",
+      "features/mobile/MobileCeDossierPage.tsx:252",
+      "features/mobile/MobileProjectsPage.tsx:316",
       "features/planning/PlanningPage.tsx:46",
       "features/projecten/ProjectHistoryPage.tsx:57",
       "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:74"
@@ -5621,7 +6393,8 @@
     "Niet ingesteld": [
       "features/management/PaymentSettingsPage.tsx:101",
       "features/projecten/components/ProjectForm.tsx:235",
-      "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:118"
+      "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:118",
+      "features/welds/WeldFormPage.tsx:473"
     ],
     "Betaalconfiguratie": [
       "features/management/PaymentSettingsPage.tsx:102"
@@ -5700,7 +6473,8 @@
       "features/management/companyManagementApi.ts:40"
     ],
     "Inspecteur": [
-      "features/management/companyManagementApi.ts:43"
+      "features/management/companyManagementApi.ts:43",
+      "features/welds/WeldInspectionDetailPage.tsx:681"
     ],
     "Lezer": [
       "features/management/companyManagementApi.ts:44"
@@ -5731,7 +6505,7 @@
     ],
     "{value0} · {value1}": [
       "features/mobile/MobileAssemblyCreatePage.tsx:62",
-      "features/mobile/MobileProject360Page.tsx:116",
+      "features/mobile/MobileProject360Page.tsx:124",
       "features/projecten/ProjectHistoryPage.tsx:44",
       "features/superadmin/commercial-governance/TenantLimitsPanel.tsx:168",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:340",
@@ -5760,197 +6534,199 @@
     "Na opslaan staat het onderdeel in je projectoverzicht. Nieuwe lassen kunnen aan dit onderdeel worden gekoppeld.": [
       "features/mobile/MobileAssemblyCreatePage.tsx:119"
     ],
+    "Actuele status niet bevestigd": [
+      "features/mobile/MobileCeDossierPage.tsx:107"
+    ],
+    "Rapport vrijgegeven": [
+      "features/mobile/MobileCeDossierPage.tsx:108"
+    ],
+    "Rapport beoordelen": [
+      "features/mobile/MobileCeDossierPage.tsx:108"
+    ],
+    "Rapportage afronden": [
+      "features/mobile/MobileCeDossierPage.tsx:108",
+      "features/mobile/projectFlowModel.ts:78"
+    ],
     "Geef een toelichting bij de beoordeling.": [
-      "features/mobile/MobileCeDossierPage.tsx:116"
+      "features/mobile/MobileCeDossierPage.tsx:121"
     ],
     "Beoordeling vastgelegd voor deze bronversie. Je kunt nu de formele vrijgave uitvoeren als er geen blokkades zijn.": [
-      "features/mobile/MobileCeDossierPage.tsx:135"
+      "features/mobile/MobileCeDossierPage.tsx:139"
     ],
     "Aanvulling gevraagd. De toelichting is aan de dossierhistorie toegevoegd.": [
-      "features/mobile/MobileCeDossierPage.tsx:136"
+      "features/mobile/MobileCeDossierPage.tsx:140"
     ],
     "De beoordeling kon niet worden opgeslagen.": [
-      "features/mobile/MobileCeDossierPage.tsx:146"
+      "features/mobile/MobileCeDossierPage.tsx:148"
     ],
     "De formele vrijgave is geregistreerd met gebruiker, tijdstip en bronversie.": [
-      "features/mobile/MobileCeDossierPage.tsx:176"
+      "features/mobile/MobileCeDossierPage.tsx:169"
     ],
     "De vrijgave kon niet worden opgeslagen.": [
-      "features/mobile/MobileCeDossierPage.tsx:186"
+      "features/mobile/MobileCeDossierPage.tsx:178"
     ],
-    "CE-dossier": [
-      "features/mobile/MobileCeDossierPage.tsx:218",
-      "features/mobile/MobileProject360Page.tsx:280"
+    "De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.": [
+      "features/mobile/MobileCeDossierPage.tsx:213",
+      "features/mobile/MobileCeDossierPage.tsx:223"
     ],
-    "Onderbouwing, beoordeling en formele vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:220"
+    "De rapportbestandsnaam ontbreekt. Open het rapport opnieuw.": [
+      "features/mobile/MobileCeDossierPage.tsx:225"
     ],
-    "Dossieronderdelen": [
-      "features/mobile/MobileCeDossierPage.tsx:235",
-      "features/mobile/MobileProject360Page.tsx:169"
+    "Het rapport en de bijlagen horen bij deze vastgelegde projectversie.": [
+      "features/mobile/MobileCeDossierPage.tsx:257"
     ],
-    "Aanwezigheid en onderbouwing": [
-      "features/mobile/MobileCeDossierPage.tsx:241"
-    ],
-    "Inspectieresultaten": [
-      "features/mobile/MobileCeDossierPage.tsx:244"
-    ],
-    "Afzonderlijk van dossiervolledigheid": [
-      "features/mobile/MobileCeDossierPage.tsx:256"
-    ],
-    "Formele vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:259",
-      "features/mobile/MobileProject360Page.tsx:180"
-    ],
-    "Expliciete beoordeling en vrijgave vereist": [
-      "features/mobile/MobileCeDossierPage.tsx:272"
-    ],
-    "Dossierweergave": [
-      "features/mobile/MobileCeDossierPage.tsx:277"
-    ],
-    "Dossieroverzicht": [
-      "features/mobile/MobileCeDossierPage.tsx:286"
-    ],
-    "Beoordelen en vrijgeven": [
-      "features/mobile/MobileCeDossierPage.tsx:295"
+    "Bekijk het rapport en handel de open punten vanuit dit project af.": [
+      "features/mobile/MobileCeDossierPage.tsx:257"
     ],
     "Je bekijkt de vastgelegde dossierbeoordeling. Documenten, bronbestanden en wijzigingen vallen buiten deze meekijksessie.": [
-      "features/mobile/MobileCeDossierPage.tsx:298"
+      "features/mobile/MobileCeDossierPage.tsx:260"
     ],
     "De bron is gewijzigd sinds deze beoordeling werd geopend. Je toelichting is behouden.": [
-      "features/mobile/MobileCeDossierPage.tsx:303"
+      "features/mobile/MobileCeDossierPage.tsx:264"
     ],
     "Actuele bron laden en opnieuw controleren": [
-      "features/mobile/MobileCeDossierPage.tsx:304"
+      "features/mobile/MobileCeDossierPage.tsx:264"
+    ],
+    "Totaal lassen": [
+      "features/mobile/MobileCeDossierPage.tsx:273",
+      "features/projecten/ProjectQualityNormCard.tsx:45"
     ],
     "Open dossierpunten": [
-      "features/mobile/MobileCeDossierPage.tsx:316",
-      "features/mobile/MobileProject360Page.tsx:252"
+      "features/mobile/MobileCeDossierPage.tsx:280"
     ],
-    "Waarom vrijgave geblokkeerd is": [
-      "features/mobile/MobileCeDossierPage.tsx:322"
+    "Los de open punten op. Je komt direct bij de juiste las of onderbouwing.": [
+      "features/mobile/MobileCeDossierPage.tsx:281"
     ],
-    "Volgende stap": [
-      "features/mobile/MobileCeDossierPage.tsx:323",
-      "features/mobile/MobileDashboardPage.tsx:129",
-      "features/mobile/MobileProject360Page.tsx:211",
-      "features/mobile/MobileProjectsPage.tsx:343",
-      "features/mobile/MobileProjectsPage.tsx:358",
-      "features/projecten/components/ProjectForm.tsx:311"
-    ],
-    "Aanvullen": [
-      "features/mobile/MobileCeDossierPage.tsx:335"
+    "Dossier": [
+      "features/mobile/MobileCeDossierPage.tsx:284",
+      "features/mobile/MobileProject360Page.tsx:191",
+      "features/mobile/MobileProjectsPage.tsx:344",
+      "features/mobile/MobileProjectsPage.tsx:365"
     ],
     "Alleen bekijken": [
-      "features/mobile/MobileCeDossierPage.tsx:337"
+      "features/mobile/MobileCeDossierPage.tsx:288"
     ],
-    "De server meldt geen open dossierpunten. Controleer de onderbouwing voordat je beoordeelt.": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
-    ],
-    "Controle vóór vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:352"
-    ],
-    "Bevestig welke onderdelen je hebt beoordeeld. De registratie geldt voor de hieronder genoemde bronversie.": [
-      "features/mobile/MobileCeDossierPage.tsx:353"
-    ],
-    "Onderbouwd": [
-      "features/mobile/MobileCeDossierPage.tsx:378"
-    ],
-    "Aanvulling nodig": [
-      "features/mobile/MobileCeDossierPage.tsx:379",
-      "features/mobile/workflowModel.ts:49"
-    ],
-    "Toelichting bij beoordeling": [
-      "features/mobile/MobileCeDossierPage.tsx:393"
-    ],
-    "Beschrijf de beoordeling of de benodigde aanvulling.": [
-      "features/mobile/MobileCeDossierPage.tsx:397"
-    ],
-    "Aanvulling vragen": [
-      "features/mobile/MobileCeDossierPage.tsx:411"
-    ],
-    "Beoordeling goedkeuren": [
-      "features/mobile/MobileCeDossierPage.tsx:423"
-    ],
-    "Vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:428"
-    ],
-    "Nog niet beoordeeld": [
-      "features/mobile/MobileCeDossierPage.tsx:440"
-    ],
-    "Gebruiker vastgelegd": [
-      "features/mobile/MobileCeDossierPage.tsx:449"
-    ],
-    "Nog niet vrijgegeven": [
-      "features/mobile/MobileCeDossierPage.tsx:450",
-      "features/mobile/MobileDashboardPage.tsx:116"
-    ],
-    "Vrijgegeven op": [
-      "features/mobile/MobileCeDossierPage.tsx:453"
+    "Er zijn geen open dossierpunten. Controleer de onderbouwing vóór de beoordeling.": [
+      "features/mobile/MobileCeDossierPage.tsx:293"
     ],
     "Vrijgave geregistreerd": [
-      "features/mobile/MobileCeDossierPage.tsx:472",
-      "features/mobile/MobileProject360Page.tsx:186"
+      "features/mobile/MobileCeDossierPage.tsx:296",
+      "features/mobile/MobileCeDossierPage.tsx:349",
+      "features/mobile/MobileProject360Page.tsx:171"
     ],
-    "Formeel vrijgeven": [
-      "features/mobile/MobileCeDossierPage.tsx:472"
+    "Alles voor de oplevering": [
+      "features/mobile/MobileCeDossierPage.tsx:297"
     ],
-    "Een wijziging in de brongegevens vraagt een nieuwe beoordeling.": [
-      "features/mobile/MobileCeDossierPage.tsx:474"
+    "Dossierbeoordeling": [
+      "features/mobile/MobileCeDossierPage.tsx:299"
+    ],
+    "Formele vrijgave": [
+      "features/mobile/MobileCeDossierPage.tsx:300"
+    ],
+    "Bevestigd door bevoegde gebruiker": [
+      "features/mobile/MobileCeDossierPage.tsx:300"
+    ],
+    "Inspecties, foto’s, herstelgeschiedenis en bijlagen blijven bij dezelfde projectversie.": [
+      "features/mobile/MobileCeDossierPage.tsx:303"
+    ],
+    "Controle vóór vrijgave": [
+      "features/mobile/MobileCeDossierPage.tsx:307"
+    ],
+    "Bevestig ieder vereist onderdeel afzonderlijk. Een compleet dossier is nog geen formele vrijgave.": [
+      "features/mobile/MobileCeDossierPage.tsx:308"
+    ],
+    "Onderbouwd": [
+      "features/mobile/MobileCeDossierPage.tsx:314"
+    ],
+    "Aanvulling nodig": [
+      "features/mobile/MobileCeDossierPage.tsx:314",
+      "features/mobile/workflowModel.ts:53"
+    ],
+    "De vereiste dossieronderdelen zijn nog niet beschikbaar. Goedkeuren blijft geblokkeerd.": [
+      "features/mobile/MobileCeDossierPage.tsx:319"
+    ],
+    "Beoordeling vastgelegd": [
+      "features/mobile/MobileCeDossierPage.tsx:321"
+    ],
+    "Toelichting bij beoordeling": [
+      "features/mobile/MobileCeDossierPage.tsx:323"
+    ],
+    "Beschrijf de beoordeling of de benodigde aanvulling.": [
+      "features/mobile/MobileCeDossierPage.tsx:323"
+    ],
+    "Aanvulling vragen": [
+      "features/mobile/MobileCeDossierPage.tsx:325"
+    ],
+    "Beoordeling goedkeuren": [
+      "features/mobile/MobileCeDossierPage.tsx:326"
     ],
     "Bron en rapport": [
-      "features/mobile/MobileCeDossierPage.tsx:477"
+      "features/mobile/MobileCeDossierPage.tsx:333"
     ],
-    "Bronversie": [
-      "features/mobile/MobileCeDossierPage.tsx:480",
-      "features/mobile/MobileCeDossierPage.tsx:609",
-      "features/mobile/MobilePdfViewerPage.tsx:324"
+    "Onderbouwing beheren": [
+      "features/mobile/MobileCeDossierPage.tsx:340"
+    ],
+    "Uitgangspunten bekijken": [
+      "features/mobile/MobileCeDossierPage.tsx:340"
+    ],
+    "Rapport beschikbaar": [
+      "features/mobile/MobileCeDossierPage.tsx:347"
+    ],
+    "Gereed voor formele vrijgave": [
+      "features/mobile/MobileCeDossierPage.tsx:347"
+    ],
+    "Vrijgave nog niet beschikbaar": [
+      "features/mobile/MobileCeDossierPage.tsx:347"
+    ],
+    "Deze projectversie is formeel vrijgegeven.": [
+      "features/mobile/MobileCeDossierPage.tsx:347"
+    ],
+    "Beoordeling en vrijgave blijven afzonderlijke stappen.": [
+      "features/mobile/MobileCeDossierPage.tsx:347"
+    ],
+    "Formeel vrijgeven": [
+      "features/mobile/MobileCeDossierPage.tsx:349"
+    ],
+    "Rapport ophalen…": [
+      "features/mobile/MobileCeDossierPage.tsx:350",
+      "features/mobile/MobileCeDossierPage.tsx:353"
+    ],
+    "Definitief rapport downloaden": [
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Rapport controleren": [
-      "features/mobile/MobileCeDossierPage.tsx:488"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
-    "Alle dossieracties bekijken": [
-      "features/mobile/MobileCeDossierPage.tsx:490"
+    "Open punten afronden": [
+      "features/mobile/MobileCeDossierPage.tsx:350",
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
-    "Gekoppelde onderdelen bekijken": [
-      "features/mobile/MobileCeDossierPage.tsx:512"
+    "Naar beoordeling": [
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
-    "· geldig t/m ": [
-      "features/mobile/MobileCeDossierPage.tsx:527"
+    "Concept downloaden": [
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
-    "Nog geen gekoppelde onderdelen.": [
-      "features/mobile/MobileCeDossierPage.tsx:564"
-    ],
-    "Open ": [
-      "features/mobile/MobileCeDossierPage.tsx:568"
-    ],
-    "Koppelingen beheren": [
-      "features/mobile/MobileCeDossierPage.tsx:580"
-    ],
-    "Dit project": [
-      "features/mobile/MobileCeDossierPage.tsx:592"
+    "Een concept bevat de huidige resultaten en open punten.": [
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
     "Dossier formeel vrijgeven": [
-      "features/mobile/MobileCeDossierPage.tsx:600"
+      "features/mobile/MobileCeDossierPage.tsx:358"
     ],
     "Je geeft de beoordeelde bronversie van": [
-      "features/mobile/MobileCeDossierPage.tsx:603"
-    ],
-    "dit project": [
-      "features/mobile/MobileCeDossierPage.tsx:604",
-      "features/mobile/MobileDocumentsPage.tsx:327"
+      "features/mobile/MobileCeDossierPage.tsx:360"
     ],
     " vrij. Je identiteit en het tijdstip worden bij deze vrijgave vastgelegd.": [
-      "features/mobile/MobileCeDossierPage.tsx:604"
+      "features/mobile/MobileCeDossierPage.tsx:360"
     ],
     "Toelichting bij vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:612"
+      "features/mobile/MobileCeDossierPage.tsx:363"
     ],
     "Vrijgeven…": [
-      "features/mobile/MobileCeDossierPage.tsx:630"
+      "features/mobile/MobileCeDossierPage.tsx:364"
     ],
     "Vrijgave bevestigen": [
-      "features/mobile/MobileCeDossierPage.tsx:630"
+      "features/mobile/MobileCeDossierPage.tsx:364"
     ],
     "Bekijken": [
       "features/mobile/MobileDashboardPage.tsx:61",
@@ -5971,7 +6747,7 @@
     ],
     " Nieuw project": [
       "features/mobile/MobileDashboardPage.tsx:81",
-      "features/mobile/MobileProjectsPage.tsx:262",
+      "features/mobile/MobileProjectsPage.tsx:270",
       "features/projecten/components/ProjectTopActionBar.tsx:43",
       "features/projecten/components/ProjectWorkspaceActionBar.tsx:27",
       "features/projecten/components/ProjectWorkspaceActions.tsx:39"
@@ -5989,9 +6765,6 @@
     "Nog te beoordelen": [
       "features/mobile/MobileDashboardPage.tsx:101"
     ],
-    "Afwijkingen": [
-      "features/mobile/MobileDashboardPage.tsx:104"
-    ],
     "Vragen opvolging": [
       "features/mobile/MobileDashboardPage.tsx:106"
     ],
@@ -6007,6 +6780,13 @@
     "Project / las": [
       "features/mobile/MobileDashboardPage.tsx:128"
     ],
+    "Volgende stap": [
+      "features/mobile/MobileDashboardPage.tsx:129",
+      "features/mobile/MobileProjectsPage.tsx:351",
+      "features/mobile/MobileProjectsPage.tsx:366",
+      "features/mobile/MobileWeldsPage.tsx:91",
+      "features/projecten/components/ProjectForm.tsx:311"
+    ],
     "Taken die aandacht nodig hebben": [
       "features/mobile/MobileDashboardPage.tsx:154"
     ],
@@ -6019,7 +6799,7 @@
     "Open een project om de registraties en bewijsstukken te bekijken.": [
       "features/mobile/MobileDashboardPage.tsx:179"
     ],
-    "Mijn volgende stap": [
+    "Laatste inspectie": [
       "features/mobile/MobileDashboardPage.tsx:190"
     ],
     "Je laatste inspectie is opgeslagen op": [
@@ -6028,12 +6808,15 @@
     "{value0} van {value1} controles beoordeeld": [
       "features/mobile/MobileDashboardPage.tsx:202"
     ],
-    "Verder met controle": [
-      "features/mobile/MobileDashboardPage.tsx:206"
+    "Inspectie openen": [
+      "features/mobile/MobileDashboardPage.tsx:206",
+      "features/mobile/MobileProject360Page.tsx:182",
+      "features/welds/WeldFormPage.tsx:572"
     ],
     "Inspectie bekijken": [
       "features/mobile/MobileDashboardPage.tsx:206",
-      "features/mobile/MobileWeldsPage.tsx:184"
+      "features/mobile/MobileWeldsPage.tsx:65",
+      "features/mobile/MobileWeldsPage.tsx:67"
     ],
     "Open een project om een inspectie te beginnen.": [
       "features/mobile/MobileDashboardPage.tsx:212"
@@ -6043,6 +6826,9 @@
     ],
     "Open een project of kies een las": [
       "features/mobile/MobileDashboardPage.tsx:220"
+    ],
+    "Rapportages": [
+      "features/mobile/MobileDashboardPage.tsx:225"
     ],
     "Bekijk dossiers en rapporten": [
       "features/mobile/MobileDashboardPage.tsx:226"
@@ -6135,6 +6921,9 @@
     "Koppel bestaande documenten aan": [
       "features/mobile/MobileDocumentsPage.tsx:326"
     ],
+    "dit project": [
+      "features/mobile/MobileDocumentsPage.tsx:327"
+    ],
     "Zoeken in de bibliotheek": [
       "features/mobile/MobileDocumentsPage.tsx:330"
     ],
@@ -6160,16 +6949,13 @@
       "features/mobile/MobileDocumentsPage.tsx:421"
     ],
     " Terug": [
-      "features/mobile/MobilePageScaffold.tsx:42"
+      "features/mobile/MobilePageScaffold.tsx:44"
     ],
     "Bestandsvoorbeeld": [
       "features/mobile/MobilePdfViewerPage.tsx:35"
     ],
     "Bestanden openen valt buiten deze meekijksessie. De projectgegevens en dossierbeoordeling blijven beschikbaar.": [
       "features/mobile/MobilePdfViewerPage.tsx:38"
-    ],
-    "Las- en inspectierapport": [
-      "features/mobile/MobilePdfViewerPage.tsx:87"
     ],
     "Het rapport is niet binnen 2 minuten ontvangen. De verwerking op de server kan doorgaan. Wacht even voordat je opnieuw laadt.": [
       "features/mobile/MobilePdfViewerPage.tsx:166"
@@ -6232,224 +7018,297 @@
       "features/mobile/MobilePdfViewerPage.tsx:362"
     ],
     "Project verwijderen mislukt.": [
-      "features/mobile/MobileProject360Page.tsx:107",
-      "features/mobile/MobileProjectsPage.tsx:245"
+      "features/mobile/MobileProject360Page.tsx:115",
+      "features/mobile/MobileProjectsPage.tsx:253"
     ],
     "Projectoverzicht": [
-      "features/mobile/MobileProject360Page.tsx:117"
+      "features/mobile/MobileProject360Page.tsx:125"
     ],
     "Projectcontext blijft zichtbaar bij iedere vervolgstap.": [
-      "features/mobile/MobileProject360Page.tsx:119"
+      "features/mobile/MobileProject360Page.tsx:127"
     ],
-    " Bewerken": [
-      "features/mobile/MobileProject360Page.tsx:132"
+    "Projectgegevens wijzigen": [
+      "features/mobile/MobileProject360Page.tsx:140",
+      "features/mobile/MobileProjectCreatePage.tsx:158"
     ],
     " Las toevoegen": [
-      "features/mobile/MobileProject360Page.tsx:136"
-    ],
-    "Lassen gecontroleerd": [
-      "features/mobile/MobileProject360Page.tsx:152"
-    ],
-    "Open een inspectie voor de beoordeling": [
-      "features/mobile/MobileProject360Page.tsx:162"
-    ],
-    "Bron niet geladen": [
-      "features/mobile/MobileProject360Page.tsx:164",
-      "features/mobile/MobileProject360Page.tsx:176"
-    ],
-    "Expliciet beoordeelde controles": [
-      "features/mobile/MobileProject360Page.tsx:165"
-    ],
-    "Aanwezige onderbouwing": [
-      "features/mobile/MobileProject360Page.tsx:176"
-    ],
-    "Beoordeling blijft afzonderlijk": [
-      "features/mobile/MobileProject360Page.tsx:187"
+      "features/mobile/MobileProject360Page.tsx:144"
     ],
     "Eerstvolgende actie": [
-      "features/mobile/MobileProject360Page.tsx:193"
+      "features/mobile/MobileProject360Page.tsx:158",
+      "features/mobile/MobileProject360Page.tsx:159"
     ],
-    "Lassen en inspecties bekijken": [
-      "features/mobile/MobileProject360Page.tsx:197"
+    "Conforme lassen": [
+      "features/mobile/MobileProject360Page.tsx:163"
     ],
-    "Registraties binnen deze meekijksessie": [
-      "features/mobile/MobileProject360Page.tsx:198"
+    "Open een inspectie voor de beoordeling": [
+      "features/mobile/MobileProject360Page.tsx:165",
+      "features/mobile/MobileProject360Page.tsx:168"
     ],
-    "Inspectie openen": [
-      "features/mobile/MobileProject360Page.tsx:224",
-      "features/welds/WeldFormPage.tsx:556"
+    "Bron niet geladen": [
+      "features/mobile/MobileProject360Page.tsx:165",
+      "features/mobile/MobileProject360Page.tsx:168",
+      "features/mobile/MobileProject360Page.tsx:171",
+      "features/mobile/MobileProject360Page.tsx:190"
+    ],
+    "Gebaseerd op opgeslagen controlepunten": [
+      "features/mobile/MobileProject360Page.tsx:165"
+    ],
+    "{value0} niet gecontroleerd · {value1} afwijkingen · {value2} in controle": [
+      "features/mobile/MobileProject360Page.tsx:168"
+    ],
+    "Rapportstatus": [
+      "features/mobile/MobileProject360Page.tsx:169"
+    ],
+    "Beoordeling blijft afzonderlijk": [
+      "features/mobile/MobileProject360Page.tsx:171"
+    ],
+    "Open werk in dit project": [
+      "features/mobile/MobileProject360Page.tsx:175"
+    ],
+    "Herstel bekijken": [
+      "features/mobile/MobileProject360Page.tsx:182"
+    ],
+    "Volledige werklijst openen": [
+      "features/mobile/MobileProject360Page.tsx:185"
+    ],
+    "Zoeken, filteren en verder controleren binnen dit project.": [
+      "features/mobile/MobileProject360Page.tsx:185"
     ],
     "De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.": [
-      "features/mobile/MobileProject360Page.tsx:242"
+      "features/mobile/MobileProject360Page.tsx:186"
     ],
     "Voeg de eerste las toe om het inspectiewerk te starten.": [
-      "features/mobile/MobileProject360Page.tsx:243"
+      "features/mobile/MobileProject360Page.tsx:186"
     ],
-    "Uitvoeringsklasse": [
-      "features/mobile/MobileProject360Page.tsx:271",
-      "features/mobile/MobileProjectCreatePage.tsx:337",
-      "features/mobile/MobileProjectCreatePage.tsx:433"
+    "Lassen en inspecties bekijken": [
+      "features/mobile/MobileProject360Page.tsx:187",
+      "features/mobile/projectFlowModel.ts:51"
     ],
-    "Concept totdat vrijgave is geregistreerd": [
-      "features/mobile/MobileProject360Page.tsx:285"
+    "Registraties binnen deze meekijksessie": [
+      "features/mobile/MobileProject360Page.tsx:187",
+      "features/mobile/projectFlowModel.ts:51"
+    ],
+    "Rapportage en onderbouwing": [
+      "features/mobile/MobileProject360Page.tsx:189"
+    ],
+    "{value0} van {value1} dossieronderdelen onderbouwd": [
+      "features/mobile/MobileProject360Page.tsx:190"
+    ],
+    "Rapportage openen": [
+      "features/mobile/MobileProject360Page.tsx:192",
+      "features/mobile/MobileProjectsPage.tsx:213",
+      "features/mobile/MobileRapportagePage.tsx:200"
+    ],
+    "Onderbouwing, beoordeling en rapport bij elkaar.": [
+      "features/mobile/MobileProject360Page.tsx:192"
+    ],
+    "Template gekoppeld": [
+      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProjectCreatePage.tsx:195"
+    ],
+    "Nog niet gekoppeld": [
+      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProjectCreatePage.tsx:193",
+      "features/mobile/MobileProjectCreatePage.tsx:195"
+    ],
+    "Uitgangspunten bekijken of wijzigen": [
+      "features/mobile/MobileProject360Page.tsx:205"
     ],
     "Onderdelen / assemblies": [
-      "features/mobile/MobileProject360Page.tsx:298"
+      "features/mobile/MobileProject360Page.tsx:215"
     ],
     " Onderdeel toevoegen": [
-      "features/mobile/MobileProject360Page.tsx:304"
+      "features/mobile/MobileProject360Page.tsx:221"
     ],
     "Geselecteerd onderdeel:": [
-      "features/mobile/MobileProject360Page.tsx:315"
+      "features/mobile/MobileProject360Page.tsx:232"
     ],
     "Lassen van dit onderdeel bekijken": [
-      "features/mobile/MobileProject360Page.tsx:324"
+      "features/mobile/MobileProject360Page.tsx:241"
     ],
     "Tekening / revisie": [
-      "features/mobile/MobileProject360Page.tsx:342"
+      "features/mobile/MobileProject360Page.tsx:259"
     ],
     "Lassen bekijken": [
-      "features/mobile/MobileProject360Page.tsx:373"
+      "features/mobile/MobileProject360Page.tsx:290",
+      "features/mobile/projectFlowModel.ts:60"
     ],
     " onderdelen": [
-      "features/mobile/MobileProject360Page.tsx:381"
+      "features/mobile/MobileProject360Page.tsx:298"
     ],
     "Nog geen onderdelen geregistreerd.": [
-      "features/mobile/MobileProject360Page.tsx:397"
+      "features/mobile/MobileProject360Page.tsx:314"
+    ],
+    "Projectbeheer": [
+      "features/mobile/MobileProject360Page.tsx:318"
     ],
     " Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:407"
+      "features/mobile/MobileProject360Page.tsx:324"
     ],
     "Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:413",
-      "features/mobile/MobileProject360Page.tsx:416",
-      "features/mobile/MobileProjectsPage.tsx:428",
-      "features/mobile/MobileProjectsPage.tsx:431"
+      "features/mobile/MobileProject360Page.tsx:330",
+      "features/mobile/MobileProject360Page.tsx:333",
+      "features/mobile/MobileProjectsPage.tsx:436",
+      "features/mobile/MobileProjectsPage.tsx:439"
     ],
     "Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.": [
-      "features/mobile/MobileProject360Page.tsx:414"
+      "features/mobile/MobileProject360Page.tsx:331"
     ],
     "Verwijderen…": [
-      "features/mobile/MobileProject360Page.tsx:416",
-      "features/mobile/MobileProjectsPage.tsx:431",
-      "features/mobile/MobileWeldsPage.tsx:235"
+      "features/mobile/MobileProject360Page.tsx:333",
+      "features/mobile/MobileProjectsPage.tsx:439",
+      "features/mobile/MobileWeldsPage.tsx:129"
     ],
-    "Vul projectnummer, projectnaam en opdrachtgever in.": [
-      "features/mobile/MobileProjectCreatePage.tsx:176"
+    "Huidige keuze · {value0}": [
+      "features/mobile/MobileProjectCreatePage.tsx:108",
+      "features/mobile/MobileProjectCreatePage.tsx:192"
     ],
     "De einddatum ligt vóór de startdatum.": [
-      "features/mobile/MobileProjectCreatePage.tsx:182"
+      "features/mobile/MobileProjectCreatePage.tsx:115",
+      "features/mobile/MobileProjectCreatePage.tsx:126"
     ],
     "Kies de uitvoeringsklasse voor dit project.": [
-      "features/mobile/MobileProjectCreatePage.tsx:183"
+      "features/mobile/MobileProjectCreatePage.tsx:126"
     ],
     "De server gaf geen project-ID terug. Controleer het projectoverzicht voordat je verdergaat.": [
-      "features/mobile/MobileProjectCreatePage.tsx:216"
+      "features/mobile/MobileProjectCreatePage.tsx:140"
     ],
     "Project opslaan mislukt. Je invoer blijft behouden.": [
-      "features/mobile/MobileProjectCreatePage.tsx:236"
+      "features/mobile/MobileProjectCreatePage.tsx:154"
     ],
-    "Nieuw project": [
-      "features/mobile/MobileProjectCreatePage.tsx:245",
-      "features/welds/WeldFormPage.tsx:127"
+    "Kies de controlebasis één keer. Nieuwe lassen nemen de gekozen waarden over.": [
+      "features/mobile/MobileProjectCreatePage.tsx:159"
     ],
-    "Alleen noodzakelijke velden eerst; details kun je later aanvullen.": [
-      "features/mobile/MobileProjectCreatePage.tsx:246"
+    "Begin met projectnummer, projectnaam en opdrachtgever.": [
+      "features/mobile/MobileProjectCreatePage.tsx:159"
     ],
     "Het project is al opgeslagen. Opnieuw proberen werkt ditzelfde project bij en rondt de normkoppeling af.": [
-      "features/mobile/MobileProjectCreatePage.tsx:259"
+      "features/mobile/MobileProjectCreatePage.tsx:165"
     ],
-    "Project aanmaken": [
-      "features/mobile/MobileProjectCreatePage.tsx:263",
-      "features/mobile/MobileProjectCreatePage.tsx:483",
-      "features/mobile/MobileProjectsPage.tsx:403"
+    "Je bekijkt deze projectgegevens alleen-lezen.": [
+      "features/mobile/MobileProjectCreatePage.tsx:166"
     ],
-    "Uitgangspunten": [
-      "features/mobile/MobileProjectCreatePage.tsx:264"
-    ],
-    "Controleren": [
-      "features/mobile/MobileProjectCreatePage.tsx:264"
+    "Planning en aanvullende gegevens": [
+      "features/mobile/MobileProjectCreatePage.tsx:177"
     ],
     "Startdatum": [
-      "features/mobile/MobileProjectCreatePage.tsx:309",
+      "features/mobile/MobileProjectCreatePage.tsx:178",
       "features/projecten/components/ProjectForm.tsx:209",
       "features/projects/components/ProjectEditDialog.tsx:158"
     ],
     "Einddatum": [
-      "features/mobile/MobileProjectCreatePage.tsx:315",
+      "features/mobile/MobileProjectCreatePage.tsx:179",
       "features/projecten/components/ProjectForm.tsx:210",
       "features/projects/components/ProjectEditDialog.tsx:166"
     ],
+    "Controlebasis": [
+      "features/mobile/MobileProjectCreatePage.tsx:182"
+    ],
     "Niet alle stamgegevens zijn geladen. Controleer de ontbrekende keuzelijst voordat je die koppeling wijzigt.": [
-      "features/mobile/MobileProjectCreatePage.tsx:334"
+      "features/mobile/MobileProjectCreatePage.tsx:184"
     ],
     "Expliciet selecteren": [
-      "features/mobile/MobileProjectCreatePage.tsx:347"
+      "features/mobile/MobileProjectCreatePage.tsx:186"
     ],
     "Normsysteem": [
-      "features/mobile/MobileProjectCreatePage.tsx:355"
+      "features/mobile/MobileProjectCreatePage.tsx:187"
     ],
     "Later kiezen": [
-      "features/mobile/MobileProjectCreatePage.tsx:357",
-      "features/mobile/MobileProjectCreatePage.tsx:376",
-      "features/mobile/MobileProjectCreatePage.tsx:412"
-    ],
-    "Nog niet gekoppeld": [
-      "features/mobile/MobileProjectCreatePage.tsx:388",
-      "features/mobile/MobileProjectCreatePage.tsx:452"
-    ],
-    "Standaard WPS": [
-      "features/mobile/MobileProjectCreatePage.tsx:392"
-    ],
-    "Geen standaard WPS": [
-      "features/mobile/MobileProjectCreatePage.tsx:394"
-    ],
-    "Standaard materiaal": [
-      "features/mobile/MobileProjectCreatePage.tsx:398"
-    ],
-    "Geen standaard materiaal": [
-      "features/mobile/MobileProjectCreatePage.tsx:400"
-    ],
-    "Standaard lasser": [
-      "features/mobile/MobileProjectCreatePage.tsx:404"
-    ],
-    "Geen standaard lasser": [
-      "features/mobile/MobileProjectCreatePage.tsx:406"
+      "features/mobile/MobileProjectCreatePage.tsx:187",
+      "features/mobile/MobileProjectCreatePage.tsx:192",
+      "features/mobile/MobileProjectCreatePage.tsx:198"
     ],
     "Een inspectie kan pas starten zodra de juiste template is gekoppeld. Je project wordt als concept vastgelegd.": [
-      "features/mobile/MobileProjectCreatePage.tsx:422"
+      "features/mobile/MobileProjectCreatePage.tsx:196"
     ],
-    "Controleer je project": [
-      "features/mobile/MobileProjectCreatePage.tsx:428"
+    "Uitvoering en standaardwaarden": [
+      "features/mobile/MobileProjectCreatePage.tsx:197"
     ],
-    "De gekozen basis geldt voor toekomstige inspecties. Bestaande resultaten behouden hun eigen bronversie.": [
-      "features/mobile/MobileProjectCreatePage.tsx:462"
+    "Standaard WPS": [
+      "features/mobile/MobileProjectCreatePage.tsx:199"
     ],
-    "Project aanmaken legt de basis vast. Er worden geen inspecties automatisch goedgekeurd.": [
-      "features/mobile/MobileProjectCreatePage.tsx:463"
+    "Geen standaard WPS": [
+      "features/mobile/MobileProjectCreatePage.tsx:199"
+    ],
+    "Standaard materiaal": [
+      "features/mobile/MobileProjectCreatePage.tsx:200"
+    ],
+    "Geen standaard materiaal": [
+      "features/mobile/MobileProjectCreatePage.tsx:200"
+    ],
+    "Standaard lasser": [
+      "features/mobile/MobileProjectCreatePage.tsx:201"
+    ],
+    "Geen standaard lasser": [
+      "features/mobile/MobileProjectCreatePage.tsx:201"
+    ],
+    "Nieuwe lassen nemen deze waarden over. Per las blijven ze controleerbaar en aanpasbaar.": [
+      "features/mobile/MobileProjectCreatePage.tsx:202"
+    ],
+    "Niet-opgeslagen wijzigingen": [
+      "features/mobile/MobileProjectCreatePage.tsx:205",
+      "features/welds/WeldInspectionDetailPage.tsx:335",
+      "features/welds/WeldInspectionDetailPage.tsx:707"
+    ],
+    "Opgeslagen projectgegevens": [
+      "features/mobile/MobileProjectCreatePage.tsx:205"
+    ],
+    "Nieuwe invoer · nog niet aangemaakt": [
+      "features/mobile/MobileProjectCreatePage.tsx:205"
+    ],
+    "Terug naar project": [
+      "features/mobile/MobileProjectCreatePage.tsx:206"
     ],
     "Opslaan afronden": [
-      "features/mobile/MobileProjectCreatePage.tsx:482"
+      "features/mobile/MobileProjectCreatePage.tsx:207"
     ],
-    "Verder": [
-      "features/mobile/MobileProjectCreatePage.tsx:484",
-      "features/superadmin/customers/CustomersPage.tsx:471"
+    "Dit project": [
+      "features/mobile/MobileProjectCreatePage.tsx:211"
     ],
-    "Terug": [
-      "features/mobile/MobileProjectCreatePage.tsx:492",
-      "features/superadmin/customers/CustomersPage.tsx:457"
+    "Dit is de volgende stap": [
+      "features/mobile/MobileProjectCreatePage.tsx:211"
     ],
-    "Na het opslaan": [
-      "features/mobile/MobileProjectCreatePage.tsx:504"
+    "Leg daarna vast waarop je gaat controleren: de gekozen controlebasis, uitvoering en projectdocumenten.": [
+      "features/mobile/MobileProjectCreatePage.tsx:211"
     ],
-    "Je begint klein": [
-      "features/mobile/MobileProjectCreatePage.tsx:504"
+    "Hierna": [
+      "features/mobile/MobileProjectCreatePage.tsx:212"
     ],
-    "Je opent het projectoverzicht. Daar voeg je onderdelen, lassen en documenten toe binnen dezelfde projectcontext.": [
-      "features/mobile/MobileProjectCreatePage.tsx:507"
+    "Lassen registreren en controleren": [
+      "features/mobile/MobileProjectCreatePage.tsx:212"
     ],
-    "Leg de basis vast en kies bewust de controlebasis. Koppelingen blijven beschikbaar bij het toevoegen van lassen.": [
-      "features/mobile/MobileProjectCreatePage.tsx:508"
+    "Afronden": [
+      "features/mobile/MobileProjectCreatePage.tsx:212"
+    ],
+    "Projectbronnen": [
+      "features/mobile/MobileProjectCreatePage.tsx:214"
+    ],
+    "Koppel de onderbouwing aan dit project. Een standaardwaarde is nog geen goedgekeurd bewijs.": [
+      "features/mobile/MobileProjectCreatePage.tsx:215"
+    ],
+    "Documenten toevoegen of bekijken": [
+      "features/mobile/MobileProjectCreatePage.tsx:217"
+    ],
+    "Na het opslaan kun je documenten en onderbouwing aan dit project koppelen. Er zijn nog geen projectbronnen opgeslagen.": [
+      "features/mobile/MobileProjectCreatePage.tsx:218"
+    ],
+    "De gekozen basis geldt voor toekomstige inspecties. Bestaande resultaten behouden hun eigen bronversie.": [
+      "features/mobile/MobileProjectCreatePage.tsx:219"
+    ],
+    "Je project wordt aangemaakt nadat ook de noodzakelijke uitgangspunten zijn ingevuld.": [
+      "features/mobile/MobileProjectCreatePage.tsx:219"
+    ],
+    "Niet-opgeslagen projectgegevens": [
+      "features/mobile/MobileProjectCreatePage.tsx:223"
+    ],
+    "Je wijzigingen zijn nog niet opgeslagen. Wil je deze pagina verlaten?": [
+      "features/mobile/MobileProjectCreatePage.tsx:223"
+    ],
+    "Verlaten zonder opslaan": [
+      "features/mobile/MobileProjectCreatePage.tsx:223",
+      "features/superadmin/customers/CustomerPanels.tsx:767",
+      "features/welds/WeldInspectionDetailPage.tsx:747"
     ],
     "Wordt geladen…": [
       "features/mobile/MobileProjectsPage.tsx:62"
@@ -6483,60 +7342,66 @@
     " · Voorbeeldproject": [
       "features/mobile/MobileProjectsPage.tsx:200"
     ],
-    "Lassen openen": [
-      "features/mobile/MobileProjectsPage.tsx:208"
+    "Project hervatten": [
+      "features/mobile/MobileProjectsPage.tsx:211"
+    ],
+    "Afwijkingen opvolgen": [
+      "features/mobile/MobileProjectsPage.tsx:213"
     ],
     "Bewerk {value0}": [
-      "features/mobile/MobileProjectsPage.tsx:218"
+      "features/mobile/MobileProjectsPage.tsx:226"
     ],
     "Overzicht met behoud van filters en selectie.": [
-      "features/mobile/MobileProjectsPage.tsx:254"
+      "features/mobile/MobileProjectsPage.tsx:262"
     ],
     "Zoeken": [
-      "features/mobile/MobileProjectsPage.tsx:267",
-      "features/mobile/MobileWeldsPage.tsx:102",
+      "features/mobile/MobileProjectsPage.tsx:275",
+      "features/mobile/MobileWeldsPage.tsx:103",
       "features/superadmin/control-center/SuperadminControlCenterPage.tsx:206",
       "features/superadmin/customers/CustomersPage.tsx:66",
       "features/superadmin/invoices/InvoiceManagerPage.tsx:147"
     ],
     "Projectnaam, nummer of opdrachtgever": [
-      "features/mobile/MobileProjectsPage.tsx:275"
+      "features/mobile/MobileProjectsPage.tsx:283"
     ],
     "Alle projectstatussen": [
-      "features/mobile/MobileProjectsPage.tsx:284"
+      "features/mobile/MobileProjectsPage.tsx:292"
     ],
     "Weergave": [
-      "features/mobile/MobileProjectsPage.tsx:296"
+      "features/mobile/MobileProjectsPage.tsx:304"
     ],
     "Tabel": [
-      "features/mobile/MobileProjectsPage.tsx:300"
+      "features/mobile/MobileProjectsPage.tsx:308"
     ],
     "Kaarten": [
-      "features/mobile/MobileProjectsPage.tsx:301"
+      "features/mobile/MobileProjectsPage.tsx:309"
     ],
     "Geen projecten voor deze filters.": [
-      "features/mobile/MobileProjectsPage.tsx:384"
+      "features/mobile/MobileProjectsPage.tsx:392"
     ],
     "Nog geen projecten.": [
-      "features/mobile/MobileProjectsPage.tsx:385"
+      "features/mobile/MobileProjectsPage.tsx:393"
     ],
     "Filters wissen": [
-      "features/mobile/MobileProjectsPage.tsx:397",
+      "features/mobile/MobileProjectsPage.tsx:405",
       "features/superadmin/customers/CustomersPage.tsx:171"
     ],
+    "Project aanmaken": [
+      "features/mobile/MobileProjectsPage.tsx:411"
+    ],
     " projecten · pagina ": [
-      "features/mobile/MobileProjectsPage.tsx:409"
+      "features/mobile/MobileProjectsPage.tsx:417"
     ],
     "Project “{value0}” en de gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.": [
-      "features/mobile/MobileProjectsPage.tsx:429"
+      "features/mobile/MobileProjectsPage.tsx:437"
     ],
     "Rapportexports vallen buiten deze meekijksessie. Open een project om de inspecties en dossierbeoordeling te bekijken.": [
       "features/mobile/MobileRapportagePage.tsx:27"
     ],
-    "Opgeslagen rapporten en nieuwe rapportvoorbeelden per project.": [
+    "Opgeslagen rapporten. Nieuwe rapportages rond je af binnen het project.": [
       "features/mobile/MobileRapportagePage.tsx:55"
     ],
-    "Nieuw rapport": [
+    "Projectrapport openen": [
       "features/mobile/MobileRapportagePage.tsx:58",
       "features/mobile/MobileRapportagePage.tsx:166"
     ],
@@ -6564,91 +7429,113 @@
     " rapporten · pagina ": [
       "features/mobile/MobileRapportagePage.tsx:151"
     ],
-    "Kies eerst het project. Controleer daarna de brongegevens, beoordeling en vrijgave.": [
+    "Kies een project om de open punten, het rapport en de vrijgave bij elkaar te bekijken.": [
       "features/mobile/MobileRapportagePage.tsx:168"
     ],
     "Project zoeken": [
       "features/mobile/MobileRapportagePage.tsx:169",
-      "features/welds/WeldFormPage.tsx:96"
+      "features/welds/WeldFormPage.tsx:99"
     ],
     "Kies een project": [
       "features/mobile/MobileRapportagePage.tsx:183"
     ],
-    "Dossier controleren": [
-      "features/mobile/MobileRapportagePage.tsx:200"
+    "Herinspectie openen": [
+      "features/mobile/MobileWeldsPage.tsx:67"
+    ],
+    "Meer acties voor las {number}": [
+      "features/mobile/MobileWeldsPage.tsx:71"
+    ],
+    "Bewerken": [
+      "features/mobile/MobileWeldsPage.tsx:72"
     ],
     "Las verwijderen mislukt.": [
-      "features/mobile/MobileWeldsPage.tsx:80",
-      "features/welds/WeldFormPage.tsx:392"
+      "features/mobile/MobileWeldsPage.tsx:84",
+      "features/welds/WeldFormPage.tsx:400"
     ],
     "Lasregistratie en inspecties": [
       "features/mobile/MobileWeldsPage.tsx:88"
     ],
-    " Nieuwe las": [
-      "features/mobile/MobileWeldsPage.tsx:96",
-      "features/projecten/components/ProjectTopActionBar.tsx:49",
-      "features/projecten/components/ProjectWorkspaceActionBar.tsx:31",
-      "features/projecten/components/ProjectWorkspaceActions.tsx:45"
+    "Nieuwe las": [
+      "features/mobile/MobileWeldsPage.tsx:89",
+      "features/projecten/components/ProjectForm.tsx:273",
+      "features/welds/WeldFormPage.tsx:94",
+      "features/welds/WeldFormPage.tsx:417"
+    ],
+    "Voeg de eerste las toe": [
+      "features/mobile/MobileWeldsPage.tsx:92"
+    ],
+    "Ga verder waar je was gebleven": [
+      "features/mobile/MobileWeldsPage.tsx:92"
+    ],
+    "De lassen zijn beoordeeld": [
+      "features/mobile/MobileWeldsPage.tsx:92"
+    ],
+    "Deze selectie is afgerond": [
+      "features/mobile/MobileWeldsPage.tsx:92"
+    ],
+    "Leg de las vast. De uitgangspunten van dit project worden overgenomen.": [
+      "features/mobile/MobileWeldsPage.tsx:93"
+    ],
+    "Controleer nu de dossierpunten en het rapport. Beoordeling en vrijgave blijven afzonderlijke stappen.": [
+      "features/mobile/MobileWeldsPage.tsx:93"
+    ],
+    "Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.": [
+      "features/mobile/MobileWeldsPage.tsx:93"
+    ],
+    "Eerste las toevoegen": [
+      "features/mobile/MobileWeldsPage.tsx:94",
+      "features/mobile/projectFlowModel.ts:59"
+    ],
+    "Verder naar rapportage": [
+      "features/mobile/MobileWeldsPage.tsx:96"
+    ],
+    "Werklijst kiezen": [
+      "features/mobile/MobileWeldsPage.tsx:99"
     ],
     "Lasnummer, locatie, WPS of lasser": [
-      "features/mobile/MobileWeldsPage.tsx:104"
-    ],
-    "Inspectieresultaat": [
-      "features/mobile/MobileWeldsPage.tsx:108",
-      "features/welds/WeldInspectionDetailPage.tsx:316"
-    ],
-    "Alle resultaten": [
-      "features/mobile/MobileWeldsPage.tsx:112"
-    ],
-    "Niet gecontroleerd": [
-      "features/mobile/MobileWeldsPage.tsx:113",
-      "features/mobile/WorkflowUI.tsx:18",
-      "features/welds/WeldInspectionDetailPage.tsx:531",
-      "features/welds/inspectionEvidence.ts:80"
-    ],
-    "In controle / herinspectie": [
-      "features/mobile/MobileWeldsPage.tsx:115",
-      "features/mobile/WorkflowUI.tsx:19",
-      "features/welds/inspectionEvidence.ts:79"
+      "features/mobile/MobileWeldsPage.tsx:103"
     ],
     "Alle assemblages": [
-      "features/mobile/MobileWeldsPage.tsx:120"
+      "features/mobile/MobileWeldsPage.tsx:104"
     ],
-    "Geen lassen gevonden. Voeg een las toe of pas de filters aan.": [
-      "features/mobile/MobileWeldsPage.tsx:130"
+    "Resultaatfilter wissen": [
+      "features/mobile/MobileWeldsPage.tsx:105"
+    ],
+    "Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.": [
+      "features/mobile/MobileWeldsPage.tsx:106"
+    ],
+    "Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.": [
+      "features/mobile/MobileWeldsPage.tsx:109"
     ],
     "Locatie / assemblage": [
-      "features/mobile/MobileWeldsPage.tsx:139"
+      "features/mobile/MobileWeldsPage.tsx:110"
     ],
     "WPS / lasser": [
-      "features/mobile/MobileWeldsPage.tsx:140"
+      "features/mobile/MobileWeldsPage.tsx:110"
     ],
     "Laatst geïnspecteerd": [
-      "features/mobile/MobileWeldsPage.tsx:142"
+      "features/mobile/MobileWeldsPage.tsx:110"
     ],
     "Klasse niet ingesteld": [
-      "features/mobile/MobileWeldsPage.tsx:156"
+      "features/mobile/MobileWeldsPage.tsx:111"
     ],
     "Geen lasser gekoppeld": [
-      "features/mobile/MobileWeldsPage.tsx:171"
+      "features/mobile/MobileWeldsPage.tsx:113"
     ],
-    "Inspecteren": [
-      "features/mobile/MobileWeldsPage.tsx:184"
-    ],
-    "Bewerken": [
-      "features/mobile/MobileWeldsPage.tsx:190"
-    ],
-    " lassen · pagina ": [
-      "features/mobile/MobileWeldsPage.tsx:207"
+    "{count} lassen · pagina {page} van {pages}": [
+      "features/mobile/MobileWeldsPage.tsx:123"
     ],
     "Las verwijderen": [
-      "features/mobile/MobileWeldsPage.tsx:233",
-      "features/mobile/MobileWeldsPage.tsx:235",
-      "features/welds/WeldFormPage.tsx:597",
-      "features/welds/WeldFormPage.tsx:600"
+      "features/mobile/MobileWeldsPage.tsx:128",
+      "features/mobile/MobileWeldsPage.tsx:129",
+      "features/welds/WeldFormPage.tsx:614",
+      "features/welds/WeldFormPage.tsx:617"
     ],
     "Las {value0} en gekoppelde inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.": [
-      "features/mobile/MobileWeldsPage.tsx:234"
+      "features/mobile/MobileWeldsPage.tsx:128"
+    ],
+    "Projectonderdelen": [
+      "features/mobile/ProjectFlowNavigation.tsx:37"
     ],
     "Foto’s toevoegen": [
       "features/mobile/UploadQueuePanel.tsx:27",
@@ -6675,20 +7562,26 @@
     "{value0} uit uploadlijst verwijderen": [
       "features/mobile/UploadQueuePanel.tsx:80"
     ],
+    "Niet gecontroleerd": [
+      "features/mobile/WorkflowUI.tsx:21",
+      "features/welds/WeldInspectionDetailPage.tsx:548",
+      "features/welds/inspectionEvidence.ts:80"
+    ],
+    "In controle / herinspectie": [
+      "features/mobile/WorkflowUI.tsx:22",
+      "features/welds/inspectionEvidence.ts:79"
+    ],
     "Gegevens worden geladen…": [
-      "features/mobile/WorkflowUI.tsx:88"
+      "features/mobile/WorkflowUI.tsx:91"
     ],
     " Gegevens niet geladen": [
-      "features/mobile/WorkflowUI.tsx:94"
+      "features/mobile/WorkflowUI.tsx:97"
     ],
     "De actuele gegevens konden niet worden opgehaald.": [
-      "features/mobile/WorkflowUI.tsx:98"
+      "features/mobile/WorkflowUI.tsx:101"
     ],
     " Opnieuw proberen": [
-      "features/mobile/WorkflowUI.tsx:102"
-    ],
-    "Projectonderdelen": [
-      "features/mobile/WorkflowUI.tsx:125"
+      "features/mobile/WorkflowUI.tsx:105"
     ],
     "Action failed": [
       "features/mobile/mobile-utils.ts:12"
@@ -6720,11 +7613,54 @@
     "Overige": [
       "features/mobile/mobile-utils.ts:117"
     ],
+    "Uitgangspunten aanvullen": [
+      "features/mobile/projectFlowModel.ts:53"
+    ],
+    "Leg de uitvoeringsklasse en de controlebasis van dit project vast.": [
+      "features/mobile/projectFlowModel.ts:53"
+    ],
+    "Controlebasis aanvullen": [
+      "features/mobile/projectFlowModel.ts:57",
+      "features/mobile/projectFlowModel.ts:71"
+    ],
+    "Kies het inspectietemplate voordat je de eerste las controleert.": [
+      "features/mobile/projectFlowModel.ts:57"
+    ],
+    "De vastgelegde projectwaarden staan klaar voor de nieuwe las.": [
+      "features/mobile/projectFlowModel.ts:59"
+    ],
+    "Nog geen lassen geregistreerd in dit project.": [
+      "features/mobile/projectFlowModel.ts:60"
+    ],
+    "Open lassen bekijken": [
+      "features/mobile/projectFlowModel.ts:68"
+    ],
+    "Controleer de actuele lasregistraties voordat je verdergaat.": [
+      "features/mobile/projectFlowModel.ts:68"
+    ],
+    "Koppel de controlebasis voor de nog niet beoordeelde lassen.": [
+      "features/mobile/projectFlowModel.ts:71"
+    ],
+    "Afwijking en herstel openen": [
+      "features/mobile/projectFlowModel.ts:75"
+    ],
+    "Controle voortzetten": [
+      "features/mobile/projectFlowModel.ts:75"
+    ],
+    "{value0} · {value1} open lasacties": [
+      "features/mobile/projectFlowModel.ts:76"
+    ],
+    "Open het rapport van de vastgelegde vrijgave.": [
+      "features/mobile/projectFlowModel.ts:79"
+    ],
+    "Bekijk de onderbouwing, open punten en beoordeling in één scherm.": [
+      "features/mobile/projectFlowModel.ts:79"
+    ],
     "In beoordeling": [
-      "features/mobile/workflowModel.ts:48"
+      "features/mobile/workflowModel.ts:52"
     ],
     "Beoordeeld": [
-      "features/mobile/workflowModel.ts:50"
+      "features/mobile/workflowModel.ts:54"
     ],
     "Taak": [
       "features/planning/PlanningPage.tsx:32"
@@ -6828,9 +7764,6 @@
     ],
     "Normstatus laden…": [
       "features/projecten/ProjectQualityNormCard.tsx:41"
-    ],
-    "Totaal lassen": [
-      "features/projecten/ProjectQualityNormCard.tsx:45"
     ],
     "Open NC's": [
       "features/projecten/ProjectQualityNormCard.tsx:49"
@@ -7002,11 +7935,6 @@
     "Nieuwe assembly": [
       "features/projecten/components/ProjectForm.tsx:255"
     ],
-    "Nieuwe las": [
-      "features/projecten/components/ProjectForm.tsx:273",
-      "features/welds/WeldFormPage.tsx:91",
-      "features/welds/WeldFormPage.tsx:409"
-    ],
     "Koppel later": [
       "features/projecten/components/ProjectForm.tsx:279"
     ],
@@ -7038,6 +7966,11 @@
       "features/projecten/components/ProjectTopActionBar.tsx:47",
       "features/projecten/components/ProjectWorkspaceActionBar.tsx:29",
       "features/projecten/components/ProjectWorkspaceActions.tsx:42"
+    ],
+    " Nieuwe las": [
+      "features/projecten/components/ProjectTopActionBar.tsx:49",
+      "features/projecten/components/ProjectWorkspaceActionBar.tsx:31",
+      "features/projecten/components/ProjectWorkspaceActions.tsx:45"
     ],
     "Actiebalk": [
       "features/projecten/components/ProjectWorkspaceActionBar.tsx:20",
@@ -7278,9 +8211,6 @@
     ],
     "Waarom aandacht nodig?": [
       "features/superadmin/SuperadminPage.tsx:74"
-    ],
-    "Volgende actie": [
-      "features/superadmin/SuperadminPage.tsx:75"
     ],
     "Klant openen": [
       "features/superadmin/SuperadminPage.tsx:88"
@@ -8269,10 +9199,6 @@
     "Je hebt wijzigingen die nog niet zijn opgeslagen. Wil je dit formulier verlaten?": [
       "features/superadmin/customers/CustomerPanels.tsx:766"
     ],
-    "Verlaten zonder opslaan": [
-      "features/superadmin/customers/CustomerPanels.tsx:767",
-      "features/welds/WeldInspectionDetailPage.tsx:729"
-    ],
     "Verder bewerken": [
       "features/superadmin/customers/CustomerPanels.tsx:768"
     ],
@@ -8426,11 +9352,17 @@
     "Na aanmaken de uitnodiging versturen naar ": [
       "features/superadmin/customers/CustomersPage.tsx:446"
     ],
+    "Terug": [
+      "features/superadmin/customers/CustomersPage.tsx:457"
+    ],
     "Klant wordt aangemaakt…": [
       "features/superadmin/customers/CustomersPage.tsx:468"
     ],
     "Klant aanmaken": [
       "features/superadmin/customers/CustomersPage.tsx:470"
+    ],
+    "Verder": [
+      "features/superadmin/customers/CustomersPage.tsx:471"
     ],
     "Gegevens niet beschikbaar": [
       "features/superadmin/customers/customer-ui.tsx:28"
@@ -8685,6 +9617,24 @@
     "WeldInspect Pro — Professional licentie": [
       "features/superadmin/invoices/invoiceStore.ts:85"
     ],
+    "Bestand toevoegen": [
+      "features/welds/CriterionEvidenceCapture.tsx:20"
+    ],
+    "Het bestand wordt direct geüpload en geselecteerd. Sla de inspectie op om de koppeling vast te leggen.": [
+      "features/welds/CriterionEvidenceCapture.tsx:24"
+    ],
+    "Geüpload en geselecteerd": [
+      "features/welds/CriterionEvidenceCapture.tsx:26"
+    ],
+    "Wacht op upload": [
+      "features/welds/CriterionEvidenceCapture.tsx:26"
+    ],
+    "Upload hervatten": [
+      "features/welds/CriterionEvidenceCapture.tsx:27"
+    ],
+    "Uploadselectie verwijderen": [
+      "features/welds/CriterionEvidenceCapture.tsx:28"
+    ],
     "Beschrijf het uitgevoerde herstel en selecteer minimaal één opgeslagen bewijsbestand.": [
       "features/welds/InspectionRepairPanel.tsx:81"
     ],
@@ -8696,7 +9646,7 @@
     ],
     "Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw.": [
       "features/welds/InspectionRepairPanel.tsx:116",
-      "features/welds/WeldInspectionDetailPage.tsx:445"
+      "features/welds/WeldInspectionDetailPage.tsx:462"
     ],
     "De actie is niet opgeslagen.": [
       "features/welds/InspectionRepairPanel.tsx:120"
@@ -8726,14 +9676,7 @@
       "features/welds/InspectionRepairPanel.tsx:155"
     ],
     "Bewijs uploaden": [
-      "features/welds/InspectionRepairPanel.tsx:169",
-      "features/welds/WeldInspectionDetailPage.tsx:619"
-    ],
-    "Herstel vastleggen": [
-      "features/welds/InspectionRepairPanel.tsx:190"
-    ],
-    "Herinspectie": [
-      "features/welds/InspectionRepairPanel.tsx:194"
+      "features/welds/InspectionRepairPanel.tsx:169"
     ],
     "Een herstelregistratie is geen goedkeuring. De inspecteur beoordeelt het herstel opnieuw.": [
       "features/welds/InspectionRepairPanel.tsx:195"
@@ -8761,12 +9704,6 @@
     ],
     "Onbekende gebruiker": [
       "features/welds/InspectionRepairPanel.tsx:254"
-    ],
-    "Inspectie opgeslagen": [
-      "features/welds/InspectionRepairPanel.tsx:257"
-    ],
-    "Herstel vastgelegd": [
-      "features/welds/InspectionRepairPanel.tsx:258"
     ],
     "Herinspectie gestart": [
       "features/welds/InspectionRepairPanel.tsx:259"
@@ -8802,279 +9739,308 @@
       "features/welds/WeldEvidencePanel.tsx:217"
     ],
     "Kies het project waarin je de las wilt vastleggen.": [
-      "features/welds/WeldFormPage.tsx:92"
+      "features/welds/WeldFormPage.tsx:95"
     ],
     "Geen projecten gevonden.": [
-      "features/welds/WeldFormPage.tsx:104"
+      "features/welds/WeldFormPage.tsx:107"
     ],
     "Selecteer ": [
-      "features/welds/WeldFormPage.tsx:265"
+      "features/welds/WeldFormPage.tsx:270"
     ],
     " · huidige koppeling": [
-      "features/welds/WeldFormPage.tsx:267"
+      "features/welds/WeldFormPage.tsx:272"
     ],
     "Vul het lasnummer en de executieklasse in.": [
-      "features/welds/WeldFormPage.tsx:284"
+      "features/welds/WeldFormPage.tsx:289"
     ],
     "De server gaf geen las-ID terug. Controleer het lasoverzicht; herhaal deze aanmaak met dezelfde aanvraag.": [
-      "features/welds/WeldFormPage.tsx:340"
+      "features/welds/WeldFormPage.tsx:345"
     ],
     "De las is opgeslagen. Herhaal alleen de mislukte uploads of ga verder met de opgeslagen las.": [
-      "features/welds/WeldFormPage.tsx:365"
+      "features/welds/WeldFormPage.tsx:370"
     ],
     "Opslaan mislukt. Je invoer blijft behouden.": [
-      "features/welds/WeldFormPage.tsx:376",
-      "features/welds/WeldInspectionDetailPage.tsx:227"
+      "features/welds/WeldFormPage.tsx:384",
+      "features/welds/WeldInspectionDetailPage.tsx:257"
     ],
     "Las bewerken": [
-      "features/welds/WeldFormPage.tsx:409"
+      "features/welds/WeldFormPage.tsx:417"
     ],
     "Lasgegevens, uitvoering en bewijs": [
-      "features/welds/WeldFormPage.tsx:411"
+      "features/welds/WeldFormPage.tsx:419"
+    ],
+    "Las {number} is opgeslagen. Voeg nu de volgende las toe.": [
+      "features/welds/WeldFormPage.tsx:424"
     ],
     "Niet alle keuzelijsten zijn geladen. Bestaande koppelingen blijven behouden.": [
-      "features/welds/WeldFormPage.tsx:425"
+      "features/welds/WeldFormPage.tsx:435"
     ],
     "Las ": [
-      "features/welds/WeldFormPage.tsx:444"
+      "features/welds/WeldFormPage.tsx:454"
     ],
     " is opgeslagen. Nieuwe uploads blijven aan deze las gekoppeld.": [
-      "features/welds/WeldFormPage.tsx:444"
+      "features/welds/WeldFormPage.tsx:454"
     ],
     "Verder naar inspectie": [
-      "features/welds/WeldFormPage.tsx:445"
+      "features/welds/WeldFormPage.tsx:455"
     ],
     "Lasgegevens": [
-      "features/welds/WeldFormPage.tsx:450",
-      "features/welds/WeldInspectionDetailPage.tsx:295"
+      "features/welds/WeldFormPage.tsx:460",
+      "features/welds/WeldInspectionDetailPage.tsx:302"
     ],
     "Lasnummer *": [
-      "features/welds/WeldFormPage.tsx:452"
+      "features/welds/WeldFormPage.tsx:462"
     ],
     "Assemblage": [
-      "features/welds/WeldFormPage.tsx:459"
+      "features/welds/WeldFormPage.tsx:469"
+    ],
+    "Template niet gekoppeld": [
+      "features/welds/WeldFormPage.tsx:474",
+      "features/welds/WeldInspectionDetailPage.tsx:317"
+    ],
+    "WPS niet gekoppeld": [
+      "features/welds/WeldFormPage.tsx:475"
+    ],
+    "Uitgangspunten voor deze las bekijken of wijzigen": [
+      "features/welds/WeldFormPage.tsx:478"
+    ],
+    "De gekozen projectuitgangspunten worden overgenomen. Pas alleen aan wat voor deze las anders is.": [
+      "features/welds/WeldFormPage.tsx:479"
     ],
     "Executieklasse *": [
-      "features/welds/WeldFormPage.tsx:460"
+      "features/welds/WeldFormPage.tsx:481"
     ],
     "Kies de executieklasse": [
-      "features/welds/WeldFormPage.tsx:465"
+      "features/welds/WeldFormPage.tsx:486"
     ],
     "Lasdatum": [
-      "features/welds/WeldFormPage.tsx:471"
+      "features/welds/WeldFormPage.tsx:492"
     ],
     "De inspectiedatum wordt bij een echte inspectie vastgelegd.": [
-      "features/welds/WeldFormPage.tsx:477"
+      "features/welds/WeldFormPage.tsx:498"
     ],
     "De expliciete projectkoppeling wordt overgenomen. Controleer of het gekozen template bij de uitvoering hoort.": [
-      "features/welds/WeldFormPage.tsx:500"
+      "features/welds/WeldFormPage.tsx:515"
     ],
     "Je kunt de las vastleggen. Koppel een inspectietemplate voordat je de inspectie start.": [
-      "features/welds/WeldFormPage.tsx:504"
+      "features/welds/WeldFormPage.tsx:520"
     ],
     "Foto’s en bewijs": [
-      "features/welds/WeldFormPage.tsx:509"
-    ],
-    "De foto’s worden na het opslaan aan deze las gekoppeld.": [
       "features/welds/WeldFormPage.tsx:525"
     ],
+    "De foto’s worden na het opslaan aan deze las gekoppeld.": [
+      "features/welds/WeldFormPage.tsx:541"
+    ],
     "Het inspectieresultaat volgt uit de beoordeelde controlepunten.": [
-      "features/welds/WeldFormPage.tsx:537"
+      "features/welds/WeldFormPage.tsx:553"
     ],
     "Opslaan en uploads hervatten": [
-      "features/welds/WeldFormPage.tsx:585"
-    ],
-    "Opslaan en inspecteren": [
-      "features/welds/WeldFormPage.tsx:591"
+      "features/welds/WeldFormPage.tsx:601"
     ],
     "Las {value0}, inspecties en foto’s worden verwijderd. Dit kan niet ongedaan worden gemaakt.": [
-      "features/welds/WeldFormPage.tsx:598"
+      "features/welds/WeldFormPage.tsx:615"
+    ],
+    "Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.": [
+      "features/welds/WeldInspectionDetailPage.tsx:187",
+      "features/welds/WeldInspectionDetailPage.tsx:735"
     ],
     "De opgeslagen inspectie heeft geen versie. Laad de actuele serverversie voordat je verdergaat.": [
-      "features/welds/WeldInspectionDetailPage.tsx:178"
+      "features/welds/WeldInspectionDetailPage.tsx:197"
     ],
     "Inspectie opgeslagen. De resultaten en het bewijs zijn vastgelegd.": [
-      "features/welds/WeldInspectionDetailPage.tsx:207"
+      "features/welds/WeldInspectionDetailPage.tsx:226"
+    ],
+    "De inspectie is opgeslagen. De volgende las kon niet worden geladen. Open de werklijst om verder te gaan.": [
+      "features/welds/WeldInspectionDetailPage.tsx:237"
     ],
     "Deze inspectie is inmiddels door iemand anders gewijzigd. Vergelijk beide versies voordat je verdergaat.": [
-      "features/welds/WeldInspectionDetailPage.tsx:213"
+      "features/welds/WeldInspectionDetailPage.tsx:243"
     ],
     "Versieconflict. De nieuwe serverversie kon niet worden geladen. Je lokale invoer is behouden. Probeer opnieuw.": [
-      "features/welds/WeldInspectionDetailPage.tsx:222"
-    ],
-    "Enkele bestanden zijn niet opgeslagen. Je kunt deze uploads hervatten.": [
-      "features/welds/WeldInspectionDetailPage.tsx:247"
-    ],
-    "Bewijs geüpload. Selecteer de bestanden bij het bijbehorende controlepunt.": [
-      "features/welds/WeldInspectionDetailPage.tsx:251"
+      "features/welds/WeldInspectionDetailPage.tsx:252"
     ],
     "Je gekozen invoer is overgenomen op de actuele versie. Controleer en sla opnieuw op.": [
-      "features/welds/WeldInspectionDetailPage.tsx:271"
+      "features/welds/WeldInspectionDetailPage.tsx:277"
     ],
     "De actuele serverversie is geladen.": [
-      "features/welds/WeldInspectionDetailPage.tsx:272"
+      "features/welds/WeldInspectionDetailPage.tsx:278"
     ],
     "Beoordeel de controlepunten en leg het bewijs vast.": [
-      "features/welds/WeldInspectionDetailPage.tsx:288"
+      "features/welds/WeldInspectionDetailPage.tsx:295"
+    ],
+    "Terug naar werklijst": [
+      "features/welds/WeldInspectionDetailPage.tsx:318"
     ],
     "Beoordeelde controlepunten": [
-      "features/welds/WeldInspectionDetailPage.tsx:307"
+      "features/welds/WeldInspectionDetailPage.tsx:322"
     ],
     "Opgeslagen inspectie": [
-      "features/welds/WeldInspectionDetailPage.tsx:311"
+      "features/welds/WeldInspectionDetailPage.tsx:326"
     ],
     "Nieuwe inspectie · nog niet opgeslagen": [
-      "features/welds/WeldInspectionDetailPage.tsx:312"
+      "features/welds/WeldInspectionDetailPage.tsx:327"
     ],
-    "Niet-opgeslagen wijzigingen": [
-      "features/welds/WeldInspectionDetailPage.tsx:320",
-      "features/welds/WeldInspectionDetailPage.tsx:691"
-    ],
-    "Gebaseerd op controlepunten": [
-      "features/welds/WeldInspectionDetailPage.tsx:321"
-    ],
-    "Laatste opslag": [
-      "features/welds/WeldInspectionDetailPage.tsx:325"
-    ],
-    "Inspecteur nog niet vastgelegd": [
+    "Inspectieresultaat": [
       "features/welds/WeldInspectionDetailPage.tsx:331"
     ],
+    "Gebaseerd op controlepunten": [
+      "features/welds/WeldInspectionDetailPage.tsx:336"
+    ],
+    "Laatste opslag": [
+      "features/welds/WeldInspectionDetailPage.tsx:340",
+      "features/welds/WeldInspectionDetailPage.tsx:680"
+    ],
+    "Nog niet opgeslagen": [
+      "features/welds/WeldInspectionDetailPage.tsx:344",
+      "features/welds/WeldInspectionDetailPage.tsx:680",
+      "features/welds/WeldInspectionDetailPage.tsx:710"
+    ],
+    "Inspecteur nog niet vastgelegd": [
+      "features/welds/WeldInspectionDetailPage.tsx:346",
+      "features/welds/WeldInspectionDetailPage.tsx:681"
+    ],
     "Inspectieonderdelen": [
-      "features/welds/WeldInspectionDetailPage.tsx:334"
+      "features/welds/WeldInspectionDetailPage.tsx:349"
     ],
     "Herstel en historie": [
-      "features/welds/WeldInspectionDetailPage.tsx:352"
-    ],
-    "Je bekijkt deze inspectie alleen-lezen.": [
-      "features/welds/WeldInspectionDetailPage.tsx:355"
-    ],
-    "Wijzigingen vergelijken": [
-      "features/welds/WeldInspectionDetailPage.tsx:361"
-    ],
-    "De serverversie blijft leidend. Selecteer alleen de lokale beoordelingen die je na vergelijking opnieuw wilt toepassen.": [
-      "features/welds/WeldInspectionDetailPage.tsx:362"
-    ],
-    "Actuele serverversie": [
       "features/welds/WeldInspectionDetailPage.tsx:369"
     ],
+    "Je bekijkt deze inspectie alleen-lezen.": [
+      "features/welds/WeldInspectionDetailPage.tsx:372"
+    ],
+    "Wijzigingen vergelijken": [
+      "features/welds/WeldInspectionDetailPage.tsx:378"
+    ],
+    "De serverversie blijft leidend. Selecteer alleen de lokale beoordelingen die je na vergelijking opnieuw wilt toepassen.": [
+      "features/welds/WeldInspectionDetailPage.tsx:379"
+    ],
+    "Actuele serverversie": [
+      "features/welds/WeldInspectionDetailPage.tsx:386"
+    ],
     "Lokale invoer behouden": [
-      "features/welds/WeldInspectionDetailPage.tsx:370"
+      "features/welds/WeldInspectionDetailPage.tsx:387"
     ],
     "Geen opmerking": [
-      "features/welds/WeldInspectionDetailPage.tsx:385",
-      "features/welds/WeldInspectionDetailPage.tsx:394"
+      "features/welds/WeldInspectionDetailPage.tsx:402",
+      "features/welds/WeldInspectionDetailPage.tsx:411"
     ],
     "Waarde: ": [
-      "features/welds/WeldInspectionDetailPage.tsx:387",
-      "features/welds/WeldInspectionDetailPage.tsx:396"
+      "features/welds/WeldInspectionDetailPage.tsx:404",
+      "features/welds/WeldInspectionDetailPage.tsx:413"
     ],
     " · bewijs:": [
-      "features/welds/WeldInspectionDetailPage.tsx:387",
-      "features/welds/WeldInspectionDetailPage.tsx:396"
+      "features/welds/WeldInspectionDetailPage.tsx:404",
+      "features/welds/WeldInspectionDetailPage.tsx:413"
     ],
     "Lokale beoordeling {value0} behouden": [
-      "features/welds/WeldInspectionDetailPage.tsx:403"
+      "features/welds/WeldInspectionDetailPage.tsx:420"
     ],
     "Actuele algemene opmerkingen: ": [
-      "features/welds/WeldInspectionDetailPage.tsx:422"
+      "features/welds/WeldInspectionDetailPage.tsx:439"
     ],
     "Geen": [
-      "features/welds/WeldInspectionDetailPage.tsx:422",
-      "features/welds/WeldInspectionDetailPage.tsx:428"
+      "features/welds/WeldInspectionDetailPage.tsx:439",
+      "features/welds/WeldInspectionDetailPage.tsx:445"
     ],
     "Mijn algemene opmerkingen behouden: ": [
-      "features/welds/WeldInspectionDetailPage.tsx:428"
+      "features/welds/WeldInspectionDetailPage.tsx:445"
     ],
     "Vergelijking bevestigen": [
-      "features/welds/WeldInspectionDetailPage.tsx:430"
+      "features/welds/WeldInspectionDetailPage.tsx:447"
     ],
     "Nog beoordelen": [
-      "features/welds/WeldInspectionDetailPage.tsx:464"
+      "features/welds/WeldInspectionDetailPage.tsx:481"
     ],
     "{value0} van {value1} beoordeeld": [
-      "features/welds/WeldInspectionDetailPage.tsx:480"
+      "features/welds/WeldInspectionDetailPage.tsx:497"
     ],
     " · Verplicht": [
-      "features/welds/WeldInspectionDetailPage.tsx:505"
+      "features/welds/WeldInspectionDetailPage.tsx:522"
     ],
     "Geen normverwijzing vastgelegd": [
-      "features/welds/WeldInspectionDetailPage.tsx:520"
+      "features/welds/WeldInspectionDetailPage.tsx:537"
     ],
     "Gemeten waarde": [
-      "features/welds/WeldInspectionDetailPage.tsx:551"
+      "features/welds/WeldInspectionDetailPage.tsx:568"
     ],
     "Waarde in {value0}": [
-      "features/welds/WeldInspectionDetailPage.tsx:559"
+      "features/welds/WeldInspectionDetailPage.tsx:576"
     ],
     "Eenheid": [
-      "features/welds/WeldInspectionDetailPage.tsx:564"
+      "features/welds/WeldInspectionDetailPage.tsx:581"
     ],
     "Toelichting / afwijking": [
-      "features/welds/WeldInspectionDetailPage.tsx:570"
+      "features/welds/WeldInspectionDetailPage.tsx:587"
     ],
     "Motiveer waarom dit controlepunt niet van toepassing is.": [
-      "features/welds/WeldInspectionDetailPage.tsx:576",
+      "features/welds/WeldInspectionDetailPage.tsx:593",
       "features/welds/inspectionFormModel.ts:30"
     ],
     "Leg de waarneming of afwijking vast.": [
-      "features/welds/WeldInspectionDetailPage.tsx:577"
+      "features/welds/WeldInspectionDetailPage.tsx:594"
     ],
     "Bewijs bij dit controlepunt": [
-      "features/welds/WeldInspectionDetailPage.tsx:589"
+      "features/welds/WeldInspectionDetailPage.tsx:606"
     ],
     "Foto verplicht": [
-      "features/welds/WeldInspectionDetailPage.tsx:592"
+      "features/welds/WeldInspectionDetailPage.tsx:609"
     ],
     "Document verplicht": [
-      "features/welds/WeldInspectionDetailPage.tsx:595"
+      "features/welds/WeldInspectionDetailPage.tsx:612"
+    ],
+    "Bestaand bewijs kiezen": [
+      "features/welds/WeldInspectionDetailPage.tsx:624"
+    ],
+    "geselecteerd": [
+      "features/welds/WeldInspectionDetailPage.tsx:624"
     ],
     "Vorige controle": [
-      "features/welds/WeldInspectionDetailPage.tsx:631"
+      "features/welds/WeldInspectionDetailPage.tsx:642"
     ],
     "Volgende controle": [
-      "features/welds/WeldInspectionDetailPage.tsx:643"
+      "features/welds/WeldInspectionDetailPage.tsx:654"
     ],
     "Algemene opmerkingen": [
-      "features/welds/WeldInspectionDetailPage.tsx:647"
+      "features/welds/WeldInspectionDetailPage.tsx:658"
+    ],
+    "Inspectiegegevens": [
+      "features/welds/WeldInspectionDetailPage.tsx:669"
     ],
     "Inspectierevisie": [
-      "features/welds/WeldInspectionDetailPage.tsx:668"
+      "features/welds/WeldInspectionDetailPage.tsx:683"
     ],
     "Nieuwe inspectie": [
-      "features/welds/WeldInspectionDetailPage.tsx:671"
+      "features/welds/WeldInspectionDetailPage.tsx:686"
     ],
     "Geen controlepunten beschikbaar": [
-      "features/welds/WeldInspectionDetailPage.tsx:680"
+      "features/welds/WeldInspectionDetailPage.tsx:696"
     ],
     "Koppel het juiste inspectietemplate aan de las. Er wordt geen resultaat toegekend zolang controlepunten ontbreken.": [
-      "features/welds/WeldInspectionDetailPage.tsx:681"
+      "features/welds/WeldInspectionDetailPage.tsx:697"
     ],
     "Template koppelen": [
-      "features/welds/WeldInspectionDetailPage.tsx:685"
+      "features/welds/WeldInspectionDetailPage.tsx:701"
     ],
     "Opgeslagen versie": [
-      "features/welds/WeldInspectionDetailPage.tsx:693"
+      "features/welds/WeldInspectionDetailPage.tsx:709"
     ],
-    "Nog niet opgeslagen": [
-      "features/welds/WeldInspectionDetailPage.tsx:694"
-    ],
-    "Tussentijds opslaan": [
-      "features/welds/WeldInspectionDetailPage.tsx:708"
-    ],
-    "Opslaan en sluiten": [
-      "features/welds/WeldInspectionDetailPage.tsx:719"
+    "Nog {count} verplichte controlepunten te beoordelen.": [
+      "features/welds/WeldInspectionDetailPage.tsx:713"
     ],
     "Niet-opgeslagen inspectie": [
-      "features/welds/WeldInspectionDetailPage.tsx:727"
+      "features/welds/WeldInspectionDetailPage.tsx:745"
     ],
     "Bij verlaten gaan niet-opgeslagen wijzigingen en de lokale uploadselectie verloren. Reeds geüploade bestanden blijven bewaard. Wil je deze pagina verlaten?": [
-      "features/welds/WeldInspectionDetailPage.tsx:728"
+      "features/welds/WeldInspectionDetailPage.tsx:746"
     ],
     "Beschrijf de afwijking bij dit controlepunt.": [
       "features/welds/inspectionFormModel.ts:40"
     ],
     "Koppel het vereiste bewijs voordat je dit controlepunt conform vastlegt.": [
       "features/welds/inspectionFormModel.ts:50"
+    ],
+    "Het bestand is geüpload, maar de koppeling kon niet worden bevestigd. Kies het bestand bij bestaand bewijs en verwijder daarna deze uploadselectie.": [
+      "features/welds/useCriterionEvidence.ts:41"
     ],
     "Assembly {value0} is overgeslagen omdat code of naam ontbreekt.": [
       "hooks/useProjects.ts:182"
@@ -9106,17 +10072,8 @@
     "Project zonder naam": [
       "lib/ce-report-pdf-title.ts:57"
     ],
-    "Opdrachtgever niet vastgelegd": [
-      "lib/ce-report-pdf-title.ts:58"
-    ],
     "Export gegenereerd op {value0}": [
       "lib/xlsxExport.ts:96"
-    ],
-    "Pagina laden…": [
-      "main.tsx:30"
-    ],
-    "Rapportage": [
-      "pages/ReportsPage.tsx:55"
     ],
     "Geen rapporten": [
       "pages/ReportsPage.tsx:57"

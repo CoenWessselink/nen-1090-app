@@ -7,6 +7,9 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { normalizeInspectionResult } from "@/features/welds/inspectionEvidence";
+import { useAccess } from "@/hooks/useAccess";
+import { ProjectFlowNavigation } from "./ProjectFlowNavigation";
+import type { ProjectFlowArea } from "./projectFlowModel";
 import { useSupportSessionStore } from "@/features/superadmin/customers/supportSessionStore";
 
 export function useSupportReadScope() {
@@ -112,37 +115,10 @@ export function ResourceState({
     );
   return <>{children}</>;
 }
-export function ProjectTabs({
-  projectId,
-  active,
-}: {
-  projectId: string;
-  active: "overzicht" | "lassen" | "documenten" | "ce-v2" | "historie";
-}) {
-  useLanguage();
+export function ProjectTabs({ projectId, active }: { projectId: string; active: ProjectFlowArea }) {
   const support = useSupportReadScope();
-  return (
-    <nav className="wi-tabs" aria-label={t("Projectonderdelen")}>
-      {[
-        ["overzicht", t("Overzicht")],
-        ["lassen", t("Lassen")],
-        ["documenten", t("Documenten")],
-        ["ce-v2", t("Dossier")],
-        ["historie", t("Historie")],
-      ]
-        .filter(([path]) => !support || path !== "documenten")
-        .map(([path, label]) => (
-          <Link
-            key={path}
-            to={`/projecten/${projectId}/${path}`}
-            className={active === path ? "active" : ""}
-            aria-current={active === path ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-    </nav>
-  );
+  const writable = useAccess("projects.write");
+  return <ProjectFlowNavigation projectId={projectId} active={active} writable={writable} support={support} />;
 }
 export function DetailList({ items }: { items: Array<[string, ReactNode]> }) {
   useLanguage();

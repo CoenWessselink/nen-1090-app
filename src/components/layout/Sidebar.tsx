@@ -29,7 +29,7 @@ const platformRoles = [
 const workItems = [
   { path: '/dashboard', get label() { return t("Overzicht"); }, icon: LayoutDashboard, end: true },
   { path: '/projecten', get label() { return t("Projecten"); }, icon: FolderKanban, end: false },
-  { path: '/rapportage', get label() { return t("Rapportages"); }, icon: FileCheck2, end: false },
+  { path: '/rapportage', get label() { return t("Rapportarchief"); }, icon: FileCheck2, end: false },
   { path: '/settings-v2', get label() { return t("Instellingen"); }, icon: Settings, end: false },
 ];
 const platformItems = [

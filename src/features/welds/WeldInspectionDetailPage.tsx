@@ -17,8 +17,8 @@ import {
   type EvidenceInspectionRun,
 } from "@/api/inspectionRuntime";
 import { ApiError } from "@/api/client";
-import { getProject } from "@/api/projects";
-import { getWeld, uploadWeldEvidence } from "@/api/welds";
+import { getProject, getProjectWelds } from "@/api/projects";
+import { getWeld } from "@/api/welds";
 import { useAccess } from "@/hooks/useAccess";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -30,6 +30,7 @@ import {
   InspectionStatus,
   Message,
   Metric,
+  ProjectTabs,
   ResourceState,
   dateTime,
 } from "@/features/mobile/WorkflowUI";
@@ -37,8 +38,10 @@ import {
   dispatchAppRefresh,
   normalizeApiError,
 } from "@/features/mobile/mobile-utils";
-import { UploadQueuePanel } from "@/features/mobile/UploadQueuePanel";
-import { useUploadQueue } from "@/features/mobile/uploadQueue";
+import { useCriterionEvidence } from "./useCriterionEvidence";
+import { CriterionEvidenceCapture } from "./CriterionEvidenceCapture";
+import { nextWeldDestination, worklistPath, worklistSearch } from "./weldWorklistModel";
+import "./weld-flow.css";
 import {
   inspectionOverall,
   normalizeInspectionResult,
@@ -76,7 +79,16 @@ function InspectionForm({
   const writable = useAccess("welds.write");
   const support = useSupportReadScope();
   const [params, setParams] = useSearchParams();
-  const uploads = useUploadQueue();
+  const uploads = useCriterionEvidence(projectId, weldId, (key, ids) => {
+    setItems(rows => rows.map(item => criterionKey(item) === key
+      ? { ...item, evidence_attachment_ids: [...new Set([...(item.evidence_attachment_ids || []), ...ids])] }
+      : item));
+    dirtyRef.current = true;
+    setDirty(true);
+    setMessage("");
+  });
+  const listParams = worklistSearch(params.get("list"));
+  const returnPath = worklistPath(projectId, listParams);
   const hasPendingUploads = uploads.pending > 0;
   const lock = useRef(false);
   const dirtyRef = useRef(false);
@@ -108,6 +120,7 @@ function InspectionForm({
   const [selected, setSelected] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const busy = saving || uploads.busy;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [conflict, setConflict] = useState<EvidenceInspectionRun | null>(null);
@@ -152,9 +165,10 @@ function InspectionForm({
     ),
   ).length;
   const issues = inspectionValidation(items);
+  const pendingRequired = items.filter(item => item.required !== false && !["conform", "not_conform", "not_applicable"].includes(normalizeInspectionResult(item.result)));
   const repairView = params.get("view") === "repair";
   function patch(changes: Partial<EvidenceInspectionItem>) {
-    if (!writable || !current) return;
+    if (!writable || !current || busy || conflict) return;
     setItems((rows) =>
       rows.map((item) =>
         criterionKey(item) === criterionKey(current)
@@ -166,8 +180,13 @@ function InspectionForm({
     setDirty(true);
     setMessage("");
   }
-  async function save(close = false) {
-    if (!writable || !run || lock.current || conflict) return;
+  async function save(advance = false) {
+    if (!writable || !run || lock.current || conflict || uploads.busy || uploads.pending) return;
+    if (advance && pendingRequired.length) {
+      setSelected(criterionKey(pendingRequired[0]));
+      setError(t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk."));
+      return;
+    }
     if (issues.length) {
       setSelected(issues[0].key);
       setError(issues[0].message);
@@ -206,7 +225,18 @@ function InspectionForm({
       setMessage(
         t("Inspectie opgeslagen. De resultaten en het bewijs zijn vastgelegd."),
       );
-      if (close) navigate(`/projecten/${projectId}/lassen`);
+      if (advance) {
+        try {
+          const refreshed = await cache.fetchQuery({
+            queryKey: ["project-welds", projectId],
+            queryFn: () => getProjectWelds(projectId),
+            staleTime: 0,
+          });
+          navigate(nextWeldDestination(projectId, weldId, refreshed.items, listParams));
+        } catch {
+          setError(t("De inspectie is opgeslagen. De volgende las kon niet worden geladen. Open de werklijst om verder te gaan."));
+        }
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         setError(
@@ -225,30 +255,6 @@ function InspectionForm({
       } else
         setError(
           normalizeApiError(e, t("Opslaan mislukt. Je invoer blijft behouden.")),
-        );
-    } finally {
-      lock.current = false;
-      setSaving(false);
-    }
-  }
-  async function upload() {
-    if (!writable || lock.current) return;
-    lock.current = true;
-    setSaving(true);
-    try {
-      const success = await uploads.run((file) =>
-        uploadWeldEvidence(projectId, weldId, file),
-      );
-      await cache.invalidateQueries({
-        queryKey: ["weld-attachments", projectId, weldId],
-      });
-      if (!success)
-        setError(
-          t("Enkele bestanden zijn niet opgeslagen. Je kunt deze uploads hervatten."),
-        );
-      else
-        setMessage(
-          t("Bewijs geüpload. Selecteer de bestanden bij het bijbehorende controlepunt."),
         );
     } finally {
       lock.current = false;
@@ -282,19 +288,21 @@ function InspectionForm({
       : String(run?.inspector || "");
   return (
     <MobilePageScaffold
+      className="wi-inspection-page"
       title={t("Inspectie {value0}", { value0: String(weld.data?.weld_no || weld.data?.weld_number || "") })}
-      subtitle={String(
+      subtitle={[String(
         project.data?.name ||
           t("Beoordeel de controlepunten en leg het bewijs vast."),
-      )}
-      backTo={`/projecten/${projectId}/lassen`}
+      ), String(weld.data?.location || "")].filter(Boolean).join(" · ")}
+      backTo={returnPath}
       rightSlot={
         <Link
           className="btn btn-secondary"
-          to={`/projecten/${projectId}/lassen/${weldId}/bewerken`}
+          to={`/projecten/${projectId}/lassen/${weldId}/bewerken${listParams.size ? `?list=${encodeURIComponent(listParams.toString())}` : ""}`}
         >{t("Lasgegevens")}</Link>
       }
     >
+      <ProjectTabs projectId={projectId} active="lassen" />
       <ResourceState
         loading={!run && query.isPending}
         error={!run ? query.error : undefined}
@@ -302,6 +310,13 @@ function InspectionForm({
       >
         {run ? (
           <>
+            <div className="wi-inspection-context">
+              <strong>{String(project.data?.name || "")}</strong><span> / </span>
+              <strong>{String(weld.data?.weld_no || weld.data?.weld_number || "")}</strong>
+              <span>{String(weld.data?.location || "")}</span>
+              <span>{run.template_name || run.template_code || t("Template niet gekoppeld")}{run.template_version ? ` · v${run.template_version}` : ""}</span>
+              <Link to={returnPath}>{t("Terug naar werklijst")}</Link>
+            </div>
             <div className="wi-grid-3 wi-inspection-metrics">
               <Metric
                 label={t("Beoordeelde controlepunten")}
@@ -326,7 +341,7 @@ function InspectionForm({
                 value={
                   run.updated_at || run.inspected_at
                     ? dateTime(run.updated_at || run.inspected_at)
-                    : "Nog niet opgeslagen"
+                    : t("Nog niet opgeslagen")
                 }
                 note={inspector || t("Inspecteur nog niet vastgelegd")}
               />
@@ -335,6 +350,7 @@ function InspectionForm({
               <button
                 type="button"
                 className={!repairView ? "active" : ""}
+                disabled={busy || Boolean(conflict)}
                 onClick={() => {
                   const next = new URLSearchParams(params);
                   next.delete("view");
@@ -344,6 +360,7 @@ function InspectionForm({
               <button
                 type="button"
                 className={repairView ? "active" : ""}
+                disabled={busy || hasPendingUploads || Boolean(conflict)}
                 onClick={() => {
                   const next = new URLSearchParams(params);
                   next.set("view", "repair");
@@ -436,7 +453,7 @@ function InspectionForm({
                 weldId={weldId}
                 run={run}
                 onUpdated={applyRun}
-                dirty={dirty}
+                dirty={dirty || busy || hasPendingUploads || Boolean(conflict)}
                 onInspect={() => {
                   const next = new URLSearchParams(params);
                   next.delete("view");
@@ -537,7 +554,7 @@ function InspectionForm({
                               ? "primary"
                               : "secondary"
                           }
-                          disabled={saving || !writable || Boolean(conflict)}
+                          disabled={busy || hasPendingUploads || !writable || Boolean(conflict)}
                           aria-pressed={
                             value === normalizeInspectionResult(current.result)
                           }
@@ -550,7 +567,7 @@ function InspectionForm({
                     <div className="wi-form-grid">
                       <label className="wi-field">{t("Gemeten waarde")}<Input
                           value={current.measured_value || ""}
-                          disabled={saving || !writable}
+                          disabled={busy || !writable || Boolean(conflict)}
                           onChange={(e) =>
                             patch({ measured_value: e.target.value })
                           }
@@ -563,13 +580,13 @@ function InspectionForm({
                       </label>
                       <label className="wi-field">{t("Eenheid")}<Input
                           value={current.unit || ""}
-                          disabled={saving || !writable}
+                          disabled={busy || !writable || Boolean(conflict)}
                           onChange={(e) => patch({ unit: e.target.value })}
                         />
                       </label>
                       <label className="wi-field wi-span-full">{t("Toelichting / afwijking")}<textarea
                           value={current.comment || ""}
-                          disabled={saving || !writable}
+                          disabled={busy || !writable || Boolean(conflict)}
                           onChange={(e) => patch({ comment: e.target.value })}
                           placeholder={
                             current.result === "not_applicable"
@@ -595,29 +612,23 @@ function InspectionForm({
                         <Badge tone="info">{t("Document verplicht")}</Badge>
                       ) : null}
                     </div>
-                    <WeldEvidencePanel
-                      projectId={projectId}
-                      weldId={weldId}
-                      selected={current.evidence_attachment_ids || []}
-                      onSelect={
-                        writable && !saving
-                          ? (ids) => patch({ evidence_attachment_ids: ids })
-                          : undefined
-                      }
-                    />
-                    <UploadQueuePanel
+                    <CriterionEvidenceCapture
                       entries={uploads.entries}
-                      onAdd={uploads.add}
+                      disabled={!writable || saving || Boolean(conflict)}
+                      busy={uploads.busy}
+                      onAdd={files => void uploads.add(files, criterionKey(current), current.label || current.code)}
+                      onRetry={() => void uploads.retry()}
                       onRemove={uploads.remove}
-                      busy={saving || !writable}
                     />
-                    {uploads.pending ? (
-                      <Button
-                        variant="secondary"
-                        disabled={saving || !writable}
-                        onClick={upload}
-                      >{t("Bewijs uploaden")}</Button>
-                    ) : null}
+                    <details className="wi-weld-defaults">
+                      <summary>{t("Bestaand bewijs kiezen")} · {current.evidence_attachment_ids?.length || 0} {t("geselecteerd")}</summary>
+                      <WeldEvidencePanel
+                        projectId={projectId}
+                        weldId={weldId}
+                        selected={current.evidence_attachment_ids || []}
+                        onSelect={writable && !busy && !conflict ? ids => patch({ evidence_attachment_ids: ids }) : undefined}
+                      />
+                    </details>
                     <div className="wi-actions">
                       <Button
                         variant="secondary"
@@ -646,7 +657,7 @@ function InspectionForm({
                   <Card>
                     <label className="wi-field">{t("Algemene opmerkingen")}<textarea
                         value={notes}
-                        disabled={saving || !writable}
+                        disabled={busy || !writable || Boolean(conflict)}
                         onChange={(e) => {
                           setNotes(e.target.value);
                           dirtyRef.current = true;
@@ -654,7 +665,9 @@ function InspectionForm({
                         }}
                       />
                     </label>
-                    <DetailList
+                    <details className="wi-inspection-source-details">
+                      <summary>{t("Inspectiegegevens")}</summary>
+                      <DetailList
                       items={[
                         [
                           t("Template"),
@@ -664,6 +677,8 @@ function InspectionForm({
                             t("Niet gekoppeld"),
                         ],
                         [t("Versie"), run.template_version || t("Niet vastgelegd")],
+                        [t("Laatste opslag"), run.updated_at || run.inspected_at ? dateTime(run.updated_at || run.inspected_at) : t("Nog niet opgeslagen")],
+                        [t("Inspecteur"), inspector || t("Inspecteur nog niet vastgelegd")],
                         [
                           t("Inspectierevisie"),
                           run.revision
@@ -672,6 +687,7 @@ function InspectionForm({
                         ],
                       ]}
                     />
+                    </details>
                   </Card>
                 </div>
               </div>
@@ -681,11 +697,11 @@ function InspectionForm({
                 <p>{t("Koppel het juiste inspectietemplate aan de las. Er wordt geen resultaat toegekend zolang controlepunten ontbreken.")}</p>
                 <Link
                   className="btn btn-primary"
-                  to={`/projecten/${projectId}/lassen/${weldId}/bewerken`}
+                  to={`/projecten/${projectId}/lassen/${weldId}/bewerken${listParams.size ? `?list=${encodeURIComponent(listParams.toString())}` : ""}`}
                 >{t("Template koppelen")}</Link>
               </Card>
             )}
-            <div className="wi-sticky-actions">
+            <div className="wi-sticky-actions wi-inspection-actions">
               <span className="wi-muted">
                 {dirty
                   ? t("Niet-opgeslagen wijzigingen")
@@ -694,10 +710,11 @@ function InspectionForm({
                     : t("Nog niet opgeslagen")}
               </span>
               <div className="wi-actions">
+                {pendingRequired.length ? <span className="wi-next-note wi-muted">{t("Nog {count} verplichte controlepunten te beoordelen.", { count: pendingRequired.length })}</span> : null}
                 <Button
                   variant="secondary"
                   disabled={
-                    saving ||
+                    busy ||
                     !writable ||
                     !items.length ||
                     Boolean(conflict) ||
@@ -709,14 +726,15 @@ function InspectionForm({
                 </Button>
                 <Button
                   disabled={
-                    saving ||
+                    busy ||
                     !writable ||
                     !items.length ||
                     Boolean(conflict) ||
-                    uploads.pending > 0
+                    uploads.pending > 0 || pendingRequired.length > 0 || issues.length > 0
                   }
+                  title={pendingRequired.length ? t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.") : undefined}
                   onClick={() => save(true)}
-                >{t("Opslaan en sluiten")}</Button>
+                >{t("Opslaan en volgende las")}</Button>
               </div>
             </div>
           </>

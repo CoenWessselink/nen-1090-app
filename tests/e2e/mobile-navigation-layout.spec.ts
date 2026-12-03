@@ -328,7 +328,9 @@ test.describe('customer dossier tabs', () => {
 test.describe('inspection photo leave protection', () => {
   const projectId = 'upload-guard-project';
   const weldId = 'upload-guard-weld';
+  const nextWeldId = 'upload-guard-next-weld';
   const inspectionPath = `/projecten/${projectId}/lassen/${weldId}/inspectie`;
+  const nextInspectionPath = `/projecten/${projectId}/lassen/${nextWeldId}/inspectie`;
   const listPath = `/projecten/${projectId}/lassen`;
   const photo = {
     name: 'mobiele-inspectie.png',
@@ -345,10 +347,13 @@ test.describe('inspection photo leave protection', () => {
       ? new Promise<void>((resolve) => { releaseUpload = resolve; })
       : Promise.resolve();
     const project = { id: projectId, name: 'Mobiele inspectie fixture', execution_class: 'EXC2' };
-    const weld = { id: weldId, project_id: projectId, weld_no: 'LAS-MOBIEL', status: 'conform' };
+    const weld = { id: weldId, project_id: projectId, weld_no: 'LAS-MOBIEL', status: 'conform', inspection_status: 'conform' };
+    const nextWeld = { id: nextWeldId, project_id: projectId, weld_no: 'LAS-VOLGEND', status: 'niet_gecontroleerd', inspection_status: null };
     let inspection = {
       id: 'upload-guard-inspection', project_id: projectId, weld_id: weldId,
       persisted: true, revision: 'upload-guard-r1', notes: '', status: 'conform',
+      template_id: 'photo-template', template_name: 'Mobiele visuele controle', template_version: 2,
+      updated_at: '2026-12-03T12:00:00Z', inspector: { name: 'Fixture inspecteur' },
       results: [{ code: 'VT1', criterion_key: 'VT:VT1', label: 'Lasoppervlak',
         result: 'conform', required: true, evidence_attachment_ids: [] }],
     };
@@ -378,22 +383,38 @@ test.describe('inspection photo leave protection', () => {
         }
         return route.fulfill({ json: inspection });
       }
+      if (path === `${prefix}/welds/${nextWeldId}/inspection`) return route.fulfill({ json: {
+        ...inspection, id: 'next-inspection', weld_id: nextWeldId, persisted: false, revision: null, notes: '',
+        results: [{ ...inspection.results[0], result: 'uninspected', evidence_attachment_ids: [] }],
+      } });
       if (path === prefix) return route.fulfill({ json: project });
       if (path === `${prefix}/welds/${weldId}`) return route.fulfill({ json: weld });
-      if (path === `${prefix}/welds`) return route.fulfill({ json: [weld] });
+      if (path === `${prefix}/welds/${nextWeldId}`) return route.fulfill({ json: nextWeld });
+      if (path === `${prefix}/welds`) return route.fulfill({ json: [weld, nextWeld] });
       if (path === `${prefix}/welds/${weldId}/attachments`) return route.fulfill({ json: attachments });
       return route.fallback();
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(inspectionPath);
     await expect(page.getByRole('heading', { name: 'Lasoppervlak', exact: true })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true })).toHaveValue('');
+    const remarks = page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true });
+    await expect(remarks).toHaveValue('');
+    await expect(remarks).toBeEditable();
+    await remarks.click({ trial: true });
+    const details = page.locator('.wi-inspection-source-details');
+    await expect(details).not.toHaveAttribute('open');
+    await details.locator('summary').click();
+    await expect(details).toHaveAttribute('open');
+    await expect(details.getByText('Mobiele visuele controle', { exact: true })).toBeVisible();
+    await expect(details.getByText('2', { exact: true })).toBeVisible();
+    await expect(details.getByText('Fixture inspecteur', { exact: true })).toBeVisible();
+    await expect(details.getByText('upload-guard-r1', { exact: true })).toBeVisible();
+    await details.locator('summary').click();
     return { uploads, saves, releaseUpload };
   }
 
   function uploadRow(page: Page) {
-    return page.locator('.wi-file-row').filter({ has: page.getByText(photo.name, { exact: true }) })
-      .filter({ has: page.locator('.badge') });
+    return page.locator('.wi-capture-queue > div').filter({ has: page.getByText(photo.name, { exact: true }) });
   }
 
   async function cancelRouteChange(page: Page) {
@@ -423,39 +444,55 @@ test.describe('inspection photo leave protection', () => {
     await expect(uploadRow(page)).toContainText(photo.name);
   }
 
-  test('selected photo alone protects route and refresh; cancelling retains it and explicit discard leaves', async ({ page }, testInfo) => {
-    const state = await openInspection(page);
-    await page.getByLabel('Bestanden toevoegen', { exact: true }).setInputFiles(photo);
-    await expect(uploadRow(page)).toContainText('Klaar voor upload');
-    await cancelRouteChange(page);
-    await cancelRefresh(page);
-    await expect(uploadRow(page)).toContainText('Klaar voor upload');
-    expect(state.uploads).toHaveLength(0);
-    expect(state.saves).toHaveLength(0);
-    await page.getByRole('button', { name: /Terug/ }).click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath('pending-photo-leave-warning-390.png') });
-    await dialog.getByRole('button', { name: 'Verlaten zonder opslaan' }).click();
-    await expect(page).toHaveURL(new RegExp(`${listPath}$`));
-    await expect(dialog).toHaveCount(0);
+  test('automatically uploading photo alone protects route and refresh; cancelling retains it and explicit discard leaves', async ({ page }, testInfo) => {
+    const state = await openInspection(page, 'hold');
+    try {
+      await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles(photo);
+      await expect(uploadRow(page)).toContainText('Uploaden…');
+      await cancelRouteChange(page);
+      await cancelRefresh(page);
+      await expect(uploadRow(page)).toContainText('Uploaden…');
+      expect(state.uploads).toHaveLength(1);
+      expect(state.uploads[0].includes(photo.buffer)).toBe(true);
+      expect(state.saves).toHaveLength(0);
+      await page.getByRole('button', { name: /Terug/ }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath('pending-photo-leave-warning-390.png') });
+      await dialog.getByRole('button', { name: 'Verlaten zonder opslaan' }).click();
+      await expect(page).toHaveURL(new RegExp(`${listPath}$`));
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      state.releaseUpload();
+    }
   });
 
   test('failed photo alone protects refresh and route; cancelling retains the file for retry', async ({ page }, testInfo) => {
     const state = await openInspection(page, 'fail-once');
-    await page.getByLabel('Bestanden toevoegen', { exact: true }).setInputFiles(photo);
-    await page.getByRole('button', { name: 'Bewijs uploaden', exact: true }).click();
-    await expect(uploadRow(page)).toContainText('Opnieuw proberen');
+    await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles(photo);
+    await expect(uploadRow(page).getByRole('button', { name: 'Upload hervatten', exact: true })).toBeEnabled();
     await cancelRefresh(page);
     await cancelRouteChange(page);
-    await expect(uploadRow(page)).toContainText('Opnieuw proberen');
+    await expect(uploadRow(page).getByRole('button', { name: 'Upload hervatten', exact: true })).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath('failed-photo-retained-390.png') });
-    await page.getByRole('button', { name: 'Bewijs uploaden', exact: true }).click();
-    await expect(uploadRow(page)).toContainText('Opgeslagen');
-    await expect(page.getByRole('button', { name: 'Bewijs uploaden', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Upload hervatten', exact: true }).click();
+    await expect(uploadRow(page)).toContainText('Geüpload en geselecteerd');
+    await expect(page.getByRole('button', { name: 'Upload hervatten', exact: true })).toHaveCount(0);
     expect(state.uploads).toHaveLength(2);
     expect(state.uploads.every((body) => body.includes(photo.buffer))).toBe(true);
     expect(state.saves).toHaveLength(0);
+    expect(await page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    })).toBe(true);
+    await cancelRouteChange(page);
+    await page.getByRole('button', { name: 'Tussentijds opslaan', exact: true }).click();
+    await expect(page.getByText('Opgeslagen versie', { exact: true })).toBeVisible();
+    expect(state.saves).toEqual([expect.objectContaining({
+      expected_revision: 'upload-guard-r1',
+      results: [expect.objectContaining({ criterion_key: 'VT:VT1', evidence_attachment_ids: ['uploaded-photo'] })],
+    })]);
     expect(await page.evaluate(() => {
       const event = new Event('beforeunload', { cancelable: true });
       window.dispatchEvent(event);
@@ -466,44 +503,55 @@ test.describe('inspection photo leave protection', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('in-flight photo protects leaving until confirmed uploaded; completion permits refresh', async ({ page }) => {
+  test('in-flight photo protects leaving; its confirmed upload still requires an inspection save before refresh', async ({ page }) => {
     const state = await openInspection(page, 'hold');
-    await page.getByLabel('Bestanden toevoegen', { exact: true }).setInputFiles(photo);
-    await page.getByRole('button', { name: 'Bewijs uploaden', exact: true }).click();
-    await expect(uploadRow(page)).toContainText('Uploaden…');
     try {
+      await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles(photo);
+      await expect(uploadRow(page)).toContainText('Uploaden…');
+      await expect(page.getByRole('button', { name: 'Tussentijds opslaan', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Opslaan en volgende las', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Conform', exact: true })).toBeDisabled();
       await cancelRouteChange(page);
       await expect(uploadRow(page)).toContainText('Uploaden…');
     } finally {
       state.releaseUpload();
     }
-    await expect(uploadRow(page)).toContainText('Opgeslagen');
-    await expect(page.getByRole('button', { name: 'Bewijs uploaden', exact: true })).toHaveCount(0);
+    await expect(uploadRow(page)).toContainText('Geüpload en geselecteerd');
+    await cancelRefresh(page);
+    await page.getByRole('button', { name: 'Tussentijds opslaan', exact: true }).click();
+    await expect(page.getByText('Opgeslagen versie', { exact: true })).toBeVisible();
     let warnings = 0;
     page.on('dialog', async (dialog) => { warnings += 1; await dialog.dismiss(); });
     await page.reload({ timeout: 5000 });
     await expect(page.getByRole('heading', { name: 'Lasoppervlak', exact: true })).toBeVisible();
     expect(warnings).toBe(0);
     expect(state.uploads).toHaveLength(1);
-    expect(state.saves).toHaveLength(0);
-    await expect(page.getByLabel(photo.name, { exact: true })).not.toBeChecked();
+    expect(state.saves).toEqual([expect.objectContaining({
+      results: [expect.objectContaining({ criterion_key: 'VT:VT1', evidence_attachment_ids: ['uploaded-photo'] })],
+    })]);
+    await page.locator('details').filter({ has: page.locator('summary', { hasText: 'Bestaand bewijs kiezen' }) }).locator('summary').click();
+    await expect(page.getByLabel(photo.name, { exact: true })).toBeChecked();
   });
 
-  test('completed photos do not clear unsaved inspection edits; save and close leaves without a stale warning', async ({ page }) => {
+  test('uploaded and selected photos retain unsaved notes; save and next weld persists both without a stale warning', async ({ page }) => {
     const state = await openInspection(page);
-    await page.getByLabel('Bestanden toevoegen', { exact: true }).setInputFiles(photo);
-    await page.getByRole('button', { name: 'Bewijs uploaden', exact: true }).click();
-    await expect(uploadRow(page)).toContainText('Opgeslagen');
+    await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles(photo);
+    await expect(uploadRow(page)).toContainText('Geüpload en geselecteerd');
     await page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true }).fill('Lokale inspectiewaarneming');
     await page.getByRole('button', { name: /Terug/ }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Annuleren', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true })).toHaveValue('Lokale inspectiewaarneming');
-    await page.getByRole('button', { name: 'Opslaan en sluiten', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${listPath}$`));
+    await page.getByRole('button', { name: 'Opslaan en volgende las', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${nextInspectionPath}$`));
+    await expect(page.getByRole('heading', { name: 'Inspectie LAS-VOLGEND', exact: true })).toBeVisible();
     await expect(dialog).toHaveCount(0);
-    expect(state.saves).toEqual([expect.objectContaining({ expected_revision: 'upload-guard-r1', notes: 'Lokale inspectiewaarneming' })]);
+    expect(state.saves).toEqual([expect.objectContaining({
+      expected_revision: 'upload-guard-r1', notes: 'Lokale inspectiewaarneming',
+      results: [expect.objectContaining({ criterion_key: 'VT:VT1', evidence_attachment_ids: ['uploaded-photo'] })],
+    })]);
     expect(state.uploads).toHaveLength(1);
+    await expect(page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true })).toHaveValue('');
   });
 });

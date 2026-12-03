@@ -203,9 +203,17 @@ export function MobileProjectsPage() {
     );
   }
   function projectActions(project: Project) {
+    const counts = project.summary?.inspections;
+    const to = !counts || !counts.total ? `/projecten/${project.id}/overzicht`
+      : counts.assessed < counts.total ? `/projecten/${project.id}/lassen?view=all`
+      : counts.rejected ? `/projecten/${project.id}/lassen?view=defects`
+      : `/projecten/${project.id}/ce-v2`;
+    const action = !counts || !counts.total ? t("Project hervatten")
+      : counts.assessed < counts.total ? t("Lassen controleren")
+      : counts.rejected ? t("Afwijkingen opvolgen") : t("Rapportage openen");
     return (
       <div className="wi-actions project-list-actions">
-        <Link to={`/projecten/${project.id}/lassen`} state={{ returnTo }}>{t("Lassen openen")}</Link>
+        <Link to={to} state={{ returnTo }}>{action}</Link>
         {writable ? (
           <>
             <Button

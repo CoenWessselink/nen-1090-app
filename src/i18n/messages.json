@@ -14218,5 +14218,1495 @@
     "nl": "De verzenduitkomst kon niet aan deze bestelling worden gekoppeld. Controleer eerst de actuele status.",
     "en": "The sending result could not be matched to this order. Check the current status first.",
     "de": "Das Versandergebnis konnte dieser Bestellung nicht zugeordnet werden. Prüfen Sie zuerst den aktuellen Status."
+  },
+  "De demo kon niet worden geladen": {
+    "nl": "De demo kon niet worden geladen",
+    "en": "The demo could not be loaded",
+    "de": "Die Demo konnte nicht geladen werden"
+  },
+  "Je bewaarde voorbeeldgegevens blijven in deze browser staan. Laad de demo opnieuw om verder te gaan.": {
+    "nl": "Je bewaarde voorbeeldgegevens blijven in deze browser staan. Laad de demo opnieuw om verder te gaan.",
+    "en": "Your saved example data remains in this browser. Reload the demo to continue.",
+    "de": "Ihre gespeicherten Beispieldaten bleiben in diesem Browser erhalten. Laden Sie die Demo neu, um fortzufahren."
+  },
+  "Demo opnieuw laden": {
+    "nl": "Demo opnieuw laden",
+    "en": "Reload demo",
+    "de": "Demo neu laden"
+  },
+  "Te controleren": {
+    "nl": "Te controleren",
+    "de": "Zu prüfen",
+    "en": "To inspect"
+  },
+  "Alle lassen": {
+    "nl": "Alle lassen",
+    "de": "Alle Schweißnähte",
+    "en": "All welds"
+  },
+  "Herinspectie openen": {
+    "nl": "Herinspectie openen",
+    "en": "Open reinspection",
+    "de": "Nachprüfung öffnen"
+  },
+  "Meer acties voor las {number}": {
+    "nl": "Meer acties voor las {number}",
+    "en": "More actions for weld {number}",
+    "de": "Weitere Aktionen für Schweißnaht {number}"
+  },
+  "Lassen controleren": {
+    "nl": "Lassen controleren",
+    "de": "Schweißnähte prüfen",
+    "en": "Inspect welds"
+  },
+  "Voeg de eerste las toe": {
+    "nl": "Voeg de eerste las toe",
+    "en": "Add the first weld",
+    "de": "Erste Schweißnaht hinzufügen"
+  },
+  "Ga verder waar je was gebleven": {
+    "nl": "Ga verder waar je was gebleven",
+    "en": "Continue where you left off",
+    "de": "An der letzten Stelle fortfahren"
+  },
+  "De lassen zijn beoordeeld": {
+    "nl": "De lassen zijn beoordeeld",
+    "en": "The welds have been assessed",
+    "de": "Die Schweißnähte wurden bewertet"
+  },
+  "Deze selectie is afgerond": {
+    "nl": "Deze selectie is afgerond",
+    "en": "This selection is complete",
+    "de": "Diese Auswahl ist abgeschlossen"
+  },
+  "Leg de las vast. De uitgangspunten van dit project worden overgenomen.": {
+    "nl": "Leg de las vast. De uitgangspunten van dit project worden overgenomen.",
+    "en": "Register the weld. The project settings will be applied.",
+    "de": "Erfassen Sie die Schweißnaht. Die Projektvorgaben werden übernommen."
+  },
+  "Controleer nu de dossierpunten en het rapport. Beoordeling en vrijgave blijven afzonderlijke stappen.": {
+    "nl": "Controleer nu de dossierpunten en het rapport. Beoordeling en vrijgave blijven afzonderlijke stappen.",
+    "en": "Now check the dossier items and report. Review and release remain separate steps.",
+    "de": "Prüfen Sie nun die Dossierpunkte und den Bericht. Bewertung und Freigabe bleiben getrennte Schritte."
+  },
+  "Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.": {
+    "nl": "Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.",
+    "en": "Complete the checkpoints for each weld. Your results and evidence stay with the correct weld.",
+    "de": "Bearbeiten Sie die Prüfpunkte je Schweißnaht. Ergebnisse und Nachweise bleiben der richtigen Schweißnaht zugeordnet."
+  },
+  "Eerste las toevoegen": {
+    "nl": "Eerste las toevoegen",
+    "de": "Erste Schweißnaht hinzufügen",
+    "en": "Add first weld"
+  },
+  "Volgende las controleren": {
+    "nl": "Volgende las controleren",
+    "de": "Nächste Schweißnaht prüfen",
+    "en": "Inspect next weld"
+  },
+  "Verder naar rapportage": {
+    "nl": "Verder naar rapportage",
+    "en": "Continue to report",
+    "de": "Weiter zum Bericht"
+  },
+  "Werklijst kiezen": {
+    "nl": "Werklijst kiezen",
+    "en": "Choose work list",
+    "de": "Arbeitsliste wählen"
+  },
+  "Resultaatfilter wissen": {
+    "nl": "Resultaatfilter wissen",
+    "en": "Clear result filter",
+    "de": "Ergebnisfilter löschen"
+  },
+  "Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.": {
+    "nl": "Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.",
+    "en": "Welds under review or awaiting reinspection. Record repair and reinspection separately.",
+    "de": "Schweißnähte in Prüfung oder vor der Nachprüfung. Erfassen Sie Reparatur und Nachprüfung getrennt."
+  },
+  "Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.": {
+    "nl": "Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.",
+    "en": "No welds in this selection. Choose another work list or add a weld.",
+    "de": "Keine Schweißnähte in dieser Auswahl. Wählen Sie eine andere Arbeitsliste oder fügen Sie eine Schweißnaht hinzu."
+  },
+  "{count} lassen · pagina {page} van {pages}": {
+    "nl": "{count} lassen · pagina {page} van {pages}",
+    "en": "{count} welds · page {page} of {pages}",
+    "de": "{count} Schweißnähte · Seite {page} von {pages}"
+  },
+  "Foto bij dit controlepunt": {
+    "nl": "Foto bij dit controlepunt",
+    "de": "Foto zu diesem Prüfpunkt",
+    "en": "Photo for this checkpoint"
+  },
+  "Bestand toevoegen": {
+    "nl": "Bestand toevoegen",
+    "en": "Add file",
+    "de": "Datei hinzufügen"
+  },
+  "Het bestand wordt direct geüpload en geselecteerd. Sla de inspectie op om de koppeling vast te leggen.": {
+    "nl": "Het bestand wordt direct geüpload en geselecteerd. Sla de inspectie op om de koppeling vast te leggen.",
+    "en": "The file is uploaded and selected immediately. Save the inspection to record the link.",
+    "de": "Die Datei wird direkt hochgeladen und ausgewählt. Speichern Sie die Prüfung, um die Zuordnung zu sichern."
+  },
+  "Geüpload en geselecteerd": {
+    "nl": "Geüpload en geselecteerd",
+    "en": "Uploaded and selected",
+    "de": "Hochgeladen und ausgewählt"
+  },
+  "Wacht op upload": {
+    "nl": "Wacht op upload",
+    "en": "Waiting to upload",
+    "de": "Wartet auf Upload"
+  },
+  "Upload hervatten": {
+    "nl": "Upload hervatten",
+    "en": "Retry upload",
+    "de": "Upload fortsetzen"
+  },
+  "Uploadselectie verwijderen": {
+    "nl": "Uploadselectie verwijderen",
+    "en": "Remove upload selection",
+    "de": "Upload-Auswahl entfernen"
+  },
+  "Las {number} is opgeslagen. Voeg nu de volgende las toe.": {
+    "nl": "Las {number} is opgeslagen. Voeg nu de volgende las toe.",
+    "en": "Weld {number} was saved. Add the next weld.",
+    "de": "Schweißnaht {number} wurde gespeichert. Fügen Sie nun die nächste Schweißnaht hinzu."
+  },
+  "Template niet gekoppeld": {
+    "nl": "Template niet gekoppeld",
+    "en": "No template linked",
+    "de": "Keine Vorlage verknüpft"
+  },
+  "WPS niet gekoppeld": {
+    "nl": "WPS niet gekoppeld",
+    "en": "No WPS linked",
+    "de": "Keine WPS verknüpft"
+  },
+  "Uitgangspunten voor deze las bekijken of wijzigen": {
+    "nl": "Uitgangspunten voor deze las bekijken of wijzigen",
+    "en": "View or change settings for this weld",
+    "de": "Vorgaben für diese Schweißnaht ansehen oder ändern"
+  },
+  "De gekozen projectuitgangspunten worden overgenomen. Pas alleen aan wat voor deze las anders is.": {
+    "nl": "De gekozen projectuitgangspunten worden overgenomen. Pas alleen aan wat voor deze las anders is.",
+    "en": "The selected project settings are applied. Change only what differs for this weld.",
+    "de": "Die gewählten Projektvorgaben werden übernommen. Ändern Sie nur die Angaben, die für diese Schweißnaht abweichen."
+  },
+  "Opslaan en nog een las": {
+    "nl": "Opslaan en nog een las",
+    "de": "Speichern und weitere Schweißnaht",
+    "en": "Save and add another weld"
+  },
+  "Opslaan en controleren": {
+    "nl": "Opslaan en controleren",
+    "de": "Speichern und prüfen",
+    "en": "Save and inspect"
+  },
+  "Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.": {
+    "nl": "Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.",
+    "en": "Assess all required checkpoints first. You can still save a draft.",
+    "de": "Bewerten Sie zuerst alle erforderlichen Prüfpunkte. Zwischenspeichern ist weiterhin möglich."
+  },
+  "De inspectie is opgeslagen. De volgende las kon niet worden geladen. Open de werklijst om verder te gaan.": {
+    "nl": "De inspectie is opgeslagen. De volgende las kon niet worden geladen. Open de werklijst om verder te gaan.",
+    "en": "The inspection was saved. The next weld could not be loaded. Open the work list to continue.",
+    "de": "Die Prüfung wurde gespeichert. Die nächste Schweißnaht konnte nicht geladen werden. Öffnen Sie die Arbeitsliste, um fortzufahren."
+  },
+  "Terug naar werklijst": {
+    "nl": "Terug naar werklijst",
+    "en": "Back to work list",
+    "de": "Zurück zur Arbeitsliste"
+  },
+  "Bestaand bewijs kiezen": {
+    "nl": "Bestaand bewijs kiezen",
+    "en": "Choose existing evidence",
+    "de": "Vorhandenen Nachweis wählen"
+  },
+  "geselecteerd": {
+    "nl": "geselecteerd",
+    "en": "selected",
+    "de": "ausgewählt"
+  },
+  "Nog {count} verplichte controlepunten te beoordelen.": {
+    "nl": "Nog {count} verplichte controlepunten te beoordelen.",
+    "en": "{count} required checkpoints still need assessment.",
+    "de": "Noch {count} erforderliche Prüfpunkte zu bewerten."
+  },
+  "Opslaan en volgende las": {
+    "nl": "Opslaan en volgende las",
+    "de": "Speichern und nächste Schweißnaht",
+    "en": "Save and next weld"
+  },
+  "Het bestand is geüpload, maar de koppeling kon niet worden bevestigd. Kies het bestand bij bestaand bewijs en verwijder daarna deze uploadselectie.": {
+    "nl": "Het bestand is geüpload, maar de koppeling kon niet worden bevestigd. Kies het bestand bij bestaand bewijs en verwijder daarna deze uploadselectie.",
+    "en": "The file was uploaded, but its link could not be confirmed. Select the file under existing evidence, then remove this upload selection.",
+    "de": "Die Datei wurde hochgeladen, aber die Zuordnung konnte nicht bestätigt werden. Wählen Sie die Datei unter vorhandenen Nachweisen aus und entfernen Sie danach diese Upload-Auswahl."
+  },
+  "Rapportarchief": {
+    "nl": "Rapportarchief",
+    "en": "Report archive",
+    "de": "Berichtsarchiv"
+  },
+  "Basis": {
+    "nl": "Basis",
+    "de": "Grundlagen",
+    "en": "Basis"
+  },
+  "Projectstappen": {
+    "nl": "Projectstappen",
+    "de": "Projektschritte",
+    "en": "Project steps"
+  },
+  "Uitgangspunten aanvullen": {
+    "nl": "Uitgangspunten aanvullen",
+    "de": "Grundlagen ergänzen",
+    "en": "Complete project basis"
+  },
+  "Leg de uitvoeringsklasse en de controlebasis van dit project vast.": {
+    "nl": "Leg de uitvoeringsklasse en de controlebasis van dit project vast.",
+    "de": "Legen Sie die Ausführungsklasse und die Prüfgrundlage dieses Projekts fest.",
+    "en": "Record the execution class and inspection basis for this project."
+  },
+  "Controlebasis aanvullen": {
+    "nl": "Controlebasis aanvullen",
+    "de": "Prüfgrundlage ergänzen",
+    "en": "Complete inspection basis"
+  },
+  "Kies het inspectietemplate voordat je de eerste las controleert.": {
+    "nl": "Kies het inspectietemplate voordat je de eerste las controleert.",
+    "de": "Wählen Sie die Prüfvorlage, bevor Sie die erste Schweißnaht prüfen.",
+    "en": "Choose the inspection template before inspecting the first weld."
+  },
+  "De vastgelegde projectwaarden staan klaar voor de nieuwe las.": {
+    "nl": "De vastgelegde projectwaarden staan klaar voor de nieuwe las.",
+    "de": "Die gespeicherten Projektwerte stehen für die neue Schweißnaht bereit.",
+    "en": "The recorded project values are ready for the new weld."
+  },
+  "Nog geen lassen geregistreerd in dit project.": {
+    "nl": "Nog geen lassen geregistreerd in dit project.",
+    "de": "In diesem Projekt sind noch keine Schweißnähte erfasst.",
+    "en": "No welds have been registered in this project yet."
+  },
+  "Open lassen bekijken": {
+    "nl": "Open lassen bekijken",
+    "de": "Offene Schweißnähte anzeigen",
+    "en": "View outstanding welds"
+  },
+  "Controleer de actuele lasregistraties voordat je verdergaat.": {
+    "nl": "Controleer de actuele lasregistraties voordat je verdergaat.",
+    "de": "Prüfen Sie die aktuellen Schweißnahtdaten, bevor Sie fortfahren.",
+    "en": "Check the current weld records before continuing."
+  },
+  "Koppel de controlebasis voor de nog niet beoordeelde lassen.": {
+    "nl": "Koppel de controlebasis voor de nog niet beoordeelde lassen.",
+    "de": "Verknüpfen Sie die Prüfgrundlage für die noch nicht bewerteten Schweißnähte.",
+    "en": "Link the inspection basis for the welds that have not yet been assessed."
+  },
+  "Afwijking en herstel openen": {
+    "nl": "Afwijking en herstel openen",
+    "de": "Abweichung und Nacharbeit öffnen",
+    "en": "Open deviation and repair"
+  },
+  "Controle voortzetten": {
+    "nl": "Controle voortzetten",
+    "de": "Prüfung fortsetzen",
+    "en": "Continue inspection"
+  },
+  "{value0} · {value1} open lasacties": {
+    "nl": "{value0} · {value1} open lasacties",
+    "de": "{value0} · {value1} offene Schweißnahtaufgaben",
+    "en": "{value0} · {value1} outstanding weld actions"
+  },
+  "Rapport bekijken": {
+    "nl": "Rapport bekijken",
+    "de": "Bericht anzeigen",
+    "en": "View report"
+  },
+  "Rapportage afronden": {
+    "nl": "Rapportage afronden",
+    "de": "Berichterstellung abschließen",
+    "en": "Complete reporting"
+  },
+  "Open het rapport van de vastgelegde vrijgave.": {
+    "nl": "Open het rapport van de vastgelegde vrijgave.",
+    "de": "Öffnen Sie den Bericht zur dokumentierten Freigabe.",
+    "en": "Open the report for the recorded release."
+  },
+  "Bekijk de onderbouwing, open punten en beoordeling in één scherm.": {
+    "nl": "Bekijk de onderbouwing, open punten en beoordeling in één scherm.",
+    "de": "Sehen Sie Nachweise, offene Punkte und Bewertung auf einem Bildschirm.",
+    "en": "View evidence, outstanding items and review on one screen."
+  },
+  "Huidige keuze · {value0}": {
+    "nl": "Huidige keuze · {value0}",
+    "de": "Aktuelle Auswahl · {value0}",
+    "en": "Current selection · {value0}"
+  },
+  "Projectgegevens wijzigen": {
+    "nl": "Projectgegevens wijzigen",
+    "de": "Projektdaten ändern",
+    "en": "Edit project details"
+  },
+  "Kies de controlebasis één keer. Nieuwe lassen nemen de gekozen waarden over.": {
+    "nl": "Kies de controlebasis één keer. Nieuwe lassen nemen de gekozen waarden over.",
+    "de": "Wählen Sie die Prüfgrundlage einmal aus. Neue Schweißnähte übernehmen die gewählten Werte.",
+    "en": "Choose the inspection basis once. New welds inherit the selected values."
+  },
+  "Begin met projectnummer, projectnaam en opdrachtgever.": {
+    "nl": "Begin met projectnummer, projectnaam en opdrachtgever.",
+    "de": "Beginnen Sie mit Projektnummer, Projektname und Auftraggeber.",
+    "en": "Start with the project number, project name and client."
+  },
+  "Je bekijkt deze projectgegevens alleen-lezen.": {
+    "nl": "Je bekijkt deze projectgegevens alleen-lezen.",
+    "de": "Sie sehen diese Projektdaten im schreibgeschützten Modus.",
+    "en": "You are viewing these project details in read-only mode."
+  },
+  "Planning en aanvullende gegevens": {
+    "nl": "Planning en aanvullende gegevens",
+    "de": "Terminplanung und zusätzliche Angaben",
+    "en": "Planning and additional details"
+  },
+  "Controlebasis": {
+    "nl": "Controlebasis",
+    "de": "Prüfgrundlage",
+    "en": "Inspection basis"
+  },
+  "Template gekoppeld": {
+    "nl": "Template gekoppeld",
+    "de": "Vorlage verknüpft",
+    "en": "Template linked"
+  },
+  "Uitvoering en standaardwaarden": {
+    "nl": "Uitvoering en standaardwaarden",
+    "de": "Ausführung und Standardwerte",
+    "en": "Execution and default values"
+  },
+  "Nieuwe lassen nemen deze waarden over. Per las blijven ze controleerbaar en aanpasbaar.": {
+    "nl": "Nieuwe lassen nemen deze waarden over. Per las blijven ze controleerbaar en aanpasbaar.",
+    "de": "Neue Schweißnähte übernehmen diese Werte. Sie können je Schweißnaht geprüft und angepasst werden.",
+    "en": "New welds inherit these values. They can still be checked and changed for each weld."
+  },
+  "Opgeslagen projectgegevens": {
+    "nl": "Opgeslagen projectgegevens",
+    "de": "Gespeicherte Projektdaten",
+    "en": "Saved project details"
+  },
+  "Nieuwe invoer · nog niet aangemaakt": {
+    "nl": "Nieuwe invoer · nog niet aangemaakt",
+    "de": "Neue Eingabe · noch nicht angelegt",
+    "en": "New entry · not yet created"
+  },
+  "Terug naar project": {
+    "nl": "Terug naar project",
+    "de": "Zurück zum Projekt",
+    "en": "Back to project"
+  },
+  "Opslaan en naar lassen": {
+    "nl": "Opslaan en naar lassen",
+    "de": "Speichern und zu Schweißnähten",
+    "en": "Save and go to welds"
+  },
+  "Verder naar uitgangspunten": {
+    "nl": "Verder naar uitgangspunten",
+    "de": "Weiter zu den Grundlagen",
+    "en": "Continue to project basis"
+  },
+  "Dit is de volgende stap": {
+    "nl": "Dit is de volgende stap",
+    "de": "Das ist der nächste Schritt",
+    "en": "This is the next step"
+  },
+  "Leg daarna vast waarop je gaat controleren: de gekozen controlebasis, uitvoering en projectdocumenten.": {
+    "nl": "Leg daarna vast waarop je gaat controleren: de gekozen controlebasis, uitvoering en projectdocumenten.",
+    "de": "Legen Sie anschließend fest, worauf Sie prüfen: die gewählte Prüfgrundlage, Ausführung und Projektdokumente.",
+    "en": "Then record what you will inspect against: the selected inspection basis, execution and project documents."
+  },
+  "Hierna": {
+    "nl": "Hierna",
+    "de": "Als Nächstes",
+    "en": "Next"
+  },
+  "Lassen registreren en controleren": {
+    "nl": "Lassen registreren en controleren",
+    "de": "Schweißnähte erfassen und prüfen",
+    "en": "Register and inspect welds"
+  },
+  "Afronden": {
+    "nl": "Afronden",
+    "de": "Abschließen",
+    "en": "Complete"
+  },
+  "Projectbronnen": {
+    "nl": "Projectbronnen",
+    "de": "Projektquellen",
+    "en": "Project sources"
+  },
+  "Koppel de onderbouwing aan dit project. Een standaardwaarde is nog geen goedgekeurd bewijs.": {
+    "nl": "Koppel de onderbouwing aan dit project. Een standaardwaarde is nog geen goedgekeurd bewijs.",
+    "de": "Verknüpfen Sie die Nachweise mit diesem Projekt. Ein Standardwert ist noch kein genehmigter Nachweis.",
+    "en": "Link the supporting evidence to this project. A default value is not approved evidence."
+  },
+  "Documenten toevoegen of bekijken": {
+    "nl": "Documenten toevoegen of bekijken",
+    "de": "Dokumente hinzufügen oder anzeigen",
+    "en": "Add or view documents"
+  },
+  "Na het opslaan kun je documenten en onderbouwing aan dit project koppelen. Er zijn nog geen projectbronnen opgeslagen.": {
+    "nl": "Na het opslaan kun je documenten en onderbouwing aan dit project koppelen. Er zijn nog geen projectbronnen opgeslagen.",
+    "de": "Nach dem Speichern können Sie Dokumente und Nachweise mit diesem Projekt verknüpfen. Es wurden noch keine Projektquellen gespeichert.",
+    "en": "After saving, you can link documents and supporting evidence to this project. No project sources have been saved yet."
+  },
+  "Je project wordt aangemaakt nadat ook de noodzakelijke uitgangspunten zijn ingevuld.": {
+    "nl": "Je project wordt aangemaakt nadat ook de noodzakelijke uitgangspunten zijn ingevuld.",
+    "de": "Ihr Projekt wird angelegt, sobald auch die erforderlichen Grundlagen eingetragen sind.",
+    "en": "Your project is created once the required project basis has also been entered."
+  },
+  "Niet-opgeslagen projectgegevens": {
+    "nl": "Niet-opgeslagen projectgegevens",
+    "de": "Nicht gespeicherte Projektdaten",
+    "en": "Unsaved project details"
+  },
+  "Je wijzigingen zijn nog niet opgeslagen. Wil je deze pagina verlaten?": {
+    "nl": "Je wijzigingen zijn nog niet opgeslagen. Wil je deze pagina verlaten?",
+    "de": "Ihre Änderungen wurden noch nicht gespeichert. Möchten Sie diese Seite verlassen?",
+    "en": "Your changes have not been saved yet. Do you want to leave this page?"
+  },
+  "Conforme lassen": {
+    "nl": "Conforme lassen",
+    "de": "Konforme Schweißnähte",
+    "en": "Conforming welds"
+  },
+  "Gebaseerd op opgeslagen controlepunten": {
+    "nl": "Gebaseerd op opgeslagen controlepunten",
+    "de": "Auf Grundlage gespeicherter Prüfpunkte",
+    "en": "Based on saved inspection criteria"
+  },
+  "Open lasacties": {
+    "nl": "Open lasacties",
+    "de": "Offene Schweißnahtaufgaben",
+    "en": "Outstanding weld actions"
+  },
+  "{value0} niet gecontroleerd · {value1} afwijkingen · {value2} in controle": {
+    "nl": "{value0} niet gecontroleerd · {value1} afwijkingen · {value2} in controle",
+    "de": "{value0} nicht geprüft · {value1} Abweichungen · {value2} in Prüfung",
+    "en": "{value0} uninspected · {value1} deviations · {value2} in progress"
+  },
+  "Rapportstatus": {
+    "nl": "Rapportstatus",
+    "de": "Berichtsstatus",
+    "en": "Report status"
+  },
+  "Open werk in dit project": {
+    "nl": "Open werk in dit project",
+    "de": "Offene Aufgaben in diesem Projekt",
+    "en": "Outstanding work in this project"
+  },
+  "Herstel bekijken": {
+    "nl": "Herstel bekijken",
+    "de": "Nacharbeit anzeigen",
+    "en": "View repair"
+  },
+  "Volledige werklijst openen": {
+    "nl": "Volledige werklijst openen",
+    "de": "Vollständige Arbeitsliste öffnen",
+    "en": "Open complete work list"
+  },
+  "Zoeken, filteren en verder controleren binnen dit project.": {
+    "nl": "Zoeken, filteren en verder controleren binnen dit project.",
+    "de": "Suchen, filtern und innerhalb dieses Projekts weiterprüfen.",
+    "en": "Search, filter and continue inspecting within this project."
+  },
+  "Rapportage en onderbouwing": {
+    "nl": "Rapportage en onderbouwing",
+    "de": "Bericht und Nachweise",
+    "en": "Reporting and evidence"
+  },
+  "{value0} van {value1} dossieronderdelen onderbouwd": {
+    "nl": "{value0} van {value1} dossieronderdelen onderbouwd",
+    "de": "{value0} von {value1} Dossierteilen belegt",
+    "en": "{value0} of {value1} dossier sections supported by evidence"
+  },
+  "Rapportage openen": {
+    "nl": "Rapportage openen",
+    "en": "Open report",
+    "de": "Bericht öffnen"
+  },
+  "Onderbouwing, beoordeling en rapport bij elkaar.": {
+    "nl": "Onderbouwing, beoordeling en rapport bij elkaar.",
+    "de": "Nachweise, Bewertung und Bericht zusammen.",
+    "en": "Evidence, review and report together."
+  },
+  "Uitgangspunten bekijken of wijzigen": {
+    "nl": "Uitgangspunten bekijken of wijzigen",
+    "de": "Grundlagen anzeigen oder ändern",
+    "en": "View or edit project basis"
+  },
+  "Projectbeheer": {
+    "nl": "Projectbeheer",
+    "de": "Projektverwaltung",
+    "en": "Project management"
+  },
+  "Actuele status niet bevestigd": {
+    "nl": "Actuele status niet bevestigd",
+    "en": "Current status not confirmed",
+    "de": "Aktueller Status nicht bestätigt"
+  },
+  "Alles voor de oplevering": {
+    "nl": "Alles voor de oplevering",
+    "en": "Ready for handover",
+    "de": "Alles für die Übergabe"
+  },
+  "Bekijk het rapport en handel de open punten vanuit dit project af.": {
+    "nl": "Bekijk het rapport en handel de open punten vanuit dit project af.",
+    "en": "Review the report and resolve open items within this project.",
+    "de": "Prüfen Sie den Bericht und bearbeiten Sie offene Punkte direkt in diesem Projekt."
+  },
+  "Beoordeling en vrijgave blijven afzonderlijke stappen.": {
+    "nl": "Beoordeling en vrijgave blijven afzonderlijke stappen.",
+    "en": "Review and release remain separate steps.",
+    "de": "Bewertung und Freigabe bleiben getrennte Schritte."
+  },
+  "Beoordeling vastgelegd": {
+    "nl": "Beoordeling vastgelegd",
+    "en": "Review recorded",
+    "de": "Bewertung erfasst"
+  },
+  "Bevestig ieder vereist onderdeel afzonderlijk. Een compleet dossier is nog geen formele vrijgave.": {
+    "nl": "Bevestig ieder vereist onderdeel afzonderlijk. Een compleet dossier is nog geen formele vrijgave.",
+    "en": "Confirm each required section separately. A complete dossier still requires formal release.",
+    "de": "Bestätigen Sie jeden erforderlichen Abschnitt einzeln. Eine vollständige Dokumentation erfordert weiterhin eine formelle Freigabe."
+  },
+  "Bevestigd door bevoegde gebruiker": {
+    "nl": "Bevestigd door bevoegde gebruiker",
+    "en": "Confirmed by an authorized user",
+    "de": "Von einem berechtigten Benutzer bestätigt"
+  },
+  "Concept bekijken": {
+    "nl": "Concept bekijken",
+    "en": "View draft",
+    "de": "Entwurf ansehen"
+  },
+  "Concept downloaden": {
+    "nl": "Concept downloaden",
+    "en": "Download draft",
+    "de": "Entwurf herunterladen"
+  },
+  "De rapportbestandsnaam ontbreekt. Open het rapport opnieuw.": {
+    "nl": "De rapportbestandsnaam ontbreekt. Open het rapport opnieuw.",
+    "en": "The report filename is missing. Open the report again.",
+    "de": "Der Dateiname des Berichts fehlt. Öffnen Sie den Bericht erneut."
+  },
+  "De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.": {
+    "nl": "De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.",
+    "en": "The report source has changed. Check the current version before downloading.",
+    "de": "Die Berichtsquelle hat sich geändert. Prüfen Sie vor dem Herunterladen die aktuelle Version."
+  },
+  "De vereiste dossieronderdelen zijn nog niet beschikbaar. Goedkeuren blijft geblokkeerd.": {
+    "nl": "De vereiste dossieronderdelen zijn nog niet beschikbaar. Goedkeuren blijft geblokkeerd.",
+    "en": "The required dossier sections are not yet available. Approval remains blocked.",
+    "de": "Die erforderlichen Dokumentationsabschnitte sind noch nicht verfügbar. Die Genehmigung bleibt gesperrt."
+  },
+  "Definitief rapport downloaden": {
+    "nl": "Definitief rapport downloaden",
+    "en": "Download released report",
+    "de": "Freigegebenen Bericht herunterladen"
+  },
+  "Deze projectversie is formeel vrijgegeven.": {
+    "nl": "Deze projectversie is formeel vrijgegeven.",
+    "en": "This project version has been formally released.",
+    "de": "Diese Projektversion wurde formell freigegeben."
+  },
+  "Dit overzicht gebruikt de projectgegevens. Open het volledige rapport om de inhoud en bijlagen te controleren.": {
+    "nl": "Dit overzicht gebruikt de projectgegevens. Open het volledige rapport om de inhoud en bijlagen te controleren.",
+    "en": "This overview uses the project data. Open the full report to check its content and attachments.",
+    "de": "Diese Übersicht verwendet die Projektdaten. Öffnen Sie den vollständigen Bericht, um Inhalt und Anlagen zu prüfen."
+  },
+  "Dossierbeoordeling": {
+    "nl": "Dossierbeoordeling",
+    "en": "Dossier review",
+    "de": "Bewertung der Dokumentation"
+  },
+  "Een concept bevat de huidige resultaten en open punten.": {
+    "nl": "Een concept bevat de huidige resultaten en open punten.",
+    "en": "A draft includes the current results and open items.",
+    "de": "Ein Entwurf enthält die aktuellen Ergebnisse und offenen Punkte."
+  },
+  "Een gewijzigde bronversie vraagt opnieuw beoordeling en vrijgave.": {
+    "nl": "Een gewijzigde bronversie vraagt opnieuw beoordeling en vrijgave.",
+    "en": "A changed source version requires a new review and release.",
+    "de": "Eine geänderte Quellversion erfordert eine erneute Bewertung und Freigabe."
+  },
+  "Gereed voor formele vrijgave": {
+    "nl": "Gereed voor formele vrijgave",
+    "en": "Ready for formal release",
+    "de": "Bereit zur formellen Freigabe"
+  },
+  "Het rapport en de bijlagen horen bij deze vastgelegde projectversie.": {
+    "nl": "Het rapport en de bijlagen horen bij deze vastgelegde projectversie.",
+    "en": "The report and attachments belong to this recorded project version.",
+    "de": "Der Bericht und die Anlagen gehören zu dieser erfassten Projektversion."
+  },
+  "Inspecties · Afwijkingen en herstel · Bijlagen": {
+    "nl": "Inspecties · Afwijkingen en herstel · Bijlagen",
+    "en": "Inspections · Defects and repairs · Attachments",
+    "de": "Prüfungen · Abweichungen und Nachbesserungen · Anlagen"
+  },
+  "Inspecties, foto’s, herstelgeschiedenis en bijlagen blijven bij dezelfde projectversie.": {
+    "nl": "Inspecties, foto’s, herstelgeschiedenis en bijlagen blijven bij dezelfde projectversie.",
+    "en": "Inspections, photos, repair history and attachments remain linked to the same project version.",
+    "de": "Prüfungen, Fotos, Nachbesserungsverlauf und Anlagen bleiben derselben Projektversion zugeordnet."
+  },
+  "Kies een project om de open punten, het rapport en de vrijgave bij elkaar te bekijken.": {
+    "nl": "Kies een project om de open punten, het rapport en de vrijgave bij elkaar te bekijken.",
+    "en": "Select a project to view its open items, report and release together.",
+    "de": "Wählen Sie ein Projekt, um offene Punkte, Bericht und Freigabe gemeinsam anzuzeigen."
+  },
+  "Laad de actuele rapportbron om verder te gaan.": {
+    "nl": "Laad de actuele rapportbron om verder te gaan.",
+    "en": "Load the current report source to continue.",
+    "de": "Laden Sie die aktuelle Berichtsquelle, um fortzufahren."
+  },
+  "Lassen conform": {
+    "nl": "Lassen conform",
+    "en": "Conforming welds",
+    "de": "Konforme Schweißnähte"
+  },
+  "Los de open punten op. Je komt direct bij de juiste las of onderbouwing.": {
+    "nl": "Los de open punten op. Je komt direct bij de juiste las of onderbouwing.",
+    "en": "Resolve the open items. Each action opens the relevant weld or supporting evidence.",
+    "de": "Bearbeiten Sie die offenen Punkte. Jede Aktion öffnet direkt die betreffende Schweißnaht oder den zugehörigen Nachweis."
+  },
+  "Naar beoordeling": {
+    "nl": "Naar beoordeling",
+    "en": "Go to review",
+    "de": "Zur Bewertung"
+  },
+  "Onderbouwing beheren": {
+    "nl": "Onderbouwing beheren",
+    "en": "Manage supporting evidence",
+    "de": "Nachweise verwalten"
+  },
+  "Open punten afronden": {
+    "nl": "Open punten afronden",
+    "en": "Resolve open items",
+    "de": "Offene Punkte bearbeiten"
+  },
+  "Opgeslagen rapporten. Nieuwe rapportages rond je af binnen het project.": {
+    "nl": "Opgeslagen rapporten. Nieuwe rapportages rond je af binnen het project.",
+    "en": "Saved reports. Complete new reports within their project.",
+    "de": "Gespeicherte Berichte. Neue Berichte schließen Sie innerhalb des Projekts ab."
+  },
+  "Projectrapport openen": {
+    "nl": "Projectrapport openen",
+    "en": "Open project report",
+    "de": "Projektbericht öffnen"
+  },
+  "Rapport beoordelen": {
+    "nl": "Rapport beoordelen",
+    "en": "Review report",
+    "de": "Bericht bewerten"
+  },
+  "Rapport beschikbaar": {
+    "nl": "Rapport beschikbaar",
+    "en": "Report available",
+    "de": "Bericht verfügbar"
+  },
+  "Rapport ophalen…": {
+    "nl": "Rapport ophalen…",
+    "en": "Retrieving report…",
+    "de": "Bericht wird abgerufen…"
+  },
+  "Rapport vrijgegeven": {
+    "nl": "Rapport vrijgegeven",
+    "en": "Report released",
+    "de": "Bericht freigegeben"
+  },
+  "Uitgangspunten bekijken": {
+    "nl": "Uitgangspunten bekijken",
+    "en": "View project basis",
+    "de": "Projektgrundlagen ansehen"
+  },
+  "Versie en historie bekijken": {
+    "nl": "Versie en historie bekijken",
+    "en": "View version and history",
+    "de": "Version und Verlauf ansehen"
+  },
+  "Vrijgave nog niet beschikbaar": {
+    "nl": "Vrijgave nog niet beschikbaar",
+    "en": "Release not yet available",
+    "de": "Freigabe noch nicht verfügbar"
+  },
+  "Afbeelding lezen…": {
+    "nl": "Afbeelding lezen…",
+    "de": "Bild wird gelesen…",
+    "en": "Reading image…"
+  },
+  "Afdrukken / opslaan als PDF": {
+    "nl": "Afdrukken / opslaan als PDF",
+    "de": "Drucken / als PDF speichern",
+    "en": "Print / save as PDF"
+  },
+  "Afmetingen volgens tekening": {
+    "nl": "Afmetingen volgens tekening",
+    "de": "Abmessungen gemäß Zeichnung",
+    "en": "Dimensions according to drawing"
+  },
+  "Afwijking": {
+    "nl": "Afwijking",
+    "de": "Abweichung",
+    "en": "Nonconformity"
+  },
+  "Afwijking opvolgen": {
+    "nl": "Afwijking opvolgen",
+    "de": "Abweichung bearbeiten",
+    "en": "Follow up nonconformity"
+  },
+  "Afwijkingen, herstel en herinspecties gecontroleerd": {
+    "nl": "Afwijkingen, herstel en herinspecties gecontroleerd",
+    "de": "Abweichungen, Nacharbeit und Wiederholungsprüfungen kontrolliert",
+    "en": "Nonconformities, repairs and reinspections checked"
+  },
+  "Afzonderlijke demovrijgave": {
+    "nl": "Afzonderlijke demovrijgave",
+    "de": "Separate Demo-Freigabe",
+    "en": "Separate demo release"
+  },
+  "Alle controlepunten ingevuld": {
+    "nl": "Alle controlepunten ingevuld",
+    "de": "Alle Prüfpunkte ausgefüllt",
+    "en": "All checkpoints completed"
+  },
+  "Alle lassen zijn beoordeeld en de open bevindingen zijn afgehandeld.": {
+    "nl": "Alle lassen zijn beoordeeld en de open bevindingen zijn afgehandeld.",
+    "de": "Alle Schweißnähte wurden bewertet und die offenen Befunde bearbeitet.",
+    "en": "All welds have been assessed and the open findings resolved."
+  },
+  "Alleen dit voorbeeld wordt teruggezet. Wijzigingen in andere voorbeelden blijven bewaard.": {
+    "nl": "Alleen dit voorbeeld wordt teruggezet. Wijzigingen in andere voorbeelden blijven bewaard.",
+    "de": "Nur dieses Beispiel wird zurückgesetzt. Änderungen in anderen Beispielen bleiben erhalten.",
+    "en": "Only this example will be reset. Changes in other examples are preserved."
+  },
+  "Ander voorbeeld": {
+    "nl": "Ander voorbeeld",
+    "de": "Anderes Beispiel",
+    "en": "Another example"
+  },
+  "Begin een nieuw project": {
+    "nl": "Begin een nieuw project",
+    "de": "Neues Projekt beginnen",
+    "en": "Start a new project"
+  },
+  "Begin met de basis.": {
+    "nl": "Begin met de basis.",
+    "de": "Mit den Grundlagen beginnen.",
+    "en": "Start with the basics."
+  },
+  "Beoordeel alle controlepunten. Een afwijking vraagt een toelichting en bewijs; N.v.t. vraagt een reden.": {
+    "nl": "Beoordeel alle controlepunten. Een afwijking vraagt een toelichting en bewijs; N.v.t. vraagt een reden.",
+    "de": "Bewerten Sie alle Prüfpunkte. Eine Abweichung erfordert eine Erläuterung und einen Nachweis; nicht zutreffend erfordert eine Begründung.",
+    "en": "Assess every checkpoint. A nonconformity requires a note and evidence; N/A requires a reason."
+  },
+  "Beoordeel het zichtbare lasoppervlak aan de hand van de gekozen projectafspraken.": {
+    "nl": "Beoordeel het zichtbare lasoppervlak aan de hand van de gekozen projectafspraken.",
+    "de": "Bewerten Sie die sichtbare Schweißnahtoberfläche anhand der gewählten Projektvorgaben.",
+    "en": "Assess the visible weld surface against the selected project requirements."
+  },
+  "Beschrijf het herstel en voeg ten minste één bewijsbestand toe.": {
+    "nl": "Beschrijf het herstel en voeg ten minste één bewijsbestand toe.",
+    "de": "Beschreiben Sie die Nacharbeit und fügen Sie mindestens eine Nachweisdatei hinzu.",
+    "en": "Describe the repair and add at least one evidence file."
+  },
+  "Bevestig de vrijgave bewust in de volgende stap.": {
+    "nl": "Bevestig de vrijgave bewust in de volgende stap.",
+    "de": "Bestätigen Sie die Freigabe ausdrücklich im nächsten Schritt.",
+    "en": "Explicitly confirm the release in the next step."
+  },
+  "Bevestig elk onderdeel voor deze bronversie.": {
+    "nl": "Bevestig elk onderdeel voor deze bronversie.",
+    "de": "Bestätigen Sie jeden Bestandteil für diese Quellversion.",
+    "en": "Confirm each item for this source version."
+  },
+  "Bewaren in deze browser is niet gelukt. Je invoer blijft staan. Maak ruimte vrij of sta lokale opslag toe en probeer opnieuw.": {
+    "nl": "Bewaren in deze browser is niet gelukt. Je invoer blijft staan. Maak ruimte vrij of sta lokale opslag toe en probeer opnieuw.",
+    "de": "Das Speichern in diesem Browser ist fehlgeschlagen. Ihre Eingaben bleiben erhalten. Geben Sie Speicherplatz frei oder erlauben Sie lokale Speicherung und versuchen Sie es erneut.",
+    "en": "Saving in this browser failed. Your input is retained. Free some space or allow local storage and try again."
+  },
+  "Bewijs van het herstel": {
+    "nl": "Bewijs van het herstel",
+    "de": "Nachweis der Nacharbeit",
+    "en": "Repair evidence"
+  },
+  "Bewijs verwijderen: {name}": {
+    "nl": "Bewijs verwijderen: {name}",
+    "de": "Nachweis entfernen: {name}",
+    "en": "Remove evidence: {name}"
+  },
+  "Bronversie {revision}": {
+    "nl": "Bronversie {revision}",
+    "de": "Quellversion {revision}",
+    "en": "Source version {revision}"
+  },
+  "Conceptrapport": {
+    "nl": "Conceptrapport",
+    "de": "Berichtsentwurf",
+    "en": "Draft report"
+  },
+  "Controle bekijken": {
+    "nl": "Controle bekijken",
+    "de": "Prüfung ansehen",
+    "en": "View inspection"
+  },
+  "Controleer de relevante afmetingen aan de hand van de projecttekening. Gebruik N.v.t. alleen met een reden.": {
+    "nl": "Controleer de relevante afmetingen aan de hand van de projecttekening. Gebruik N.v.t. alleen met een reden.",
+    "de": "Prüfen Sie die relevanten Abmessungen anhand der Projektzeichnung. Verwenden Sie nicht zutreffend nur mit einer Begründung.",
+    "en": "Check the relevant dimensions against the project drawing. Use N/A only with a reason."
+  },
+  "Controleer of lasnummer, locatie en tekening overeenkomen met het werkstuk.": {
+    "nl": "Controleer of lasnummer, locatie en tekening overeenkomen met het werkstuk.",
+    "de": "Prüfen Sie, ob Schweißnahtnummer, Position und Zeichnung mit dem Werkstück übereinstimmen.",
+    "en": "Check that the weld number, location and drawing match the workpiece."
+  },
+  "Controlepunt {number} van 3": {
+    "nl": "Controlepunt {number} van 3",
+    "de": "Prüfpunkt {number} von 3",
+    "en": "Checkpoint {number} of 3"
+  },
+  "DEMO — fictief voorbeeld, zonder officiële status. Dit rapport is uitsluitend bedoeld om het werkproces uit te proberen.": {
+    "nl": "DEMO — fictief voorbeeld, zonder officiële status. Dit rapport is uitsluitend bedoeld om het werkproces uit te proberen.",
+    "de": "DEMO — fiktives Beispiel ohne offiziellen Status. Dieser Bericht dient ausschließlich zum Ausprobieren des Arbeitsablaufs.",
+    "en": "DEMO — fictional example with no official status. This report is solely for trying the workflow."
+  },
+  "De afbeelding kon niet worden gelezen. Kies het bestand opnieuw.": {
+    "nl": "De afbeelding kon niet worden gelezen. Kies het bestand opnieuw.",
+    "de": "Das Bild konnte nicht gelesen werden. Wählen Sie die Datei erneut aus.",
+    "en": "The image could not be read. Select the file again."
+  },
+  "De beoordeling en vrijgave horen bij bronversie {revision}.": {
+    "nl": "De beoordeling en vrijgave horen bij bronversie {revision}.",
+    "de": "Die Bewertung und Freigabe gehören zur Quellversion {revision}.",
+    "en": "The review and release belong to source version {revision}."
+  },
+  "De brongegevens zijn gewijzigd. Controleer het dossier opnieuw en leg een nieuwe demobeoordeling vast.": {
+    "nl": "De brongegevens zijn gewijzigd. Controleer het dossier opnieuw en leg een nieuwe demobeoordeling vast.",
+    "de": "Die Quelldaten wurden geändert. Prüfen Sie die Dokumentation erneut und erfassen Sie eine neue Demo-Bewertung.",
+    "en": "The source data has changed. Check the dossier again and record a new demo review."
+  },
+  "De herinspectie bevat nog een afwijking. Leg een nieuwe herstelronde vast.": {
+    "nl": "De herinspectie bevat nog een afwijking. Leg een nieuwe herstelronde vast.",
+    "de": "Die Wiederholungsprüfung enthält noch eine Abweichung. Erfassen Sie einen neuen Nacharbeitsdurchgang.",
+    "en": "The reinspection still contains a nonconformity. Record another repair round."
+  },
+  "De invoer sinds de laatste keer opslaan gaat verloren. Je bewaarde demo blijft beschikbaar.": {
+    "nl": "De invoer sinds de laatste keer opslaan gaat verloren. Je bewaarde demo blijft beschikbaar.",
+    "de": "Die Eingaben seit dem letzten Speichern gehen verloren. Ihre gespeicherte Demo bleibt verfügbar.",
+    "en": "Input since your last save will be lost. Your saved demo remains available."
+  },
+  "De vastgelegde bevinding blijft behouden. Beschrijf eerst het herstel en voeg bewijs toe; beoordeel de las daarna opnieuw.": {
+    "nl": "De vastgelegde bevinding blijft behouden. Beschrijf eerst het herstel en voeg bewijs toe; beoordeel de las daarna opnieuw.",
+    "de": "Der erfasste Befund bleibt erhalten. Beschreiben Sie zunächst die Nacharbeit und fügen Sie Nachweise hinzu; bewerten Sie die Schweißnaht danach erneut.",
+    "en": "The recorded finding is preserved. Describe the repair and add evidence first, then reassess the weld."
+  },
+  "Demo beoordeeld": {
+    "nl": "Demo beoordeeld",
+    "de": "Demo bewertet",
+    "en": "Demo reviewed"
+  },
+  "Demo bewaard in deze browser.": {
+    "nl": "Demo bewaard in deze browser.",
+    "de": "Demo in diesem Browser gespeichert.",
+    "en": "Demo saved in this browser."
+  },
+  "Demobediening": {
+    "nl": "Demobediening",
+    "de": "Demo-Steuerung",
+    "en": "Demo controls"
+  },
+  "Demobeoordeling": {
+    "nl": "Demobeoordeling",
+    "de": "Demo-Bewertung",
+    "en": "Demo review"
+  },
+  "Demobeoordeling vastgelegd": {
+    "nl": "Demobeoordeling vastgelegd",
+    "de": "Demo-Bewertung erfasst",
+    "en": "Demo review recorded"
+  },
+  "Demobeoordeling vastleggen": {
+    "nl": "Demobeoordeling vastleggen",
+    "de": "Demo-Bewertung erfassen",
+    "en": "Record demo review"
+  },
+  "Demorapport vrijgeven?": {
+    "nl": "Demorapport vrijgeven?",
+    "de": "Demo-Bericht freigeben?",
+    "en": "Release demo report?"
+  },
+  "Demovrijgave": {
+    "nl": "Demovrijgave",
+    "de": "Demo-Freigabe",
+    "en": "Demo release"
+  },
+  "Demovrijgave bevestigen": {
+    "nl": "Demovrijgave bevestigen",
+    "de": "Demo-Freigabe bestätigen",
+    "en": "Confirm demo release"
+  },
+  "Demovrijgave vastgelegd": {
+    "nl": "Demovrijgave vastgelegd",
+    "de": "Demo-Freigabe erfasst",
+    "en": "Demo release recorded"
+  },
+  "Demovrijgave voorbereiden": {
+    "nl": "Demovrijgave voorbereiden",
+    "de": "Demo-Freigabe vorbereiten",
+    "en": "Prepare demo release"
+  },
+  "Deze gegevens komen terug op je laslijst en rapport.": {
+    "nl": "Deze gegevens komen terug op je laslijst en rapport.",
+    "de": "Diese Angaben erscheinen in Ihrer Schweißnahtliste und im Bericht.",
+    "en": "These details appear on your weld list and report."
+  },
+  "Deze las vraagt opvolging.": {
+    "nl": "Deze las vraagt opvolging.",
+    "de": "Diese Schweißnaht erfordert eine Nachverfolgung.",
+    "en": "This weld needs follow-up."
+  },
+  "Dit demotemplate toont het werkproces. Het is geen normtekst of projectspecifieke acceptatiebasis.": {
+    "nl": "Dit demotemplate toont het werkproces. Het is geen normtekst of projectspecifieke acceptatiebasis.",
+    "de": "Diese Demo-Vorlage zeigt den Arbeitsablauf. Sie ist kein Normtext und keine projektspezifische Abnahmegrundlage.",
+    "en": "This demo template shows the workflow. It is not a standards text or a project-specific acceptance basis."
+  },
+  "Dit is een simulatie. Alleen in je eigen bedrijfsomgeving kan een bevoegde gebruiker een officieel projectrapport vrijgeven.": {
+    "nl": "Dit is een simulatie. Alleen in je eigen bedrijfsomgeving kan een bevoegde gebruiker een officieel projectrapport vrijgeven.",
+    "de": "Dies ist eine Simulation. Nur in Ihrer eigenen Unternehmensumgebung kann eine berechtigte Person einen offiziellen Projektbericht freigeben.",
+    "en": "This is a simulation. Only in your own company workspace can an authorized user release an official project report."
+  },
+  "Dit lasnummer bestaat al in dit project.": {
+    "nl": "Dit lasnummer bestaat al in dit project.",
+    "de": "Diese Schweißnahtnummer existiert bereits in diesem Projekt.",
+    "en": "This weld number already exists in this project."
+  },
+  "Dit voorbeeld heeft het maximum aantal herstelrondes bereikt. Begin opnieuw om verder te oefenen.": {
+    "nl": "Dit voorbeeld heeft het maximum aantal herstelrondes bereikt. Begin opnieuw om verder te oefenen.",
+    "de": "Dieses Beispiel hat die maximale Anzahl an Nacharbeitsdurchgängen erreicht. Beginnen Sie erneut, um weiter zu üben.",
+    "en": "This example has reached the maximum number of repair rounds. Reset it to keep practising."
+  },
+  "Dit voorbeeld kon niet worden teruggelezen. Je kunt opnieuw beginnen; andere voorbeelden blijven bewaard.": {
+    "nl": "Dit voorbeeld kon niet worden teruggelezen. Je kunt opnieuw beginnen; andere voorbeelden blijven bewaard.",
+    "de": "Dieses Beispiel konnte nicht wieder geladen werden. Sie können neu beginnen; andere Beispiele bleiben gespeichert.",
+    "en": "This example could not be restored. You can start again; other examples remain saved."
+  },
+  "Dit voorbeeld opnieuw beginnen?": {
+    "nl": "Dit voorbeeld opnieuw beginnen?",
+    "de": "Dieses Beispiel neu beginnen?",
+    "en": "Restart this example?"
+  },
+  "Dit voorbeeld terugzetten": {
+    "nl": "Dit voorbeeld terugzetten",
+    "de": "Dieses Beispiel zurücksetzen",
+    "en": "Reset this example"
+  },
+  "Dossier in opbouw": {
+    "nl": "Dossier in opbouw",
+    "de": "Dokumentation in Bearbeitung",
+    "en": "Dossier in progress"
+  },
+  "Een las toevoegen": {
+    "nl": "Een las toevoegen",
+    "de": "Eine Schweißnaht hinzufügen",
+    "en": "Add a weld"
+  },
+  "Eigen bedrijf starten": {
+    "nl": "Eigen bedrijf starten",
+    "de": "Eigenes Unternehmen starten",
+    "en": "Start your company workspace"
+  },
+  "Er zijn nog geen lassen geregistreerd.": {
+    "nl": "Er zijn nog geen lassen geregistreerd.",
+    "de": "Es wurden noch keine Schweißnähte erfasst.",
+    "en": "No welds have been registered yet."
+  },
+  "Ervaar de hele inspectieflow.": {
+    "nl": "Ervaar de hele inspectieflow.",
+    "de": "Erleben Sie den gesamten Prüfablauf.",
+    "en": "Experience the complete inspection workflow."
+  },
+  "Fictieve gegevens · alleen in deze browser": {
+    "nl": "Fictieve gegevens · alleen in deze browser",
+    "de": "Fiktive Daten · nur in diesem Browser",
+    "en": "Fictional data · only in this browser"
+  },
+  "Fictieve gegevens. Geen account nodig. Er worden geen klantgegevens, betalingen of officiële vrijgaven aangemaakt. Gebruik alleen voorbeeldbestanden.": {
+    "nl": "Fictieve gegevens. Geen account nodig. Er worden geen klantgegevens, betalingen of officiële vrijgaven aangemaakt. Gebruik alleen voorbeeldbestanden.",
+    "de": "Fiktive Daten. Kein Konto erforderlich. Es werden keine Kundendaten, Zahlungen oder offiziellen Freigaben erstellt. Verwenden Sie nur Beispieldateien.",
+    "en": "Fictional data. No account needed. No customer data, payments or official releases are created. Use sample files only."
+  },
+  "Ga verder met inspecteren": {
+    "nl": "Ga verder met inspecteren",
+    "de": "Mit der Prüfung fortfahren",
+    "en": "Continue inspecting"
+  },
+  "Gebruik een voorbeeldillustratie of een eigen voorbeeldbestand. Dit bestand verlaat je browser niet.": {
+    "nl": "Gebruik een voorbeeldillustratie of een eigen voorbeeldbestand. Dit bestand verlaat je browser niet.",
+    "de": "Verwenden Sie eine Beispielillustration oder eine eigene Beispieldatei. Diese Datei verlässt Ihren Browser nicht.",
+    "en": "Use a sample illustration or your own sample file. This file stays in your browser."
+  },
+  "Geen lassen in deze selectie.": {
+    "nl": "Geen lassen in deze selectie.",
+    "de": "Keine Schweißnähte in dieser Auswahl.",
+    "en": "No welds in this selection."
+  },
+  "Geen officiële status": {
+    "nl": "Geen officiële status",
+    "de": "Kein offizieller Status",
+    "en": "No official status"
+  },
+  "Gesimuleerde vrijgave": {
+    "nl": "Gesimuleerde vrijgave",
+    "de": "Simulierte Freigabe",
+    "en": "Simulated release"
+  },
+  "Herinspecteren": {
+    "nl": "Herinspecteren",
+    "de": "Erneut prüfen",
+    "en": "Reinspect"
+  },
+  "Herinspectie opgeslagen": {
+    "nl": "Herinspectie opgeslagen",
+    "de": "Wiederholungsprüfung gespeichert",
+    "en": "Reinspection saved"
+  },
+  "Herstel maakt de las nog niet conform. Na het opslaan volgt een afzonderlijke herinspectie.": {
+    "nl": "Herstel maakt de las nog niet conform. Na het opslaan volgt een afzonderlijke herinspectie.",
+    "de": "Die Nacharbeit macht die Schweißnaht noch nicht konform. Nach dem Speichern folgt eine separate Wiederholungsprüfung.",
+    "en": "Repair does not make the weld conforming. A separate reinspection follows after saving."
+  },
+  "Herstel opslaan en herinspecteren": {
+    "nl": "Herstel opslaan en herinspecteren",
+    "de": "Nacharbeit speichern und erneut prüfen",
+    "en": "Save repair and reinspect"
+  },
+  "Herstelronde {number}": {
+    "nl": "Herstelronde {number}",
+    "de": "Nacharbeitsdurchgang {number}",
+    "en": "Repair round {number}"
+  },
+  "Historie van dit voorbeeld": {
+    "nl": "Historie van dit voorbeeld",
+    "de": "Verlauf dieses Beispiels",
+    "en": "History of this example"
+  },
+  "Identificatie en tekening": {
+    "nl": "Identificatie en tekening",
+    "de": "Identifikation und Zeichnung",
+    "en": "Identification and drawing"
+  },
+  "Inspectieresultaten en bewijs gecontroleerd": {
+    "nl": "Inspectieresultaten en bewijs gecontroleerd",
+    "de": "Prüfergebnisse und Nachweise kontrolliert",
+    "en": "Inspection results and evidence checked"
+  },
+  "Interactieve demo": {
+    "nl": "Interactieve demo",
+    "de": "Interaktive Demo",
+    "en": "Interactive demo"
+  },
+  "Invoer verlaten": {
+    "nl": "Invoer verlaten",
+    "de": "Eingabe verlassen",
+    "en": "Discard input"
+  },
+  "Je kunt tussentijds opslaan.": {
+    "nl": "Je kunt tussentijds opslaan.",
+    "de": "Sie können zwischendurch speichern.",
+    "en": "You can save your progress."
+  },
+  "Je legt een gesimuleerde vrijgave vast voor de huidige bronversie. Het rapport blijft gemarkeerd als DEMO en heeft geen officiële status.": {
+    "nl": "Je legt een gesimuleerde vrijgave vast voor de huidige bronversie. Het rapport blijft gemarkeerd als DEMO en heeft geen officiële status.",
+    "de": "Sie erfassen eine simulierte Freigabe für die aktuelle Quellversion. Der Bericht bleibt als DEMO gekennzeichnet und hat keinen offiziellen Status.",
+    "en": "You are recording a simulated release for the current source version. The report remains marked DEMO and has no official status."
+  },
+  "Jouw project": {
+    "nl": "Jouw project",
+    "de": "Ihr Projekt",
+    "en": "Your project"
+  },
+  "Kies Opslaan als PDF in het afdrukvenster. Elk rapport blijft zichtbaar gemarkeerd als DEMO.": {
+    "nl": "Kies Opslaan als PDF in het afdrukvenster. Elk rapport blijft zichtbaar gemarkeerd als DEMO.",
+    "de": "Wählen Sie im Druckfenster Als PDF speichern. Jeder Bericht bleibt sichtbar als DEMO gekennzeichnet.",
+    "en": "Choose Save as PDF in the print dialog. Every report remains visibly marked DEMO."
+  },
+  "Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.": {
+    "nl": "Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.",
+    "de": "Wählen Sie die Ausführungsklasse und die Demo-Vorlage bewusst aus. Diese Einstellungen werden für neue Schweißnähte übernommen.",
+    "en": "Choose the execution class and demo template explicitly. These settings carry over to new welds."
+  },
+  "Kies een JPG-, PNG- of WebP-afbeelding van maximaal 1 MB.": {
+    "nl": "Kies een JPG-, PNG- of WebP-afbeelding van maximaal 1 MB.",
+    "de": "Wählen Sie ein JPG-, PNG- oder WebP-Bild mit maximal 1 MB.",
+    "en": "Choose a JPG, PNG or WebP image up to 1 MB."
+  },
+  "Kies een ander filter of open de rapportage om de volgende actie te zien.": {
+    "nl": "Kies een ander filter of open de rapportage om de volgende actie te zien.",
+    "de": "Wählen Sie einen anderen Filter oder öffnen Sie den Bericht, um die nächste Aktion zu sehen.",
+    "en": "Choose another filter or open reporting to see the next action."
+  },
+  "Kies een voorbeeld en werk zelf van project naar rapport. Je wijzigingen blijven bij dit voorbeeld in deze browser bewaard.": {
+    "nl": "Kies een voorbeeld en werk zelf van project naar rapport. Je wijzigingen blijven bij dit voorbeeld in deze browser bewaard.",
+    "de": "Wählen Sie ein Beispiel und arbeiten Sie selbst vom Projekt bis zum Bericht. Ihre Änderungen bleiben bei diesem Beispiel in diesem Browser gespeichert.",
+    "en": "Choose an example and work from project to report yourself. Your changes stay saved with this example in this browser."
+  },
+  "Klaar voor demobeoordeling": {
+    "nl": "Klaar voor demobeoordeling",
+    "de": "Bereit für die Demo-Bewertung",
+    "en": "Ready for demo review"
+  },
+  "Las / locatie": {
+    "nl": "Las / locatie",
+    "de": "Schweißnaht / Position",
+    "en": "Weld / location"
+  },
+  "Las controleren": {
+    "nl": "Las controleren",
+    "de": "Schweißnaht prüfen",
+    "en": "Inspect weld"
+  },
+  "Las geregistreerd": {
+    "nl": "Las geregistreerd",
+    "de": "Schweißnaht erfasst",
+    "en": "Weld registered"
+  },
+  "Las toevoegen": {
+    "nl": "Las toevoegen",
+    "de": "Schweißnaht hinzufügen",
+    "en": "Add weld"
+  },
+  "Lasfilter": {
+    "nl": "Lasfilter",
+    "de": "Schweißnahtfilter",
+    "en": "Weld filter"
+  },
+  "Leg herstel vast, voer de herinspectie uit en rond het demorapport af.": {
+    "nl": "Leg herstel vast, voer de herinspectie uit en rond het demorapport af.",
+    "de": "Erfassen Sie die Nacharbeit, führen Sie die Wiederholungsprüfung durch und schließen Sie den Demo-Bericht ab.",
+    "en": "Record a repair, reinspect and finish the demo report."
+  },
+  "Leg vast dat je het complete voorbeeld hebt gecontroleerd.": {
+    "nl": "Leg vast dat je het complete voorbeeld hebt gecontroleerd.",
+    "de": "Erfassen Sie, dass Sie das vollständige Beispiel geprüft haben.",
+    "en": "Record that you have checked the complete example."
+  },
+  "Leg één keer je uitgangspunten vast.": {
+    "nl": "Leg één keer je uitgangspunten vast.",
+    "de": "Legen Sie Ihre Grundlagen einmal fest.",
+    "en": "Set your project basis once."
+  },
+  "Locatie of samenstelling": {
+    "nl": "Locatie of samenstelling",
+    "de": "Position oder Baugruppe",
+    "en": "Location or assembly"
+  },
+  "Los open punten op, bevestig elk dossieronderdeel en voer daarna de afzonderlijke demobeoordeling en demovrijgave uit.": {
+    "nl": "Los open punten op, bevestig elk dossieronderdeel en voer daarna de afzonderlijke demobeoordeling en demovrijgave uit.",
+    "de": "Erledigen Sie offene Punkte, bestätigen Sie jeden Dokumentationsbestandteil und führen Sie danach die separate Demo-Bewertung und Demo-Freigabe durch.",
+    "en": "Resolve open items, confirm each dossier item, then perform the separate demo review and demo release."
+  },
+  "Maak een keuze": {
+    "nl": "Maak een keuze",
+    "de": "Bitte auswählen",
+    "en": "Make a selection"
+  },
+  "Naar rapportage": {
+    "nl": "Naar rapportage",
+    "de": "Zum Bericht",
+    "en": "Go to reporting"
+  },
+  "Neem Staalhal Noord over. Twee lassen wachten nog op jouw controle.": {
+    "nl": "Neem Staalhal Noord over. Twee lassen wachten nog op jouw controle.",
+    "de": "Übernehmen Sie Staalhal Noord. Zwei Schweißnähte warten noch auf Ihre Prüfung.",
+    "en": "Take over Staalhal Noord. Two welds still need your inspection."
+  },
+  "Niet-opgeslagen invoer verlaten?": {
+    "nl": "Niet-opgeslagen invoer verlaten?",
+    "de": "Ungespeicherte Eingaben verlassen?",
+    "en": "Leave unsaved input?"
+  },
+  "Nieuwe lassen nemen deze projectinstellingen over. Elke controle blijft een bewuste beoordeling.": {
+    "nl": "Nieuwe lassen nemen deze projectinstellingen over. Elke controle blijft een bewuste beoordeling.",
+    "de": "Neue Schweißnähte übernehmen diese Projekteinstellungen. Jede Prüfung bleibt eine bewusste Bewertung.",
+    "en": "New welds inherit these project settings. Every inspection still requires an explicit assessment."
+  },
+  "Nog geen wijzigingen in dit voorbeeld.": {
+    "nl": "Nog geen wijzigingen in dit voorbeeld.",
+    "de": "Noch keine Änderungen in diesem Beispiel.",
+    "en": "No changes in this example yet."
+  },
+  "Nog kiezen": {
+    "nl": "Nog kiezen",
+    "de": "Noch auszuwählen",
+    "en": "Still to choose"
+  },
+  "Nog niet vastgelegd": {
+    "nl": "Nog niet vastgelegd",
+    "de": "Noch nicht erfasst",
+    "en": "Not recorded yet"
+  },
+  "Omschrijving herstel": {
+    "nl": "Omschrijving herstel",
+    "de": "Beschreibung der Nacharbeit",
+    "en": "Repair description"
+  },
+  "Oorspronkelijke bevinding en herstelhistorie": {
+    "nl": "Oorspronkelijke bevinding en herstelhistorie",
+    "de": "Ursprünglicher Befund und Nacharbeitsverlauf",
+    "en": "Original finding and repair history"
+  },
+  "Open dit voorbeeld": {
+    "nl": "Open dit voorbeeld",
+    "de": "Dieses Beispiel öffnen",
+    "en": "Open this example"
+  },
+  "Open een las, beoordeel de drie controlepunten en kies Opslaan en volgende las. Bij een afwijking leg je eerst herstel vast.": {
+    "nl": "Open een las, beoordeel de drie controlepunten en kies Opslaan en volgende las. Bij een afwijking leg je eerst herstel vast.",
+    "de": "Öffnen Sie eine Schweißnaht, bewerten Sie die drei Prüfpunkte und wählen Sie Speichern und nächste Schweißnaht. Bei einer Abweichung erfassen Sie zuerst die Nacharbeit.",
+    "en": "Open a weld, assess the three checkpoints and choose Save and next weld. For a nonconformity, record the repair first."
+  },
+  "Opnieuw beginnen": {
+    "nl": "Opnieuw beginnen",
+    "de": "Neu beginnen",
+    "en": "Start again"
+  },
+  "Overgenomen uit dit project": {
+    "nl": "Overgenomen uit dit project",
+    "de": "Aus diesem Projekt übernommen",
+    "en": "Inherited from this project"
+  },
+  "Pas bewaard na opslaan": {
+    "nl": "Pas bewaard na opslaan",
+    "de": "Erst nach dem Speichern gesichert",
+    "en": "Only stored after saving"
+  },
+  "Probeer het zelf": {
+    "nl": "Probeer het zelf",
+    "de": "Selbst ausprobieren",
+    "en": "Try it yourself"
+  },
+  "Project of uitgangspunten aanvullen": {
+    "nl": "Project of uitgangspunten aanvullen",
+    "de": "Projekt oder Grundlagen vervollständigen",
+    "en": "Complete project or basis"
+  },
+  "Project opgeslagen": {
+    "nl": "Project opgeslagen",
+    "de": "Projekt gespeichert",
+    "en": "Project saved"
+  },
+  "Project, tekening en uitgangspunten gecontroleerd": {
+    "nl": "Project, tekening en uitgangspunten gecontroleerd",
+    "de": "Projekt, Zeichnung und Grundlagen kontrolliert",
+    "en": "Project, drawing and basis checked"
+  },
+  "Projectgegevens invullen": {
+    "nl": "Projectgegevens invullen",
+    "de": "Projektdaten eingeben",
+    "en": "Enter project details"
+  },
+  "Projectinstellingen worden automatisch meegenomen. De inspectie begint met lege beoordelingen.": {
+    "nl": "Projectinstellingen worden automatisch meegenomen. De inspectie begint met lege beoordelingen.",
+    "de": "Projekteinstellungen werden automatisch übernommen. Die Prüfung beginnt mit leeren Bewertungen.",
+    "en": "Project settings carry over automatically. Inspection starts with blank assessments."
+  },
+  "Reden niet van toepassing": {
+    "nl": "Reden niet van toepassing",
+    "de": "Begründung für nicht zutreffend",
+    "en": "Reason not applicable"
+  },
+  "Rondleiding": {
+    "nl": "Rondleiding",
+    "de": "Rundgang",
+    "en": "Guided tour"
+  },
+  "Rondleiding sluiten": {
+    "nl": "Rondleiding sluiten",
+    "de": "Rundgang schließen",
+    "en": "Close guided tour"
+  },
+  "Standaardwaarden voor nieuwe lassen": {
+    "nl": "Standaardwaarden voor nieuwe lassen",
+    "de": "Standardwerte für neue Schweißnähte",
+    "en": "Defaults for new welds"
+  },
+  "Stap {step} van 4": {
+    "nl": "Stap {step} van 4",
+    "de": "Schritt {step} von 4",
+    "en": "Step {step} of 4"
+  },
+  "Start je project": {
+    "nl": "Start je project",
+    "de": "Ihr Projekt starten",
+    "en": "Start your project"
+  },
+  "Tarieven": {
+    "nl": "Tarieven",
+    "de": "Preise",
+    "en": "Pricing"
+  },
+  "Tekening en revisie": {
+    "nl": "Tekening en revisie",
+    "de": "Zeichnung und Revision",
+    "en": "Drawing and revision"
+  },
+  "Terug naar de laslijst": {
+    "nl": "Terug naar de laslijst",
+    "de": "Zurück zur Schweißnahtliste",
+    "en": "Back to weld list"
+  },
+  "Uitgangspunten openen": {
+    "nl": "Uitgangspunten openen",
+    "de": "Grundlagen öffnen",
+    "en": "Open project basis"
+  },
+  "Uitgangspunten opgeslagen": {
+    "nl": "Uitgangspunten opgeslagen",
+    "de": "Grundlagen gespeichert",
+    "en": "Project basis saved"
+  },
+  "Van open punten naar een beoordeeld demorapport.": {
+    "nl": "Van open punten naar een beoordeeld demorapport.",
+    "de": "Von offenen Punkten zu einem bewerteten Demo-Bericht.",
+    "en": "From open items to a reviewed demo report."
+  },
+  "Visuele controle · demotemplate v1": {
+    "nl": "Visuele controle · demotemplate v1",
+    "de": "Sichtprüfung · Demo-Vorlage v1",
+    "en": "Visual inspection · demo template v1"
+  },
+  "Voeg een toelichting en bewijs toe bij deze afwijking.": {
+    "nl": "Voeg een toelichting en bewijs toe bij deze afwijking.",
+    "de": "Fügen Sie zu dieser Abweichung eine Erläuterung und einen Nachweis hinzu.",
+    "en": "Add a note and evidence for this nonconformity."
+  },
+  "Voeg je eerste las toe.": {
+    "nl": "Voeg je eerste las toe.",
+    "de": "Fügen Sie Ihre erste Schweißnaht hinzu.",
+    "en": "Add your first weld."
+  },
+  "Volg een afwijking op": {
+    "nl": "Volg een afwijking op",
+    "de": "Eine Abweichung nachverfolgen",
+    "en": "Follow up a nonconformity"
+  },
+  "Volgend controlepunt": {
+    "nl": "Volgend controlepunt",
+    "de": "Nächster Prüfpunkt",
+    "en": "Next checkpoint"
+  },
+  "Voorbeeldbewijs gebruiken": {
+    "nl": "Voorbeeldbewijs gebruiken",
+    "de": "Beispielnachweis verwenden",
+    "en": "Use sample evidence"
+  },
+  "Voorbeeldfoto kiezen": {
+    "nl": "Voorbeeldfoto kiezen",
+    "de": "Beispielfoto wählen",
+    "en": "Choose sample photo"
+  },
+  "Vorig controlepunt": {
+    "nl": "Vorig controlepunt",
+    "de": "Vorheriger Prüfpunkt",
+    "en": "Previous checkpoint"
+  },
+  "Vul de projectgegevens in, kies uitgangspunten en registreer je eerste las.": {
+    "nl": "Vul de projectgegevens in, kies uitgangspunten en registreer je eerste las.",
+    "de": "Geben Sie die Projektdaten ein, wählen Sie die Grundlagen und erfassen Sie Ihre erste Schweißnaht.",
+    "en": "Enter project details, choose the project basis and register your first weld."
+  },
+  "Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.": {
+    "nl": "Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.",
+    "de": "Geben Sie drei Grunddaten ein. Im nächsten Schritt wählen Sie die Grundlagen für alle Schweißnähte.",
+    "en": "Enter three basic details. In the next step, choose the basis for all welds."
+  },
+  "Vul een lasnummer in.": {
+    "nl": "Vul een lasnummer in.",
+    "de": "Geben Sie eine Schweißnahtnummer ein.",
+    "en": "Enter a weld number."
+  },
+  "Vul eerst de uitgangspunten aan.": {
+    "nl": "Vul eerst de uitgangspunten aan.",
+    "de": "Vervollständigen Sie zuerst die Grundlagen.",
+    "en": "Complete the project basis first."
+  },
+  "Wat is er hersteld?": {
+    "nl": "Wat is er hersteld?",
+    "de": "Was wurde nachgearbeitet?",
+    "en": "What was repaired?"
+  },
+  "Wat staat nog open?": {
+    "nl": "Wat staat nog open?",
+    "de": "Was ist noch offen?",
+    "en": "What is still open?"
+  },
+  "Zoek een las": {
+    "nl": "Zoek een las",
+    "de": "Schweißnaht suchen",
+    "en": "Find a weld"
+  },
+  "Zoek op nummer of locatie": {
+    "nl": "Zoek op nummer of locatie",
+    "de": "Nach Nummer oder Position suchen",
+    "en": "Search by number or location"
+  },
+  "lassen conform": {
+    "nl": "lassen conform",
+    "de": "Schweißnähte konform",
+    "en": "welds conforming"
+  },
+  "{count} lassen · {pending} controles open": {
+    "nl": "{count} lassen · {pending} controles open",
+    "de": "{count} Schweißnähte · {pending} Prüfungen offen",
+    "en": "{count} welds · {pending} inspections open"
+  },
+  "{done} van {total} controlepunten ingevuld": {
+    "nl": "{done} van {total} controlepunten ingevuld",
+    "de": "{done} von {total} Prüfpunkten ausgefüllt",
+    "en": "{done} of {total} checkpoints completed"
+  },
+  "{done} van {total} lassen conform": {
+    "nl": "{done} van {total} lassen conform",
+    "de": "{done} von {total} Schweißnähten konform",
+    "en": "{done} of {total} welds conforming"
+  },
+  "Eerst zelf proberen? Open de demo": {
+    "nl": "Eerst zelf proberen? Open de demo",
+    "en": "Want to try it first? Open the demo",
+    "de": "Zuerst selbst ausprobieren? Demo öffnen"
+  },
+  "Er zijn geen open dossierpunten. Controleer de onderbouwing vóór de beoordeling.": {
+    "nl": "Er zijn geen open dossierpunten. Controleer de onderbouwing vóór de beoordeling.",
+    "en": "There are no open dossier items. Check the supporting evidence before review.",
+    "de": "Es gibt keine offenen Dossierpunkte. Prüfen Sie die Nachweise vor der Bewertung."
+  },
+  "Inspectiegegevens": {
+    "nl": "Inspectiegegevens",
+    "de": "Prüfdaten",
+    "en": "Inspection details"
+  },
+  "Project hervatten": {
+    "nl": "Project hervatten",
+    "en": "Resume project",
+    "de": "Projekt fortsetzen"
+  },
+  "Afwijkingen opvolgen": {
+    "nl": "Afwijkingen opvolgen",
+    "en": "Follow up deviations",
+    "de": "Abweichungen bearbeiten"
+  },
+  "Laatste inspectie": {
+    "nl": "Laatste inspectie",
+    "en": "Last inspection",
+    "de": "Letzte Prüfung"
   }
 }
