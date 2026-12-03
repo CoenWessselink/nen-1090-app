@@ -77,7 +77,7 @@
       "features/demo/DemoWorkspace.tsx:95",
       "features/lascontrole/components/WeldForm.tsx:135",
       "features/lascontrole/components/WeldInspectionModal.tsx:460",
-      "features/mobile/MobileCeDossierPage.tsx:99",
+      "features/mobile/MobileCeDossierPage.tsx:100",
       "features/mobile/MobileProjectsPage.tsx:362",
       "features/mobile/MobileRapportagePage.tsx:85",
       "features/mobile/MobileRapportagePage.tsx:119",
@@ -694,7 +694,7 @@
       "features/lascontrole/components/WeldInspectionModal.tsx:679",
       "features/management/BillingNoticesPanel.tsx:183",
       "features/mobile/MobileAssemblyCreatePage.tsx:113",
-      "features/mobile/MobileCeDossierPage.tsx:364",
+      "features/mobile/MobileCeDossierPage.tsx:367",
       "features/mobile/MobileDocumentsPage.tsx:416",
       "features/mobile/MobileProjectCreatePage.tsx:206",
       "features/mobile/MobileRapportagePage.tsx:194",
@@ -1017,7 +1017,7 @@
       "features/ce-dossier/components/CeItemActionModal.tsx:57",
       "features/ce-dossier/components/CePdfBlocks.tsx:121",
       "features/demo/DemoWorkspace.tsx:95",
-      "features/mobile/MobileCeDossierPage.tsx:110",
+      "features/mobile/MobileCeDossierPage.tsx:111",
       "features/mobile/MobileProject360Page.tsx:260",
       "features/mobile/ProjectFlowNavigation.tsx:20",
       "features/projecten/components/ProjectContextTabs.tsx:12",
@@ -1039,7 +1039,7 @@
       "features/ce-dossier/components/CeItemActionModal.tsx:59",
       "features/ce-dossier/components/CePdfBlocks.tsx:123",
       "features/instellingen/components/MasterDataManager.tsx:565",
-      "features/mobile/MobileCeDossierPage.tsx:112",
+      "features/mobile/MobileCeDossierPage.tsx:113",
       "features/mobile/MobileDashboardPage.tsx:109",
       "features/mobile/MobileDocumentsPage.tsx:46",
       "features/mobile/MobileDocumentsPage.tsx:163",
@@ -1080,7 +1080,7 @@
       "components/layout/Breadcrumbs.tsx:24",
       "features/demo/DemoWorkspace.tsx:95",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileCeDossierPage.tsx:249",
+      "features/mobile/MobileCeDossierPage.tsx:250",
       "features/mobile/MobileProjectCreatePage.tsx:212",
       "features/mobile/ProjectFlowNavigation.tsx:21",
       "pages/ReportsPage.tsx:55"
@@ -1541,7 +1541,7 @@
       "features/ce-dossier/components/CeDossierBlocks.tsx:233",
       "features/ce-dossier/components/CeItemActionModal.tsx:58",
       "features/ce-dossier/components/CePdfBlocks.tsx:122",
-      "features/mobile/MobileCeDossierPage.tsx:111",
+      "features/mobile/MobileCeDossierPage.tsx:112",
       "features/mobile/MobileProjectsPage.tsx:338",
       "features/mobile/MobileProjectsPage.tsx:364"
     ],
@@ -1858,8 +1858,8 @@
       "features/billing/BillingPage.tsx:341",
       "features/management/CompanyManagementPage.tsx:96",
       "features/management/companyManagementApi.ts:49",
-      "features/mobile/MobileCeDossierPage.tsx:362",
-      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobileCeDossierPage.tsx:365",
+      "features/mobile/MobileCeDossierPage.tsx:365",
       "features/mobile/MobileProjectsPage.tsx:64",
       "features/mobile/MobileProjectsPage.tsx:120",
       "features/superadmin/TenantProfilePage.tsx:189",
@@ -2570,7 +2570,7 @@
     "Niet aangeleverd": [
       "features/ce-dossier/CeReportPrintPage.tsx:549",
       "features/ce-dossier/ReportPreviewCard.tsx:58",
-      "features/mobile/MobileCeDossierPage.tsx:334"
+      "features/mobile/MobileCeDossierPage.tsx:337"
     ],
     "EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties": [
       "features/ce-dossier/CeReportPrintPage.tsx:551"
@@ -2773,7 +2773,7 @@
       "features/ce-dossier/ProjectSourceLinksModal.tsx:25",
       "features/ce-dossier/components/CeItemActionModal.tsx:63",
       "features/instellingen/components/SettingsNav.tsx:38",
-      "features/mobile/MobileCeDossierPage.tsx:113",
+      "features/mobile/MobileCeDossierPage.tsx:114",
       "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     " welder records linked; approval listed below": [
@@ -3109,14 +3109,14 @@
     "Beoordeeld door": [
       "features/ce-dossier/CeReportPrintPage.tsx:1534",
       "features/ce-dossier/ReportPreviewCard.tsx:59",
-      "features/mobile/MobileCeDossierPage.tsx:301",
-      "features/mobile/MobileCeDossierPage.tsx:335"
+      "features/mobile/MobileCeDossierPage.tsx:303",
+      "features/mobile/MobileCeDossierPage.tsx:338"
     ],
     "Vastgelegd": [
       "features/ce-dossier/CeReportPrintPage.tsx:1545",
       "features/demo/DemoWorkspace.tsx:195",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileCeDossierPage.tsx:299"
+      "features/mobile/MobileCeDossierPage.tsx:301"
     ],
     "Niet vastgesteld voor deze bronversie": [
       "features/ce-dossier/CeReportPrintPage.tsx:1546"
@@ -3130,7 +3130,7 @@
       "features/ce-dossier/CeReportPrintPage.tsx:1560",
       "features/ce-dossier/ReportPreviewCard.tsx:32",
       "features/ce-dossier/reportEvidence.ts:176",
-      "features/mobile/MobileCeDossierPage.tsx:107",
+      "features/mobile/MobileCeDossierPage.tsx:108",
       "features/mobile/MobileDashboardPage.tsx:30",
       "features/mobile/MobileProject360Page.tsx:170",
       "features/mobile/workflowModel.ts:55",
@@ -3146,14 +3146,14 @@
     "WPS / WPQR": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:23",
       "features/instellingen/components/SettingsNav.tsx:36",
-      "features/mobile/MobileCeDossierPage.tsx:115",
+      "features/mobile/MobileCeDossierPage.tsx:116",
       "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     "Materialen": [
       "features/ce-dossier/ProjectSourceLinksModal.tsx:24",
       "features/ce-dossier/components/CeItemActionModal.tsx:62",
       "features/instellingen/components/SettingsNav.tsx:37",
-      "features/mobile/MobileCeDossierPage.tsx:114",
+      "features/mobile/MobileCeDossierPage.tsx:115",
       "features/mobile/MobileProjectCreatePage.tsx:216"
     ],
     "{value0} is {value1}.": [
@@ -3315,7 +3315,7 @@
     ],
     "Open lasacties": [
       "features/ce-dossier/ReportPreviewCard.tsx:39",
-      "features/mobile/MobileCeDossierPage.tsx:275",
+      "features/mobile/MobileCeDossierPage.tsx:276",
       "features/mobile/MobileProject360Page.tsx:166"
     ],
     "Dossieronderdelen": [
@@ -3343,27 +3343,27 @@
     "Bronversie": [
       "features/ce-dossier/ReportPreviewCard.tsx:57",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileCeDossierPage.tsx:334",
-      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobileCeDossierPage.tsx:337",
+      "features/mobile/MobileCeDossierPage.tsx:365",
       "features/mobile/MobilePdfViewerPage.tsx:324"
     ],
     "Nog niet beoordeeld": [
       "features/ce-dossier/ReportPreviewCard.tsx:59",
-      "features/mobile/MobileCeDossierPage.tsx:335"
+      "features/mobile/MobileCeDossierPage.tsx:338"
     ],
     "Beoordeling": [
       "features/ce-dossier/ReportPreviewCard.tsx:60",
       "features/demo/DemoWorkspace.tsx:179",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1171",
-      "features/mobile/MobileCeDossierPage.tsx:336",
-      "features/mobile/MobileCeDossierPage.tsx:362",
+      "features/mobile/MobileCeDossierPage.tsx:339",
+      "features/mobile/MobileCeDossierPage.tsx:365",
       "features/mobile/MobileDocumentsPage.tsx:239"
     ],
     "Gebruiker vastgelegd": [
       "features/ce-dossier/ReportPreviewCard.tsx:61",
-      "features/mobile/MobileCeDossierPage.tsx:296",
-      "features/mobile/MobileCeDossierPage.tsx:301",
-      "features/mobile/MobileCeDossierPage.tsx:321"
+      "features/mobile/MobileCeDossierPage.tsx:298",
+      "features/mobile/MobileCeDossierPage.tsx:303",
+      "features/mobile/MobileCeDossierPage.tsx:324"
     ],
     "Nog niet vrijgegeven": [
       "features/ce-dossier/ReportPreviewCard.tsx:61",
@@ -3374,7 +3374,7 @@
     ],
     "Alle dossieracties bekijken": [
       "features/ce-dossier/ReportPreviewCard.tsx:64",
-      "features/mobile/MobileCeDossierPage.tsx:337"
+      "features/mobile/MobileCeDossierPage.tsx:340"
     ],
     "Een gewijzigde bronversie vraagt opnieuw beoordeling en vrijgave.": [
       "features/ce-dossier/ReportPreviewCard.tsx:66"
@@ -3934,6 +3934,15 @@
     " CE rapport": [
       "features/ce-dossier/components/ExportCenterDrawer.tsx:31"
     ],
+    "Geen open afwijkingen of herinspecties.": [
+      "features/ce-dossier/dossierReviewLanguage.ts:82"
+    ],
+    "Bronnen aanwezig; inhoudelijke beoordeling door bevoegde beoordelaar vereist.": [
+      "features/ce-dossier/dossierReviewLanguage.ts:84"
+    ],
+    "Bronnen aanwezig; inhoudelijke beoordeling vereist.": [
+      "features/ce-dossier/dossierReviewLanguage.ts:86"
+    ],
     "Dossieronderdeel {value0}": [
       "features/ce-dossier/reportCompleteness.ts:35"
     ],
@@ -4003,7 +4012,7 @@
       "features/lascontrole/components/WeldInspectionModal.tsx:528",
       "features/lascontrole/components/WeldInspectionModal.tsx:606",
       "features/lascontrole/components/WeldInspectionModal.tsx:623",
-      "features/mobile/MobileCeDossierPage.tsx:274",
+      "features/mobile/MobileCeDossierPage.tsx:275",
       "features/mobile/MobileProjectsPage.tsx:36",
       "features/mobile/WorkflowUI.tsx:23",
       "features/mobile/mobile-utils.ts:61",
@@ -4492,8 +4501,8 @@
     ],
     "Aanvullen": [
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileCeDossierPage.tsx:288",
-      "features/mobile/MobileCeDossierPage.tsx:288"
+      "features/mobile/MobileCeDossierPage.tsx:290",
+      "features/mobile/MobileCeDossierPage.tsx:290"
     ],
     "Er zijn nog geen lassen geregistreerd.": [
       "features/demo/DemoWorkspace.tsx:195"
@@ -4589,7 +4598,7 @@
     ],
     "Inspectieresultaten": [
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileCeDossierPage.tsx:272"
+      "features/mobile/MobileCeDossierPage.tsx:273"
     ],
     "Herstel": [
       "features/demo/DemoWorkspace.tsx:195",
@@ -5364,7 +5373,7 @@
     ],
     "Download mislukt.": [
       "features/instellingen/components/MasterDataManager.tsx:713",
-      "features/mobile/MobileCeDossierPage.tsx:236",
+      "features/mobile/MobileCeDossierPage.tsx:237",
       "features/mobile/MobileDocumentsPage.tsx:158",
       "features/mobile/MobileRapportagePage.tsx:135"
     ],
@@ -6231,7 +6240,7 @@
     ],
     "Vernieuwen": [
       "features/management/CompanyManagementPage.tsx:202",
-      "features/mobile/MobileCeDossierPage.tsx:252",
+      "features/mobile/MobileCeDossierPage.tsx:253",
       "features/mobile/MobileProjectsPage.tsx:316",
       "features/planning/PlanningPage.tsx:46",
       "features/projecten/ProjectHistoryPage.tsx:57",
@@ -6551,198 +6560,198 @@
       "features/mobile/MobileAssemblyCreatePage.tsx:119"
     ],
     "Actuele status niet bevestigd": [
-      "features/mobile/MobileCeDossierPage.tsx:107"
+      "features/mobile/MobileCeDossierPage.tsx:108"
     ],
     "Rapport vrijgegeven": [
-      "features/mobile/MobileCeDossierPage.tsx:108"
+      "features/mobile/MobileCeDossierPage.tsx:109"
     ],
     "Rapport beoordelen": [
-      "features/mobile/MobileCeDossierPage.tsx:108"
+      "features/mobile/MobileCeDossierPage.tsx:109"
     ],
     "Rapportage afronden": [
-      "features/mobile/MobileCeDossierPage.tsx:108",
+      "features/mobile/MobileCeDossierPage.tsx:109",
       "features/mobile/projectFlowModel.ts:78"
     ],
     "Geef een toelichting bij de beoordeling.": [
-      "features/mobile/MobileCeDossierPage.tsx:121"
+      "features/mobile/MobileCeDossierPage.tsx:122"
     ],
     "Beoordeling vastgelegd voor deze bronversie. Je kunt nu de formele vrijgave uitvoeren als er geen blokkades zijn.": [
-      "features/mobile/MobileCeDossierPage.tsx:139"
-    ],
-    "Aanvulling gevraagd. De toelichting is aan de dossierhistorie toegevoegd.": [
       "features/mobile/MobileCeDossierPage.tsx:140"
     ],
+    "Aanvulling gevraagd. De toelichting is aan de dossierhistorie toegevoegd.": [
+      "features/mobile/MobileCeDossierPage.tsx:141"
+    ],
     "De beoordeling kon niet worden opgeslagen.": [
-      "features/mobile/MobileCeDossierPage.tsx:148"
+      "features/mobile/MobileCeDossierPage.tsx:149"
     ],
     "De formele vrijgave is geregistreerd met gebruiker, tijdstip en bronversie.": [
-      "features/mobile/MobileCeDossierPage.tsx:169"
+      "features/mobile/MobileCeDossierPage.tsx:170"
     ],
     "De vrijgave kon niet worden opgeslagen.": [
-      "features/mobile/MobileCeDossierPage.tsx:178"
+      "features/mobile/MobileCeDossierPage.tsx:179"
     ],
     "De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.": [
-      "features/mobile/MobileCeDossierPage.tsx:213",
-      "features/mobile/MobileCeDossierPage.tsx:223"
+      "features/mobile/MobileCeDossierPage.tsx:214",
+      "features/mobile/MobileCeDossierPage.tsx:224"
     ],
     "De rapportbestandsnaam ontbreekt. Open het rapport opnieuw.": [
-      "features/mobile/MobileCeDossierPage.tsx:225"
+      "features/mobile/MobileCeDossierPage.tsx:226"
     ],
     "Het rapport en de bijlagen horen bij deze vastgelegde projectversie.": [
-      "features/mobile/MobileCeDossierPage.tsx:257"
+      "features/mobile/MobileCeDossierPage.tsx:258"
     ],
     "Bekijk het rapport en handel de open punten vanuit dit project af.": [
-      "features/mobile/MobileCeDossierPage.tsx:257"
+      "features/mobile/MobileCeDossierPage.tsx:258"
     ],
     "Je bekijkt de vastgelegde dossierbeoordeling. Documenten, bronbestanden en wijzigingen vallen buiten deze meekijksessie.": [
-      "features/mobile/MobileCeDossierPage.tsx:260"
+      "features/mobile/MobileCeDossierPage.tsx:261"
     ],
     "De bron is gewijzigd sinds deze beoordeling werd geopend. Je toelichting is behouden.": [
-      "features/mobile/MobileCeDossierPage.tsx:264"
+      "features/mobile/MobileCeDossierPage.tsx:265"
     ],
     "Actuele bron laden en opnieuw controleren": [
-      "features/mobile/MobileCeDossierPage.tsx:264"
+      "features/mobile/MobileCeDossierPage.tsx:265"
     ],
     "Totaal lassen": [
-      "features/mobile/MobileCeDossierPage.tsx:273",
+      "features/mobile/MobileCeDossierPage.tsx:274",
       "features/projecten/ProjectQualityNormCard.tsx:45"
     ],
     "Open dossierpunten": [
-      "features/mobile/MobileCeDossierPage.tsx:280"
-    ],
-    "Los de open punten op. Je komt direct bij de juiste las of onderbouwing.": [
       "features/mobile/MobileCeDossierPage.tsx:281"
     ],
+    "Los de open punten op. Je komt direct bij de juiste las of onderbouwing.": [
+      "features/mobile/MobileCeDossierPage.tsx:282"
+    ],
     "Dossier": [
-      "features/mobile/MobileCeDossierPage.tsx:284",
+      "features/mobile/MobileCeDossierPage.tsx:286",
       "features/mobile/MobileProject360Page.tsx:191",
       "features/mobile/MobileProjectsPage.tsx:344",
       "features/mobile/MobileProjectsPage.tsx:365"
     ],
     "Alleen bekijken": [
-      "features/mobile/MobileCeDossierPage.tsx:288"
+      "features/mobile/MobileCeDossierPage.tsx:290"
     ],
     "Er zijn geen open dossierpunten. Controleer de onderbouwing vóór de beoordeling.": [
-      "features/mobile/MobileCeDossierPage.tsx:293"
+      "features/mobile/MobileCeDossierPage.tsx:295"
     ],
     "Vrijgave geregistreerd": [
-      "features/mobile/MobileCeDossierPage.tsx:296",
-      "features/mobile/MobileCeDossierPage.tsx:349",
+      "features/mobile/MobileCeDossierPage.tsx:298",
+      "features/mobile/MobileCeDossierPage.tsx:352",
       "features/mobile/MobileProject360Page.tsx:171"
     ],
     "Alles voor de oplevering": [
-      "features/mobile/MobileCeDossierPage.tsx:297"
-    ],
-    "Dossierbeoordeling": [
       "features/mobile/MobileCeDossierPage.tsx:299"
     ],
+    "Dossierbeoordeling": [
+      "features/mobile/MobileCeDossierPage.tsx:301"
+    ],
     "Formele vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:300"
+      "features/mobile/MobileCeDossierPage.tsx:302"
     ],
     "Bevestigd door bevoegde gebruiker": [
-      "features/mobile/MobileCeDossierPage.tsx:300"
+      "features/mobile/MobileCeDossierPage.tsx:302"
     ],
     "Inspecties, foto’s, herstelgeschiedenis en bijlagen blijven bij dezelfde projectversie.": [
-      "features/mobile/MobileCeDossierPage.tsx:303"
+      "features/mobile/MobileCeDossierPage.tsx:305"
     ],
     "Controle vóór vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:307"
+      "features/mobile/MobileCeDossierPage.tsx:309"
     ],
     "Bevestig ieder vereist onderdeel afzonderlijk. Een compleet dossier is nog geen formele vrijgave.": [
-      "features/mobile/MobileCeDossierPage.tsx:308"
+      "features/mobile/MobileCeDossierPage.tsx:310"
     ],
     "Onderbouwd": [
-      "features/mobile/MobileCeDossierPage.tsx:314"
+      "features/mobile/MobileCeDossierPage.tsx:317"
     ],
     "Aanvulling nodig": [
-      "features/mobile/MobileCeDossierPage.tsx:314",
+      "features/mobile/MobileCeDossierPage.tsx:317",
       "features/mobile/workflowModel.ts:53"
     ],
     "De vereiste dossieronderdelen zijn nog niet beschikbaar. Goedkeuren blijft geblokkeerd.": [
-      "features/mobile/MobileCeDossierPage.tsx:319"
+      "features/mobile/MobileCeDossierPage.tsx:322"
     ],
     "Beoordeling vastgelegd": [
-      "features/mobile/MobileCeDossierPage.tsx:321"
+      "features/mobile/MobileCeDossierPage.tsx:324"
     ],
     "Toelichting bij beoordeling": [
-      "features/mobile/MobileCeDossierPage.tsx:323"
-    ],
-    "Beschrijf de beoordeling of de benodigde aanvulling.": [
-      "features/mobile/MobileCeDossierPage.tsx:323"
-    ],
-    "Aanvulling vragen": [
-      "features/mobile/MobileCeDossierPage.tsx:325"
-    ],
-    "Beoordeling goedkeuren": [
       "features/mobile/MobileCeDossierPage.tsx:326"
     ],
+    "Beschrijf de beoordeling of de benodigde aanvulling.": [
+      "features/mobile/MobileCeDossierPage.tsx:326"
+    ],
+    "Aanvulling vragen": [
+      "features/mobile/MobileCeDossierPage.tsx:328"
+    ],
+    "Beoordeling goedkeuren": [
+      "features/mobile/MobileCeDossierPage.tsx:329"
+    ],
     "Bron en rapport": [
-      "features/mobile/MobileCeDossierPage.tsx:333"
+      "features/mobile/MobileCeDossierPage.tsx:336"
     ],
     "Onderbouwing beheren": [
-      "features/mobile/MobileCeDossierPage.tsx:340"
+      "features/mobile/MobileCeDossierPage.tsx:343"
     ],
     "Uitgangspunten bekijken": [
-      "features/mobile/MobileCeDossierPage.tsx:340"
+      "features/mobile/MobileCeDossierPage.tsx:343"
     ],
     "Rapport beschikbaar": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Gereed voor formele vrijgave": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Vrijgave nog niet beschikbaar": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Deze projectversie is formeel vrijgegeven.": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Beoordeling en vrijgave blijven afzonderlijke stappen.": [
-      "features/mobile/MobileCeDossierPage.tsx:347"
+      "features/mobile/MobileCeDossierPage.tsx:350"
     ],
     "Formeel vrijgeven": [
-      "features/mobile/MobileCeDossierPage.tsx:349"
+      "features/mobile/MobileCeDossierPage.tsx:352"
     ],
     "Rapport ophalen…": [
-      "features/mobile/MobileCeDossierPage.tsx:350",
-      "features/mobile/MobileCeDossierPage.tsx:353"
+      "features/mobile/MobileCeDossierPage.tsx:353",
+      "features/mobile/MobileCeDossierPage.tsx:356"
     ],
     "Definitief rapport downloaden": [
-      "features/mobile/MobileCeDossierPage.tsx:350"
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
     "Rapport controleren": [
-      "features/mobile/MobileCeDossierPage.tsx:350"
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
     "Open punten afronden": [
-      "features/mobile/MobileCeDossierPage.tsx:350",
-      "features/mobile/MobileCeDossierPage.tsx:350"
+      "features/mobile/MobileCeDossierPage.tsx:353",
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
     "Naar beoordeling": [
-      "features/mobile/MobileCeDossierPage.tsx:350"
+      "features/mobile/MobileCeDossierPage.tsx:353"
     ],
     "Concept downloaden": [
-      "features/mobile/MobileCeDossierPage.tsx:353"
+      "features/mobile/MobileCeDossierPage.tsx:356"
     ],
     "Een concept bevat de huidige resultaten en open punten.": [
-      "features/mobile/MobileCeDossierPage.tsx:353"
+      "features/mobile/MobileCeDossierPage.tsx:356"
     ],
     "Dossier formeel vrijgeven": [
-      "features/mobile/MobileCeDossierPage.tsx:358"
+      "features/mobile/MobileCeDossierPage.tsx:361"
     ],
     "Je geeft de beoordeelde bronversie van": [
-      "features/mobile/MobileCeDossierPage.tsx:360"
-    ],
-    " vrij. Je identiteit en het tijdstip worden bij deze vrijgave vastgelegd.": [
-      "features/mobile/MobileCeDossierPage.tsx:360"
-    ],
-    "Toelichting bij vrijgave": [
       "features/mobile/MobileCeDossierPage.tsx:363"
     ],
+    " vrij. Je identiteit en het tijdstip worden bij deze vrijgave vastgelegd.": [
+      "features/mobile/MobileCeDossierPage.tsx:363"
+    ],
+    "Toelichting bij vrijgave": [
+      "features/mobile/MobileCeDossierPage.tsx:366"
+    ],
     "Vrijgeven…": [
-      "features/mobile/MobileCeDossierPage.tsx:364"
+      "features/mobile/MobileCeDossierPage.tsx:367"
     ],
     "Vrijgave bevestigen": [
-      "features/mobile/MobileCeDossierPage.tsx:364"
+      "features/mobile/MobileCeDossierPage.tsx:367"
     ],
     "Bekijken": [
       "features/mobile/MobileDashboardPage.tsx:61",
@@ -10305,6 +10314,8 @@
     "features/ce-dossier/CeReportPrintPage.tsx:934",
     "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:150",
     "features/ce-dossier/ceReportPrintRuntimeEnhancer.ts:171",
+    "features/ce-dossier/dossierReviewLanguage.ts:54",
+    "features/ce-dossier/dossierReviewLanguage.ts:72",
     "features/instellingen/components/CompanySettingsCard.tsx:210",
     "features/instellingen/components/CompanySettingsCard.tsx:318",
     "features/lascontrole/components/DefectForm.tsx:81",

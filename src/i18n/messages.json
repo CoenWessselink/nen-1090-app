@@ -15713,5 +15713,130 @@
     "nl": "Laatste inspectie",
     "en": "Last inspection",
     "de": "Letzte Prüfung"
+  },
+  "Inspecties en controlebasis": {
+    "nl": "Inspecties en controlebasis",
+    "en": "Inspections and inspection basis",
+    "de": "Prüfungen und Prüfgrundlage"
+  },
+  "Lasserkwalificaties": {
+    "nl": "Lasserkwalificaties",
+    "en": "Welder qualifications",
+    "de": "Schweißerqualifikationen"
+  },
+  "Documenten en geldigheid": {
+    "nl": "Documenten en geldigheid",
+    "en": "Documents and validity",
+    "de": "Dokumente und Gültigkeit"
+  },
+  "Afwijkingen en herinspecties": {
+    "nl": "Afwijkingen en herinspecties",
+    "en": "Nonconformities and repeat inspections",
+    "de": "Abweichungen und Wiederholungsprüfungen"
+  },
+  "Projectnaam, projectnummer en uitvoeringsklasse moeten expliciet zijn vastgelegd.": {
+    "nl": "Projectnaam, projectnummer en uitvoeringsklasse moeten expliciet zijn vastgelegd.",
+    "en": "Project name, project number and execution class must be explicitly recorded.",
+    "de": "Projektname, Projektnummer und Ausführungsklasse müssen ausdrücklich erfasst sein."
+  },
+  "Kies expliciet een actief normprofiel voor het project.": {
+    "nl": "Kies expliciet een actief normprofiel voor het project.",
+    "en": "Explicitly select an active standards profile for the project.",
+    "de": "Wählen Sie ausdrücklich ein aktives Normenprofil für das Projekt."
+  },
+  "Er zijn geen lassen in dit dossier geregistreerd.": {
+    "nl": "Er zijn geen lassen in dit dossier geregistreerd.",
+    "en": "No welds are registered in this dossier.",
+    "de": "In diesem Dossier sind keine Schweißnähte erfasst."
+  },
+  "Las {weld} heeft nog geen volledige conforme inspectie.": {
+    "nl": "Las {weld} heeft nog geen volledige conforme inspectie.",
+    "en": "Weld {weld} does not yet have a complete compliant inspection.",
+    "de": "Für Schweißnaht {weld} liegt noch keine vollständige konforme Prüfung vor."
+  },
+  "Las {weld} heeft geen vastgelegde controlebasis.": {
+    "nl": "Las {weld} heeft geen vastgelegde controlebasis.",
+    "en": "Weld {weld} has no recorded inspection basis.",
+    "de": "Für Schweißnaht {weld} ist keine Prüfgrundlage erfasst."
+  },
+  "Controle {criterion} van las {weld} mist een aantoonbare beoordeling.": {
+    "nl": "Controle {criterion} van las {weld} mist een aantoonbare beoordeling.",
+    "en": "Check {criterion} of weld {weld} has no verifiable assessment.",
+    "de": "Für Prüfpunkt {criterion} der Schweißnaht {weld} fehlt eine nachweisbare Bewertung."
+  },
+  "Bewijs voor las {weld} is niet meer beschikbaar.": {
+    "nl": "Bewijs voor las {weld} is niet meer beschikbaar.",
+    "en": "Evidence for weld {weld} is no longer available.",
+    "de": "Der Nachweis für Schweißnaht {weld} ist nicht mehr verfügbar."
+  },
+  "WPS / WPQR is nog niet aan het project gekoppeld.": {
+    "nl": "WPS / WPQR is nog niet aan het project gekoppeld.",
+    "en": "WPS / WPQR is not yet linked to the project.",
+    "de": "WPS / WPQR ist noch nicht mit dem Projekt verknüpft."
+  },
+  "Materiaalonderbouwing is nog niet aan het project gekoppeld.": {
+    "nl": "Materiaalonderbouwing is nog niet aan het project gekoppeld.",
+    "en": "Material evidence is not yet linked to the project.",
+    "de": "Werkstoffnachweise sind noch nicht mit dem Projekt verknüpft."
+  },
+  "Lasserkwalificaties is nog niet aan het project gekoppeld.": {
+    "nl": "Lasserkwalificaties zijn nog niet aan het project gekoppeld.",
+    "en": "Welder qualifications are not yet linked to the project.",
+    "de": "Schweißerqualifikationen sind noch nicht mit dem Projekt verknüpft."
+  },
+  "Een gekoppelde bron voor wps / wpqr ontbreekt of hoort niet bij dit bedrijf.": {
+    "nl": "Een gekoppelde bron voor WPS / WPQR ontbreekt of hoort niet bij dit bedrijf.",
+    "en": "A linked WPS / WPQR source is missing or does not belong to this company.",
+    "de": "Eine verknüpfte WPS-/WPQR-Quelle fehlt oder gehört nicht zu diesem Unternehmen."
+  },
+  "Een gekoppelde bron voor materiaalonderbouwing ontbreekt of hoort niet bij dit bedrijf.": {
+    "nl": "Een gekoppelde bron voor materiaalonderbouwing ontbreekt of hoort niet bij dit bedrijf.",
+    "en": "A linked material evidence source is missing or does not belong to this company.",
+    "de": "Eine verknüpfte Quelle für Werkstoffnachweise fehlt oder gehört nicht zu diesem Unternehmen."
+  },
+  "Een gekoppelde bron voor lasserkwalificaties ontbreekt of hoort niet bij dit bedrijf.": {
+    "nl": "Een gekoppelde bron voor lasserkwalificaties ontbreekt of hoort niet bij dit bedrijf.",
+    "en": "A linked welder qualification source is missing or does not belong to this company.",
+    "de": "Eine verknüpfte Quelle für Schweißerqualifikationen fehlt oder gehört nicht zu diesem Unternehmen."
+  },
+  "Bron {code} is niet actief.": {
+    "nl": "Bron {code} is niet actief.",
+    "en": "Source {code} is not active.",
+    "de": "Quelle {code} ist nicht aktiv."
+  },
+  "Bron {code} heeft geen opgeslagen bewijsdocument.": {
+    "nl": "Bron {code} heeft geen opgeslagen bewijsdocument.",
+    "en": "Source {code} has no stored evidence document.",
+    "de": "Für Quelle {code} ist kein Nachweisdokument gespeichert."
+  },
+  "Koppel de projectdocumenten aan het dossier.": {
+    "nl": "Koppel de projectdocumenten aan het dossier.",
+    "en": "Link the project documents to the dossier.",
+    "de": "Verknüpfen Sie die Projektdokumente mit dem Dossier."
+  },
+  "De geldigheidsdatum van {filename} kan niet worden beoordeeld.": {
+    "nl": "De geldigheidsdatum van {filename} kan niet worden beoordeeld.",
+    "en": "The validity date of {filename} cannot be assessed.",
+    "de": "Das Gültigkeitsdatum von {filename} kann nicht bewertet werden."
+  },
+  "De geldigheid van {filename} is verlopen.": {
+    "nl": "De geldigheid van {filename} is verlopen.",
+    "en": "The validity of {filename} has expired.",
+    "de": "Die Gültigkeit von {filename} ist abgelaufen."
+  },
+  "Bronnen aanwezig; inhoudelijke beoordeling door bevoegde beoordelaar vereist.": {
+    "nl": "Bronnen aanwezig; inhoudelijke beoordeling door bevoegde beoordelaar vereist.",
+    "en": "Sources present; substantive assessment by an authorized reviewer required.",
+    "de": "Quellen vorhanden; inhaltliche Bewertung durch eine befugte prüfende Person erforderlich."
+  },
+  "Bronnen aanwezig; inhoudelijke beoordeling vereist.": {
+    "nl": "Bronnen aanwezig; inhoudelijke beoordeling vereist.",
+    "en": "Sources present; substantive assessment required.",
+    "de": "Quellen vorhanden; inhaltliche Bewertung erforderlich."
+  },
+  "Geen open afwijkingen of herinspecties.": {
+    "nl": "Geen open afwijkingen of herinspecties.",
+    "en": "No open nonconformities or reinspections.",
+    "de": "Keine offenen Abweichungen oder Nachprüfungen."
   }
 }
