@@ -88,9 +88,9 @@ function CompanyOverview() {
     return typeof raw === 'string' && raw.trim() ? raw : t("Nog niet ingevuld");
   };
   const current = billing.isError ? undefined : billing.data;
-  const name = !company.isError && typeof company.data?.company_name === 'string'
+  const name = !company.isError && typeof company.data?.company_name === 'string' && company.data.company_name.trim()
     ? company.data.company_name
-    : session.user?.tenant || t("Je organisatie");
+    : session.user?.tenantDisplayName || session.user?.tenant || t("Je organisatie");
   const accessLabel = current?.access_mode
     ? ({ full_access: t("Volledige toegang"), read_only: t("Alleen lezen"), blocked: t("Geblokkeerd") } as Record<string, string>)[current.access_mode] || current.access_mode
     : t("Niet beschikbaar");
@@ -193,7 +193,7 @@ function CompanyUsers() {
 
   return (
     <div className="wi-page" data-page="company-management-users">
-      <ManagementHeading title={t("Gebruikers")} description={t("Accounts en rollen van {value0}.", { value0: session.user?.tenant || t("je organisatie") })} />
+      <ManagementHeading title={t("Gebruikers")} description={t("Accounts en rollen van {value0}.", { value0: session.user?.tenantDisplayName || session.user?.tenant || t("je organisatie") })} />
       <State loading={members.isPending} error={members.error} onRetry={() => void members.refetch()}>
         {members.data && (
           <section className="wi-panel customer-panel-body">

@@ -121,7 +121,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const impersonation: ImpersonationState = {
         active: true,
         tenantId: user.tenantId,
-        tenantName: user.tenant,
+        tenantName: user.tenantDisplayName || user.tenant,
         originalUser,
       };
       persistSessionCleanupOnly();

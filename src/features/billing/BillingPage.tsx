@@ -1,6 +1,6 @@
 import { t, useLanguage, getLanguage } from '@/i18n';
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   createTenantBillingCheckout,
@@ -153,6 +153,8 @@ export default function BillingPage() {
 
 function Subscription({ current }: { current: CustomerBillingStatus }) {
   useLanguage();
+  const location = useLocation();
+  const navigate = useNavigate();
   const plans = useQuery({
     queryKey: ["billing-plans", current.tenant_id],
     queryFn: getBillingPlans,
@@ -183,6 +185,19 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     setPaymentId(null);
     setRequestKey(crypto.randomUUID());
     checkoutAttempt.current = null;
+  }
+  function updateSelection(nextSeats: number, nextCycle: "monthly" | "yearly") {
+    setSeats(nextSeats);
+    setCycle(nextCycle);
+    const url = new URL(window.location.href);
+    url.searchParams.set('billing_cycle', nextCycle);
+    url.searchParams.delete('cycle');
+    // Keep the last valid seat choice while the number input is being edited.
+    if (Number.isInteger(nextSeats) && nextSeats >= Math.max(current.users_count, 1) && nextSeats <= 1000) {
+      url.searchParams.set('seats', String(nextSeats));
+    }
+    void navigate(url.pathname + url.search + url.hash, { replace: true, state: location.state });
+    reset();
   }
   async function calculate() {
     setBusy(true);
@@ -350,17 +365,14 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       step={1}
                       value={seats}
                       disabled={busy || !!paymentId}
-                      onChange={(event) => {
-                        setSeats(Number(event.target.value));
-                        reset();
-                      }}
+                      onChange={(event) => updateSelection(Number(event.target.value), cycle)}
                     />
                   </label>
                   <fieldset className="wi-checkout-period" disabled={busy || !!paymentId}>
                     <legend>{t("Facturatieperiode")}</legend>
                     <div className="wi-checkout-period-options">
                     {(['monthly', 'yearly'] as const).map((period) => <label key={period}>
-                      <input type="radio" name="billing-period" value={period} checked={cycle === period} onChange={() => {setCycle(period); reset();}} />
+                      <input type="radio" name="billing-period" value={period} checked={cycle === period} onChange={() => updateSelection(seats, period)} />
                       <strong>{period === 'monthly' ? t("Maandelijks") : t("Jaarlijks")}</strong>
                     </label>)}
                     </div>

@@ -174,6 +174,7 @@ function normalizeMeUser(input: Record<string, unknown>): SessionUser {
   return {
     email: String(input?.email || ''),
     tenant: String(input?.tenant || input?.tenant_name || ''),
+    tenantDisplayName: String(input?.tenant_display_name || '').trim() || undefined,
     tenantId:
       (input?.tenantId as string | number | undefined) ??
       (input?.tenant_id as string | number | undefined) ??
@@ -196,6 +197,7 @@ function normalizeRefreshUser(input: unknown): SessionUser | null {
   return {
     email: String(rawUser.email || ''),
     tenant: String(rawUser.tenant || ''),
+    tenantDisplayName: String(rawUser.tenant_display_name || '').trim() || undefined,
     tenantId:
       (rawUser.tenant_id as string | number | undefined) ??
       (rawUser.tenantId as string | number | undefined) ??
@@ -308,7 +310,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const effectiveUser = useMemo(
     () =>
       user && support
-        ? { ...user, tenant: support.tenant_name, tenantId: support.tenant_id }
+        ? {
+            ...user,
+            tenant: support.tenant_name,
+            tenantDisplayName: support.tenant_name,
+            tenantId: support.tenant_id,
+          }
         : user || null,
     [user, support],
   );

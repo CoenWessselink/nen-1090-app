@@ -20,6 +20,7 @@ export type Role =
 export type SessionUser = {
   email: string;
   tenant: string;
+  tenantDisplayName?: string;
   tenantId?: string | number;
   role?: Role;
   name?: string;

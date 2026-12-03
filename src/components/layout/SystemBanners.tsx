@@ -40,7 +40,7 @@ export function SystemBanners() {
       {session.isImpersonating ? (
         <div className="system-banner system-banner-warning system-banner-actionable">
           <ShieldAlert size={16} />
-          <span>{t("Je kijkt nu mee in tenant ")}{session.impersonationTenantName || session.tenant || t("onbekend")}{t(" als SuperAdmin.")}</span>
+          <span>{t("Je kijkt nu mee in tenant ")}{session.impersonationTenantName || session.user?.tenantDisplayName || session.tenant || t("onbekend")}{t(" als SuperAdmin.")}</span>
           <button
             type="button"
             className="system-banner-action"
