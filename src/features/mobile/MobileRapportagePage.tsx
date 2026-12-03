@@ -23,7 +23,7 @@ export function MobileRapportagePage() {
   const support = useSupportReadScope();
   if (support)
     return (
-      <MobilePageScaffold title={t("Rapportages")} backTo="/dashboard">
+      <MobilePageScaffold title={t("Rapportarchief")} backTo="/dashboard">
         <Message>{t("Rapportexports vallen buiten deze meekijksessie. Open een project om de inspecties en dossierbeoordeling te bekijken.")}</Message>
       </MobilePageScaffold>
     );
@@ -51,11 +51,11 @@ function Reports() {
   const rows = reports.data?.items || [];
   return (
     <MobilePageScaffold
-      title={t("Rapportages")}
-      subtitle={t("Opgeslagen rapporten en nieuwe rapportvoorbeelden per project.")}
+      title={t("Rapportarchief")}
+      subtitle={t("Opgeslagen rapporten. Nieuwe rapportages rond je af binnen het project.")}
       rightSlot={
         writable ? (
-          <Button onClick={() => setOpen(true)}>{t("Nieuw rapport")}</Button>
+          <Button onClick={() => setOpen(true)}>{t("Projectrapport openen")}</Button>
         ) : null
       }
     >
@@ -163,9 +163,9 @@ function Reports() {
           >{t("Volgende")}</Button>
         </div>
       </div>
-      <Modal open={open} onClose={() => setOpen(false)} title={t("Nieuw rapport")}>
+      <Modal open={open} onClose={() => setOpen(false)} title={t("Projectrapport openen")}>
         <div className="wi-workflow-body">
-          <p>{t("Kies eerst het project. Controleer daarna de brongegevens, beoordeling en vrijgave.")}</p>
+          <p>{t("Kies een project om de open punten, het rapport en de vrijgave bij elkaar te bekijken.")}</p>
           <label className="wi-field">{t("Project zoeken")}<Input
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
@@ -197,7 +197,7 @@ function Reports() {
               onClick={() =>
                 navigate(`/projecten/${selected}/ce-v2?tab=review`)
               }
-            >{t("Dossier controleren")}</Button>
+            >{t("Rapportage openen")}</Button>
           </div>
         </div>
       </Modal>

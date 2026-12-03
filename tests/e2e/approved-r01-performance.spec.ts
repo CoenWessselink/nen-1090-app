@@ -42,7 +42,7 @@ test('twenty project summaries match real persisted evidence with one overview G
 
   // Independent canonical detail reads happen before the browser measurement.
   // Nothing is fulfilled, mocked, or added to the application's React Query cache.
-  const list = await checkedJson(await page.request.get(`${API}/projects?limit=20&page=1&include_summary=true`));
+  const list = await checkedJson(await page.request.get(`${API}/projects?search=PERF-&limit=20&page=1&include_summary=true`));
   expect(list.items).toHaveLength(20);
   for (const project of list.items) {
     const raw = await checkedJson(await page.request.get(`${API}/projects/${project.id}/welds?page=1&limit=100`));
@@ -79,7 +79,8 @@ test('twenty project summaries match real persisted evidence with one overview G
     }
   });
   const started = performance.now();
-  await page.goto('/projecten');
+  // Isolate the explicit performance fixture from projects created by earlier workflow tests.
+  await page.goto('/projecten?q=PERF-');
   const rows = page.locator('.project-list-table tbody tr');
   await expect(rows).toHaveCount(20);
   await expect(page.locator('.project-list-table .wi-count').filter({ hasText: /^13 \/ 25$/ })).toHaveCount(20);

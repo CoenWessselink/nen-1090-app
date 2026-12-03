@@ -187,7 +187,7 @@ export function MobileDashboardPage() {
             </div>
             <Card className="wi-panel">
               <WorkPhoto kind="inspection" className="wi-work-context-photo" />
-              <h2>{t("Mijn volgende stap")}</h2>
+              <h2>{t("Laatste inspectie")}</h2>
               {last ? (
                 <>
                   <p className="wi-muted">{t("Je laatste inspectie is opgeslagen op")}{" "}
@@ -203,7 +203,7 @@ export function MobileDashboardPage() {
                       : last.project_name}
                   </p>
                   <Button onClick={() => navigate(workItemPath(last))}>
-                    {canInspect ? t("Verder met controle") : t("Inspectie bekijken")}
+                    {canInspect ? t("Inspectie openen") : t("Inspectie bekijken")}
                   </Button>
                 </>
               ) : (

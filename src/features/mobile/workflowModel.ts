@@ -13,6 +13,10 @@ export function workItemPath(item: WorkItem): string {
       : `${project}/overzicht`;
 }
 export function weldOutcome(weld: Weld) {
+  // The canonical list explicitly returns null when no inspection exists.
+  // Its absence of evidence must not fall through to a legacy/manual row flag.
+  if (Object.prototype.hasOwnProperty.call(weld, "inspection_status"))
+    return normalizeInspectionResult(weld.inspection_status);
   return normalizeInspectionResult(
     weld.inspection_status ??
       weld.overall_status ??

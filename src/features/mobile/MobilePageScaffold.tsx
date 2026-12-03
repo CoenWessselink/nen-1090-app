@@ -13,6 +13,7 @@ type Props = {
   backTo?: string | null;
   rightSlot?: ReactNode;
   photo?: WorkPhotoKind;
+  className?: string;
 };
 
 export function MobilePageScaffold({
@@ -22,12 +23,13 @@ export function MobilePageScaffold({
   backTo = null,
   rightSlot,
   photo,
+  className = "",
 }: Props) {
   useLanguage();
   const navigate = useNavigate();
 
   return (
-    <div className="wi-page mobile-page">
+    <div className={`wi-page mobile-page ${className}`.trim()}>
       <header className="wi-workflow-header">
         <div className="wi-workflow-heading-copy">
           {photo ? <WorkPhoto kind={photo} className="wi-workflow-heading-photo" /> : null}

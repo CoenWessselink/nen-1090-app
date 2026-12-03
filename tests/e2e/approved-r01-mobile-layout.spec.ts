@@ -71,9 +71,10 @@ async function assertAtScrollPositions(page: Page) {
   await page
     .getByRole('button', { name: 'Tussentijds opslaan', exact: true })
     .click({ trial: true });
-  await page
-    .getByRole('button', { name: 'Opslaan en sluiten', exact: true })
-    .click({ trial: true });
+  // This persisted draft has unassessed required checkpoints. R02 keeps the
+  // next-weld action visibly reachable but correctly prevents advancing.
+  await expect(page.getByRole('button', { name: 'Opslaan en volgende las', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Opslaan en volgende las', exact: true })).toBeDisabled();
 }
 
 async function assertMobileWorkQueueReachable(page: Page) {
@@ -203,6 +204,29 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     await test.step(`uncovered save controls at ${viewport.width}px`, async () => {
       await page.setViewportSize(viewport);
       await assertAtScrollPositions(page);
+      if (viewport.width <= 390) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: testInfo.outputPath(`r02-inspection-${viewport.width}-initial.png`), animations: 'disabled' });
+        const resultButtons = page.locator('.wi-result-buttons');
+        // A visible viewport rectangle can still be covered by the sticky save
+        // bar. Center the actual controls and wait for the scroll to paint.
+        await resultButtons.evaluate((element) => element.scrollIntoView({
+          block: 'center', inline: 'nearest', behavior: 'instant',
+        }));
+        await page.evaluate(() => new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ));
+        await expect.poll(() => resultButtons.evaluate((element) => {
+          const top = document.querySelector('.topbar')!.getBoundingClientRect().bottom;
+          const bottom = document.querySelector('.wi-inspection-actions')!.getBoundingClientRect().top;
+          return [...element.querySelectorAll('button')].every((button) => {
+            const box = button.getBoundingClientRect();
+            return box.top >= top && box.bottom <= bottom &&
+              button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+          });
+        })).toBe(true);
+        await page.screenshot({ path: testInfo.outputPath(`r02-inspection-${viewport.width}-criterion.png`), animations: 'disabled' });
+      }
     });
   }
 

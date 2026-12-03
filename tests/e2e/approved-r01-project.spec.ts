@@ -84,7 +84,7 @@ test("project, weld, document, review and release retain one authoritative Postg
   page.on("pageerror", (error) => errors.push(error.message));
   await login(page);
 
-  await test.step("create the project through all three form steps", async () => {
+  await test.step("create the project through two setup steps and continue directly to welds", async () => {
     await page.goto("/projecten/nieuw");
     await page
       .getByRole("textbox", { name: "Projectnummer", exact: true })
@@ -95,7 +95,7 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page
       .getByRole("textbox", { name: "Opdrachtgever", exact: true })
       .fill("E2E opdrachtgever");
-    await page.getByRole("button", { name: "Verder", exact: true }).click();
+    await page.getByRole("button", { name: "Verder naar uitgangspunten", exact: true }).click();
     await page
       .getByRole("combobox", { name: "Uitvoeringsklasse", exact: true })
       .selectOption("EXC2");
@@ -117,22 +117,18 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page
       .getByRole("combobox", { name: "Standaard lasser", exact: true })
       .selectOption(fixtureId(502));
-    await page.getByRole("button", { name: "Verder", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: "Controleer je project", exact: true }),
-    ).toBeVisible();
     const saved = page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname.endsWith("/projects") &&
         response.request().method() === "POST",
     );
     await page
-      .getByRole("button", { name: "Project aanmaken", exact: true })
+      .getByRole("button", { name: "Opslaan en naar lassen", exact: true })
       .click();
     const response = await saved;
     expect(response.ok(), await response.text()).toBe(true);
     expect(response.request().headers()["idempotency-key"]).toBeTruthy();
-    await expect(page).toHaveURL(/\/projecten\/[a-f0-9-]+\/overzicht$/);
+    await expect(page).toHaveURL(/\/projecten\/[a-f0-9-]+\/lassen$/);
   });
   const projectId = new URL(page.url()).pathname.split("/")[2];
   const project = await checkedJson(
@@ -149,6 +145,7 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page
       .getByRole("textbox", { name: "Lasnummer *", exact: true })
       .fill("E2E-L002");
+    await page.getByText("Uitgangspunten voor deze las bekijken of wijzigen", { exact: true }).click();
     await expect(
       page.getByRole("combobox", { name: "Inspectietemplate", exact: true }),
     ).toHaveValue(fixtureId(402));
@@ -160,7 +157,7 @@ test("project, weld, document, review and release retain one authoritative Postg
         ) && response.request().method() === "POST",
     );
     await page
-      .getByRole("button", { name: "Opslaan en inspecteren", exact: true })
+      .getByRole("button", { name: "Opslaan en controleren", exact: true })
       .click();
     const response = await saved;
     expect(response.ok(), await response.text()).toBe(true);
@@ -357,7 +354,7 @@ test("project, weld, document, review and release retain one authoritative Postg
   await test.step("approve every section, then explicitly release the same source revision", async () => {
     await page.goto(`/projecten/${projectId}/ce-v2?tab=review`);
     await expect(
-      page.getByText(/De server meldt geen open dossierpunten/),
+      page.getByText(/Er zijn geen open dossierpunten/),
     ).toBeVisible();
     const acknowledgements = page.locator(".wi-checkbox input[type=checkbox]");
     await expect(acknowledgements).toHaveCount(7);
@@ -447,19 +444,18 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page
       .getByRole("textbox", { name: "Opdrachtgever", exact: true })
       .fill("E2E opdrachtgever — wijziging na vrijgave");
-    await page.getByRole("button", { name: "Verder", exact: true }).click();
+    await page.getByRole("button", { name: "Verder naar uitgangspunten", exact: true }).click();
     await expect(
       page.getByRole("combobox", { name: "Normprofiel", exact: true }),
     ).toHaveValue(fixtureId(401));
     await expect(
       page.getByRole("combobox", { name: "Inspectietemplate", exact: true }),
     ).toHaveValue(fixtureId(402));
-    await page.getByRole("button", { name: "Verder", exact: true }).click();
     await page
-      .getByRole("button", { name: "Wijzigingen opslaan", exact: true })
+      .getByRole("button", { name: "Opslaan en naar lassen", exact: true })
       .click();
     await expect(page).toHaveURL(
-      new RegExp(`/projecten/${projectId}/overzicht$`),
+      new RegExp(`/projecten/${projectId}/lassen$`),
     );
     const changed = await checkedJson(await page.request.get(reviewPath));
     expect(changed.source_hash).not.toBe(releasedHash);

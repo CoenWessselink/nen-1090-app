@@ -1,0 +1,160 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The demo intentionally has no HTTP API. These tests run the same production
+// route on loopback; a request to any API is an isolation failure, never a fixture.
+async function isolatedDemo(page: Page) {
+  const apiRequests: string[] = [];
+  page.on('request', request => { if (/\/api(?:\/|\?)/.test(new URL(request.url()).pathname)) apiRequests.push(`${request.method()} ${request.url()}`); });
+  await page.route('**/api/**', route => route.abort('blockedbyclient'));
+  await page.addInitScript(() => { localStorage.setItem('nen1090.session', 'existing-account-sentinel'); });
+  return apiRequests;
+}
+async function checkAll(page: Page) {
+  for (const [index, title] of ['Identificatie en tekening', 'Visuele controle', 'Afmetingen volgens tekening'].entries()) {
+    await page.locator('.demo-check-nav').getByRole('button', { name: new RegExp(title) }).click();
+    await expect(page.getByText(`Controlepunt ${index + 1} van 3`, { exact: true })).toBeVisible();
+    await page.getByRole('radio', { name: 'Conform', exact: true }).check();
+  }
+}
+async function completeInspectionScenario(page: Page) {
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  await checkAll(page);
+  await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
+  await expect(page.getByRole('heading', { name: 'Las controleren · L-004' })).toBeVisible();
+  await checkAll(page);
+  await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
+  await expect(page.locator('.demo-work-heading h2')).toHaveText('Rapportage');
+}
+test.beforeEach(({ baseURL }) => {
+  if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Public demo tests require loopback.');
+});
+test('demo starts a project, carries explicit basis, saves a draft and resumes without any API', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?lang=nl');
+  await page.getByTestId('demo-scenario-project').click();
+  await page.getByLabel('Projectnummer', { exact: true }).fill('DEMO-TEST-1');
+  await page.getByLabel('Projectnaam', { exact: true }).fill('Browser test example');
+  await page.getByLabel('Opdrachtgever', { exact: true }).fill('Fictieve opdrachtgever');
+  await page.getByRole('button', { name: 'Verder naar uitgangspunten' }).click();
+  await expect(page.getByRole('combobox', { name: 'Uitvoeringsklasse', exact: true })).toHaveValue('');
+  await expect(page.getByRole('combobox', { name: 'Inspectietemplate', exact: true })).toHaveValue('');
+  await page.getByRole('combobox', { name: 'Uitvoeringsklasse', exact: true }).selectOption('EXC2');
+  await page.getByRole('combobox', { name: 'Inspectietemplate', exact: true }).selectOption('demo-vt-1');
+  await page.getByLabel('Tekening en revisie', { exact: true }).fill('DEMO-T01 rev. B');
+  await page.getByRole('button', { name: 'Opslaan en naar lassen' }).click();
+  await page.getByRole('button', { name: 'Las toevoegen', exact: true }).first().click();
+  await page.getByLabel('Lasnummer', { exact: true }).fill('L-001');
+  await page.getByLabel('Locatie of samenstelling').fill('Kolomvoet');
+  await page.getByRole('button', { name: 'Opslaan en controleren' }).click();
+  await expect(page.getByRole('radio', { name: 'Conform', exact: true })).not.toBeChecked();
+  await page.getByRole('radio', { name: 'Conform', exact: true }).check();
+  await page.locator('input[type=file]').setInputFiles({ name: 'demo-checkpoint.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+xScsAAAAASUVORK5CYII=', 'base64') });
+  await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
+  await page.getByRole('button', { name: 'Tussentijds opslaan' }).click();
+  await page.reload();
+  await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Conform', exact: true })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem('nen1090.session'))).toBe('existing-account-sentinel');
+  expect(requests).toEqual([]);
+});
+test('next-weld journey, individual acknowledgements and separate demo release with source invalidation', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await completeInspectionScenario(page);
+  const review = page.getByRole('button', { name: 'Demobeoordeling vastleggen', exact: true });
+  const release = page.getByRole('button', { name: 'Demovrijgave voorbereiden', exact: true });
+  await expect(review).toBeDisabled(); await expect(release).toBeDisabled();
+  for (const checkbox of await page.locator('.demo-check-label input').all()) await checkbox.check();
+  await expect(review).toBeEnabled(); await expect(release).toBeDisabled();
+  await review.click(); await expect(release).toBeEnabled(); await release.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Demovrijgave bevestigen', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Demovrijgave vastgelegd', exact: true })).toBeDisabled();
+  await expect(page.locator('#demo-print-report')).toContainText('DEMO');
+  await expect(page.locator('#demo-print-report')).toContainText('Geen officiële status');
+  await page.evaluate(() => { window.print = () => { document.documentElement.dataset.demoPrintCalled = 'true'; }; });
+  await page.getByRole('button', { name: 'Afdrukken / opslaan als PDF' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-demo-print-called', 'true');
+  await expect(page).toHaveTitle(/^DEMO-Staalhal-Noord-Voorbeeld-Bouwbedrijf-/);
+  await page.locator('.demo-steps button').nth(1).click();
+  await page.getByLabel('Tekening en revisie', { exact: true }).fill('DEMO-T01 rev. C');
+  await page.getByRole('button', { name: 'Opslaan en naar lassen' }).click();
+  await page.locator('.demo-steps button').nth(3).click();
+  await expect(page.locator('.demo-report-controls')).toContainText('De brongegevens zijn gewijzigd.');
+  await expect(page.getByRole('button', { name: 'Demovrijgave voorbereiden', exact: true })).toBeDisabled();
+  expect(requests).toEqual([]);
+});
+test('repair needs evidence, preserves original finding and starts a blank reinspection', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?scenario=herstel&step=3&lang=nl');
+  await page.getByRole('button', { name: /^Afwijkingen/ }).click();
+  await page.getByRole('button', { name: 'Afwijking opvolgen', exact: true }).click();
+  await page.getByRole('button', { name: 'Herstel vastleggen', exact: true }).click();
+  await page.getByLabel('Omschrijving herstel', { exact: true }).fill('Fictieve onregelmatigheid verwijderd; opnieuw gecontroleerd.');
+  await page.getByRole('button', { name: 'Herstel opslaan en herinspecteren' }).click();
+  await expect(page.getByRole('alert')).toContainText('ten minste één bewijsbestand');
+  await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken' }).click();
+  await page.getByRole('button', { name: 'Herstel opslaan en herinspecteren' }).click();
+  await expect(page.getByRole('heading', { name: 'Herinspectie · L-003' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Conform', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  await checkAll(page);
+  await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
+  await expect(page.locator('#demo-print-report')).toContainText('DEMO: zichtbare onregelmatigheid');
+  await expect(page.locator('#demo-print-report')).toContainText('Fictieve onregelmatigheid verwijderd');
+  expect(requests).toEqual([]);
+});
+test('browser back asks before discarding input, local storage failure keeps the form and reset is scoped', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?lang=nl');
+  await page.getByTestId('demo-scenario-project').click();
+  await page.getByLabel('Projectnaam', { exact: true }).fill('Unsaved project');
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toContainText('Niet-opgeslagen invoer verlaten?');
+  await page.getByRole('button', { name: 'Annuleren', exact: true }).click();
+  await expect(page.getByLabel('Projectnaam', { exact: true })).toHaveValue('Unsaved project');
+  await page.getByLabel('Projectnummer', { exact: true }).fill('DEMO-BACK');
+  await page.getByLabel('Opdrachtgever', { exact: true }).fill('Example');
+  await page.evaluate(() => { const native = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key.startsWith('wip.public-demo.')) throw new DOMException('Blocked', 'QuotaExceededError'); native.call(this, key, value); }; });
+  await page.getByRole('button', { name: 'Verder naar uitgangspunten' }).click();
+  await expect(page.getByRole('alert')).toContainText('Bewaren in deze browser is niet gelukt.');
+  await expect(page.getByLabel('Projectnaam', { exact: true })).toHaveValue('Unsaved project');
+  page.on('dialog', dialog => dialog.accept());
+  await page.reload();
+  await page.evaluate(() => localStorage.setItem('wip.public-demo.v1:herstel', 'different-example-sentinel'));
+  await page.getByRole('button', { name: 'Opnieuw beginnen', exact: true }).click();
+  await page.getByRole('button', { name: 'Dit voorbeeld terugzetten', exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem('wip.public-demo.v1:herstel'))).toBe('different-example-sentinel');
+  expect(requests).toEqual([]);
+});
+test('new-weld and inspection deep links require the explicit project basis', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?scenario=project&step=3&view=new&lang=nl');
+  await expect(page.getByRole('heading', { name: 'Vul eerst de uitgangspunten aan.' })).toBeVisible();
+  await expect(page.getByLabel('Lasnummer', { exact: true })).toHaveCount(0);
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
+  await page.getByRole('button', { name: 'Tussentijds opslaan' }).click();
+  await page.evaluate(() => { const key = 'wip.public-demo.v1:inspectie'; const state = JSON.parse(localStorage.getItem(key)!); state.project.template = ''; localStorage.setItem(key, JSON.stringify(state)); });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Vul eerst de uitgangspunten aan.' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Conform', exact: true })).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+for (const language of ['nl', 'de', 'en'] as const) test(`${language}: mobile layout, language changes preserve input and signup keeps locale`, async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  const words = { nl: { choose: 'Ervaar de hele inspectieflow.', number: 'Projectnummer', name: 'Projectnaam', basis: 'Verder naar uitgangspunten' }, de: { choose: 'Erleben Sie den gesamten Prüfablauf.', number: 'Projektnummer', name: 'Projektname', basis: 'Weiter zu den Grundlagen' }, en: { choose: 'Experience the complete inspection workflow.', number: 'Project number', name: 'Project name', basis: 'Continue to project basis' } };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo/?lang=' + language);
+  await expect(page.getByRole('heading', { name: words[language].choose })).toBeVisible();
+  await page.getByTestId('demo-scenario-project').click();
+  await page.getByLabel(words[language].name, { exact: true }).fill('Project <Example & Test>');
+  const nextLanguage = language === 'nl' ? 'de' : language === 'de' ? 'en' : 'nl';
+  await page.locator('.wip-language-select select').selectOption(nextLanguage);
+  await expect(page.getByLabel(words[nextLanguage].name, { exact: true })).toHaveValue('Project <Example & Test>');
+  expect(await page.locator('.demo-header-actions a.btn-primary').getAttribute('href')).toContain('lang=' + nextLanguage);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(requests).toEqual([]);
+});

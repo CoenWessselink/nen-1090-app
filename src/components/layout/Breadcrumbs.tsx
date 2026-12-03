@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 const names: Record<string, string> = {
   get dashboard() { return t("Overzicht"); },
   get projecten() { return t("Projecten"); },
-  get rapportage() { return t("Rapportages"); },
+  get rapportage() { return t("Rapportarchief"); },
   get 'settings-v2'() { return t("Instellingen"); },
   get instellingen() { return t("Instellingen"); },
   get billing() { return t("Abonnement"); },
@@ -21,7 +21,7 @@ const names: Record<string, string> = {
   get documenten() { return t("Documenten"); },
   get viewer() { return t("Document"); },
   get 'pdf-viewer'() { return t("Rapport"); },
-  get 'ce-v2'() { return t("Dossier"); },
+  get 'ce-v2'() { return t("Rapportage"); },
   get 'ce-report'() { return t("Rapport"); },
   get historie() { return t("Historie"); },
   get assemblies() { return t("Onderdelen"); },

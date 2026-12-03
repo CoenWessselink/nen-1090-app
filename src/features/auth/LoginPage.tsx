@@ -161,6 +161,7 @@ export default function LoginPage() {
         ) : null}
       </form>
       <p className="wi-auth-note">{t("Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.")}</p>
+      <p className="wi-auth-note"><a href={`/demo/?lang=${getLanguage()}`}>{t("Eerst zelf proberen? Open de demo")}</a></p>
     </PublicAuthShell>
   );
 }

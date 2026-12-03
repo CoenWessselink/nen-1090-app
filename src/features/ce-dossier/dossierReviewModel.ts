@@ -1,4 +1,5 @@
 import type { DossierReview } from "@/api/workflow";
+import type { ProjectSourceKind } from "@/api/projectSources";
 /** Release is valid only for the exact snapshot and its recorded approval. */
 export function isCurrentDossierRelease(
   state: DossierReview | null | undefined,
@@ -37,11 +38,28 @@ export function blockerDestination(
   const base = `/projecten/${encodeURIComponent(projectId)}`;
   if (blocker.entity_type === "weld" && blocker.entity_id)
     return `${base}/lassen/${encodeURIComponent(blocker.entity_id)}/inspectie`;
+  if (blocker.code === "NORM_PROFILE_MISSING")
+    return `${base}/bewerken?step=uitgangspunten`;
+  if (blocker.section === "project") return `${base}/bewerken`;
+  const sourceKind = blockerSourceKind(blocker);
+  if (sourceKind && blocker.code === "SOURCE_EVIDENCE_MISSING")
+    return `/settings-v2?section=${sourceKind}`;
   if (
-    /document|certificate|material|wps|welder/i.test(
+    /document|certificate|material|wps|welder|qualification/i.test(
       `${blocker.section || ""} ${blocker.entity_type || ""}`,
     )
   )
     return `${base}/documenten`;
   return `${base}/lassen`;
+}
+
+/** These section names come from the canonical dossier-review requirements. */
+export function blockerSourceKind(
+  blocker: DossierReview["blockers"][number],
+): ProjectSourceKind | null {
+  const section = `${blocker.section || ""} ${blocker.entity_type || ""}`;
+  if (/wps/i.test(section)) return "wps";
+  if (/material/i.test(section)) return "materials";
+  if (/welder|qualification/i.test(section)) return "welders";
+  return null;
 }

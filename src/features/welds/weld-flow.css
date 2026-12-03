@@ -1,0 +1,46 @@
+.wi-worklist-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;background:#10283f;color:#fff;border-radius:14px}
+.wi-worklist-intro h2{color:#fff;margin:0 0 6px;font-size:1.35rem}.wi-worklist-intro p{margin:0;color:#d4dfeb;max-width:62ch}.wi-worklist-intro .btn{flex-shrink:0}
+.wi-worklist-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wi-worklist-views button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--border,#d9e3ec);border-radius:10px;background:#fff;color:#42566d;font:inherit;text-align:left;cursor:pointer}
+.wi-worklist-views button[aria-pressed=true]{border-color:#2864e8;background:#edf3ff;color:#174eae;box-shadow:inset 0 0 0 1px #2864e8}.wi-worklist-views strong{font-size:1.15rem}.wi-worklist-views button:focus-visible,.wi-row-menu summary:focus-visible{outline:3px solid #2864e8;outline-offset:3px}
+.wi-weld-table .wi-row-menu{position:relative}.wi-row-menu summary{cursor:pointer;list-style:none;padding:8px;border-radius:6px;color:#52677b;white-space:nowrap}.wi-row-menu[open]{z-index:5}.wi-row-menu-items{position:absolute;right:0;min-width:160px;background:#fff;box-shadow:0 8px 26px #10283f24;border:1px solid #d9e3ec;border-radius:8px;padding:8px;display:grid;gap:6px}.wi-row-menu-items a{padding:10px}.wi-row-menu-items .btn{text-align:left;justify-content:flex-start}
+.wi-weld-cards{display:none}.wi-weld-card{border:1px solid #d9e3ec;border-radius:12px;background:#fff;padding:16px;display:grid;gap:12px}.wi-weld-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.wi-weld-card h3{margin:0}.wi-weld-card p{margin:0;color:#5f7185}.wi-weld-card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}.wi-weld-card dt{font-size:.75rem;color:#5f7185}.wi-weld-card dd{margin:2px 0 0;overflow-wrap:anywhere}.wi-weld-card .wi-actions{justify-content:space-between}
+.wi-criterion-capture{display:grid;gap:10px}.wi-criterion-capture-actions{display:flex;gap:10px;flex-wrap:wrap}.wi-capture-label{position:relative;cursor:pointer}.wi-capture-label input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.wi-capture-label:focus-within{outline:3px solid #2864e8;outline-offset:3px}.wi-capture-label[aria-disabled=true]{opacity:.5;pointer-events:none}.wi-capture-queue{display:grid;gap:8px}.wi-capture-queue>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #d9e3ec;border-radius:8px}.wi-capture-queue span{min-width:0;overflow-wrap:anywhere}.wi-capture-queue small{display:block;color:#5f7185}.wi-capture-queue .wi-upload-failed{border-color:#c44545;background:#fff8f8}
+.wi-inspection-context{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:#5f7185;padding:12px 16px;background:#edf3fa;border-radius:9px}.wi-inspection-context strong{color:#172b40}.wi-weld-defaults summary{font-weight:600;cursor:pointer;padding:14px 0}.wi-weld-defaults .wi-form-grid{padding-top:12px}.wi-next-note{font-size:.82rem;max-width:44ch;line-height:1.5}.wi-weld-table td:last-child{min-width:180px}
+@media(max-width:767px){.wi-worklist-intro{align-items:stretch;flex-direction:column;padding:18px}.wi-worklist-views{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wi-worklist-views button{padding:12px;font-size:.85rem}.wi-worklist-intro .btn{width:100%;justify-content:center}.wi-weld-table{display:none}.wi-weld-cards{display:grid;gap:12px}.wi-capture-queue>div{align-items:flex-start;flex-wrap:wrap}.wi-inspection-context{font-size:.8rem;gap:6px}.wi-next-note{max-width:none}}
+
+.wi-inspection-source-details { margin-top: 16px; }
+.wi-inspection-source-details > summary { cursor: pointer; color: #52677b; font-size: 13px; font-weight: 600; }
+.wi-inspection-source-details[open] > summary { margin-bottom: 16px; }
+@media (max-width: 600px) {
+  .wi-inspection-page .wi-workflow-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 14px; }
+  .wi-inspection-page .wi-workflow-heading-copy { min-width: 0; }
+  .wi-inspection-page .wi-workflow-header h1 { font-size: 22px; margin-bottom: 5px; }
+  .wi-inspection-page .wi-workflow-header p { font-size: 12px; }
+  .wi-inspection-page .wi-workflow-header > .wi-actions { width: auto; padding-top: 23px; }
+  .wi-inspection-page .wi-workflow-header > .wi-actions .btn { padding: 8px 10px; min-height: 44px; font-size: 11px; }
+  .wi-inspection-page .wi-workflow-body { gap: 12px; }
+  .wi-inspection-page .wi-project-step { min-height: 68px; padding-top: 8px; padding-bottom: 8px; }
+  .wi-inspection-page .wi-project-step-title small { display: none; }
+  .wi-inspection-page .wi-inspection-context { display: none; }
+  .wi-inspection-page .wi-workflow-body .wi-inspection-metrics { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .wi-inspection-page .wi-inspection-metrics > .wi-stat { padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+  .wi-inspection-page .wi-inspection-metrics > .wi-stat:first-child { flex: 1; min-width: 0; }
+  .wi-inspection-page .wi-inspection-metrics .wi-stat-label { font-size: 11px; }
+  .wi-inspection-page .wi-inspection-metrics .wi-stat-value { font-size: 18px; margin: 0; white-space: nowrap; }
+  .wi-inspection-page .wi-inspection-metrics .wi-stat-note,
+  .wi-inspection-page .wi-inspection-metrics > .wi-stat:nth-child(2) .wi-stat-label,
+  .wi-inspection-page .wi-workflow-body .wi-inspection-metrics > .wi-stat:last-child { display: none; }
+  .wi-inspection-page .wi-workflow-body .wi-tabs > button { padding: 9px 10px; min-height: 44px; }
+  .wi-inspection-page .wi-workflow-body .wi-inspection-layout { gap: 12px; }
+  .wi-inspection-page .wi-workflow-body .wi-inspection-layout > .card { padding: 10px 12px; }
+  .wi-inspection-page .wi-workflow-body .wi-inspection-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 10px; }
+  .wi-inspection-page .wi-inspection-actions > .wi-muted { font-size: 12px; line-height: 1.4; }
+  .wi-inspection-page .wi-inspection-actions > .wi-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .wi-inspection-page .wi-inspection-actions .wi-next-note { grid-column: 1 / -1; font-size: 11px; }
+  .wi-inspection-page .wi-inspection-actions .btn { min-width: 0; min-height: 44px; padding: 8px; font-size: 12px; line-height: 1.35; white-space: normal; }
+}
+@media (max-width: 360px) {
+  .wi-inspection-page .wi-workflow-header h1 { font-size: 20px; }
+  .wi-inspection-page .wi-workflow-header { gap: 7px; }
+}

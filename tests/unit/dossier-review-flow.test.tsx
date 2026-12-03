@@ -7,22 +7,36 @@ const api = vi.hoisted(() => ({
   read: vi.fn(),
   review: vi.fn(),
   release: vi.fn(),
+  aggregate: vi.fn(),
+  download: vi.fn(),
+  support: false,
 }));
 vi.mock("@/hooks/useAccess", () => ({ useAccess: () => true }));
 vi.mock("@/api/projects", () => ({
   getProject: async () => ({ id: "p", name: "Klantproject" }),
 }));
 vi.mock("@/api/ceAggregateApi", () => ({
-  fetchCeAggregate: async () => ({
+  fetchCeAggregate: api.aggregate,
+}));
+vi.mock("@/api/client", async (original) => ({
+  ...await original<typeof import("@/api/client")>(),
+  downloadUrlAsBlob: api.download,
+}));
+vi.mock("@/features/mobile/WorkflowUI", async (original) => ({
+  ...await original<typeof import("@/features/mobile/WorkflowUI")>(),
+  useSupportReadScope: () => api.support,
+}));
+const aggregate = {
     project: { id: "p" },
+    revision: "v1",
+    source_hash: "a".repeat(64),
     welds: [],
     inspections: [],
     attachments: [],
     materials: [],
     wps: [],
     welders: [],
-  }),
-}));
+  };
 vi.mock("@/api/workflow", () => ({
   getDossierReview: api.read,
   reviewDossier: api.review,
@@ -67,6 +81,9 @@ beforeEach(() => {
   api.read.mockReset().mockResolvedValue(state);
   api.review.mockReset();
   api.release.mockReset();
+  api.aggregate.mockReset().mockResolvedValue(aggregate);
+  api.download.mockReset();
+  api.support = false;
 });
 it("requires review acknowledgements and a reason; completeness alone cannot release", async () => {
   const user = userEvent.setup();
@@ -91,6 +108,80 @@ it("requires review acknowledgements and a reason; completeness alone cannot rel
     screen.getByRole("button", { name: "Beoordeling goedkeuren" }),
   ).toBeEnabled();
   expect(api.release).not.toHaveBeenCalled();
+});
+
+it("keeps review and formal release as separate confirmed server transitions", async () => {
+  const approved: DossierReview = {
+    ...state,
+    status: "approved",
+    can_release: true,
+    latest_review: { id: "review-1", decision: "approved", reason: "Onderbouwd", actor_id: "reviewer", actor_name: "Beoordelaar", revision: "v1" },
+  };
+  api.review.mockResolvedValue(approved);
+  api.release.mockResolvedValue({ ...approved, status: "released", can_release: false, release: {
+    id: "release-1", review_id: "review-1", actor_id: "releaser", actor_name: "Vrijgever", revision: "v1", source_hash: state.source_hash, released_at: "2026-12-03T19:00:00Z",
+  } });
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole("heading", { name: "Controle vóór vrijgave" });
+  await user.click(screen.getByLabelText(/Controlepunten/));
+  await user.click(screen.getByLabelText(/Bewijsstukken/));
+  await user.type(screen.getByLabelText("Toelichting bij beoordeling"), "Alle onderdelen beoordeeld");
+  await user.click(screen.getByRole("button", { name: "Beoordeling goedkeuren" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Formeel vrijgeven" })).toBeEnabled());
+  expect(api.release).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Formeel vrijgeven" }));
+  expect(screen.getByRole("button", { name: "Vrijgave bevestigen" })).toBeDisabled();
+  await user.type(screen.getByLabelText("Toelichting bij vrijgave"), "Vrijgave huidige versie");
+  await user.click(screen.getByRole("button", { name: "Vrijgave bevestigen" }));
+  await screen.findByRole("button", { name: "Vrijgave geregistreerd" });
+  expect(api.release).toHaveBeenCalledWith("p", { expected_revision: "v1", review_id: "review-1", reason: "Vrijgave huidige versie" });
+  expect(screen.getByRole("button", { name: "Definitief rapport downloaden" })).toBeEnabled();
+  expect(api.download).not.toHaveBeenCalled();
+});
+
+it("blocks approval when the report and review describe different source snapshots", async () => {
+  api.aggregate.mockResolvedValue({ ...aggregate, source_hash: "b".repeat(64) });
+  mount();
+  await screen.findByRole("heading", { name: "Controle vóór vrijgave" });
+  expect(screen.getByText("Actuele status niet bevestigd")).toBeVisible();
+  expect(screen.getByLabelText(/Controlepunten/)).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Beoordeling goedkeuren" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Formeel vrijgeven" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Concept downloaden" })).not.toBeInTheDocument();
+});
+
+it("does not export or mutate during a read-only support session", async () => {
+  api.support = true;
+  mount();
+  await screen.findByRole("heading", { name: "Controle vóór vrijgave" });
+  expect(api.aggregate).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(/Controlepunten/)).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Beoordeling goedkeuren" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Formeel vrijgeven" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Concept downloaden" })).not.toBeInTheDocument();
+  expect(api.download).not.toHaveBeenCalled();
+});
+
+it("rechecks the source before downloading and refuses a changed report", async () => {
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole("button", { name: "Concept downloaden" });
+  api.read.mockResolvedValue({ ...state, revision: "v2", source_hash: "b".repeat(64) });
+  await user.click(screen.getByRole("button", { name: "Concept downloaden" }));
+  await screen.findByText("De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.");
+  expect(api.download).not.toHaveBeenCalled();
+});
+
+it("refuses a generated PDF if the source changed while it was generated", async () => {
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole("button", { name: "Concept downloaden" });
+  api.read.mockResolvedValueOnce(state).mockResolvedValueOnce({ ...state, revision: "v2", source_hash: "b".repeat(64) });
+  api.download.mockResolvedValue({ blob: new Blob(["report"], { type: "application/pdf" }), filename: "Project-Klant-03-12-2026.pdf" });
+  await user.click(screen.getByRole("button", { name: "Concept downloaden" }));
+  await screen.findByText("De rapportbron is gewijzigd. Controleer de actuele versie voordat je downloadt.");
+  expect(api.download).toHaveBeenCalledOnce();
 });
 it("keeps the reason on a version conflict and requires renewed acknowledgement", async () => {
   api.review.mockRejectedValue(new ApiError("De bronversie is gewijzigd", 409));

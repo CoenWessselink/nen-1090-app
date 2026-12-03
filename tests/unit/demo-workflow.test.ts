@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ACKNOWLEDGMENTS, CHECK_IDS, answersComplete, blankAnswers, canReleaseDemo,
+  canReviewDemo, changeDemoSource, createDemoState, demoSourceReady, demoStorageKey,
+  newDemoWeld, nextInspection, persistDemoState, readDemoState, releaseDemo, reviewDemo,
+  sampleEvidence, validateDemoState, weldOutcome, type DemoAnswers, type DemoState,
+} from '@/features/demo/demoModel';
+
+const assessed = (): DemoAnswers => Object.fromEntries(CHECK_IDS.map(id => [id, { result: 'conform', note: '', evidence: [] }])) as DemoAnswers;
+function ready(): DemoState {
+  const state = createDemoState('inspectie');
+  state.welds = state.welds.map(weld => ({ ...weld, answers: assessed() }));
+  for (const key of ACKNOWLEDGMENTS) state.acknowledgments[key] = true;
+  return state;
+}
+function storage() {
+  const values = new Map<string, string>();
+  return { getItem: (key: string) => values.get(key) || null, setItem: (key: string, value: string) => { values.set(key, value); } };
+}
+describe('public demo business journey', () => {
+  it('starts new projects and welds without guessed basis or conform results', () => {
+    const state = createDemoState('project');
+    const weld = newDemoWeld('L-001');
+    expect(state.project.executionClass).toBe('');
+    expect(state.project.template).toBe('');
+    expect(state.welds).toEqual([]);
+    expect(weldOutcome(weld)).toBe('uninspected');
+    expect(answersComplete(weld.answers)).toBe(false);
+    expect(demoSourceReady(state)).toBe(false);
+  });
+  it('retains a partial deviation as unfinished; evidence is required before advancing', () => {
+    const weld = newDemoWeld('L-003');
+    weld.answers = assessed();
+    weld.answers.surface = { result: 'not_conform', note: 'Visible demo finding', evidence: [] };
+    expect(answersComplete(weld.answers)).toBe(false);
+    expect(weldOutcome(weld)).toBe('uninspected');
+    weld.answers.surface.evidence = [sampleEvidence()];
+    expect(answersComplete(weld.answers)).toBe(true);
+    expect(weldOutcome(weld)).toBe('not_conform');
+    weld.repair = { description: 'Demo repair', evidence: [sampleEvidence()], at: new Date().toISOString() };
+    weld.reinspection = blankAnswers();
+    expect(weldOutcome(weld)).toBe('reinspection');
+    expect(weld.answers.surface.result).toBe('not_conform');
+    weld.reinspection = assessed();
+    expect(weldOutcome(weld)).toBe('conform');
+    expect(weld.answers.surface.result).toBe('not_conform');
+  });
+  it('allows N/A only for the configured checkpoint and with a reason', () => {
+    const answers = assessed();
+    answers.identification.result = 'not_applicable';
+    answers.identification.note = 'Incorrectly omitted identification';
+    expect(answersComplete(answers)).toBe(false);
+    answers.identification.result = 'conform';
+    answers.dimensions.result = 'not_applicable';
+    expect(answersComplete(answers)).toBe(false);
+    answers.dimensions.note = 'Documented demo scope reason';
+    expect(answersComplete(answers)).toBe(true);
+  });
+  it('selects only the next unfinished inspection, wraps, and stops when assessed', () => {
+    const state = createDemoState('inspectie');
+    const first = nextInspection(state)!;
+    expect(first.number).toBe('L-003');
+    expect(nextInspection(state, first.id)?.number).toBe('L-004');
+    expect(nextInspection(state, state.welds[3].id)?.number).toBe('L-003');
+    state.welds = state.welds.map(weld => ({ ...weld, answers: assessed() }));
+    expect(nextInspection(state)).toBeUndefined();
+  });
+  it('requires every acknowledgement, then separate review before the release', () => {
+    let state = ready();
+    state.acknowledgments.evidence = false;
+    expect(canReviewDemo(state)).toBe(false);
+    expect(() => reviewDemo(state)).toThrow();
+    state.acknowledgments.evidence = true;
+    expect(canReviewDemo(state)).toBe(true);
+    expect(canReleaseDemo(state)).toBe(false);
+    expect(() => releaseDemo(state)).toThrow();
+    state = reviewDemo(state);
+    expect(canReleaseDemo(state)).toBe(true);
+    expect(state.release).toBeNull();
+    state = releaseDemo(state);
+    expect(state.release?.revision).toBe(state.revision);
+    expect(state.history.map(item => item.action)).toEqual(['review', 'release']);
+  });
+  it('invalidates release for a changed source, preserves history, and needs all checks again', () => {
+    const released = releaseDemo(reviewDemo(ready()));
+    const edited = changeDemoSource(released, { project: { ...released.project, drawing: 'DEMO-DRAWING rev. C' } }, 'basis');
+    expect(edited.release).toEqual(released.release);
+    expect(edited.review).toEqual(released.review);
+    expect(edited.revision).toBe(released.revision + 1);
+    expect(canReviewDemo(edited)).toBe(false);
+    expect(canReleaseDemo(edited)).toBe(false);
+    for (const key of ACKNOWLEDGMENTS) edited.acknowledgments[key] = true;
+    expect(canReleaseDemo(edited)).toBe(false);
+    const rereleased = releaseDemo(reviewDemo(edited));
+    expect(rereleased.history.filter(item => item.action === 'release')).toHaveLength(2);
+    expect(rereleased.release?.revision).toBe(edited.revision);
+  });
+  it('preserves the reviewed revision when source data is saved without changes', () => {
+    const state = releaseDemo(reviewDemo(ready()));
+    const unchanged = changeDemoSource(state, { project: { ...state.project }, welds: structuredClone(state.welds) }, 'basis');
+    expect(unchanged).toBe(state);
+    expect(canReleaseDemo(unchanged)).toBe(true);
+    expect(unchanged.history).toHaveLength(2);
+  });
+  it('keeps state per scenario and resets only the chosen scenario', () => {
+    const store = storage();
+    const project = createDemoState('project'); project.project.name = 'Saved example';
+    const inspection = createDemoState('inspectie'); inspection.welds[2].answers = assessed();
+    persistDemoState(project, store); persistDemoState(inspection, store);
+    expect(readDemoState('project', store).state.project.name).toBe('Saved example');
+    expect(weldOutcome(readDemoState('inspectie', store).state.welds[2])).toBe('conform');
+    persistDemoState(createDemoState('inspectie'), store);
+    expect(weldOutcome(readDemoState('inspectie', store).state.welds[2])).toBe('uninspected');
+    expect(readDemoState('project', store).state.project.name).toBe('Saved example');
+  });
+  it('rejects wrong scenarios, malformed storage and remote evidence URLs', () => {
+    const state = createDemoState('herstel');
+    expect(validateDemoState(state, 'project')).toBeNull();
+    const store = storage();
+    store.setItem(demoStorageKey('inspectie'), '{broken');
+    expect(readDemoState('inspectie', store).unavailable).toBe(true);
+    state.welds[2].answers.surface.evidence[0].data = 'https://example.test/customer.jpg';
+    expect(validateDemoState(state, 'herstel')).toBeNull();
+    expect(() => persistDemoState(state, store)).toThrow();
+  });
+  it('surfaces blocked local storage; it never reports a successful save', () => {
+    const state = createDemoState('project');
+    expect(() => persistDemoState(state, { setItem() { throw new DOMException('Quota exceeded', 'QuotaExceededError'); } })).toThrow();
+    expect(readDemoState('project', { getItem() { throw new DOMException('Blocked', 'SecurityError'); } }).unavailable).toBe(true);
+  });
+});

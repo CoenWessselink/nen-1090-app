@@ -93,9 +93,9 @@ export const appRouteMeta = [
   },
   {
     path: '/rapportage',
-    get label() { return t("Rapportages"); },
+    get label() { return t("Rapportarchief"); },
     icon: FileCheck2,
-    get description() { return t("Rapportages"); },
+    get description() { return t("Rapportarchief"); },
     showInSidebar: true,
     keywords: ['rapportage', 'reports', 'ce'],
   },

@@ -182,7 +182,7 @@ it("shows labeled mobile cards and preserves read-only access even with a deskto
     within(cards).getByText("EXC2 · Projectstatus: Concept"),
   ).toBeInTheDocument();
   expect(
-    within(cards).getByRole("link", { name: "Lassen openen" }),
+    within(cards).getByRole("link", { name: "Project hervatten" }),
   ).toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: /Nieuw project|Bewerk|Verwijder/ }),
@@ -246,4 +246,19 @@ it("sends one final search for rapid typing while retaining the complete URL que
   await waitFor(() => expect(fixture.list).toHaveBeenCalledTimes(1));
   expect(fixture.list.mock.calls[0][0].search).toBe("staalbouw");
   expect(new URLSearchParams(router.state.location.search).get("keep")).toBe("1");
+});
+
+
+it("routes each project's next action from its actual inspection summary", async () => {
+  fixture.list.mockResolvedValue({ items: [
+    { id: 'todo', name: 'Pending checks', summary: { inspections: { total: 3, assessed: 2, rejected: 0 }, dossier: { status: 'draft' } } },
+    { id: 'defect', name: 'Repair needed', summary: { inspections: { total: 3, assessed: 3, rejected: 1 }, dossier: { status: 'draft' } } },
+    { id: 'report', name: 'Checks assessed', summary: { inspections: { total: 3, assessed: 3, rejected: 0 }, dossier: { status: 'draft' } } },
+  ], total: 3, page: 1, limit: 20 });
+  mount('/projecten');
+  expect(await screen.findByRole('link', { name: 'Lassen controleren', exact: true })).toHaveAttribute('href', '/projecten/todo/lassen?view=all');
+  expect(screen.getByRole('link', { name: 'Afwijkingen opvolgen', exact: true })).toHaveAttribute('href', '/projecten/defect/lassen?view=defects');
+  expect(screen.getByRole('link', { name: 'Rapportage openen', exact: true })).toHaveAttribute('href', '/projecten/report/ce-v2');
+  expect(fixture.welds).not.toHaveBeenCalled();
+  expect(fixture.review).not.toHaveBeenCalled();
 });
