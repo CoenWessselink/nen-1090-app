@@ -53,6 +53,18 @@ for (const width of [1440,390,320]) {
     const photo=page.locator('.wi-checkout-heading img');
     await expect.poll(()=>photo.evaluate((image)=> (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const checkbox of await page.getByRole('checkbox').all()) {
+      expect((await checkbox.boundingBox())!.width).toBeGreaterThanOrEqual(16);
+    }
+    const legalLabel = page.locator('.customer-checkbox').filter({ has: page.getByRole('checkbox', { name: /Ik ga akkoord/ }) });
+    expect(await legalLabel.evaluate((label) => {
+      const bounds = label.getBoundingClientRect();
+      return [...label.querySelectorAll('a')].every((link) => [...link.getClientRects()].every((rect) => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1));
+    })).toBe(true);
+    expect(await page.locator('.customer-summary > div:last-child strong').evaluate((amount) => {
+      const range = document.createRange(); range.selectNodeContents(amount);
+      return range.getClientRects().length;
+    })).toBe(1);
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:testInfo.outputPath(`checkout-${width}.png`),fullPage:true});
     expect(errors).toEqual([]);

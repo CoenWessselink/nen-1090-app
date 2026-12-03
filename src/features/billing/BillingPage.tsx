@@ -428,7 +428,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                     <LegalDocuments legal={quote.legal} />
                     <label className="customer-checkbox">
                       <input type="checkbox" checked={business} disabled={busy || !canAcceptLegalSet(quote.legal)} onChange={(event) => setBusiness(event.target.checked)} />{' '}
-                      Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.
+                      <span>Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.</span>
                     </label>
                     <label className="customer-checkbox">
                       <input
@@ -437,7 +437,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         disabled={busy || !canAcceptLegalSet(quote.legal)}
                         onChange={(event) => setTerms(event.target.checked)}
                       />{" "}
-                      Ik ga akkoord met{" "}
+                      <span>Ik ga akkoord met{" "}
                       {legalDocument(quote.legal, 'terms') ? (
                         <a
                           href={legalDocument(quote.legal, 'terms')!.url}
@@ -452,7 +452,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                       {legalDocument(quote.legal, 'dpa') && <> en de{' '}
                         <a href={legalDocument(quote.legal, 'dpa')!.url} target="_blank" rel="noopener noreferrer">verwerkersovereenkomst</a>
                       </>}
-                      {' '}van versie {quote.legal.version || 'nog niet beschikbaar'}.
+                      {' '}van versie {quote.legal.version || 'nog niet beschikbaar'}.</span>
                     </label>
                     <label className="customer-checkbox">
                       <input
@@ -461,12 +461,12 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
                         disabled={busy}
                         onChange={(event) => setRecurring(event.target.checked)}
                       />{" "}
-                      Ik geef toestemming voor een terugkerende betaling van{" "}
+                      <span>Ik geef toestemming voor een terugkerende betaling van{" "}
                       {money(quote.total_cents, quote.currency)}{" "}
                       {quote.billing_cycle === "monthly"
                         ? "per maand"
                         : "per jaar"}
-                      .
+                      .</span>
                     </label>
                     <p className="customer-subtle">Het abonnement verlengt per {quote.billing_cycle === 'monthly' ? 'maand' : 'jaar'}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via <a href="mailto:info@weldinspectpro.com?subject=WeldInspectPro%20abonnement%20opzeggen">info@weldinspectpro.com</a>. De betaalde periode loopt bij gewone opzegging door.</p>
                     <div className="customer-actions">
