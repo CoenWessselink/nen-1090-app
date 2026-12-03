@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getLanguage, getLocale, languageNames, setLanguage, subscribeLanguage, type Language } from './language';
-import catalog from './messages.json';
+import catalog from './messages.json' with { type: 'json' };
 
 export function useLanguage(): Language { return useSyncExternalStore(subscribeLanguage, getLanguage, () => 'nl'); }
 export function t(source: string, values?: Record<string, string | number>): string {
