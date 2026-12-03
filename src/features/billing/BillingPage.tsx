@@ -27,6 +27,7 @@ import { LegalDocuments } from './LegalDocuments';
 import { OrderConfirmationDetails } from './OrderConfirmationDetails';
 import './billing-checkout.css';
 import { readBillingSelection } from '@/features/auth/auth-utils';
+import { languageUrl } from '@/i18n/language';
 import {
   CustomerBadge,
   Metric,
@@ -91,7 +92,7 @@ export default function BillingPage() {
         >
           {current.data && (
             <Subscription
-              key={`${current.data.tenant_id}-${current.data.revision}`}
+              key={`${current.data.tenant_id}-${current.data.revision}-${current.data.latest_payment?.payment_id || ''}-${current.data.latest_payment?.status || ''}`}
               current={current.data}
             />
           )}
@@ -155,11 +156,16 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
+  const subscription = current.subscription;
+  const existingPayment = current.latest_payment && [
+    'prepared', 'processing', 'open', 'pending', 'authorized',
+    'payment_confirmed', 'reconciliation_required', 'paid',
+  ].includes(current.latest_payment.status) ? current.latest_payment : null;
   const plans = useQuery({
     queryKey: ["billing-plans", current.tenant_id],
     queryFn: getBillingPlans,
+    enabled: !subscription.provider_subscription_id && !existingPayment,
   });
-  const subscription = current.subscription;
   const initialSelection = readBillingSelection(window.location.search);
   const [seats, setSeats] = useState(
     Math.max(initialSelection.seats || subscription.seats || 1, current.users_count),
@@ -176,6 +182,12 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const checkoutAttempt = useRef<BillingCheckoutRequest | null>(null);
+  const receiptToCheck = paymentId || existingPayment?.payment_id;
+  const paymentConfirmed = existingPayment?.status === 'paid' || existingPayment?.status === 'payment_confirmed';
+  // These API sources are the stored net contract total (an override or net
+  // unit price × seats). An absent/unknown source must not invent a VAT basis.
+  const netContractAmount = subscription.amount_cents !== null
+    && ['subscription', 'tenant_override'].includes(subscription.pricing_source || '');
   function reset() {
     setQuote(null);
     setTerms(false);
@@ -200,6 +212,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     reset();
   }
   async function calculate() {
+    if (subscription.provider_subscription_id || receiptToCheck) return;
     setBusy(true);
     setError(null);
     try {
@@ -211,7 +224,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     }
   }
   async function checkout() {
-    if (!quote || busy || !terms || !business || !recurring || !canAcceptLegalSet(quote.legal)
+    if (subscription.provider_subscription_id || receiptToCheck || !quote || busy || !terms || !business || !recurring || !canAcceptLegalSet(quote.legal)
       || !quote.legal.version || !quote.legal.manifest_sha256) return;
     setBusy(true);
     setError(null);
@@ -300,7 +313,7 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
               ? money(subscription.amount_cents, subscription.currency)
               : t("Niet beschikbaar")
           }
-          note={t("Bedrag uit de abonnementsadministratie; betaalstatus staat bij de factuur.")}
+          note={<>{netContractAmount && <>{t("Exclusief btw")}. </>}{t("Bedrag uit de abonnementsadministratie; betaalstatus staat bij de factuur.")}</>}
         />
       </div>
       <section className="wi-panel customer-panel-body">
@@ -334,6 +347,17 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
         <section className="wi-panel customer-panel-body">
           <h2>{t("Terugkerend abonnement")}</h2>
           <p>{t("Uw bestaande betaalafspraak is gekoppeld aan de betaalprovider. Neem voor een wijziging van plaatsen, prijs of beëindiging contact op met uw platformbeheerder. Zo blijft de wijziging gekoppeld aan deze betaalafspraak.")}</p>
+        </section>
+      ) : receiptToCheck ? (
+        <section className="wi-panel customer-panel-body">
+          <h2>{paymentConfirmed ? t("Betaling bevestigd") : t("Betaling controleren")}</h2>
+          <Notice error={error} />
+          <p role="status">{paymentConfirmed
+            ? t("De betaling is bevestigd. De terugkerende betaalafspraak vraagt nog controle; start geen tweede betaling.")
+            : existingPayment?.status === 'reconciliation_required'
+              ? t("De reactie van de betaalprovider moet worden gecontroleerd. Neem contact op met uw beheerder en start geen tweede betaling.")
+              : t("Er staat al een betaalverzoek open. Controleer dat eerst.")}</p>
+          <Link className="customer-link" to={languageUrl(`/billing/success?payment_id=${encodeURIComponent(receiptToCheck)}`)}>{t("Controleer dit betaalverzoek")}</Link>
         </section>
       ) : (
         <section className="wi-panel customer-panel-body wi-checkout-activation">

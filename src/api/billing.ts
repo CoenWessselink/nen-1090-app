@@ -37,6 +37,7 @@ export const billingStatusSchema = z.object({
     status: z.string(),
     seats: z.number().int().positive().nullable(),
     amount_cents: cents.nullable(),
+    pricing_source: z.string().optional(),
     currency: nullableText,
     billing_cycle: z.enum(["monthly", "yearly"]).nullable(),
     current_period_start: nullableText,
