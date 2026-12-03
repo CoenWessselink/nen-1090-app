@@ -14,25 +14,70 @@ export function getPasswordStrength(
 
 export function normalizeAuthRedirectTarget(input?: string | null): string {
   if (!input || typeof input !== 'string') return '/dashboard';
-  if (!input.startsWith('/')) return '/dashboard';
   if (input.startsWith('//')) return '/dashboard';
   if (
     Array.from(input).some(
       (char) => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 92,
     ) ||
-    /%5c|%0[ad]/i.test(input)
+    /%5c|%0[ad]|%00/i.test(input)
   )
     return '/dashboard';
 
-  const [pathOnly] = input.split(/[?#]/, 1);
+  let url: URL;
+  try { url = new URL(input, 'https://app.weldinspectpro.com'); }
+  catch { return '/dashboard'; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return '/dashboard';
+  const rawPath = input.replace(/^https:\/\/[^/]+/i, '').split(/[?#]/)[0];
+  if (/(?:^|\/)\.{1,2}(?:\/|$)|%2e|%2f/i.test(rawPath)) return '/dashboard';
+  const pathOnly = url.pathname.replace(/\/+$/, '') || '/';
+  const checkout = /^\/(?:nl\/|en\/|de\/)?checkout$/.test(pathOnly);
+  if (['weldinspectpro.com', 'www.weldinspectpro.com'].includes(url.hostname)) {
+    return checkout ? url.href : '/dashboard';
+  }
+  if (url.hostname !== 'app.weldinspectpro.com') return '/dashboard';
+  // Public checkout belongs to the marketing host, never to the SPA host.
+  if (checkout) return 'https://weldinspectpro.com' + url.pathname + url.search + url.hash;
   const blocked = new Set([
     '/login',
     '/logout',
     '/forgot-password',
     '/reset-password',
+    '/activate-account',
+    '/activate',
+    '/set-password',
   ]);
   if (blocked.has(pathOnly || '')) return '/dashboard';
-  return input;
+  if (!/^\/(?:dashboard|projecten|projects|rapportage|reports|settings-v2|instellingen|planning|billing|beheer|superadmin|help|change-password)(?:\/|$)/.test(pathOnly)) return '/dashboard';
+  return url.pathname + url.search + url.hash;
+}
+
+export function resolveLoginDestination(search: string, from?: string | null): string {
+  const query = new URLSearchParams(search);
+  let requested = query.get('next') || query.get('return_to') || from;
+  if (!requested && (query.has('billing_cycle') || query.has('cycle') || query.has('seats'))) {
+    const choice = readBillingSelection(search);
+    const params = new URLSearchParams();
+    if (choice.cycle) params.set('billing_cycle', choice.cycle);
+    if (choice.seats) params.set('seats', String(choice.seats));
+    requested = '/billing' + (params.size ? '?' + params.toString() : '');
+  }
+  const target = normalizeAuthRedirectTarget(requested);
+  const language = query.get('lang');
+  if (!['nl', 'de', 'en'].includes(language || '')) return target;
+  const url = new URL(target, 'https://app.weldinspectpro.com');
+  url.searchParams.set('lang', language!);
+  return target.startsWith('https://') ? url.href : url.pathname + url.search + url.hash;
+}
+
+export function readBillingSelection(search: string): { cycle?: 'monthly' | 'yearly'; seats?: number } {
+  const params = new URLSearchParams(search);
+  const cycle = params.get('billing_cycle') || params.get('cycle');
+  const rawSeats = params.get('seats');
+  const seats = rawSeats && /^\d{1,4}$/.test(rawSeats) ? Number(rawSeats) : NaN;
+  return {
+    ...(cycle === 'monthly' || cycle === 'yearly' ? { cycle } : {}),
+    ...(Number.isInteger(seats) && seats >= 1 && seats <= 1000 ? { seats } : {}),
+  };
 }
 
 export function getFriendlyAuthErrorMessage(

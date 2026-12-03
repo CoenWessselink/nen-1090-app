@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/Input";
 import { WorkPhoto } from '@/components/media/WorkPhoto';
 import { PaymentMethods } from './PaymentMethods';
 import './billing-checkout.css';
+import { readBillingSelection } from '@/features/auth/auth-utils';
 import {
   CustomerBadge,
   Metric,
@@ -158,11 +159,12 @@ function Subscription({ current }: { current: CustomerBillingStatus }) {
     queryFn: getBillingPlans,
   });
   const subscription = current.subscription;
+  const initialSelection = readBillingSelection(window.location.search);
   const [seats, setSeats] = useState(
-    subscription.seats || Math.max(current.users_count, 1),
+    Math.max(initialSelection.seats || subscription.seats || 1, current.users_count),
   );
   const [cycle, setCycle] = useState<"monthly" | "yearly">(
-    subscription.billing_cycle || "monthly",
+    initialSelection.cycle || subscription.billing_cycle || "monthly",
   );
   const [quote, setQuote] = useState<BillingQuote | null>(null);
   const [terms, setTerms] = useState(false);
