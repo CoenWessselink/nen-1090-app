@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { InlineMessage } from '@/components/feedback/InlineMessage';
 import {
   getFriendlyAuthErrorMessage,
-  normalizeAuthRedirectTarget,
+  resolveLoginDestination,
 } from '@/features/auth/auth-utils';
 import { PublicAuthShell } from './PublicAuthShell';
 
@@ -56,7 +56,7 @@ export default function LoginPage() {
         response.refresh_token || null,
       );
       setPassword('');
-      window.location.replace(normalizeAuthRedirectTarget(from));
+      window.location.replace(resolveLoginDestination(location.search, from));
     } catch (requestError) {
       if (requestError instanceof ApiError) {
         const body = requestError.details as

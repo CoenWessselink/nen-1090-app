@@ -171,7 +171,7 @@ export const routerConfig = [
       </ProtectedRoute>
     ),
   },
-  { path: '/billing/success', element: <BillingSuccessPage /> },
+  { path: '/billing/success', element: <ProtectedRoute><BillingSuccessPage /></ProtectedRoute> },
   {
     path: '/',
     element: (
