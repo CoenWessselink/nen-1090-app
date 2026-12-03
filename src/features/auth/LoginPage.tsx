@@ -52,6 +52,7 @@ export default function LoginPage() {
         {
           email: response.user.email,
           tenant: response.user.tenant,
+          tenantDisplayName: response.user.tenant_display_name,
           tenantId: response.user.tenant_id,
           role: response.user.role,
           name: response.user.name,

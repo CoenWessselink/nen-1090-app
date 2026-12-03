@@ -41,6 +41,7 @@ export type LoginPayload = {
 export type SessionUserPayload = {
   email: string;
   tenant?: string;
+  tenant_display_name?: string;
   tenant_id?: string | number;
   role?: string;
   canonical_role?: string;

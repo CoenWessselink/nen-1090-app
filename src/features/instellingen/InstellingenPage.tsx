@@ -59,7 +59,7 @@ export function InstellingenPage() {
                 <dt>{t("E-mail")}</dt>
                 <dd>{user?.email || t("Onbekend")}</dd>
                 <dt>{t("Organisatie")}</dt>
-                <dd>{user?.tenant || t("Onbekend")}</dd>
+                <dd>{user?.tenantDisplayName || user?.tenant || t("Onbekend")}</dd>
                 <dt>{t("Rol")}</dt>
                 <dd>
                   {String(role || t("Onbekend"))

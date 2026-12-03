@@ -49,7 +49,7 @@ export function HelpPage() {
           </details>
           <details>
             <summary>{t("Ik kan een actie niet uitvoeren")}</summary>
-            <p>{t("Je rol bepaalt welke handelingen je kunt uitvoeren. Vraag de beheerder van ")}{session.user?.tenant || t("je organisatie")}{t(" om je toegang te controleren.")}</p>
+            <p>{t("Je rol bepaalt welke handelingen je kunt uitvoeren. Vraag de beheerder van ")}{session.user?.tenantDisplayName || session.user?.tenant || t("je organisatie")}{t(" om je toegang te controleren.")}</p>
           </details>
           <details>
             <summary>{t("Wat betekent ‘niet beoordeeld’?")}</summary>

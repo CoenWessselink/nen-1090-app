@@ -129,6 +129,90 @@ test('a mismatched gross quote cannot reach payment consent', async ({ page }) =
   await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
 
+for (const initialChoice of ['', '&billing_cycle=yearly&cycle=yearly&seats=1']) {
+  test(`billing choice survives profile rejection, reload and language changes${initialChoice ? ' with legacy aliases' : ''}`, async ({ page }, testInfo) => {
+    await fixture(page, true);
+    const trial = trialBillingFixture();
+    await page.route('**/api/v1/billing/current', route => route.fulfill({ status: 200,
+      json: { ...trial, subscription: { ...trial.subscription, billing_cycle: 'yearly' } } }));
+    const checkoutRequests: Record<string, unknown>[] = [];
+    await page.route('**/api/v1/billing/checkout/trial-upgrade', route => {
+      checkoutRequests.push(route.request().postDataJSON());
+      return route.fulfill({ status: 409, json: { detail: {
+        code: 'BILLING_PROFILE_INCOMPLETE', message: 'Vul eerst de bedrijfsgegevens aan.',
+      } } });
+    });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const retained = new URLSearchParams({
+      payment_id: 'local-ui-payment-reference', token: 'opaque+token/value',
+      receipt: 'receipt/reference?part=1', source: 'trial-profile-check',
+    });
+    retained.append('tag', 'one');
+    retained.append('tag', 'two');
+    const assertUrl = (language: string, seats: string) => {
+      const url = new URL(page.url());
+      expect(url.searchParams.get('lang')).toBe(language);
+      expect(url.searchParams.get('billing_cycle') || url.searchParams.get('cycle')).toBe('monthly');
+      expect(url.searchParams.get('seats')).toBe(seats);
+      for (const key of new Set(retained.keys())) {
+        expect(url.searchParams.getAll(key)).toEqual(retained.getAll(key));
+      }
+      expect(url.hash).toBe('#order-review');
+    };
+    await page.goto(`/billing?lang=nl&${retained}${initialChoice}#order-review`);
+    await expect(page.locator('input[type=radio][value=yearly]')).toBeChecked();
+    await page.getByRole('radio', { name: 'Maandelijks', exact: true }).check();
+    await page.getByRole('spinbutton').fill('3');
+    await page.getByRole('button', { name: 'Bedrag controleren', exact: true }).click();
+    const pay = page.getByRole('button', { name: /Mollie/ });
+    await expect(pay).toContainText('177,00');
+    for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
+    await pay.click();
+    await expect.poll(() => checkoutRequests.length).toBe(1);
+    await expect(page.getByRole('alert')).toBeVisible();
+    expect(checkoutRequests[0]).toMatchObject({ seats: 3, billing_cycle: 'monthly', expected_total_cents: 17700 });
+
+    await page.reload();
+    await expect(page.locator('input[type=radio][value=monthly]')).toBeChecked();
+    await expect(page.getByRole('spinbutton')).toHaveValue('3');
+    assertUrl('nl', '3');
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Bedrag controleren', exact: true }).click();
+    await expect(pay).toContainText('177,00');
+    await expect(pay).toBeDisabled();
+    for (const checkbox of await page.getByRole('checkbox').all()) await expect(checkbox).not.toBeChecked();
+
+    await page.locator('.wip-language-select select').first().selectOption('de');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('input[type=radio][value=monthly]')).toBeChecked();
+    await expect(page.getByRole('spinbutton')).toHaveValue('3');
+    await page.getByRole('spinbutton').fill('20');
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    assertUrl('de', '20');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('input[type=radio][value=monthly]')).toBeChecked();
+    await expect(page.getByRole('spinbutton')).toHaveValue('20');
+    await page.getByRole('button', { name: 'Betrag prüfen', exact: true }).click();
+    await expect(pay).toContainText('1.180,00');
+    await expect(pay).toBeDisabled();
+    await page.locator('.wip-language-select select').first().selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    assertUrl('en', '20');
+    await page.reload();
+    await expect(page.locator('input[type=radio][value=monthly]')).toBeChecked();
+    await expect(page.getByRole('spinbutton')).toHaveValue('20');
+    await page.getByRole('button', { name: 'Check amount', exact: true }).click();
+    await expect(pay).toContainText('1,180.00');
+    await expect(pay).toBeDisabled();
+    for (const checkbox of await page.getByRole('checkbox').all()) await expect(checkbox).not.toBeChecked();
+    expect(checkoutRequests).toHaveLength(1);
+    expect(errors).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('billing-choice-after-reload.png'), fullPage: true });
+  });
+}
+
 test('help video waits for a user action and has an accessible sound control',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});
   await fixture(page);

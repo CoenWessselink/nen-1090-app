@@ -229,7 +229,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
               <strong>
                 {platform
                   ? t("Platformbeheer")
-                  : session.user?.tenant || t("Mijn organisatie")}
+                  : session.user?.tenantDisplayName || session.user?.tenant || t("Mijn organisatie")}
               </strong>
               <small>
                 {session.user?.name || session.user?.email || t("Mijn account")}

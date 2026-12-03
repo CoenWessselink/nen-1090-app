@@ -231,8 +231,8 @@
       "components/layout/ManagementShell.tsx:44",
       "components/layout/ManagementShell.tsx:86",
       "features/billing/BillingPage.tsx:79",
-      "features/billing/BillingPage.tsx:268",
-      "features/billing/BillingPage.tsx:380",
+      "features/billing/BillingPage.tsx:283",
+      "features/billing/BillingPage.tsx:392",
       "features/instellingen/components/SettingsNav.tsx:17",
       "features/management/CompanyManagementPage.tsx:111",
       "features/superadmin/TenantProfilePage.tsx:193",
@@ -343,7 +343,7 @@
     ],
     "Gepauzeerd": [
       "api/superadminCustomers.ts:333",
-      "features/billing/BillingPage.tsx:308",
+      "features/billing/BillingPage.tsx:323",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:250",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:541",
       "features/superadmin/customers/CustomersPage.tsx:81"
@@ -664,13 +664,13 @@
       "app/routes.tsx:53"
     ],
     "De sessiegegevens zijn onvolledig.": [
-      "app/session/SessionContext.tsx:253"
+      "app/session/SessionContext.tsx:255"
     ],
     "De sessie kan momenteel niet worden gecontroleerd. Probeer het opnieuw.": [
-      "app/session/SessionContext.tsx:266"
+      "app/session/SessionContext.tsx:268"
     ],
     "useSession must be used within SessionProvider.": [
-      "app/session/SessionContext.tsx:366"
+      "app/session/SessionContext.tsx:373"
     ],
     "Je sessie is verlopen. Log opnieuw in om verder te gaan.": [
       "app/store/api-status-store.ts:34",
@@ -1324,8 +1324,8 @@
     "Inloggen": [
       "components/layout/SiteNavbar.tsx:128",
       "components/layout/SiteNavbar.tsx:148",
-      "features/auth/LoginPage.tsx:85",
-      "features/auth/LoginPage.tsx:145",
+      "features/auth/LoginPage.tsx:86",
+      "features/auth/LoginPage.tsx:146",
       "features/demo/DemoEntry.tsx:18",
       "features/demo/DemoWorkspace.tsx:28"
     ],
@@ -1614,7 +1614,7 @@
     ],
     "E-mail": [
       "features/auth/ForgotPasswordPage.tsx:49",
-      "features/auth/LoginPage.tsx:90",
+      "features/auth/LoginPage.tsx:91",
       "features/instellingen/InstellingenPage.tsx:59",
       "features/instellingen/components/MasterDataManager.tsx:104",
       "features/superadmin/control-center/SuperadminOnboardingCenter.tsx:98",
@@ -1636,56 +1636,56 @@
       "features/auth/LoginPage.tsx:48"
     ],
     "Kies de organisatie waarin je wilt werken.": [
-      "features/auth/LoginPage.tsx:74"
+      "features/auth/LoginPage.tsx:75"
     ],
     "Inloggen mislukt.": [
-      "features/auth/LoginPage.tsx:78"
+      "features/auth/LoginPage.tsx:79"
     ],
     "Log in en ga verder waar je gebleven was.": [
-      "features/auth/LoginPage.tsx:86"
+      "features/auth/LoginPage.tsx:87"
     ],
     "Wachtwoord": [
-      "features/auth/LoginPage.tsx:104"
+      "features/auth/LoginPage.tsx:105"
     ],
     "Wachtwoord verbergen": [
-      "features/auth/LoginPage.tsx:116",
+      "features/auth/LoginPage.tsx:117",
       "features/auth/PasswordPage.tsx:156"
     ],
     "Wachtwoord tonen": [
-      "features/auth/LoginPage.tsx:116",
+      "features/auth/LoginPage.tsx:117",
       "features/auth/PasswordPage.tsx:156"
     ],
     "Organisatie": [
-      "features/auth/LoginPage.tsx:125",
+      "features/auth/LoginPage.tsx:126",
       "features/instellingen/InstellingenPage.tsx:61",
       "features/instellingen/components/SettingsNav.tsx:9",
       "features/instellingen/components/SettingsOverviewTiles.tsx:17",
       "features/instellingen/components/SettingsOverviewTiles.tsx:61"
     ],
     "Kies je organisatie": [
-      "features/auth/LoginPage.tsx:132"
+      "features/auth/LoginPage.tsx:133"
     ],
     "Wachtwoord vergeten?": [
-      "features/auth/LoginPage.tsx:142"
+      "features/auth/LoginPage.tsx:143"
     ],
     "Bezig met inloggen…": [
-      "features/auth/LoginPage.tsx:145"
+      "features/auth/LoginPage.tsx:146"
     ],
     "Andere organisatie selecteren": [
-      "features/auth/LoginPage.tsx:149"
+      "features/auth/LoginPage.tsx:150"
     ],
     "Organisatienaam (optioneel)": [
-      "features/auth/LoginPage.tsx:151"
+      "features/auth/LoginPage.tsx:152"
     ],
     "Automatisch kiezen": [
-      "features/auth/LoginPage.tsx:157",
+      "features/auth/LoginPage.tsx:158",
       "features/lascontrole/components/WeldForm.tsx:217"
     ],
     "Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.": [
-      "features/auth/LoginPage.tsx:163"
+      "features/auth/LoginPage.tsx:164"
     ],
     "Eerst zelf proberen? Open de demo": [
-      "features/auth/LoginPage.tsx:164"
+      "features/auth/LoginPage.tsx:165"
     ],
     "Uitloggen kon niet worden bevestigd. Probeer opnieuw.": [
       "features/auth/LogoutPage.tsx:23"
@@ -1842,18 +1842,18 @@
       "features/billing/BillingPage.tsx:145"
     ],
     "De betaalpagina is nog niet bevestigd. Controleer eerst de betaalstatus.": [
-      "features/billing/BillingPage.tsx:223"
+      "features/billing/BillingPage.tsx:238"
     ],
     "De betaalprovider heeft geen geldige betaalpagina teruggegeven.": [
-      "features/billing/BillingPage.tsx:231"
+      "features/billing/BillingPage.tsx:246"
     ],
     "De voorwaarden bij deze bestelling zijn gewijzigd. Controleer het bedrag en de nieuwe versie opnieuw voordat u akkoord gaat.": [
-      "features/billing/BillingPage.tsx:256"
+      "features/billing/BillingPage.tsx:271"
     ],
     "Niet beschikbaar": [
-      "features/billing/BillingPage.tsx:272",
-      "features/billing/BillingPage.tsx:286",
-      "features/billing/BillingPage.tsx:313",
+      "features/billing/BillingPage.tsx:287",
+      "features/billing/BillingPage.tsx:301",
+      "features/billing/BillingPage.tsx:328",
       "features/management/CompanyManagementPage.tsx:96",
       "features/management/companyManagementApi.ts:49",
       "features/mobile/MobileCeDossierPage.tsx:362",
@@ -1876,38 +1876,38 @@
       "features/superadmin/customers/customer-ui.tsx:81"
     ],
     "Gebruikersplaatsen": [
-      "features/billing/BillingPage.tsx:277",
-      "features/billing/BillingPage.tsx:384"
+      "features/billing/BillingPage.tsx:292",
+      "features/billing/BillingPage.tsx:396"
     ],
     "{value0} gekoppelde gebruikers en uitnodigingen": [
-      "features/billing/BillingPage.tsx:279"
+      "features/billing/BillingPage.tsx:294"
     ],
     "Contractbedrag per maand": [
-      "features/billing/BillingPage.tsx:282"
+      "features/billing/BillingPage.tsx:297"
     ],
     "Contractbedrag per jaar": [
-      "features/billing/BillingPage.tsx:282"
+      "features/billing/BillingPage.tsx:297"
     ],
     "Contractbedrag": [
-      "features/billing/BillingPage.tsx:282"
+      "features/billing/BillingPage.tsx:297"
     ],
     "Bedrag uit de abonnementsadministratie; betaalstatus staat bij de factuur.": [
-      "features/billing/BillingPage.tsx:288"
+      "features/billing/BillingPage.tsx:303"
     ],
     "Huidige afspraak": [
-      "features/billing/BillingPage.tsx:292",
+      "features/billing/BillingPage.tsx:307",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:520"
     ],
     "Proefperiode tot": [
-      "features/billing/BillingPage.tsx:295",
+      "features/billing/BillingPage.tsx:310",
       "features/management/CompanyManagementPage.tsx:164",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:258"
     ],
     "Lopende periode tot": [
-      "features/billing/BillingPage.tsx:299"
+      "features/billing/BillingPage.tsx:314"
     ],
     "Toegang": [
-      "features/billing/BillingPage.tsx:303",
+      "features/billing/BillingPage.tsx:318",
       "features/superadmin/TenantProfilePage.tsx:182",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:245",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:537",
@@ -1915,17 +1915,17 @@
       "features/superadmin/customers/CustomersPage.tsx:429"
     ],
     "Volledig": [
-      "features/billing/BillingPage.tsx:306"
+      "features/billing/BillingPage.tsx:321"
     ],
     "Alleen lezen": [
-      "features/billing/BillingPage.tsx:307",
+      "features/billing/BillingPage.tsx:322",
       "features/instellingen/components/MasterDataManager.tsx:1354",
       "features/management/CompanyManagementPage.tsx:95",
       "features/superadmin/TenantProfilePage.tsx:186",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:249"
     ],
     "Geblokkeerd": [
-      "features/billing/BillingPage.tsx:309",
+      "features/billing/BillingPage.tsx:324",
       "features/management/CompanyManagementPage.tsx:95",
       "features/projecten/components/ProjectForm.tsx:189",
       "features/projecten/components/ProjectsFilterDrawer.tsx:52",
@@ -1934,179 +1934,179 @@
       "features/superadmin/control-center/SuperadminOnboardingCenter.tsx:82"
     ],
     "Alleen facturatie": [
-      "features/billing/BillingPage.tsx:310"
+      "features/billing/BillingPage.tsx:325"
     ],
     "Terugkerend abonnement": [
-      "features/billing/BillingPage.tsx:320"
+      "features/billing/BillingPage.tsx:335"
     ],
     "Uw bestaande betaalafspraak is gekoppeld aan de betaalprovider. Neem voor een wijziging van plaatsen, prijs of beëindiging contact op met uw platformbeheerder. Zo blijft de wijziging gekoppeld aan deze betaalafspraak.": [
-      "features/billing/BillingPage.tsx:321"
+      "features/billing/BillingPage.tsx:336"
     ],
     "Abonnement activeren": [
-      "features/billing/BillingPage.tsx:327"
+      "features/billing/BillingPage.tsx:342"
     ],
     "Controleer eerst het bedrag en de periode. Uw toegang verandert pas nadat de betaalprovider de betaling heeft bevestigd.": [
-      "features/billing/BillingPage.tsx:328"
-    ],
-    "Stappen bij afrekenen": [
-      "features/billing/BillingPage.tsx:330"
-    ],
-    " Abonnement & gegevens": [
-      "features/billing/BillingPage.tsx:331"
-    ],
-    " Controleren": [
-      "features/billing/BillingPage.tsx:332"
-    ],
-    " Betalen": [
-      "features/billing/BillingPage.tsx:333"
-    ],
-    "Online betalen is nog niet volledig geconfigureerd. Uw huidige abonnement blijft zichtbaar.": [
       "features/billing/BillingPage.tsx:343"
     ],
-    "Aantal gebruikersplaatsen": [
+    "Stappen bij afrekenen": [
+      "features/billing/BillingPage.tsx:345"
+    ],
+    " Abonnement & gegevens": [
       "features/billing/BillingPage.tsx:346"
     ],
+    " Controleren": [
+      "features/billing/BillingPage.tsx:347"
+    ],
+    " Betalen": [
+      "features/billing/BillingPage.tsx:348"
+    ],
+    "Online betalen is nog niet volledig geconfigureerd. Uw huidige abonnement blijft zichtbaar.": [
+      "features/billing/BillingPage.tsx:358"
+    ],
+    "Aantal gebruikersplaatsen": [
+      "features/billing/BillingPage.tsx:361"
+    ],
     "Facturatieperiode": [
-      "features/billing/BillingPage.tsx:360"
+      "features/billing/BillingPage.tsx:372"
     ],
     "Maandelijks": [
-      "features/billing/BillingPage.tsx:364",
+      "features/billing/BillingPage.tsx:376",
       "features/management/CompanyManagementPage.tsx:162",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:393",
       "features/superadmin/customers/CustomersPage.tsx:398"
     ],
     "Jaarlijks": [
-      "features/billing/BillingPage.tsx:364",
+      "features/billing/BillingPage.tsx:376",
       "features/management/CompanyManagementPage.tsx:162",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:394",
       "features/superadmin/customers/CustomersPage.tsx:399"
     ],
     "Controleer dit betaalverzoek": [
-      "features/billing/BillingPage.tsx:374"
-    ],
-    "Controleer uw keuze": [
-      "features/billing/BillingPage.tsx:377"
-    ],
-    " ×": [
       "features/billing/BillingPage.tsx:386"
     ],
-    "Inclusief btw": [
+    "Controleer uw keuze": [
       "features/billing/BillingPage.tsx:389"
     ],
+    " ×": [
+      "features/billing/BillingPage.tsx:398"
+    ],
+    "Inclusief btw": [
+      "features/billing/BillingPage.tsx:401"
+    ],
     "Exclusief btw": [
-      "features/billing/BillingPage.tsx:389",
       "features/billing/BillingPage.tsx:401",
+      "features/billing/BillingPage.tsx:413",
       "features/management/PaymentSettingsPage.tsx:90"
     ],
     "Periode": [
-      "features/billing/BillingPage.tsx:393",
+      "features/billing/BillingPage.tsx:405",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:384"
     ],
     "Per maand": [
-      "features/billing/BillingPage.tsx:396"
+      "features/billing/BillingPage.tsx:408"
     ],
     "Per jaar": [
-      "features/billing/BillingPage.tsx:397"
-    ],
-    "Btw ": [
-      "features/billing/BillingPage.tsx:405"
-    ],
-    "Te betalen": [
       "features/billing/BillingPage.tsx:409"
     ],
-    "Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.": [
+    "Btw ": [
+      "features/billing/BillingPage.tsx:417"
+    ],
+    "Te betalen": [
       "features/billing/BillingPage.tsx:421"
     ],
+    "Ik bestel voor mijn beroep of bedrijf en ben bevoegd om deze organisatie te vertegenwoordigen.": [
+      "features/billing/BillingPage.tsx:433"
+    ],
     "Ik ga akkoord met": [
-      "features/billing/BillingPage.tsx:430"
+      "features/billing/BillingPage.tsx:442"
     ],
     "de algemene voorwaarden": [
-      "features/billing/BillingPage.tsx:436",
-      "features/billing/BillingPage.tsx:438"
+      "features/billing/BillingPage.tsx:448",
+      "features/billing/BillingPage.tsx:450"
     ],
     "en de": [
-      "features/billing/BillingPage.tsx:440"
-    ],
-    "verwerkersovereenkomst": [
-      "features/billing/BillingPage.tsx:441"
-    ],
-    "van versie {version}.": [
-      "features/billing/BillingPage.tsx:443"
-    ],
-    "nog niet beschikbaar": [
-      "features/billing/BillingPage.tsx:443"
-    ],
-    "De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.": [
-      "features/billing/BillingPage.tsx:445"
-    ],
-    "Ik geef toestemming voor een terugkerende betaling van": [
       "features/billing/BillingPage.tsx:452"
     ],
-    "per maand": [
+    "verwerkersovereenkomst": [
+      "features/billing/BillingPage.tsx:453"
+    ],
+    "van versie {version}.": [
       "features/billing/BillingPage.tsx:455"
     ],
+    "nog niet beschikbaar": [
+      "features/billing/BillingPage.tsx:455"
+    ],
+    "De bindende voorwaarden zijn beschikbaar in het Nederlands. Deze taalkeuze vertaalt de voorwaarden niet.": [
+      "features/billing/BillingPage.tsx:457"
+    ],
+    "Ik geef toestemming voor een terugkerende betaling van": [
+      "features/billing/BillingPage.tsx:464"
+    ],
+    "per maand": [
+      "features/billing/BillingPage.tsx:467"
+    ],
     "per jaar": [
-      "features/billing/BillingPage.tsx:456"
+      "features/billing/BillingPage.tsx:468"
     ],
     "Het abonnement verlengt per {period}. U kunt de volgende verlenging vóór de verlengdatum stopzetten via": [
-      "features/billing/BillingPage.tsx:459"
+      "features/billing/BillingPage.tsx:471"
     ],
     "maand": [
-      "features/billing/BillingPage.tsx:459",
+      "features/billing/BillingPage.tsx:471",
       "features/management/PaymentSettingsPage.tsx:88",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:205",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:515"
     ],
     "jaar": [
-      "features/billing/BillingPage.tsx:459",
+      "features/billing/BillingPage.tsx:471",
       "features/management/PaymentSettingsPage.tsx:88",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:203",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:515"
     ],
     "De betaalde periode loopt bij gewone opzegging door.": [
-      "features/billing/BillingPage.tsx:459"
+      "features/billing/BillingPage.tsx:471"
     ],
     "Keuze aanpassen": [
-      "features/billing/BillingPage.tsx:465"
+      "features/billing/BillingPage.tsx:477"
     ],
     "Betaalpagina voorbereiden…": [
-      "features/billing/BillingPage.tsx:478"
+      "features/billing/BillingPage.tsx:490"
     ],
     "Betaal {value0} via Mollie": [
-      "features/billing/BillingPage.tsx:479"
+      "features/billing/BillingPage.tsx:491"
     ],
     "Berekenen…": [
-      "features/billing/BillingPage.tsx:493"
+      "features/billing/BillingPage.tsx:505"
     ],
     "Bedrag controleren": [
-      "features/billing/BillingPage.tsx:493"
+      "features/billing/BillingPage.tsx:505"
     ],
     "Voorwaarden en opzegging": [
-      "features/billing/BillingPage.tsx:506"
+      "features/billing/BillingPage.tsx:518"
     ],
     "Bekijk de": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:519"
     ],
     "gepubliceerde voorwaarden": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:519"
     ],
     "en": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:519"
     ],
     "privacyverklaring": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:519"
     ],
     "Uw eerder vastgelegde afspraak wordt niet automatisch door een nieuw gepubliceerde versie vervangen.": [
-      "features/billing/BillingPage.tsx:507"
+      "features/billing/BillingPage.tsx:519"
     ],
     "Een volgende verlenging stopzetten of een gegevensoverdracht aanvragen kan via": [
-      "features/billing/BillingPage.tsx:508"
+      "features/billing/BillingPage.tsx:520"
     ],
     "Vermeld uw bedrijf en accountadres. Stuur geen wachtwoorden of projectdossiers mee.": [
-      "features/billing/BillingPage.tsx:508"
+      "features/billing/BillingPage.tsx:520"
     ],
     "Cookievoorkeuren beheren": [
-      "features/billing/BillingPage.tsx:509"
+      "features/billing/BillingPage.tsx:521"
     ],
     "Betaalreferentie ontbreekt": [
       "features/billing/BillingSuccessPage.tsx:78"

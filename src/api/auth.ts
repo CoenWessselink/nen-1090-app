@@ -28,6 +28,7 @@ function normalizeUser(input: any, fallbackTenant = '') {
       input?.canonical_role || input?.role || input?.user_role || '',
     ),
     tenant: String(input?.tenant || input?.tenant_name || fallbackTenant || ''),
+    tenant_display_name: String(input?.tenant_display_name || '').trim() || undefined,
     tenant_id: input?.tenant_id ?? input?.tenantId ?? '',
     name: String(input?.name || input?.full_name || input?.display_name || ''),
   };

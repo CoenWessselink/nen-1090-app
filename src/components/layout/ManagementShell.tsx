@@ -92,7 +92,7 @@ export function ManagementShell({ children }: PropsWithChildren) {
         <aside className="management-sidebar" aria-label={t("Beheeromgeving")}>
           <div className="management-context">
             <span className="management-eyebrow">{platformPage && platform ? t("Jouw platform") : t("Jouw omgeving")}</span>
-            <strong>{platformPage && platform ? t("WeldInspectPro") : session.user?.tenant || t("Mijn organisatie")}</strong>
+            <strong>{platformPage && platform ? t("WeldInspectPro") : session.user?.tenantDisplayName || session.user?.tenant || t("Mijn organisatie")}</strong>
             <small>{platformPage && platform ? t("Platformbeheerder · Alle klanten") : companyAdmin ? t("Bedrijfsbeheerder") : t("Mijn account")}</small>
           </div>
           <nav ref={nav} className="management-navigation" aria-label={t("Beheernavigatie")}>
