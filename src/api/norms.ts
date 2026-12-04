@@ -70,6 +70,7 @@ export type InspectionTemplateSection = {
   items?: InspectionTemplateItem[];
 };
 export type InspectionTemplate = {
+  template_presentation?: unknown;
   id: string;
   code: string;
   name: string;
@@ -100,6 +101,7 @@ export type ProjectNormSelection = {
   snapshots?: Array<Record<string, unknown>>;
 };
 export type WeldInspectionRun = {
+  template_presentation?: unknown;
   id?: string;
   project_id?: string;
   weld_id?: string;

@@ -1,0 +1,1427 @@
+{
+  "kind": "builtin_en_iso_v1",
+  "templates": {
+    "EU_EXC1_BASIC_WELD_V1": {
+      "profile_code": "EU_EXC1_BASIC",
+      "version": 1,
+      "name": {
+        "nl": "EU EXC1 basis lasinspectie",
+        "de": "EU EXC1 Basis-Schweißprüfung",
+        "en": "EU EXC1 basic weld inspection"
+      },
+      "description": {
+        "nl": "Eigen praktische EXC1 checklist voor basislascontrole, minimale traceability en CE-dossiervrijgave.",
+        "de": "Eigene praktische EXC1-Checkliste für grundlegende Schweißkontrollen, Mindestrückverfolgbarkeit und Freigabe der CE-Dokumentation.",
+        "en": "Practical EXC1 checklist for basic weld checks, minimum traceability and CE dossier release."
+      },
+      "items": {
+        "project_specification_checked": "project_specification_checked",
+        "execution_class_confirmed": "execution_class_confirmed_EXC1",
+        "inspection_scope_defined": "inspection_scope_defined",
+        "material_identification_checked": "material_identification_checked",
+        "material_certificate_checked": "material_certificate_checked",
+        "wps_available": "wps_available",
+        "welder_qualified": "welder_qualified",
+        "joint_preparation_checked": "joint_preparation_checked",
+        "fitup_alignment_checked": "fitup_alignment_checked",
+        "vt_completed": "vt_completed",
+        "surface_defects_checked": "surface_defects_checked",
+        "dimensions_checked": "dimensions_checked",
+        "open_nc_checked": "open_nc_checked",
+        "weld_released": "weld_released"
+      }
+    },
+    "EU_EXC2_STANDARD_WELD_V1": {
+      "profile_code": "EU_EXC2_STANDARD",
+      "version": 1,
+      "name": {
+        "nl": "EU EXC2 standaard lasinspectie",
+        "de": "EU EXC2 Standard-Schweißprüfung",
+        "en": "EU EXC2 standard weld inspection"
+      },
+      "description": {
+        "nl": "Eigen praktische EXC2 checklist voor EN/ISO lasinspectie met WPS, traceability, VT, NDO en vrijgave.",
+        "de": "Eigene praktische EXC2-Checkliste für EN/ISO-Schweißprüfungen mit WPS, Rückverfolgbarkeit, Sichtprüfung, ZfP und Freigabe.",
+        "en": "Practical EXC2 checklist for EN/ISO weld inspection with WPS, traceability, VT, NDT and release."
+      },
+      "items": {
+        "project_specification_checked": "project_specification_checked",
+        "execution_class_confirmed": "execution_class_confirmed_EXC2",
+        "inspection_scope_defined": "inspection_scope_defined",
+        "inspection_test_plan_available": "inspection_test_plan_available",
+        "material_identification_checked": "material_identification_checked",
+        "material_certificate_checked": "material_certificate_checked",
+        "material_grade_matches_drawing": "material_grade_matches_drawing",
+        "consumable_traceability_checked": "consumable_traceability_checked",
+        "wps_available": "wps_available",
+        "welder_qualified": "welder_qualified",
+        "wpqr_available": "wpqr_available",
+        "wps_process_matches_weld": "wps_process_matches_weld",
+        "welder_scope_matches_weld": "welder_scope_matches_weld",
+        "joint_preparation_checked": "joint_preparation_checked",
+        "fitup_alignment_checked": "fitup_alignment_checked",
+        "tack_welds_checked": "tack_welds_checked",
+        "cleanliness_before_welding": "cleanliness_before_welding",
+        "vt_completed": "vt_completed",
+        "surface_defects_checked": "surface_defects_checked",
+        "dimensions_checked": "dimensions_checked",
+        "cracks_checked": "cracks_checked",
+        "porosity_checked": "porosity_checked",
+        "undercut_checked": "undercut_checked",
+        "weld_reinforcement_checked": "weld_reinforcement_checked",
+        "crater_end_checked": "crater_end_checked",
+        "open_nc_checked": "open_nc_checked",
+        "weld_released": "weld_released",
+        "dossier_documents_complete": "dossier_documents_complete",
+        "process_parameters_checked": "process_parameters_checked",
+        "preheat_checked": "preheat_checked",
+        "interpass_checked": "interpass_checked",
+        "passes_cleaned": "passes_cleaned",
+        "ndt_requirement_assessed": "ndt_requirement_assessed",
+        "ndt_method_recorded": "ndt_method_recorded",
+        "ndt_report_attached": "ndt_report_attached",
+        "repair_need_assessed": "repair_need_assessed",
+        "reinspection_after_repair": "reinspection_after_repair"
+      }
+    },
+    "EU_EXC3_ADVANCED_WELD_V1": {
+      "profile_code": "EU_EXC3_ADVANCED",
+      "version": 1,
+      "name": {
+        "nl": "EU EXC3 uitgebreide lasinspectie",
+        "de": "EU EXC3 erweiterte Schweißprüfung",
+        "en": "EU EXC3 advanced weld inspection"
+      },
+      "description": {
+        "nl": "Eigen praktische EXC3 checklist voor verhoogde beheersing, volledige traceability, NDO en reparatiecyclus.",
+        "de": "Eigene praktische EXC3-Checkliste für erhöhte Prozesskontrolle, vollständige Rückverfolgbarkeit, ZfP und Reparaturzyklus.",
+        "en": "Practical EXC3 checklist for enhanced control, full traceability, NDT and the repair cycle."
+      },
+      "items": {
+        "project_specification_checked": "project_specification_checked",
+        "execution_class_confirmed": "execution_class_confirmed_EXC3",
+        "inspection_scope_defined": "inspection_scope_defined",
+        "inspection_test_plan_available": "inspection_test_plan_available",
+        "hold_witness_points_defined": "hold_witness_points_defined",
+        "welding_coordinator_assigned": "welding_coordinator_assigned",
+        "material_identification_checked": "material_identification_checked",
+        "material_certificate_checked": "material_certificate_checked",
+        "material_grade_matches_drawing": "material_grade_matches_drawing",
+        "consumable_traceability_checked": "consumable_traceability_checked",
+        "heat_batch_traceability": "heat_batch_traceability",
+        "material_transfer_marks_checked": "material_transfer_marks_checked",
+        "wps_available": "wps_available",
+        "welder_qualified": "welder_qualified",
+        "wpqr_available": "wpqr_available",
+        "wps_process_matches_weld": "wps_process_matches_weld",
+        "welder_scope_matches_weld": "welder_scope_matches_weld",
+        "wpqr_range_validated": "wpqr_range_validated",
+        "welder_certificate_validity_checked": "welder_certificate_validity_checked",
+        "consumable_conditioning_checked": "consumable_conditioning_checked",
+        "joint_preparation_checked": "joint_preparation_checked",
+        "fitup_alignment_checked": "fitup_alignment_checked",
+        "tack_welds_checked": "tack_welds_checked",
+        "cleanliness_before_welding": "cleanliness_before_welding",
+        "root_gap_angle_checked": "root_gap_angle_checked",
+        "restraint_and_distortion_plan_checked": "restraint_and_distortion_plan_checked",
+        "vt_completed": "vt_completed",
+        "surface_defects_checked": "surface_defects_checked",
+        "dimensions_checked": "dimensions_checked",
+        "cracks_checked": "cracks_checked",
+        "porosity_checked": "porosity_checked",
+        "undercut_checked": "undercut_checked",
+        "weld_reinforcement_checked": "weld_reinforcement_checked",
+        "crater_end_checked": "crater_end_checked",
+        "toe_transition_checked": "toe_transition_checked",
+        "lack_of_fusion_indicators_checked": "lack_of_fusion_indicators_checked",
+        "acceptance_level_b_confirmed": "acceptance_level_b_confirmed",
+        "open_nc_checked": "open_nc_checked",
+        "weld_released": "weld_released",
+        "dossier_documents_complete": "dossier_documents_complete",
+        "qa_review_completed": "qa_review_completed",
+        "welding_coordinator_release": "welding_coordinator_release",
+        "process_parameters_checked": "process_parameters_checked",
+        "preheat_checked": "preheat_checked",
+        "interpass_checked": "interpass_checked",
+        "passes_cleaned": "passes_cleaned",
+        "heat_input_recorded": "heat_input_recorded",
+        "welding_sequence_followed": "welding_sequence_followed",
+        "interruption_restart_controlled": "interruption_restart_controlled",
+        "ndt_requirement_assessed": "ndt_requirement_assessed",
+        "ndt_method_recorded": "ndt_method_recorded",
+        "ndt_report_attached": "ndt_report_attached",
+        "ndt_plan_approved": "ndt_plan_approved",
+        "ndt_personnel_qualified": "ndt_personnel_qualified",
+        "ndt_scope_matches_itp": "ndt_scope_matches_itp",
+        "ndt_results_released": "ndt_results_released",
+        "repair_need_assessed": "repair_need_assessed",
+        "reinspection_after_repair": "reinspection_after_repair",
+        "nc_registered": "nc_registered",
+        "repair_procedure_approved": "repair_procedure_approved",
+        "repair_cycle_closed": "repair_cycle_closed"
+      }
+    },
+    "EU_EXC4_CRITICAL_WELD_V1": {
+      "profile_code": "EU_EXC4_CRITICAL",
+      "version": 1,
+      "name": {
+        "nl": "EU EXC4 kritische lasinspectie",
+        "de": "EU EXC4 kritische Schweißprüfung",
+        "en": "EU EXC4 critical weld inspection"
+      },
+      "description": {
+        "nl": "Eigen praktische EXC4 checklist voor kritische constructies met hold points, volledige documentdekking, NDO en QA-release.",
+        "de": "Eigene praktische EXC4-Checkliste für kritische Konstruktionen mit Haltepunkten, vollständiger Dokumentation, ZfP und Qualitätssicherungsfreigabe.",
+        "en": "Practical EXC4 checklist for critical structures with hold points, complete documentation, NDT and QA release."
+      },
+      "items": {
+        "project_specification_checked": "project_specification_checked",
+        "execution_class_confirmed": "execution_class_confirmed_EXC4",
+        "inspection_scope_defined": "inspection_scope_defined",
+        "inspection_test_plan_available": "inspection_test_plan_available",
+        "hold_witness_points_defined": "hold_witness_points_defined",
+        "welding_coordinator_assigned": "welding_coordinator_assigned",
+        "critical_welds_identified": "critical_welds_identified",
+        "independent_review_required": "independent_review_required",
+        "material_identification_checked": "material_identification_checked",
+        "material_certificate_checked": "material_certificate_checked",
+        "material_grade_matches_drawing": "material_grade_matches_drawing",
+        "consumable_traceability_checked": "consumable_traceability_checked",
+        "heat_batch_traceability": "heat_batch_traceability",
+        "material_transfer_marks_checked": "material_transfer_marks_checked",
+        "full_trace_matrix_complete": "full_trace_matrix_complete",
+        "critical_material_release": "critical_material_release",
+        "wps_available": "wps_available",
+        "welder_qualified": "welder_qualified",
+        "wpqr_available": "wpqr_available",
+        "wps_process_matches_weld": "wps_process_matches_weld",
+        "welder_scope_matches_weld": "welder_scope_matches_weld",
+        "wpqr_range_validated": "wpqr_range_validated",
+        "welder_certificate_validity_checked": "welder_certificate_validity_checked",
+        "consumable_conditioning_checked": "consumable_conditioning_checked",
+        "wps_wpqr_independent_review": "wps_wpqr_independent_review",
+        "welder_continuity_verified": "welder_continuity_verified",
+        "joint_preparation_checked": "joint_preparation_checked",
+        "fitup_alignment_checked": "fitup_alignment_checked",
+        "tack_welds_checked": "tack_welds_checked",
+        "cleanliness_before_welding": "cleanliness_before_welding",
+        "root_gap_angle_checked": "root_gap_angle_checked",
+        "restraint_and_distortion_plan_checked": "restraint_and_distortion_plan_checked",
+        "hold_point_fitup_released": "hold_point_fitup_released",
+        "vt_completed": "vt_completed",
+        "surface_defects_checked": "surface_defects_checked",
+        "dimensions_checked": "dimensions_checked",
+        "cracks_checked": "cracks_checked",
+        "porosity_checked": "porosity_checked",
+        "undercut_checked": "undercut_checked",
+        "weld_reinforcement_checked": "weld_reinforcement_checked",
+        "crater_end_checked": "crater_end_checked",
+        "toe_transition_checked": "toe_transition_checked",
+        "lack_of_fusion_indicators_checked": "lack_of_fusion_indicators_checked",
+        "acceptance_level_b_confirmed": "acceptance_level_b_confirmed",
+        "critical_final_visual_release": "critical_final_visual_release",
+        "fatigue_detail_visual_acceptance": "fatigue_detail_visual_acceptance",
+        "open_nc_checked": "open_nc_checked",
+        "weld_released": "weld_released",
+        "dossier_documents_complete": "dossier_documents_complete",
+        "qa_review_completed": "qa_review_completed",
+        "welding_coordinator_release": "welding_coordinator_release",
+        "independent_final_release": "independent_final_release",
+        "ce_technical_file_complete": "ce_technical_file_complete",
+        "process_parameters_checked": "process_parameters_checked",
+        "preheat_checked": "preheat_checked",
+        "interpass_checked": "interpass_checked",
+        "passes_cleaned": "passes_cleaned",
+        "heat_input_recorded": "heat_input_recorded",
+        "welding_sequence_followed": "welding_sequence_followed",
+        "interruption_restart_controlled": "interruption_restart_controlled",
+        "hold_point_root_pass_released": "hold_point_root_pass_released",
+        "heat_input_full_log": "heat_input_full_log",
+        "ndt_requirement_assessed": "ndt_requirement_assessed",
+        "ndt_method_recorded": "ndt_method_recorded",
+        "ndt_report_attached": "ndt_report_attached",
+        "ndt_plan_approved": "ndt_plan_approved",
+        "ndt_personnel_qualified": "ndt_personnel_qualified",
+        "ndt_scope_matches_itp": "ndt_scope_matches_itp",
+        "ndt_results_released": "ndt_results_released",
+        "enhanced_ndt_coverage_confirmed": "enhanced_ndt_coverage_confirmed",
+        "independent_ndt_review": "independent_ndt_review",
+        "repair_need_assessed": "repair_need_assessed",
+        "reinspection_after_repair": "reinspection_after_repair",
+        "nc_registered": "nc_registered",
+        "repair_procedure_approved": "repair_procedure_approved",
+        "repair_cycle_closed": "repair_cycle_closed",
+        "critical_nc_release_block": "critical_nc_release_block"
+      }
+    }
+  },
+  "sections": {
+    "project_documentation": {
+      "nl": "Project- en documentcontrole",
+      "de": "Projekt- und Dokumentenprüfung",
+      "en": "Project and document checks"
+    },
+    "material_traceability": {
+      "nl": "Materiaaltraceerbaarheid",
+      "de": "Werkstoffrückverfolgbarkeit",
+      "en": "Material traceability"
+    },
+    "wps_welder_qualification": {
+      "nl": "WPS, WPQR en lasserkwalificatie",
+      "de": "WPS, WPQR und Schweißerqualifikation",
+      "en": "WPS, WPQR and welder qualification"
+    },
+    "fitup_preparation": {
+      "nl": "Lasvoorbereiding en passing",
+      "de": "Nahtvorbereitung und Passung",
+      "en": "Weld preparation and fit-up"
+    },
+    "during_welding": {
+      "nl": "Tijdens lassen",
+      "de": "Während des Schweißens",
+      "en": "During welding"
+    },
+    "visual_acceptance": {
+      "nl": "Visuele inspectie en ISO 5817 acceptatie",
+      "de": "Sichtprüfung und Abnahme nach ISO 5817",
+      "en": "Visual inspection and ISO 5817 acceptance"
+    },
+    "ndt": {
+      "nl": "NDO / NDT",
+      "de": "ZfP / NDT",
+      "en": "NDT"
+    },
+    "nonconformity_repair": {
+      "nl": "Afwijkingen, reparatie en herinspectie",
+      "de": "Abweichungen, Reparatur und Nachprüfung",
+      "en": "Nonconformities, repair and reinspection"
+    },
+    "final_release": {
+      "nl": "Vrijgave en CE-dossier",
+      "de": "Freigabe und CE-Dokumentation",
+      "en": "Release and CE dossier"
+    }
+  },
+  "items": {
+    "project_specification_checked": {
+      "code": "project_specification_checked",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Projectspecificatie en tekening gecontroleerd",
+        "de": "Projektspezifikation und Zeichnung geprüft",
+        "en": "Project specification and drawing checked"
+      },
+      "help_text": {
+        "nl": "Projectspecificatie en tekening gecontroleerd",
+        "de": "Projektspezifikation und Zeichnung geprüft",
+        "en": "Project specification and drawing checked"
+      }
+    },
+    "execution_class_confirmed_EXC1": {
+      "code": "execution_class_confirmed",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Execution Class EXC1 bevestigd",
+        "de": "Ausführungsklasse EXC1 bestätigt",
+        "en": "Execution Class EXC1 confirmed"
+      },
+      "help_text": {
+        "nl": "Execution Class EXC1 bevestigd",
+        "de": "Ausführungsklasse EXC1 bestätigt",
+        "en": "Execution Class EXC1 confirmed"
+      }
+    },
+    "inspection_scope_defined": {
+      "code": "inspection_scope_defined",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "de": "Prüfumfang und Freigabeanforderungen festgelegt",
+        "en": "Inspection scope and release requirements recorded"
+      },
+      "help_text": {
+        "nl": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "de": "Prüfumfang und Freigabeanforderungen festgelegt",
+        "en": "Inspection scope and release requirements recorded"
+      }
+    },
+    "material_identification_checked": {
+      "code": "material_identification_checked",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Materiaalidentificatie gecontroleerd",
+        "de": "Werkstoffkennzeichnung geprüft",
+        "en": "Material identification checked"
+      },
+      "help_text": {
+        "nl": "Materiaalidentificatie gecontroleerd",
+        "de": "Werkstoffkennzeichnung geprüft",
+        "en": "Material identification checked"
+      }
+    },
+    "material_certificate_checked": {
+      "code": "material_certificate_checked",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Materiaalcertificaat aanwezig en beoordeeld",
+        "de": "Werkstoffzeugnis vorhanden und bewertet",
+        "en": "Material certificate available and reviewed"
+      },
+      "help_text": {
+        "nl": "Materiaalcertificaat aanwezig en beoordeeld",
+        "de": "Werkstoffzeugnis vorhanden und bewertet",
+        "en": "Material certificate available and reviewed"
+      }
+    },
+    "wps_available": {
+      "code": "wps_available",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "WPS aanwezig en gekoppeld aan las",
+        "de": "WPS vorhanden und der Schweißnaht zugeordnet",
+        "en": "WPS available and linked to the weld"
+      },
+      "help_text": {
+        "nl": "WPS aanwezig en gekoppeld aan las",
+        "de": "WPS vorhanden und der Schweißnaht zugeordnet",
+        "en": "WPS available and linked to the weld"
+      }
+    },
+    "welder_qualified": {
+      "code": "welder_qualified",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Lasserkwalificatie aanwezig en geldig",
+        "de": "Schweißerqualifikation vorhanden und gültig",
+        "en": "Welder qualification available and valid"
+      },
+      "help_text": {
+        "nl": "Lasserkwalificatie aanwezig en geldig",
+        "de": "Schweißerqualifikation vorhanden und gültig",
+        "en": "Welder qualification available and valid"
+      }
+    },
+    "joint_preparation_checked": {
+      "code": "joint_preparation_checked",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Naadvoorbewerking gecontroleerd",
+        "de": "Nahtvorbereitung geprüft",
+        "en": "Joint preparation checked"
+      },
+      "help_text": {
+        "nl": "Naadvoorbewerking gecontroleerd",
+        "de": "Nahtvorbereitung geprüft",
+        "en": "Joint preparation checked"
+      }
+    },
+    "fitup_alignment_checked": {
+      "code": "fitup_alignment_checked",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "de": "Passung, Ausrichtung und Spaltmaß geprüft",
+        "en": "Fit-up, alignment and gap checked"
+      },
+      "help_text": {
+        "nl": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "de": "Passung, Ausrichtung und Spaltmaß geprüft",
+        "en": "Fit-up, alignment and gap checked"
+      }
+    },
+    "vt_completed": {
+      "code": "vt_completed",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Visuele inspectie uitgevoerd",
+        "de": "Sichtprüfung durchgeführt",
+        "en": "Visual inspection performed"
+      },
+      "help_text": {
+        "nl": "Visuele inspectie uitgevoerd",
+        "de": "Sichtprüfung durchgeführt",
+        "en": "Visual inspection performed"
+      }
+    },
+    "surface_defects_checked": {
+      "code": "surface_defects_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Oppervlaktefouten visueel beoordeeld",
+        "de": "Oberflächenunregelmäßigkeiten visuell bewertet",
+        "en": "Surface imperfections visually assessed"
+      },
+      "help_text": {
+        "nl": "Oppervlaktefouten visueel beoordeeld",
+        "de": "Oberflächenunregelmäßigkeiten visuell bewertet",
+        "en": "Surface imperfections visually assessed"
+      }
+    },
+    "dimensions_checked": {
+      "code": "dimensions_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Maatvoering en lasafmetingen gecontroleerd",
+        "de": "Maße und Schweißnahtabmessungen geprüft",
+        "en": "Dimensions and weld dimensions checked"
+      },
+      "help_text": {
+        "nl": "Maatvoering en lasafmetingen gecontroleerd",
+        "de": "Maße und Schweißnahtabmessungen geprüft",
+        "en": "Dimensions and weld dimensions checked"
+      }
+    },
+    "open_nc_checked": {
+      "code": "open_nc_checked",
+      "section_code": "final_release",
+      "label": {
+        "nl": "Geen open afwijkingen voor vrijgave",
+        "de": "Keine offenen Abweichungen vor der Freigabe",
+        "en": "No open nonconformities before release"
+      },
+      "help_text": {
+        "nl": "Geen open afwijkingen voor vrijgave",
+        "de": "Keine offenen Abweichungen vor der Freigabe",
+        "en": "No open nonconformities before release"
+      }
+    },
+    "weld_released": {
+      "code": "weld_released",
+      "section_code": "final_release",
+      "label": {
+        "nl": "Las vrijgegeven voor CE-dossier",
+        "de": "Schweißnaht für die CE-Dokumentation freigegeben",
+        "en": "Weld released for the CE dossier"
+      },
+      "help_text": {
+        "nl": "Las vrijgegeven voor CE-dossier",
+        "de": "Schweißnaht für die CE-Dokumentation freigegeben",
+        "en": "Weld released for the CE dossier"
+      }
+    },
+    "execution_class_confirmed_EXC2": {
+      "code": "execution_class_confirmed",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Execution Class EXC2 bevestigd",
+        "de": "Ausführungsklasse EXC2 bestätigt",
+        "en": "Execution Class EXC2 confirmed"
+      },
+      "help_text": {
+        "nl": "Execution Class EXC2 bevestigd",
+        "de": "Ausführungsklasse EXC2 bestätigt",
+        "en": "Execution Class EXC2 confirmed"
+      }
+    },
+    "inspection_test_plan_available": {
+      "code": "inspection_test_plan_available",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Inspectie- en testplan aanwezig",
+        "de": "Prüf- und Testplan vorhanden",
+        "en": "Inspection and test plan available"
+      },
+      "help_text": {
+        "nl": "Inspectie- en testplan aanwezig",
+        "de": "Prüf- und Testplan vorhanden",
+        "en": "Inspection and test plan available"
+      }
+    },
+    "material_grade_matches_drawing": {
+      "code": "material_grade_matches_drawing",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Materiaalkwaliteit komt overeen met tekening",
+        "de": "Werkstoffgüte stimmt mit der Zeichnung überein",
+        "en": "Material grade matches the drawing"
+      },
+      "help_text": {
+        "nl": "Materiaalkwaliteit komt overeen met tekening",
+        "de": "Werkstoffgüte stimmt mit der Zeichnung überein",
+        "en": "Material grade matches the drawing"
+      }
+    },
+    "consumable_traceability_checked": {
+      "code": "consumable_traceability_checked",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Lastoevoegmateriaal traceerbaar",
+        "de": "Schweißzusatz rückverfolgbar",
+        "en": "Welding consumables traceable"
+      },
+      "help_text": {
+        "nl": "Lastoevoegmateriaal traceerbaar",
+        "de": "Schweißzusatz rückverfolgbar",
+        "en": "Welding consumables traceable"
+      }
+    },
+    "wpqr_available": {
+      "code": "wpqr_available",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "WPQR aanwezig waar vereist",
+        "de": "WPQR vorhanden, sofern erforderlich",
+        "en": "WPQR available where required"
+      },
+      "help_text": {
+        "nl": "WPQR aanwezig waar vereist",
+        "de": "WPQR vorhanden, sofern erforderlich",
+        "en": "WPQR available where required"
+      }
+    },
+    "wps_process_matches_weld": {
+      "code": "wps_process_matches_weld",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Lasproces komt overeen met WPS",
+        "de": "Schweißprozess stimmt mit der WPS überein",
+        "en": "Welding process matches the WPS"
+      },
+      "help_text": {
+        "nl": "Lasproces komt overeen met WPS",
+        "de": "Schweißprozess stimmt mit der WPS überein",
+        "en": "Welding process matches the WPS"
+      }
+    },
+    "welder_scope_matches_weld": {
+      "code": "welder_scope_matches_weld",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "de": "Schweißerqualifikation deckt Prozess, Werkstoff und Dicke ab",
+        "en": "Welder qualification covers process, material and thickness"
+      },
+      "help_text": {
+        "nl": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "de": "Schweißerqualifikation deckt Prozess, Werkstoff und Dicke ab",
+        "en": "Welder qualification covers process, material and thickness"
+      }
+    },
+    "tack_welds_checked": {
+      "code": "tack_welds_checked",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Hechtlassen gecontroleerd",
+        "de": "Heftschweißungen geprüft",
+        "en": "Tack welds checked"
+      },
+      "help_text": {
+        "nl": "Hechtlassen gecontroleerd",
+        "de": "Heftschweißungen geprüft",
+        "en": "Tack welds checked"
+      }
+    },
+    "cleanliness_before_welding": {
+      "code": "cleanliness_before_welding",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Laszone schoon en vrij van verontreiniging",
+        "de": "Schweißbereich sauber und frei von Verunreinigungen",
+        "en": "Weld area clean and free of contamination"
+      },
+      "help_text": {
+        "nl": "Laszone schoon en vrij van verontreiniging",
+        "de": "Schweißbereich sauber und frei von Verunreinigungen",
+        "en": "Weld area clean and free of contamination"
+      }
+    },
+    "cracks_checked": {
+      "code": "cracks_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Scheuren beoordeeld",
+        "de": "Risse bewertet",
+        "en": "Cracks assessed"
+      },
+      "help_text": {
+        "nl": "Scheuren beoordeeld",
+        "de": "Risse bewertet",
+        "en": "Cracks assessed"
+      }
+    },
+    "porosity_checked": {
+      "code": "porosity_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Porositeit beoordeeld",
+        "de": "Porosität bewertet",
+        "en": "Porosity assessed"
+      },
+      "help_text": {
+        "nl": "Porositeit beoordeeld",
+        "de": "Porosität bewertet",
+        "en": "Porosity assessed"
+      }
+    },
+    "undercut_checked": {
+      "code": "undercut_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Ondersnijding beoordeeld",
+        "de": "Einbrandkerben bewertet",
+        "en": "Undercut assessed"
+      },
+      "help_text": {
+        "nl": "Ondersnijding beoordeeld",
+        "de": "Einbrandkerben bewertet",
+        "en": "Undercut assessed"
+      }
+    },
+    "weld_reinforcement_checked": {
+      "code": "weld_reinforcement_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Overhoogte en lasprofiel beoordeeld",
+        "de": "Nahtüberhöhung und Nahtprofil bewertet",
+        "en": "Weld reinforcement and profile assessed"
+      },
+      "help_text": {
+        "nl": "Overhoogte en lasprofiel beoordeeld",
+        "de": "Nahtüberhöhung und Nahtprofil bewertet",
+        "en": "Weld reinforcement and profile assessed"
+      }
+    },
+    "crater_end_checked": {
+      "code": "crater_end_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Kraters en eindkraters beoordeeld",
+        "de": "Krater und Endkrater bewertet",
+        "en": "Craters and end craters assessed"
+      },
+      "help_text": {
+        "nl": "Kraters en eindkraters beoordeeld",
+        "de": "Krater und Endkrater bewertet",
+        "en": "Craters and end craters assessed"
+      }
+    },
+    "dossier_documents_complete": {
+      "code": "dossier_documents_complete",
+      "section_code": "final_release",
+      "label": {
+        "nl": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "de": "WPS, Werkstoff-, Schweißer- und Prüfnachweise vollständig",
+        "en": "WPS, material, welder and inspection evidence complete"
+      },
+      "help_text": {
+        "nl": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "de": "WPS, Werkstoff-, Schweißer- und Prüfnachweise vollständig",
+        "en": "WPS, material, welder and inspection evidence complete"
+      }
+    },
+    "process_parameters_checked": {
+      "code": "process_parameters_checked",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Lasparameters conform WPS gecontroleerd",
+        "de": "Schweißparameter auf Übereinstimmung mit der WPS geprüft",
+        "en": "Welding parameters checked against the WPS"
+      },
+      "help_text": {
+        "nl": "Lasparameters conform WPS gecontroleerd",
+        "de": "Schweißparameter auf Übereinstimmung mit der WPS geprüft",
+        "en": "Welding parameters checked against the WPS"
+      }
+    },
+    "preheat_checked": {
+      "code": "preheat_checked",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "de": "Vorwärmtemperatur geprüft, sofern erforderlich",
+        "en": "Preheat temperature checked where required"
+      },
+      "help_text": {
+        "nl": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "de": "Vorwärmtemperatur geprüft, sofern erforderlich",
+        "en": "Preheat temperature checked where required"
+      }
+    },
+    "interpass_checked": {
+      "code": "interpass_checked",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Interpasstemperatuur bewaakt indien vereist",
+        "de": "Zwischenlagentemperatur überwacht, sofern erforderlich",
+        "en": "Interpass temperature monitored where required"
+      },
+      "help_text": {
+        "nl": "Interpasstemperatuur bewaakt indien vereist",
+        "de": "Zwischenlagentemperatur überwacht, sofern erforderlich",
+        "en": "Interpass temperature monitored where required"
+      }
+    },
+    "passes_cleaned": {
+      "code": "passes_cleaned",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Tussenlagen gereinigd en beoordeeld",
+        "de": "Zwischenlagen gereinigt und bewertet",
+        "en": "Intermediate passes cleaned and assessed"
+      },
+      "help_text": {
+        "nl": "Tussenlagen gereinigd en beoordeeld",
+        "de": "Zwischenlagen gereinigt und bewertet",
+        "en": "Intermediate passes cleaned and assessed"
+      }
+    },
+    "ndt_requirement_assessed": {
+      "code": "ndt_requirement_assessed",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-verplichting beoordeeld",
+        "de": "Anforderung an zerstörungsfreie Prüfung bewertet",
+        "en": "NDT requirement assessed"
+      },
+      "help_text": {
+        "nl": "NDO-verplichting beoordeeld",
+        "de": "Anforderung an zerstörungsfreie Prüfung bewertet",
+        "en": "NDT requirement assessed"
+      }
+    },
+    "ndt_method_recorded": {
+      "code": "ndt_method_recorded",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-methode vastgelegd indien vereist",
+        "de": "ZfP-Verfahren dokumentiert, sofern erforderlich",
+        "en": "NDT method recorded where required"
+      },
+      "help_text": {
+        "nl": "NDO-methode vastgelegd indien vereist",
+        "de": "ZfP-Verfahren dokumentiert, sofern erforderlich",
+        "en": "NDT method recorded where required"
+      }
+    },
+    "ndt_report_attached": {
+      "code": "ndt_report_attached",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-rapport gekoppeld indien vereist",
+        "de": "ZfP-Bericht verknüpft, sofern erforderlich",
+        "en": "NDT report linked where required"
+      },
+      "help_text": {
+        "nl": "NDO-rapport gekoppeld indien vereist",
+        "de": "ZfP-Bericht verknüpft, sofern erforderlich",
+        "en": "NDT report linked where required"
+      }
+    },
+    "repair_need_assessed": {
+      "code": "repair_need_assessed",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Reparatiebehoefte beoordeeld bij afkeur",
+        "de": "Reparaturbedarf bei Zurückweisung bewertet",
+        "en": "Repair need assessed after rejection"
+      },
+      "help_text": {
+        "nl": "Reparatiebehoefte beoordeeld bij afkeur",
+        "de": "Reparaturbedarf bei Zurückweisung bewertet",
+        "en": "Repair need assessed after rejection"
+      }
+    },
+    "reinspection_after_repair": {
+      "code": "reinspection_after_repair",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Herinspectie na reparatie uitgevoerd",
+        "de": "Nachprüfung nach der Reparatur durchgeführt",
+        "en": "Reinspection after repair performed"
+      },
+      "help_text": {
+        "nl": "Herinspectie na reparatie uitgevoerd",
+        "de": "Nachprüfung nach der Reparatur durchgeführt",
+        "en": "Reinspection after repair performed"
+      }
+    },
+    "execution_class_confirmed_EXC3": {
+      "code": "execution_class_confirmed",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Execution Class EXC3 bevestigd",
+        "de": "Ausführungsklasse EXC3 bestätigt",
+        "en": "Execution Class EXC3 confirmed"
+      },
+      "help_text": {
+        "nl": "Execution Class EXC3 bevestigd",
+        "de": "Ausführungsklasse EXC3 bestätigt",
+        "en": "Execution Class EXC3 confirmed"
+      }
+    },
+    "hold_witness_points_defined": {
+      "code": "hold_witness_points_defined",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Hold/witness points vastgelegd",
+        "de": "Halte- und Überwachungspunkte festgelegt",
+        "en": "Hold and witness points recorded"
+      },
+      "help_text": {
+        "nl": "Hold/witness points vastgelegd",
+        "de": "Halte- und Überwachungspunkte festgelegt",
+        "en": "Hold and witness points recorded"
+      }
+    },
+    "welding_coordinator_assigned": {
+      "code": "welding_coordinator_assigned",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Lascoördinator toegewezen",
+        "de": "Schweißaufsichtsperson zugewiesen",
+        "en": "Welding coordinator assigned"
+      },
+      "help_text": {
+        "nl": "Lascoördinator toegewezen",
+        "de": "Schweißaufsichtsperson zugewiesen",
+        "en": "Welding coordinator assigned"
+      }
+    },
+    "heat_batch_traceability": {
+      "code": "heat_batch_traceability",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Heat/batch traceability per onderdeel vastgelegd",
+        "de": "Schmelzen- und Chargenrückverfolgbarkeit je Bauteil dokumentiert",
+        "en": "Heat and batch traceability recorded for each component"
+      },
+      "help_text": {
+        "nl": "Heat/batch traceability per onderdeel vastgelegd",
+        "de": "Schmelzen- und Chargenrückverfolgbarkeit je Bauteil dokumentiert",
+        "en": "Heat and batch traceability recorded for each component"
+      }
+    },
+    "material_transfer_marks_checked": {
+      "code": "material_transfer_marks_checked",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Materiaaloverdrachtsmarkeringen gecontroleerd",
+        "de": "Übertragene Werkstoffkennzeichnungen geprüft",
+        "en": "Transferred material identification marks checked"
+      },
+      "help_text": {
+        "nl": "Materiaaloverdrachtsmarkeringen gecontroleerd",
+        "de": "Übertragene Werkstoffkennzeichnungen geprüft",
+        "en": "Transferred material identification marks checked"
+      }
+    },
+    "wpqr_range_validated": {
+      "code": "wpqr_range_validated",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "WPQR geldigheidsbereik gevalideerd",
+        "de": "Geltungsbereich der WPQR validiert",
+        "en": "WPQR range of qualification validated"
+      },
+      "help_text": {
+        "nl": "WPQR geldigheidsbereik gevalideerd",
+        "de": "Geltungsbereich der WPQR validiert",
+        "en": "WPQR range of qualification validated"
+      }
+    },
+    "welder_certificate_validity_checked": {
+      "code": "welder_certificate_validity_checked",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Geldigheidsdatum lassercertificaat gecontroleerd",
+        "de": "Gültigkeitsdatum des Schweißerzeugnisses geprüft",
+        "en": "Welder certificate validity date checked"
+      },
+      "help_text": {
+        "nl": "Geldigheidsdatum lassercertificaat gecontroleerd",
+        "de": "Gültigkeitsdatum des Schweißerzeugnisses geprüft",
+        "en": "Welder certificate validity date checked"
+      }
+    },
+    "consumable_conditioning_checked": {
+      "code": "consumable_conditioning_checked",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Opslag/conditionering lastoevoegmateriaal gecontroleerd",
+        "de": "Lagerung und Konditionierung der Schweißzusätze geprüft",
+        "en": "Welding consumable storage and conditioning checked"
+      },
+      "help_text": {
+        "nl": "Opslag/conditionering lastoevoegmateriaal gecontroleerd",
+        "de": "Lagerung und Konditionierung der Schweißzusätze geprüft",
+        "en": "Welding consumable storage and conditioning checked"
+      }
+    },
+    "root_gap_angle_checked": {
+      "code": "root_gap_angle_checked",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Openingshoek, vooropening en uitlijning gemeten",
+        "de": "Öffnungswinkel, Wurzelspalt und Ausrichtung gemessen",
+        "en": "Groove angle, root gap and alignment measured"
+      },
+      "help_text": {
+        "nl": "Openingshoek, vooropening en uitlijning gemeten",
+        "de": "Öffnungswinkel, Wurzelspalt und Ausrichtung gemessen",
+        "en": "Groove angle, root gap and alignment measured"
+      }
+    },
+    "restraint_and_distortion_plan_checked": {
+      "code": "restraint_and_distortion_plan_checked",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Hechting/opspanning tegen vervorming beoordeeld",
+        "de": "Heftung und Einspannung gegen Verzug bewertet",
+        "en": "Tacking and restraint against distortion assessed"
+      },
+      "help_text": {
+        "nl": "Hechting/opspanning tegen vervorming beoordeeld",
+        "de": "Heftung und Einspannung gegen Verzug bewertet",
+        "en": "Tacking and restraint against distortion assessed"
+      }
+    },
+    "toe_transition_checked": {
+      "code": "toe_transition_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Overgang lasteen/grondmateriaal beoordeeld",
+        "de": "Übergang zwischen Nahtfuß und Grundwerkstoff bewertet",
+        "en": "Transition between weld toe and base material assessed"
+      },
+      "help_text": {
+        "nl": "Overgang lasteen/grondmateriaal beoordeeld",
+        "de": "Übergang zwischen Nahtfuß und Grundwerkstoff bewertet",
+        "en": "Transition between weld toe and base material assessed"
+      }
+    },
+    "lack_of_fusion_indicators_checked": {
+      "code": "lack_of_fusion_indicators_checked",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Indicaties voor bindingsfouten beoordeeld",
+        "de": "Anzeigen für Bindefehler bewertet",
+        "en": "Indications of lack of fusion assessed"
+      },
+      "help_text": {
+        "nl": "Indicaties voor bindingsfouten beoordeeld",
+        "de": "Anzeigen für Bindefehler bewertet",
+        "en": "Indications of lack of fusion assessed"
+      }
+    },
+    "acceptance_level_b_confirmed": {
+      "code": "acceptance_level_b_confirmed",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Acceptatie volgens ISO 5817 niveau B bevestigd",
+        "de": "Abnahme nach ISO 5817, Bewertungsgruppe B, bestätigt",
+        "en": "Acceptance to ISO 5817 quality level B confirmed"
+      },
+      "help_text": {
+        "nl": "Acceptatie volgens ISO 5817 niveau B bevestigd",
+        "de": "Abnahme nach ISO 5817, Bewertungsgruppe B, bestätigt",
+        "en": "Acceptance to ISO 5817 quality level B confirmed"
+      }
+    },
+    "qa_review_completed": {
+      "code": "qa_review_completed",
+      "section_code": "final_release",
+      "label": {
+        "nl": "QA-review uitgevoerd",
+        "de": "Qualitätssicherungsprüfung durchgeführt",
+        "en": "QA review performed"
+      },
+      "help_text": {
+        "nl": "QA-review uitgevoerd",
+        "de": "Qualitätssicherungsprüfung durchgeführt",
+        "en": "QA review performed"
+      }
+    },
+    "welding_coordinator_release": {
+      "code": "welding_coordinator_release",
+      "section_code": "final_release",
+      "label": {
+        "nl": "Vrijgave door lascoördinator",
+        "de": "Freigabe durch die Schweißaufsichtsperson",
+        "en": "Release by the welding coordinator"
+      },
+      "help_text": {
+        "nl": "Vrijgave door lascoördinator",
+        "de": "Freigabe durch die Schweißaufsichtsperson",
+        "en": "Release by the welding coordinator"
+      }
+    },
+    "heat_input_recorded": {
+      "code": "heat_input_recorded",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Warmte-inbreng geregistreerd waar vereist",
+        "de": "Wärmeeinbringung dokumentiert, sofern erforderlich",
+        "en": "Heat input recorded where required"
+      },
+      "help_text": {
+        "nl": "Warmte-inbreng geregistreerd waar vereist",
+        "de": "Wärmeeinbringung dokumentiert, sofern erforderlich",
+        "en": "Heat input recorded where required"
+      }
+    },
+    "welding_sequence_followed": {
+      "code": "welding_sequence_followed",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Lasvolgorde volgens instructie gevolgd",
+        "de": "Schweißfolge gemäß Anweisung eingehalten",
+        "en": "Welding sequence followed as instructed"
+      },
+      "help_text": {
+        "nl": "Lasvolgorde volgens instructie gevolgd",
+        "de": "Schweißfolge gemäß Anweisung eingehalten",
+        "en": "Welding sequence followed as instructed"
+      }
+    },
+    "interruption_restart_controlled": {
+      "code": "interruption_restart_controlled",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Onderbreking/herstart van lassen gecontroleerd",
+        "de": "Unterbrechung und Wiederaufnahme des Schweißens kontrolliert",
+        "en": "Welding interruption and restart controlled"
+      },
+      "help_text": {
+        "nl": "Onderbreking/herstart van lassen gecontroleerd",
+        "de": "Unterbrechung und Wiederaufnahme des Schweißens kontrolliert",
+        "en": "Welding interruption and restart controlled"
+      }
+    },
+    "ndt_plan_approved": {
+      "code": "ndt_plan_approved",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-plan goedgekeurd",
+        "de": "ZfP-Plan genehmigt",
+        "en": "NDT plan approved"
+      },
+      "help_text": {
+        "nl": "NDO-plan goedgekeurd",
+        "de": "ZfP-Plan genehmigt",
+        "en": "NDT plan approved"
+      }
+    },
+    "ndt_personnel_qualified": {
+      "code": "ndt_personnel_qualified",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-personeel gekwalificeerd",
+        "de": "ZfP-Personal qualifiziert",
+        "en": "NDT personnel qualified"
+      },
+      "help_text": {
+        "nl": "NDO-personeel gekwalificeerd",
+        "de": "ZfP-Personal qualifiziert",
+        "en": "NDT personnel qualified"
+      }
+    },
+    "ndt_scope_matches_itp": {
+      "code": "ndt_scope_matches_itp",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-omvang komt overeen met ITP",
+        "de": "ZfP-Umfang stimmt mit dem ITP überein",
+        "en": "NDT scope matches the ITP"
+      },
+      "help_text": {
+        "nl": "NDO-omvang komt overeen met ITP",
+        "de": "ZfP-Umfang stimmt mit dem ITP überein",
+        "en": "NDT scope matches the ITP"
+      }
+    },
+    "ndt_results_released": {
+      "code": "ndt_results_released",
+      "section_code": "ndt",
+      "label": {
+        "nl": "NDO-resultaten beoordeeld en vrijgegeven",
+        "de": "ZfP-Ergebnisse bewertet und freigegeben",
+        "en": "NDT results reviewed and released"
+      },
+      "help_text": {
+        "nl": "NDO-resultaten beoordeeld en vrijgegeven",
+        "de": "ZfP-Ergebnisse bewertet und freigegeben",
+        "en": "NDT results reviewed and released"
+      }
+    },
+    "nc_registered": {
+      "code": "nc_registered",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Afwijkingen geregistreerd in NC-register",
+        "de": "Abweichungen im NC-Register erfasst",
+        "en": "Nonconformities recorded in the NC register"
+      },
+      "help_text": {
+        "nl": "Afwijkingen geregistreerd in NC-register",
+        "de": "Abweichungen im NC-Register erfasst",
+        "en": "Nonconformities recorded in the NC register"
+      }
+    },
+    "repair_procedure_approved": {
+      "code": "repair_procedure_approved",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Reparatieprocedure goedgekeurd waar vereist",
+        "de": "Reparaturverfahren genehmigt, sofern erforderlich",
+        "en": "Repair procedure approved where required"
+      },
+      "help_text": {
+        "nl": "Reparatieprocedure goedgekeurd waar vereist",
+        "de": "Reparaturverfahren genehmigt, sofern erforderlich",
+        "en": "Repair procedure approved where required"
+      }
+    },
+    "repair_cycle_closed": {
+      "code": "repair_cycle_closed",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Reparatiecyclus gesloten met bewijs",
+        "de": "Reparaturzyklus mit Nachweis abgeschlossen",
+        "en": "Repair cycle closed with evidence"
+      },
+      "help_text": {
+        "nl": "Reparatiecyclus gesloten met bewijs",
+        "de": "Reparaturzyklus mit Nachweis abgeschlossen",
+        "en": "Repair cycle closed with evidence"
+      }
+    },
+    "execution_class_confirmed_EXC4": {
+      "code": "execution_class_confirmed",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Execution Class EXC4 bevestigd",
+        "de": "Ausführungsklasse EXC4 bestätigt",
+        "en": "Execution Class EXC4 confirmed"
+      },
+      "help_text": {
+        "nl": "Execution Class EXC4 bevestigd",
+        "de": "Ausführungsklasse EXC4 bestätigt",
+        "en": "Execution Class EXC4 confirmed"
+      }
+    },
+    "critical_welds_identified": {
+      "code": "critical_welds_identified",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Kritische lassen en vermoeiingsgevoelige details geïdentificeerd",
+        "de": "Kritische Schweißnähte und ermüdungsgefährdete Details identifiziert",
+        "en": "Critical welds and fatigue-sensitive details identified"
+      },
+      "help_text": {
+        "nl": "Kritische lassen en vermoeiingsgevoelige details geïdentificeerd",
+        "de": "Kritische Schweißnähte und ermüdungsgefährdete Details identifiziert",
+        "en": "Critical welds and fatigue-sensitive details identified"
+      }
+    },
+    "independent_review_required": {
+      "code": "independent_review_required",
+      "section_code": "project_documentation",
+      "label": {
+        "nl": "Onafhankelijke review vereist en vastgelegd",
+        "de": "Unabhängige Prüfung gefordert und dokumentiert",
+        "en": "Independent review required and recorded"
+      },
+      "help_text": {
+        "nl": "Onafhankelijke review vereist en vastgelegd",
+        "de": "Unabhängige Prüfung gefordert und dokumentiert",
+        "en": "Independent review required and recorded"
+      }
+    },
+    "full_trace_matrix_complete": {
+      "code": "full_trace_matrix_complete",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Volledige traceability-matrix compleet",
+        "de": "Vollständige Rückverfolgbarkeitsmatrix vorhanden",
+        "en": "Full traceability matrix complete"
+      },
+      "help_text": {
+        "nl": "Volledige traceability-matrix compleet",
+        "de": "Vollständige Rückverfolgbarkeitsmatrix vorhanden",
+        "en": "Full traceability matrix complete"
+      }
+    },
+    "critical_material_release": {
+      "code": "critical_material_release",
+      "section_code": "material_traceability",
+      "label": {
+        "nl": "Kritische materiaalvrijgave uitgevoerd",
+        "de": "Kritische Werkstofffreigabe durchgeführt",
+        "en": "Critical material release performed"
+      },
+      "help_text": {
+        "nl": "Kritische materiaalvrijgave uitgevoerd",
+        "de": "Kritische Werkstofffreigabe durchgeführt",
+        "en": "Critical material release performed"
+      }
+    },
+    "wps_wpqr_independent_review": {
+      "code": "wps_wpqr_independent_review",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "WPS/WPQR onafhankelijk beoordeeld",
+        "de": "WPS/WPQR unabhängig bewertet",
+        "en": "WPS/WPQR independently reviewed"
+      },
+      "help_text": {
+        "nl": "WPS/WPQR onafhankelijk beoordeeld",
+        "de": "WPS/WPQR unabhängig bewertet",
+        "en": "WPS/WPQR independently reviewed"
+      }
+    },
+    "welder_continuity_verified": {
+      "code": "welder_continuity_verified",
+      "section_code": "wps_welder_qualification",
+      "label": {
+        "nl": "Lassercontinuïteit en geldigheid aantoonbaar",
+        "de": "Kontinuität der Schweißertätigkeit und Gültigkeit der Qualifikation nachgewiesen",
+        "en": "Welder continuity and validity demonstrated"
+      },
+      "help_text": {
+        "nl": "Lassercontinuïteit en geldigheid aantoonbaar",
+        "de": "Kontinuität der Schweißertätigkeit und Gültigkeit der Qualifikation nachgewiesen",
+        "en": "Welder continuity and validity demonstrated"
+      }
+    },
+    "hold_point_fitup_released": {
+      "code": "hold_point_fitup_released",
+      "section_code": "fitup_preparation",
+      "label": {
+        "nl": "Hold point passing/fit-up vrijgegeven",
+        "de": "Haltepunkt für die Passung freigegeben",
+        "en": "Fit-up hold point released"
+      },
+      "help_text": {
+        "nl": "Hold point passing/fit-up vrijgegeven",
+        "de": "Haltepunkt für die Passung freigegeben",
+        "en": "Fit-up hold point released"
+      }
+    },
+    "critical_final_visual_release": {
+      "code": "critical_final_visual_release",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Kritische visuele eindvrijgave uitgevoerd",
+        "de": "Kritische visuelle Endfreigabe durchgeführt",
+        "en": "Critical final visual release performed"
+      },
+      "help_text": {
+        "nl": "Kritische visuele eindvrijgave uitgevoerd",
+        "de": "Kritische visuelle Endfreigabe durchgeführt",
+        "en": "Critical final visual release performed"
+      }
+    },
+    "fatigue_detail_visual_acceptance": {
+      "code": "fatigue_detail_visual_acceptance",
+      "section_code": "visual_acceptance",
+      "label": {
+        "nl": "Vermoeiingsgevoelig detail visueel geaccepteerd",
+        "de": "Ermüdungsgefährdetes Detail visuell abgenommen",
+        "en": "Fatigue-sensitive detail visually accepted"
+      },
+      "help_text": {
+        "nl": "Vermoeiingsgevoelig detail visueel geaccepteerd",
+        "de": "Ermüdungsgefährdetes Detail visuell abgenommen",
+        "en": "Fatigue-sensitive detail visually accepted"
+      }
+    },
+    "independent_final_release": {
+      "code": "independent_final_release",
+      "section_code": "final_release",
+      "label": {
+        "nl": "Onafhankelijke finale vrijgave uitgevoerd",
+        "de": "Unabhängige Endfreigabe durchgeführt",
+        "en": "Independent final release performed"
+      },
+      "help_text": {
+        "nl": "Onafhankelijke finale vrijgave uitgevoerd",
+        "de": "Unabhängige Endfreigabe durchgeführt",
+        "en": "Independent final release performed"
+      }
+    },
+    "ce_technical_file_complete": {
+      "code": "ce_technical_file_complete",
+      "section_code": "final_release",
+      "label": {
+        "nl": "CE technical file compleet en vrijgegeven",
+        "de": "Technische CE-Dokumentation vollständig und freigegeben",
+        "en": "CE technical file complete and released"
+      },
+      "help_text": {
+        "nl": "CE technical file compleet en vrijgegeven",
+        "de": "Technische CE-Dokumentation vollständig und freigegeben",
+        "en": "CE technical file complete and released"
+      }
+    },
+    "hold_point_root_pass_released": {
+      "code": "hold_point_root_pass_released",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Hold point grondlaag vrijgegeven",
+        "de": "Haltepunkt für die Wurzellage freigegeben",
+        "en": "Root-pass hold point released"
+      },
+      "help_text": {
+        "nl": "Hold point grondlaag vrijgegeven",
+        "de": "Haltepunkt für die Wurzellage freigegeben",
+        "en": "Root-pass hold point released"
+      }
+    },
+    "heat_input_full_log": {
+      "code": "heat_input_full_log",
+      "section_code": "during_welding",
+      "label": {
+        "nl": "Volledige warmte-inbrenglog aanwezig",
+        "de": "Vollständiges Wärmeeinbringungsprotokoll vorhanden",
+        "en": "Complete heat input log available"
+      },
+      "help_text": {
+        "nl": "Volledige warmte-inbrenglog aanwezig",
+        "de": "Vollständiges Wärmeeinbringungsprotokoll vorhanden",
+        "en": "Complete heat input log available"
+      }
+    },
+    "enhanced_ndt_coverage_confirmed": {
+      "code": "enhanced_ndt_coverage_confirmed",
+      "section_code": "ndt",
+      "label": {
+        "nl": "Verhoogde NDO-dekking bevestigd",
+        "de": "Erhöhter ZfP-Prüfumfang bestätigt",
+        "en": "Enhanced NDT coverage confirmed"
+      },
+      "help_text": {
+        "nl": "Verhoogde NDO-dekking bevestigd",
+        "de": "Erhöhter ZfP-Prüfumfang bestätigt",
+        "en": "Enhanced NDT coverage confirmed"
+      }
+    },
+    "independent_ndt_review": {
+      "code": "independent_ndt_review",
+      "section_code": "ndt",
+      "label": {
+        "nl": "Onafhankelijke review NDO-rapporten",
+        "de": "Unabhängige Prüfung der ZfP-Berichte",
+        "en": "Independent review of NDT reports"
+      },
+      "help_text": {
+        "nl": "Onafhankelijke review NDO-rapporten",
+        "de": "Unabhängige Prüfung der ZfP-Berichte",
+        "en": "Independent review of NDT reports"
+      }
+    },
+    "critical_nc_release_block": {
+      "code": "critical_nc_release_block",
+      "section_code": "nonconformity_repair",
+      "label": {
+        "nl": "Open kritische NC blokkeert vrijgave",
+        "de": "Offene kritische Abweichung blockiert die Freigabe",
+        "en": "Open critical nonconformity blocks release"
+      },
+      "help_text": {
+        "nl": "Open kritische NC blokkeert vrijgave",
+        "de": "Offene kritische Abweichung blockiert die Freigabe",
+        "en": "Open critical nonconformity blocks release"
+      }
+    }
+  }
+}

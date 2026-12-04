@@ -82,6 +82,7 @@ describe("Canonical inspection adapter", () => {
     expect(requests.api).toHaveBeenCalledTimes(1);
   });
   it("uses the exact linked template and resets its historical/default pass fields", async () => {
+    const presentation = { kind: 'builtin_en_iso_v1', template_id: 'chosen', template_code: 'EU_EXC2_STANDARD_WELD_V1', template_version: 1, profile_code: 'EU_EXC2_STANDARD', items: {} };
     requests.api.mockImplementation((path: string) => {
       if (path.endsWith("/inspection")) return Promise.resolve(null);
       if (path === "/projects/p/welds/w")
@@ -92,6 +93,7 @@ describe("Canonical inspection adapter", () => {
         return Promise.resolve({
           id: "chosen",
           name: "Chosen template",
+          template_presentation: presentation,
           items: [
             {
               code: "A",
@@ -110,6 +112,7 @@ describe("Canonical inspection adapter", () => {
       persisted: false,
       revision: null,
       overall_result: "uninspected",
+      template_presentation: presentation,
     });
     expect(run.results?.[0]).toMatchObject({
       result: "uninspected",

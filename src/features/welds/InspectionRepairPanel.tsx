@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinItemText } from '@/utils/builtinTemplatePresentation';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useAccess } from "@/hooks/useAccess";
 import { useRef, useState } from "react";
@@ -137,7 +138,7 @@ export function InspectionRepairPanel({
             <ul>
               {failed.map((item) => (
                 <li key={criterionKey(item)}>
-                  <strong>{item.label}</strong>
+                  <strong>{builtinItemText(run.template_presentation, item, "label", item.label)}</strong>
                   {item.comment ? t(" — {value0}", { value0: item.comment }) : ""}
                 </li>
               ))}
@@ -284,13 +285,13 @@ export function InspectionRepairPanel({
                             )}
                           >
                             <td>
-                              {String(
+                              {builtinItemText(item.template_presentation, check, "label", String(
                                 check.label ||
                                   check.title ||
                                   check.criterion_key ||
                                   check.code ||
                                   t("Controlepunt"),
-                              )}
+                              ))}
                             </td>
                             <td>
                               <InspectionStatus

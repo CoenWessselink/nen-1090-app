@@ -3,13 +3,14 @@ import { t, useLanguage } from '@/i18n';
 import { Button } from '@/components/ui/Button';
 import type { CriterionUpload } from './useCriterionEvidence';
 
-export function CriterionEvidenceCapture({ entries, disabled, busy, onAdd, onRetry, onRemove }: {
+export function CriterionEvidenceCapture({ entries, disabled, busy, onAdd, onRetry, onRemove, displayLabel }: {
   entries: CriterionUpload[];
   disabled: boolean;
   busy: boolean;
   onAdd: (files: File[]) => void;
   onRetry: () => void;
   onRemove: (key: string) => void;
+  displayLabel?: (entry: CriterionUpload) => string;
 }) {
   useLanguage();
   return <div className="wi-criterion-capture">
@@ -23,7 +24,7 @@ export function CriterionEvidenceCapture({ entries, disabled, busy, onAdd, onRet
     </div>
     <small className="wi-muted">{t('Het bestand wordt direct geüpload en geselecteerd. Sla de inspectie op om de koppeling vast te leggen.')}</small>
     <div className="wi-capture-queue" aria-live="polite">{entries.map(entry => <div key={entry.key} className={entry.state === 'failed' || entry.state === 'unlinked' ? 'wi-upload-failed' : undefined}>
-      <span><strong>{entry.file.name}</strong><small>{entry.label}</small><small>{entry.state === 'done' ? t('Geüpload en geselecteerd') : entry.state === 'uploading' ? t('Uploaden…') : entry.error || t('Wacht op upload')}</small></span>
+      <span><strong>{entry.file.name}</strong><small>{displayLabel ? displayLabel(entry) : entry.label}</small><small>{entry.state === 'done' ? t('Geüpload en geselecteerd') : entry.state === 'uploading' ? t('Uploaden…') : entry.error || t('Wacht op upload')}</small></span>
       {entry.state === 'failed' ? <Button variant="secondary" disabled={disabled || busy} onClick={onRetry}>{t('Upload hervatten')}</Button> : null}
       {entry.state !== 'done' && entry.state !== 'uploading' ? <Button variant="ghost" disabled={disabled || busy} onClick={() => onRemove(entry.key)}>{t('Uploadselectie verwijderen')}</Button> : null}
     </div>)}</div>

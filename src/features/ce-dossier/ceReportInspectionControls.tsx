@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinItemText } from '@/utils/builtinTemplatePresentation';
 import type { ReactElement } from "react";
 import {
   inspectionResultLabel,
@@ -107,12 +108,16 @@ export function renderControlStatus(value: unknown): ReactElement {
 export function RenderWeldControlsTable({
   weld,
   inspections,
+  presentations,
 }: {
   weld: R;
   inspections: R[];
+  presentations?: Record<string, unknown>;
 }) {
   useLanguage();
   const controls = controlsForWeld(weld, inspections);
+  const current = inspectionForWeld(weld, inspections);
+  const presentation = presentations?.[String(current?.id || "")];
   if (!controls.length) {
     return (
       <table className="rpt-table rpt-table-compact rpt-control-table">
@@ -151,14 +156,14 @@ export function RenderWeldControlsTable({
           <tr key={`${itemCode(control, index)}-${index}`}>
             <td>{index + 1}</td>
             <td>
-              {val(
+              {builtinItemText(presentation, control, "group", val(
                 control.group ||
                   control.section_name ||
                   control.section_code ||
                   t("Inspectie"),
-              )}
+              ))}
             </td>
-            <td>{controlPoint(control, index)}</td>
+            <td>{builtinItemText(presentation, control, "label", controlPoint(control, index))}</td>
             <td>{renderControlStatus(statusValue(control))}</td>
             <td>
               {val(control.measured_value)} {val(control.unit, "")}

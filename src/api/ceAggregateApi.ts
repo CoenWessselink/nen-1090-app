@@ -1,6 +1,7 @@
 import { apiRequest } from '@/api/client';
 
 export interface CeAggregateResponse {
+  inspection_template_presentations?: Record<string, unknown>;
   project: Record<string, unknown>;
   welds: Record<string, unknown>[];
   inspections: Record<string, unknown>[];

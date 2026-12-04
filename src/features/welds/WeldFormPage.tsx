@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText } from '@/utils/builtinTemplatePresentation';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useAccess } from "@/hooks/useAccess";
 import { useEffect, useRef, useState } from "react";
@@ -68,6 +69,7 @@ type Form = {
 };
 const label = (item: Row) =>
   String(item.name || item.title || item.label || item.code || item.id || "");
+const templateLabel = (item: Row) => builtinTemplateText(item, "name", label(item));
 const code = (item: Row | undefined) =>
   item ? String(item.code || item.name || item.title || "") : "";
 const list = (value: unknown): Row[] =>
@@ -276,7 +278,7 @@ function WeldForm({
               key={String(item.id || item[valueKey] || index)}
               value={String(item[valueKey] || "")}
             >
-              {label(item)}
+              {key === "template_id" ? builtinTemplateText(item, "name", label(item)) : label(item)}
             </option>
           ))}
         </select>
@@ -471,7 +473,7 @@ function WeldForm({
             </div>
             <div className="wi-inspection-context">
               <span>{t("Uitgangspunten")}</span><strong>{form.execution_class || t("Niet ingesteld")}</strong>
-              <span>{form.template_id ? label(list(templates.data).find(item => String(item.id) === form.template_id) || { id: form.template_id }) : t("Template niet gekoppeld")}</span>
+              <span>{form.template_id ? templateLabel(list(templates.data).find(item => String(item.id) === form.template_id) || { id: form.template_id }) : t("Template niet gekoppeld")}</span>
               <span>{form.wps_id ? code(list(wps.data).find(item => String(item.id) === form.wps_id)) || form.wps_id : t("WPS niet gekoppeld")}</span>
             </div>
             <details className="wi-weld-defaults" open={edit || !form.execution_class || !form.template_id ? true : undefined}>
@@ -557,7 +559,7 @@ function WeldForm({
                   [
                     t("Template"),
                     form.template_id
-                      ? label(
+                      ? templateLabel(
                           list(templates.data).find(
                             (item) => String(item.id) === form.template_id,
                           ) || { id: form.template_id },

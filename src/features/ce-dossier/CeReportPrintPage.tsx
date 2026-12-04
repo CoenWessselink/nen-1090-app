@@ -57,6 +57,17 @@ function val(v: unknown, fallback = "—") {
   return String(v);
 }
 
+function photoScopeLabel(value: unknown) {
+  switch (value) {
+    case "weld": return t("Las");
+    case "project": return t("Project");
+    case "inspection": return t("Inspectie");
+    case "material": return t("Materiaal");
+    case "welder": return t("Lasser");
+    default: return val(value);
+  }
+}
+
 function fmtDate(v?: string | null) {
   if (!v) return "—";
   return String(v).slice(0, 10);
@@ -1101,7 +1112,7 @@ function ReportPrintDocument() {
                 </div>
 
                 <h3>{t("Opgeslagen controlepunten")}</h3>
-                <RenderWeldControlsTable weld={w} inspections={inspections} />
+                <RenderWeldControlsTable weld={w} inspections={inspections} presentations={aggregate.inspection_template_presentations} />
 
                 <h3>{t("Foto's per las / photos for this weld")}</h3>
                 {weldPhotos.length ? (
@@ -1119,11 +1130,9 @@ function ReportPrintDocument() {
                         <div>
                           <strong>{ceDocumentName(d)}</strong>
                           <span>{t("Linked scope:")}{" "}
-                            {val(
-                              docRecord(d).scope ||
-                                docRecord(d).linked_scope ||
-                                val(w.weld_number || w.weld_no || w.code),
-                            )}
+                            {docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type
+                              ? photoScopeLabel(docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type)
+                              : val(w.weld_number || w.weld_no || w.code)}
                           </span>
                           <span>{t("Uploaded:")}{" "}
                             {val(
@@ -1185,10 +1194,11 @@ function ReportPrintDocument() {
                   <div>
                     <strong>{t("Photo evidence ")}{i + 1}</strong>
                     <span>{t("Linked scope:")}{" "}
-                      {val(
+                      {photoScopeLabel(
                         docRecord(d).scope ||
                           docRecord(d).linked_scope ||
-                          "weld / inspection",
+                          docRecord(d).scope_type ||
+                          `${t("Las")} / ${t("Inspectie")}`,
                       )}
                     </span>
                     <span>{t("Uploaded:")}{" "}
