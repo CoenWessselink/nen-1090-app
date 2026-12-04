@@ -18,6 +18,29 @@ function storage() {
   return { getItem: (key: string) => values.get(key) || null, setItem: (key: string, value: string) => { values.set(key, value); } };
 }
 describe('public demo business journey', () => {
+  it('keeps built-in weld links stable before the first save without writing storage', () => {
+    const store = storage();
+    const inspection = readDemoState('inspectie', store).state;
+    const repair = readDemoState('herstel', store).state;
+    for (const state of [inspection, repair]) {
+      const reopened = readDemoState(state.scenario, store).state;
+      expect(reopened.welds.map(weld => weld.id)).toEqual(state.welds.map(weld => weld.id));
+      expect(store.getItem(demoStorageKey(state.scenario))).toBeNull();
+    }
+    expect(new Set([...inspection.welds, ...repair.welds].map(weld => weld.id)).size).toBe(8);
+    expect(newDemoWeld('L-003').id).not.toBe(newDemoWeld('L-003').id);
+  });
+  it('preserves saved example UUIDs, added welds and evidence when reopening', () => {
+    const store = storage();
+    const state = createDemoState('herstel');
+    // Existing releases generated random IDs for these built-in examples.
+    state.welds = state.welds.map(weld => ({ ...weld, id: crypto.randomUUID() }));
+    state.welds.push(newDemoWeld('L-005', 'Saved custom example'));
+    persistDemoState(state, store);
+    const serialized = store.getItem(demoStorageKey('herstel'));
+    expect(readDemoState('herstel', store)).toEqual({ state, unavailable: false });
+    expect(store.getItem(demoStorageKey('herstel'))).toBe(serialized);
+  });
   it('encodes the non-ASCII sample illustration as valid UTF-8 image bytes', () => {
     const sample = sampleEvidence();
     const bytes = Uint8Array.from(atob(sample.data.split(',')[1]), value => value.charCodeAt(0));

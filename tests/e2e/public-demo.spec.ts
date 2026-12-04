@@ -30,6 +30,35 @@ async function completeInspectionScenario(page: Page) {
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Public demo tests require loopback.');
 });
+test('untouched example keeps the selected weld and evidence after reload and language changes', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?scenario=herstel&step=3&lang=de');
+  await page.getByRole('button', { name: /^Abweichungen/ }).click();
+  await page.locator('.demo-weld-row').filter({ hasText: 'L-003' }).getByRole('button').click();
+  const weldId = new URL(page.url()).searchParams.get('weld');
+  expect(weldId).toBeTruthy();
+  async function expectSameDetail() {
+    await expect(page.locator('.demo-inspection .demo-work-heading h2')).toContainText('L-003');
+    expect(new URL(page.url()).searchParams.get('weld')).toBe(weldId);
+    const image = page.locator('.demo-history-card img').first();
+    await expect(image).toBeVisible();
+    expect(await image.evaluate(async element => {
+      const picture = element as HTMLImageElement;
+      await picture.decode();
+      return { width: picture.naturalWidth, height: picture.naturalHeight };
+    })).toEqual({ width: 640, height: 360 });
+    expect(await page.evaluate(() => localStorage.getItem('wip.public-demo.v1:herstel'))).toBeNull();
+  }
+  await expectSameDetail();
+  await page.reload();
+  await expectSameDetail();
+  await page.locator('.wip-language-select select').selectOption('en');
+  await expect(page.locator('.wip-language-select select')).toHaveValue('en');
+  await expectSameDetail();
+  await page.reload();
+  await expectSameDetail();
+  expect(requests).toEqual([]);
+});
 test('built-in non-ASCII evidence decodes after saving and in the printable report', async ({ page }) => {
   const requests = await isolatedDemo(page);
   async function expectDecoded(selector: string) {
