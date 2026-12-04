@@ -66,7 +66,9 @@ export function createDemoState(scenario: DemoScenario): DemoState {
   const project: DemoProject = scenario === 'project'
     ? { number: '', name: '', client: '', executionClass: '', template: '', drawing: '', material: '', wps: '', welder: '' }
     : { number: 'DEMO-2601', name: scenario === 'herstel' ? 'Trappenhuis West' : 'Staalhal Noord', client: 'Voorbeeld Bouwbedrijf', executionClass: 'EXC2', template: 'demo-vt-1', drawing: 'DEMO-TEK-01 · rev. B', material: 'S355 · demo', wps: 'DEMO-WPS-01', welder: 'Demo lasser 01' };
-  const welds = scenario === 'project' ? [] : ['L-001', 'L-002', 'L-003', 'L-004'].map((number, index) => ({ ...newDemoWeld(number, ['As A / kolomvoet', 'As A / ligger', 'As B / kolomvoet', 'As B / ligger'][index]), answers: index < 2 ? completedAnswers() : blankAnswers() }));
+  // Built-in links must survive reload before the first save. Saved examples
+  // keep their IDs; user-added welds still receive UUIDs from newDemoWeld.
+  const welds = scenario === 'project' ? [] : ['L-001', 'L-002', 'L-003', 'L-004'].map((number, index) => ({ ...newDemoWeld(number, ['As A / kolomvoet', 'As A / ligger', 'As B / kolomvoet', 'As B / ligger'][index]), id: `demo-v1-${scenario}-${number}`, answers: index < 2 ? completedAnswers() : blankAnswers() }));
   if (scenario === 'herstel') {
     welds[2].answers = completedAnswers();
     welds[2].answers.surface = { result: 'not_conform', note: 'DEMO: zichtbare onregelmatigheid; herstel en herinspectie nodig.', evidence: [sampleEvidence()] };
