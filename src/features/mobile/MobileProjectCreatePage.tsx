@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText } from '@/utils/builtinTemplatePresentation';
 import { useAccess } from '@/hooks/useAccess';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,8 +26,8 @@ const initial = (): ProjectFormValues => ({
   start_date: '', end_date: '', inspection_template_id: '', norm_system_id: '', norm_profile_id: '',
   iso3834_level: '', iso5817_level: '', coordinator_id: '', default_wps_id: '', default_material_id: '', default_welder_id: '',
 });
-const label = (item: Record<string, unknown>) =>
-  [item.code, item.name || item.title || item.full_name, item.version ? `v${item.version}` : ''].filter(Boolean).join(' · ') || String(item.id);
+const label = (item: Record<string, unknown>, template = false) =>
+  [item.code, template ? builtinTemplateText(item, 'name', String(item.name || item.title || item.full_name || '')) : item.name || item.title || item.full_name, item.version ? `v${item.version}` : ''].filter(Boolean).join(' · ') || String(item.id);
 
 export function MobileProjectCreatePage() {
   const { projectId = '' } = useParams();
@@ -106,7 +107,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
     return <label className="wi-field">{title}<select value={current} onChange={event => patch(key, event.target.value)}>
       <option value="">{placeholder}</option>
       {current && !known ? <option value={current}>{t('Huidige keuze · {value0}', { value0: current })}</option> : null}
-      {rows.map(row => <option key={String(row.id)} value={String(row.id)}>{label(row)}</option>)}
+      {rows.map(row => <option key={String(row.id)} value={String(row.id)}>{label(row, key === 'inspection_template_id')}</option>)}
     </select></label>;
   };
   function changeStep(next: 0 | 1) {
@@ -192,7 +193,7 @@ function ProjectForm({ projectId }: { projectId: string }) {
               }}><option value="">{t('Later kiezen')}</option>{form.norm_profile_id && !norms.data?.profiles.some(row => row.id === form.norm_profile_id) ? <option value={form.norm_profile_id}>{t('Huidige keuze · {value0}', { value0: form.norm_profile_id })}</option> : null}{norms.data?.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.code} · {profile.name}</option>)}</select></label>
               {pick('inspection_template_id', t('Inspectietemplate'), options, t('Nog niet gekoppeld'))}
             </div>
-            <DetailList items={[[t('Template'), chosenTemplate ? label(chosenTemplate) : form.inspection_template_id ? t('Template gekoppeld') : t('Nog niet gekoppeld')], ['ISO 3834', form.iso3834_level], ['ISO 5817', form.iso5817_level]]} />
+            <DetailList items={[[t('Template'), chosenTemplate ? label(chosenTemplate, true) : form.inspection_template_id ? t('Template gekoppeld') : t('Nog niet gekoppeld')], ['ISO 3834', form.iso3834_level], ['ISO 5817', form.iso5817_level]]} />
             {!form.inspection_template_id ? <Message>{t('Een inspectie kan pas starten zodra de juiste template is gekoppeld. Je project wordt als concept vastgelegd.')}</Message> : null}
             <details className="wi-project-setup-details" open><summary>{t('Uitvoering en standaardwaarden')}</summary><div className="wi-form-grid">
               {pick('coordinator_id', t('Lascoördinator'), coordinators.data?.items || [], t('Later kiezen'))}

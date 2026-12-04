@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText, builtinItemText } from '@/utils/builtinTemplatePresentation';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getNormProfiles } from '@/api/norms';
@@ -643,7 +644,7 @@ export function InspectionTemplatesManager() {
                           className="wi-link-button"
                           onClick={() => setPreviewRow(row)}
                         >
-                          {asString(row.name || row.code || t("Naam ontbreekt"))}
+                          {builtinTemplateText(row, "name", asString(row.name || row.code || t("Naam ontbreekt")))}
                         </button>
                         <small
                           className="list-subtle"
@@ -670,7 +671,7 @@ export function InspectionTemplatesManager() {
                           <Button
                             variant="ghost"
                             onClick={() => setPreviewRow(row)}
-                            aria-label={t("Bekijk {value0}", { value0: asString(row.name || row.code) })}
+                            aria-label={t("Bekijk {value0}", { value0: builtinTemplateText(row, "name", asString(row.name || row.code)) })}
                           >
                             <Eye size={16} />
                           </Button>
@@ -692,7 +693,7 @@ export function InspectionTemplatesManager() {
                                 variant="ghost"
                                 disabled={!canWrite}
                                 onClick={() => setDeleteRow(row)}
-                                aria-label={t("Verwijder {value0}", { value0: asString(row.name || row.code) })}
+                                aria-label={t("Verwijder {value0}", { value0: builtinTemplateText(row, "name", asString(row.name || row.code)) })}
                               >
                                 <Trash2 size={15} />
                               </Button>
@@ -715,7 +716,7 @@ export function InspectionTemplatesManager() {
       <Modal
         open={Boolean(previewRow)}
         onClose={() => setPreviewRow(null)}
-        title={asString(previewRow?.name || t("Template bekijken"))}
+        title={builtinTemplateText(previewRow, "name", asString(previewRow?.name || t("Template bekijken")))}
         size="large"
       >
         {previewRow ? (
@@ -727,20 +728,20 @@ export function InspectionTemplatesManager() {
               </Badge>
             </div>
             <p>
-              {asString(
+              {builtinTemplateText(previewRow, "description", asString(
                 previewRow.description ||
                   previewRow.norm ||
                   t("Er is geen toelichting toegevoegd."),
-              )}
+              ))}
             </p>
             <div className="wi-panel">
               <h3>{t("Inspectiepunten")}</h3>
               {normalizeItems(previewRow.items_json || previewRow.items).map(
                 (item) => (
                   <section key={item.temp_id} className="wi-template-check">
-                    <strong>{item.title}</strong>
+                    <strong>{builtinItemText(previewRow.template_presentation, item, "label", item.title)}</strong>
                     <p className="list-subtle">
-                      {item.group} ·{' '}
+                      {builtinItemText(previewRow.template_presentation, item, 'group', item.group)} ·{' '}
                       {item.norm_reference || t("Geen normreferentie")}
                     </p>
                     <div style={badgeRowStyle}>
@@ -757,7 +758,7 @@ export function InspectionTemplatesManager() {
                         <Badge tone="warning">{t("Controle voor vrijgave")}</Badge>
                       ) : null}
                     </div>
-                    {item.description ? <p>{item.description}</p> : null}
+                    {item.description ? <p>{builtinItemText(previewRow.template_presentation, item, "help_text", item.description)}</p> : null}
                   </section>
                 ),
               )}

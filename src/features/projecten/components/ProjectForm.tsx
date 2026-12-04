@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText } from '@/utils/builtinTemplatePresentation';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -48,7 +49,7 @@ function normalizeExecutionClass(value: unknown) {
 function getInspectionTemplateLabel(item: Record<string, unknown>) {
   const executionClass = normalizeExecutionClass(item.execution_class || item.exc_class);
   const version = item.version ? `v${String(item.version)}` : '';
-  return [String(item.name || item.title || item.code || item.id || t("Template")), executionClass, version].filter(Boolean).join(' · ');
+  return [builtinTemplateText(item, "name", String(item.name || item.title || item.code || item.id || t("Template"))), executionClass, version].filter(Boolean).join(' · ');
 }
 
 function makeAssemblyRow(index = 1): ProjectAssemblyDraft {

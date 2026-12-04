@@ -274,3 +274,34 @@ it.each([
   expect(api.aggregate).toHaveBeenCalledTimes(1);
   expect(window.print).not.toHaveBeenCalled();
 });
+
+
+it('translates only known photo scope enums in NL, DE and EN without altering attachment metadata', async () => {
+  const { aggregate } = fixture();
+  const attachments = [
+    { id: 'photo1', filename: 'weld.png', mime_type: 'image/png', scope: 'weld', scope_type: 'weld', scope_id: 'w2' },
+    { id: 'photo2', filename: 'project.png', mime_type: 'image/png', scope_type: 'project', scope_id: 'p' },
+    { id: 'photo3', filename: 'custom.png', mime_type: 'image/png', scope: 'Eigen lasgroep', scope_type: 'project', scope_id: 'p' },
+    { id: 'photo4', filename: 'number.png', mime_type: 'image/png', weld_id: 'w2' },
+  ];
+  const original = JSON.stringify(attachments);
+  api.aggregate.mockResolvedValue({ ...aggregate, welds: [{ id: 'w1', weld_no: 'Las 1' }, { id: 'w2', weld_no: 'weld' }], attachments });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const photos = within(container.querySelector('#photo-evidence') as HTMLElement);
+  expect(photos.getByText('Gekoppelde scope: Las')).toBeVisible();
+  expect(photos.getByText('Gekoppelde scope: Project')).toBeVisible();
+  expect(photos.getByText('Gekoppelde scope: Eigen lasgroep')).toBeVisible();
+  expect(screen.getByText('Gekoppelde scope: weld', { exact: true })).toBeVisible();
+  act(() => setLanguage('de', false));
+  expect(photos.getByText('Verknüpfter Bereich: Schweißnaht')).toBeVisible();
+  expect(photos.getByText('Verknüpfter Bereich: Projekt')).toBeVisible();
+  expect(photos.getByText('Verknüpfter Bereich: Eigen lasgroep')).toBeVisible();
+  expect(screen.getByText('Verknüpfter Bereich: weld', { exact: true })).toBeVisible();
+  act(() => setLanguage('en', false));
+  expect(photos.getByText('Linked scope: Weld')).toBeVisible();
+  expect(photos.getByText('Linked scope: Project')).toBeVisible();
+  expect(photos.getByText('Linked scope: Eigen lasgroep')).toBeVisible();
+  expect(screen.getByText('Linked scope: weld', { exact: true })).toBeVisible();
+  expect(JSON.stringify(attachments)).toBe(original);
+});

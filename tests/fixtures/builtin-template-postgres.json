@@ -1,0 +1,1308 @@
+{
+  "_source": "Selected unchanged presentation and input fields from the API isolated PostgreSQL draft/save/reload test. Synthetic tenant/project/weld only; no production data.",
+  "draft": {
+    "id": null,
+    "persisted": false,
+    "revision": null,
+    "project_id": "9af3757b-8b36-438f-a4a7-4f39f3a884e8",
+    "weld_id": "0ab3f04c-a9d1-48bf-8098-280ca1e144cd",
+    "template_id": "9ef23075-087c-45b0-9456-64d179a652f7",
+    "template_name": "EU EXC2 standaard lasinspectie",
+    "template_version": 1,
+    "status": "niet_gecontroleerd",
+    "template_presentation": {
+      "kind": "builtin_en_iso_v1",
+      "template_id": "9ef23075-087c-45b0-9456-64d179a652f7",
+      "template_code": "EU_EXC2_STANDARD_WELD_V1",
+      "template_version": 1,
+      "profile_code": "EU_EXC2_STANDARD",
+      "items": {
+        "project_specification_checked": {
+          "catalog_key": "project_specification_checked",
+          "section_code": "project_documentation"
+        },
+        "execution_class_confirmed": {
+          "catalog_key": "execution_class_confirmed_EXC2",
+          "section_code": "project_documentation"
+        },
+        "inspection_scope_defined": {
+          "catalog_key": "inspection_scope_defined",
+          "section_code": "project_documentation"
+        },
+        "inspection_test_plan_available": {
+          "catalog_key": "inspection_test_plan_available",
+          "section_code": "project_documentation"
+        },
+        "material_identification_checked": {
+          "catalog_key": "material_identification_checked",
+          "section_code": "material_traceability"
+        },
+        "material_certificate_checked": {
+          "catalog_key": "material_certificate_checked",
+          "section_code": "material_traceability"
+        },
+        "material_grade_matches_drawing": {
+          "catalog_key": "material_grade_matches_drawing",
+          "section_code": "material_traceability"
+        },
+        "consumable_traceability_checked": {
+          "catalog_key": "consumable_traceability_checked",
+          "section_code": "material_traceability"
+        },
+        "wps_available": {
+          "catalog_key": "wps_available",
+          "section_code": "wps_welder_qualification"
+        },
+        "welder_qualified": {
+          "catalog_key": "welder_qualified",
+          "section_code": "wps_welder_qualification"
+        },
+        "wpqr_available": {
+          "catalog_key": "wpqr_available",
+          "section_code": "wps_welder_qualification"
+        },
+        "wps_process_matches_weld": {
+          "catalog_key": "wps_process_matches_weld",
+          "section_code": "wps_welder_qualification"
+        },
+        "welder_scope_matches_weld": {
+          "catalog_key": "welder_scope_matches_weld",
+          "section_code": "wps_welder_qualification"
+        },
+        "joint_preparation_checked": {
+          "catalog_key": "joint_preparation_checked",
+          "section_code": "fitup_preparation"
+        },
+        "fitup_alignment_checked": {
+          "catalog_key": "fitup_alignment_checked",
+          "section_code": "fitup_preparation"
+        },
+        "tack_welds_checked": {
+          "catalog_key": "tack_welds_checked",
+          "section_code": "fitup_preparation"
+        },
+        "cleanliness_before_welding": {
+          "catalog_key": "cleanliness_before_welding",
+          "section_code": "fitup_preparation"
+        },
+        "vt_completed": {
+          "catalog_key": "vt_completed",
+          "section_code": "visual_acceptance"
+        },
+        "surface_defects_checked": {
+          "catalog_key": "surface_defects_checked",
+          "section_code": "visual_acceptance"
+        },
+        "dimensions_checked": {
+          "catalog_key": "dimensions_checked",
+          "section_code": "visual_acceptance"
+        },
+        "cracks_checked": {
+          "catalog_key": "cracks_checked",
+          "section_code": "visual_acceptance"
+        },
+        "porosity_checked": {
+          "catalog_key": "porosity_checked",
+          "section_code": "visual_acceptance"
+        },
+        "undercut_checked": {
+          "catalog_key": "undercut_checked",
+          "section_code": "visual_acceptance"
+        },
+        "weld_reinforcement_checked": {
+          "catalog_key": "weld_reinforcement_checked",
+          "section_code": "visual_acceptance"
+        },
+        "crater_end_checked": {
+          "catalog_key": "crater_end_checked",
+          "section_code": "visual_acceptance"
+        },
+        "open_nc_checked": {
+          "catalog_key": "open_nc_checked",
+          "section_code": "final_release"
+        },
+        "weld_released": {
+          "catalog_key": "weld_released",
+          "section_code": "final_release"
+        },
+        "dossier_documents_complete": {
+          "catalog_key": "dossier_documents_complete",
+          "section_code": "final_release"
+        },
+        "process_parameters_checked": {
+          "catalog_key": "process_parameters_checked",
+          "section_code": "during_welding"
+        },
+        "preheat_checked": {
+          "catalog_key": "preheat_checked",
+          "section_code": "during_welding"
+        },
+        "interpass_checked": {
+          "catalog_key": "interpass_checked",
+          "section_code": "during_welding"
+        },
+        "passes_cleaned": {
+          "catalog_key": "passes_cleaned",
+          "section_code": "during_welding"
+        },
+        "ndt_requirement_assessed": {
+          "catalog_key": "ndt_requirement_assessed",
+          "section_code": "ndt"
+        },
+        "ndt_method_recorded": {
+          "catalog_key": "ndt_method_recorded",
+          "section_code": "ndt"
+        },
+        "ndt_report_attached": {
+          "catalog_key": "ndt_report_attached",
+          "section_code": "ndt"
+        },
+        "repair_need_assessed": {
+          "catalog_key": "repair_need_assessed",
+          "section_code": "nonconformity_repair"
+        },
+        "reinspection_after_repair": {
+          "catalog_key": "reinspection_after_repair",
+          "section_code": "nonconformity_repair"
+        }
+      }
+    },
+    "checks": [
+      {
+        "code": "project_specification_checked",
+        "item_code": "project_specification_checked",
+        "criterion_key": "project_specification_checked",
+        "label": "Projectspecificatie en tekening gecontroleerd",
+        "help_text": "Projectspecificatie en tekening gecontroleerd",
+        "group_key": "project_documentation",
+        "section_name": "Project- en documentcontrole",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "execution_class_confirmed",
+        "item_code": "execution_class_confirmed",
+        "criterion_key": "execution_class_confirmed",
+        "label": "Execution Class EXC2 bevestigd",
+        "help_text": "Execution Class EXC2 bevestigd",
+        "group_key": "project_documentation",
+        "section_name": "Project- en documentcontrole",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "inspection_scope_defined",
+        "item_code": "inspection_scope_defined",
+        "criterion_key": "inspection_scope_defined",
+        "label": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "help_text": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "group_key": "project_documentation",
+        "section_name": "Project- en documentcontrole",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "inspection_test_plan_available",
+        "item_code": "inspection_test_plan_available",
+        "criterion_key": "inspection_test_plan_available",
+        "label": "Inspectie- en testplan aanwezig",
+        "help_text": "Inspectie- en testplan aanwezig",
+        "group_key": "project_documentation",
+        "section_name": "Project- en documentcontrole",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "material_identification_checked",
+        "item_code": "material_identification_checked",
+        "criterion_key": "material_identification_checked",
+        "label": "Materiaalidentificatie gecontroleerd",
+        "help_text": "Materiaalidentificatie gecontroleerd",
+        "group_key": "material_traceability",
+        "section_name": "Materiaaltraceerbaarheid",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "material_certificate_checked",
+        "item_code": "material_certificate_checked",
+        "criterion_key": "material_certificate_checked",
+        "label": "Materiaalcertificaat aanwezig en beoordeeld",
+        "help_text": "Materiaalcertificaat aanwezig en beoordeeld",
+        "group_key": "material_traceability",
+        "section_name": "Materiaaltraceerbaarheid",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "material_grade_matches_drawing",
+        "item_code": "material_grade_matches_drawing",
+        "criterion_key": "material_grade_matches_drawing",
+        "label": "Materiaalkwaliteit komt overeen met tekening",
+        "help_text": "Materiaalkwaliteit komt overeen met tekening",
+        "group_key": "material_traceability",
+        "section_name": "Materiaaltraceerbaarheid",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "consumable_traceability_checked",
+        "item_code": "consumable_traceability_checked",
+        "criterion_key": "consumable_traceability_checked",
+        "label": "Lastoevoegmateriaal traceerbaar",
+        "help_text": "Lastoevoegmateriaal traceerbaar",
+        "group_key": "material_traceability",
+        "section_name": "Materiaaltraceerbaarheid",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "wps_available",
+        "item_code": "wps_available",
+        "criterion_key": "wps_available",
+        "label": "WPS aanwezig en gekoppeld aan las",
+        "help_text": "WPS aanwezig en gekoppeld aan las",
+        "group_key": "wps_welder_qualification",
+        "section_name": "WPS, WPQR en lasserkwalificatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "welder_qualified",
+        "item_code": "welder_qualified",
+        "criterion_key": "welder_qualified",
+        "label": "Lasserkwalificatie aanwezig en geldig",
+        "help_text": "Lasserkwalificatie aanwezig en geldig",
+        "group_key": "wps_welder_qualification",
+        "section_name": "WPS, WPQR en lasserkwalificatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "wpqr_available",
+        "item_code": "wpqr_available",
+        "criterion_key": "wpqr_available",
+        "label": "WPQR aanwezig waar vereist",
+        "help_text": "WPQR aanwezig waar vereist",
+        "group_key": "wps_welder_qualification",
+        "section_name": "WPS, WPQR en lasserkwalificatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "wps_process_matches_weld",
+        "item_code": "wps_process_matches_weld",
+        "criterion_key": "wps_process_matches_weld",
+        "label": "Lasproces komt overeen met WPS",
+        "help_text": "Lasproces komt overeen met WPS",
+        "group_key": "wps_welder_qualification",
+        "section_name": "WPS, WPQR en lasserkwalificatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "welder_scope_matches_weld",
+        "item_code": "welder_scope_matches_weld",
+        "criterion_key": "welder_scope_matches_weld",
+        "label": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "help_text": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "group_key": "wps_welder_qualification",
+        "section_name": "WPS, WPQR en lasserkwalificatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "joint_preparation_checked",
+        "item_code": "joint_preparation_checked",
+        "criterion_key": "joint_preparation_checked",
+        "label": "Naadvoorbewerking gecontroleerd",
+        "help_text": "Naadvoorbewerking gecontroleerd",
+        "group_key": "fitup_preparation",
+        "section_name": "Lasvoorbereiding en passing",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "fitup_alignment_checked",
+        "item_code": "fitup_alignment_checked",
+        "criterion_key": "fitup_alignment_checked",
+        "label": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "help_text": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "group_key": "fitup_preparation",
+        "section_name": "Lasvoorbereiding en passing",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "tack_welds_checked",
+        "item_code": "tack_welds_checked",
+        "criterion_key": "tack_welds_checked",
+        "label": "Hechtlassen gecontroleerd",
+        "help_text": "Hechtlassen gecontroleerd",
+        "group_key": "fitup_preparation",
+        "section_name": "Lasvoorbereiding en passing",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "cleanliness_before_welding",
+        "item_code": "cleanliness_before_welding",
+        "criterion_key": "cleanliness_before_welding",
+        "label": "Laszone schoon en vrij van verontreiniging",
+        "help_text": "Laszone schoon en vrij van verontreiniging",
+        "group_key": "fitup_preparation",
+        "section_name": "Lasvoorbereiding en passing",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "vt_completed",
+        "item_code": "vt_completed",
+        "criterion_key": "vt_completed",
+        "label": "Visuele inspectie uitgevoerd",
+        "help_text": "Visuele inspectie uitgevoerd",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "surface_defects_checked",
+        "item_code": "surface_defects_checked",
+        "criterion_key": "surface_defects_checked",
+        "label": "Oppervlaktefouten visueel beoordeeld",
+        "help_text": "Oppervlaktefouten visueel beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "dimensions_checked",
+        "item_code": "dimensions_checked",
+        "criterion_key": "dimensions_checked",
+        "label": "Maatvoering en lasafmetingen gecontroleerd",
+        "help_text": "Maatvoering en lasafmetingen gecontroleerd",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "cracks_checked",
+        "item_code": "cracks_checked",
+        "criterion_key": "cracks_checked",
+        "label": "Scheuren beoordeeld",
+        "help_text": "Scheuren beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "porosity_checked",
+        "item_code": "porosity_checked",
+        "criterion_key": "porosity_checked",
+        "label": "Porositeit beoordeeld",
+        "help_text": "Porositeit beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "undercut_checked",
+        "item_code": "undercut_checked",
+        "criterion_key": "undercut_checked",
+        "label": "Ondersnijding beoordeeld",
+        "help_text": "Ondersnijding beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "weld_reinforcement_checked",
+        "item_code": "weld_reinforcement_checked",
+        "criterion_key": "weld_reinforcement_checked",
+        "label": "Overhoogte en lasprofiel beoordeeld",
+        "help_text": "Overhoogte en lasprofiel beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "crater_end_checked",
+        "item_code": "crater_end_checked",
+        "criterion_key": "crater_end_checked",
+        "label": "Kraters en eindkraters beoordeeld",
+        "help_text": "Kraters en eindkraters beoordeeld",
+        "group_key": "visual_acceptance",
+        "section_name": "Visuele inspectie en ISO 5817 acceptatie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "open_nc_checked",
+        "item_code": "open_nc_checked",
+        "criterion_key": "open_nc_checked",
+        "label": "Geen open afwijkingen voor vrijgave",
+        "help_text": "Geen open afwijkingen voor vrijgave",
+        "group_key": "final_release",
+        "section_name": "Vrijgave en CE-dossier",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "weld_released",
+        "item_code": "weld_released",
+        "criterion_key": "weld_released",
+        "label": "Las vrijgegeven voor CE-dossier",
+        "help_text": "Las vrijgegeven voor CE-dossier",
+        "group_key": "final_release",
+        "section_name": "Vrijgave en CE-dossier",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "dossier_documents_complete",
+        "item_code": "dossier_documents_complete",
+        "criterion_key": "dossier_documents_complete",
+        "label": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "help_text": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "group_key": "final_release",
+        "section_name": "Vrijgave en CE-dossier",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "process_parameters_checked",
+        "item_code": "process_parameters_checked",
+        "criterion_key": "process_parameters_checked",
+        "label": "Lasparameters conform WPS gecontroleerd",
+        "help_text": "Lasparameters conform WPS gecontroleerd",
+        "group_key": "during_welding",
+        "section_name": "Tijdens lassen",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "preheat_checked",
+        "item_code": "preheat_checked",
+        "criterion_key": "preheat_checked",
+        "label": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "help_text": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "group_key": "during_welding",
+        "section_name": "Tijdens lassen",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "interpass_checked",
+        "item_code": "interpass_checked",
+        "criterion_key": "interpass_checked",
+        "label": "Interpasstemperatuur bewaakt indien vereist",
+        "help_text": "Interpasstemperatuur bewaakt indien vereist",
+        "group_key": "during_welding",
+        "section_name": "Tijdens lassen",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "passes_cleaned",
+        "item_code": "passes_cleaned",
+        "criterion_key": "passes_cleaned",
+        "label": "Tussenlagen gereinigd en beoordeeld",
+        "help_text": "Tussenlagen gereinigd en beoordeeld",
+        "group_key": "during_welding",
+        "section_name": "Tijdens lassen",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "ndt_requirement_assessed",
+        "item_code": "ndt_requirement_assessed",
+        "criterion_key": "ndt_requirement_assessed",
+        "label": "NDO-verplichting beoordeeld",
+        "help_text": "NDO-verplichting beoordeeld",
+        "group_key": "ndt",
+        "section_name": "NDO / NDT",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "ndt_method_recorded",
+        "item_code": "ndt_method_recorded",
+        "criterion_key": "ndt_method_recorded",
+        "label": "NDO-methode vastgelegd indien vereist",
+        "help_text": "NDO-methode vastgelegd indien vereist",
+        "group_key": "ndt",
+        "section_name": "NDO / NDT",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "ndt_report_attached",
+        "item_code": "ndt_report_attached",
+        "criterion_key": "ndt_report_attached",
+        "label": "NDO-rapport gekoppeld indien vereist",
+        "help_text": "NDO-rapport gekoppeld indien vereist",
+        "group_key": "ndt",
+        "section_name": "NDO / NDT",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "repair_need_assessed",
+        "item_code": "repair_need_assessed",
+        "criterion_key": "repair_need_assessed",
+        "label": "Reparatiebehoefte beoordeeld bij afkeur",
+        "help_text": "Reparatiebehoefte beoordeeld bij afkeur",
+        "group_key": "nonconformity_repair",
+        "section_name": "Afwijkingen, reparatie en herinspectie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      },
+      {
+        "code": "reinspection_after_repair",
+        "item_code": "reinspection_after_repair",
+        "criterion_key": "reinspection_after_repair",
+        "label": "Herinspectie na reparatie uitgevoerd",
+        "help_text": "Herinspectie na reparatie uitgevoerd",
+        "group_key": "nonconformity_repair",
+        "section_name": "Afwijkingen, reparatie en herinspectie",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd"
+      }
+    ]
+  },
+  "saved": {
+    "id": "35b47977-7fff-411e-85ea-73d0a46098c4",
+    "persisted": true,
+    "revision": "9045cc1983f38cbd6e66ff6aa478acb07c31c4534c743cfbc6455b7a6edc1059",
+    "project_id": "9af3757b-8b36-438f-a4a7-4f39f3a884e8",
+    "weld_id": "0ab3f04c-a9d1-48bf-8098-280ca1e144cd",
+    "template_id": "9ef23075-087c-45b0-9456-64d179a652f7",
+    "template_name": "EU EXC2 standaard lasinspectie",
+    "template_version": 1,
+    "status": "niet_gecontroleerd",
+    "notes": "Projectspecificatie en tekening gecontroleerd — vrije klanttekst",
+    "template_presentation": {
+      "kind": "builtin_en_iso_v1",
+      "template_id": "9ef23075-087c-45b0-9456-64d179a652f7",
+      "template_code": "EU_EXC2_STANDARD_WELD_V1",
+      "template_version": 1,
+      "profile_code": "EU_EXC2_STANDARD",
+      "items": {
+        "project_specification_checked": {
+          "catalog_key": "project_specification_checked",
+          "section_code": "project_documentation"
+        },
+        "execution_class_confirmed": {
+          "catalog_key": "execution_class_confirmed_EXC2",
+          "section_code": "project_documentation"
+        },
+        "inspection_scope_defined": {
+          "catalog_key": "inspection_scope_defined",
+          "section_code": "project_documentation"
+        },
+        "inspection_test_plan_available": {
+          "catalog_key": "inspection_test_plan_available",
+          "section_code": "project_documentation"
+        },
+        "material_identification_checked": {
+          "catalog_key": "material_identification_checked",
+          "section_code": "material_traceability"
+        },
+        "material_certificate_checked": {
+          "catalog_key": "material_certificate_checked",
+          "section_code": "material_traceability"
+        },
+        "material_grade_matches_drawing": {
+          "catalog_key": "material_grade_matches_drawing",
+          "section_code": "material_traceability"
+        },
+        "consumable_traceability_checked": {
+          "catalog_key": "consumable_traceability_checked",
+          "section_code": "material_traceability"
+        },
+        "wps_available": {
+          "catalog_key": "wps_available",
+          "section_code": "wps_welder_qualification"
+        },
+        "welder_qualified": {
+          "catalog_key": "welder_qualified",
+          "section_code": "wps_welder_qualification"
+        },
+        "wpqr_available": {
+          "catalog_key": "wpqr_available",
+          "section_code": "wps_welder_qualification"
+        },
+        "wps_process_matches_weld": {
+          "catalog_key": "wps_process_matches_weld",
+          "section_code": "wps_welder_qualification"
+        },
+        "welder_scope_matches_weld": {
+          "catalog_key": "welder_scope_matches_weld",
+          "section_code": "wps_welder_qualification"
+        },
+        "joint_preparation_checked": {
+          "catalog_key": "joint_preparation_checked",
+          "section_code": "fitup_preparation"
+        },
+        "fitup_alignment_checked": {
+          "catalog_key": "fitup_alignment_checked",
+          "section_code": "fitup_preparation"
+        },
+        "tack_welds_checked": {
+          "catalog_key": "tack_welds_checked",
+          "section_code": "fitup_preparation"
+        },
+        "cleanliness_before_welding": {
+          "catalog_key": "cleanliness_before_welding",
+          "section_code": "fitup_preparation"
+        },
+        "vt_completed": {
+          "catalog_key": "vt_completed",
+          "section_code": "visual_acceptance"
+        },
+        "surface_defects_checked": {
+          "catalog_key": "surface_defects_checked",
+          "section_code": "visual_acceptance"
+        },
+        "dimensions_checked": {
+          "catalog_key": "dimensions_checked",
+          "section_code": "visual_acceptance"
+        },
+        "cracks_checked": {
+          "catalog_key": "cracks_checked",
+          "section_code": "visual_acceptance"
+        },
+        "porosity_checked": {
+          "catalog_key": "porosity_checked",
+          "section_code": "visual_acceptance"
+        },
+        "undercut_checked": {
+          "catalog_key": "undercut_checked",
+          "section_code": "visual_acceptance"
+        },
+        "weld_reinforcement_checked": {
+          "catalog_key": "weld_reinforcement_checked",
+          "section_code": "visual_acceptance"
+        },
+        "crater_end_checked": {
+          "catalog_key": "crater_end_checked",
+          "section_code": "visual_acceptance"
+        },
+        "open_nc_checked": {
+          "catalog_key": "open_nc_checked",
+          "section_code": "final_release"
+        },
+        "weld_released": {
+          "catalog_key": "weld_released",
+          "section_code": "final_release"
+        },
+        "dossier_documents_complete": {
+          "catalog_key": "dossier_documents_complete",
+          "section_code": "final_release"
+        },
+        "process_parameters_checked": {
+          "catalog_key": "process_parameters_checked",
+          "section_code": "during_welding"
+        },
+        "preheat_checked": {
+          "catalog_key": "preheat_checked",
+          "section_code": "during_welding"
+        },
+        "interpass_checked": {
+          "catalog_key": "interpass_checked",
+          "section_code": "during_welding"
+        },
+        "passes_cleaned": {
+          "catalog_key": "passes_cleaned",
+          "section_code": "during_welding"
+        },
+        "ndt_requirement_assessed": {
+          "catalog_key": "ndt_requirement_assessed",
+          "section_code": "ndt"
+        },
+        "ndt_method_recorded": {
+          "catalog_key": "ndt_method_recorded",
+          "section_code": "ndt"
+        },
+        "ndt_report_attached": {
+          "catalog_key": "ndt_report_attached",
+          "section_code": "ndt"
+        },
+        "repair_need_assessed": {
+          "catalog_key": "repair_need_assessed",
+          "section_code": "nonconformity_repair"
+        },
+        "reinspection_after_repair": {
+          "catalog_key": "reinspection_after_repair",
+          "section_code": "nonconformity_repair"
+        }
+      }
+    },
+    "checks": [
+      {
+        "code": "project_specification_checked",
+        "item_code": "project_specification_checked",
+        "criterion_key": "project_specification_checked",
+        "label": "Projectspecificatie en tekening gecontroleerd",
+        "title": "Projectspecificatie en tekening gecontroleerd",
+        "group": "project_documentatio",
+        "group_key": "project_documentatio",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "execution_class_confirmed",
+        "item_code": "execution_class_confirmed",
+        "criterion_key": "execution_class_confirmed",
+        "label": "Execution Class EXC2 bevestigd",
+        "title": "Execution Class EXC2 bevestigd",
+        "group": "project_documentatio",
+        "group_key": "project_documentatio",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "inspection_scope_defined",
+        "item_code": "inspection_scope_defined",
+        "criterion_key": "inspection_scope_defined",
+        "label": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "title": "Inspectieomvang en vrijgave-eisen vastgelegd",
+        "group": "project_documentatio",
+        "group_key": "project_documentatio",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "inspection_test_plan_available",
+        "item_code": "inspection_test_plan_available",
+        "criterion_key": "inspection_test_plan_available",
+        "label": "Inspectie- en testplan aanwezig",
+        "title": "Inspectie- en testplan aanwezig",
+        "group": "project_documentatio",
+        "group_key": "project_documentatio",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "material_identification_checked",
+        "item_code": "material_identification_checked",
+        "criterion_key": "material_identification_checked",
+        "label": "Materiaalidentificatie gecontroleerd",
+        "title": "Materiaalidentificatie gecontroleerd",
+        "group": "material_traceabilit",
+        "group_key": "material_traceabilit",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "material_certificate_checked",
+        "item_code": "material_certificate_checked",
+        "criterion_key": "material_certificate_checked",
+        "label": "Materiaalcertificaat aanwezig en beoordeeld",
+        "title": "Materiaalcertificaat aanwezig en beoordeeld",
+        "group": "material_traceabilit",
+        "group_key": "material_traceabilit",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "material_grade_matches_drawing",
+        "item_code": "material_grade_matches_drawing",
+        "criterion_key": "material_grade_matches_drawing",
+        "label": "Materiaalkwaliteit komt overeen met tekening",
+        "title": "Materiaalkwaliteit komt overeen met tekening",
+        "group": "material_traceabilit",
+        "group_key": "material_traceabilit",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "consumable_traceability_checked",
+        "item_code": "consumable_traceability_checked",
+        "criterion_key": "consumable_traceability_checked",
+        "label": "Lastoevoegmateriaal traceerbaar",
+        "title": "Lastoevoegmateriaal traceerbaar",
+        "group": "material_traceabilit",
+        "group_key": "material_traceabilit",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "wps_available",
+        "item_code": "wps_available",
+        "criterion_key": "wps_available",
+        "label": "WPS aanwezig en gekoppeld aan las",
+        "title": "WPS aanwezig en gekoppeld aan las",
+        "group": "wps_welder_qualifica",
+        "group_key": "wps_welder_qualifica",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "welder_qualified",
+        "item_code": "welder_qualified",
+        "criterion_key": "welder_qualified",
+        "label": "Lasserkwalificatie aanwezig en geldig",
+        "title": "Lasserkwalificatie aanwezig en geldig",
+        "group": "wps_welder_qualifica",
+        "group_key": "wps_welder_qualifica",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "wpqr_available",
+        "item_code": "wpqr_available",
+        "criterion_key": "wpqr_available",
+        "label": "WPQR aanwezig waar vereist",
+        "title": "WPQR aanwezig waar vereist",
+        "group": "wps_welder_qualifica",
+        "group_key": "wps_welder_qualifica",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "wps_process_matches_weld",
+        "item_code": "wps_process_matches_weld",
+        "criterion_key": "wps_process_matches_weld",
+        "label": "Lasproces komt overeen met WPS",
+        "title": "Lasproces komt overeen met WPS",
+        "group": "wps_welder_qualifica",
+        "group_key": "wps_welder_qualifica",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "welder_scope_matches_weld",
+        "item_code": "welder_scope_matches_weld",
+        "criterion_key": "welder_scope_matches_weld",
+        "label": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "title": "Lasserkwalificatie dekt proces, materiaal en dikte",
+        "group": "wps_welder_qualifica",
+        "group_key": "wps_welder_qualifica",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "joint_preparation_checked",
+        "item_code": "joint_preparation_checked",
+        "criterion_key": "joint_preparation_checked",
+        "label": "Naadvoorbewerking gecontroleerd",
+        "title": "Naadvoorbewerking gecontroleerd",
+        "group": "fitup_preparation",
+        "group_key": "fitup_preparation",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "fitup_alignment_checked",
+        "item_code": "fitup_alignment_checked",
+        "criterion_key": "fitup_alignment_checked",
+        "label": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "title": "Passing, uitlijning en spleetmaat gecontroleerd",
+        "group": "fitup_preparation",
+        "group_key": "fitup_preparation",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "tack_welds_checked",
+        "item_code": "tack_welds_checked",
+        "criterion_key": "tack_welds_checked",
+        "label": "Hechtlassen gecontroleerd",
+        "title": "Hechtlassen gecontroleerd",
+        "group": "fitup_preparation",
+        "group_key": "fitup_preparation",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "cleanliness_before_welding",
+        "item_code": "cleanliness_before_welding",
+        "criterion_key": "cleanliness_before_welding",
+        "label": "Laszone schoon en vrij van verontreiniging",
+        "title": "Laszone schoon en vrij van verontreiniging",
+        "group": "fitup_preparation",
+        "group_key": "fitup_preparation",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "vt_completed",
+        "item_code": "vt_completed",
+        "criterion_key": "vt_completed",
+        "label": "Visuele inspectie uitgevoerd",
+        "title": "Visuele inspectie uitgevoerd",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "conform",
+        "result": "conform",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": [
+          "26dc2168-b6f5-400b-8ea5-056b8517b127"
+        ]
+      },
+      {
+        "code": "surface_defects_checked",
+        "item_code": "surface_defects_checked",
+        "criterion_key": "surface_defects_checked",
+        "label": "Oppervlaktefouten visueel beoordeeld",
+        "title": "Oppervlaktefouten visueel beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "dimensions_checked",
+        "item_code": "dimensions_checked",
+        "criterion_key": "dimensions_checked",
+        "label": "Maatvoering en lasafmetingen gecontroleerd",
+        "title": "Maatvoering en lasafmetingen gecontroleerd",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "cracks_checked",
+        "item_code": "cracks_checked",
+        "criterion_key": "cracks_checked",
+        "label": "Scheuren beoordeeld",
+        "title": "Scheuren beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "porosity_checked",
+        "item_code": "porosity_checked",
+        "criterion_key": "porosity_checked",
+        "label": "Porositeit beoordeeld",
+        "title": "Porositeit beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "undercut_checked",
+        "item_code": "undercut_checked",
+        "criterion_key": "undercut_checked",
+        "label": "Ondersnijding beoordeeld",
+        "title": "Ondersnijding beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "weld_reinforcement_checked",
+        "item_code": "weld_reinforcement_checked",
+        "criterion_key": "weld_reinforcement_checked",
+        "label": "Overhoogte en lasprofiel beoordeeld",
+        "title": "Overhoogte en lasprofiel beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "crater_end_checked",
+        "item_code": "crater_end_checked",
+        "criterion_key": "crater_end_checked",
+        "label": "Kraters en eindkraters beoordeeld",
+        "title": "Kraters en eindkraters beoordeeld",
+        "group": "visual_acceptance",
+        "group_key": "visual_acceptance",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "open_nc_checked",
+        "item_code": "open_nc_checked",
+        "criterion_key": "open_nc_checked",
+        "label": "Geen open afwijkingen voor vrijgave",
+        "title": "Geen open afwijkingen voor vrijgave",
+        "group": "final_release",
+        "group_key": "final_release",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "weld_released",
+        "item_code": "weld_released",
+        "criterion_key": "weld_released",
+        "label": "Las vrijgegeven voor CE-dossier",
+        "title": "Las vrijgegeven voor CE-dossier",
+        "group": "final_release",
+        "group_key": "final_release",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "dossier_documents_complete",
+        "item_code": "dossier_documents_complete",
+        "criterion_key": "dossier_documents_complete",
+        "label": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "title": "WPS, materiaal, lasser en inspectiebewijs compleet",
+        "group": "final_release",
+        "group_key": "final_release",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "process_parameters_checked",
+        "item_code": "process_parameters_checked",
+        "criterion_key": "process_parameters_checked",
+        "label": "Lasparameters conform WPS gecontroleerd",
+        "title": "Lasparameters conform WPS gecontroleerd",
+        "group": "during_welding",
+        "group_key": "during_welding",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "preheat_checked",
+        "item_code": "preheat_checked",
+        "criterion_key": "preheat_checked",
+        "label": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "title": "Voorwarmtemperatuur gecontroleerd indien vereist",
+        "group": "during_welding",
+        "group_key": "during_welding",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "interpass_checked",
+        "item_code": "interpass_checked",
+        "criterion_key": "interpass_checked",
+        "label": "Interpasstemperatuur bewaakt indien vereist",
+        "title": "Interpasstemperatuur bewaakt indien vereist",
+        "group": "during_welding",
+        "group_key": "during_welding",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "passes_cleaned",
+        "item_code": "passes_cleaned",
+        "criterion_key": "passes_cleaned",
+        "label": "Tussenlagen gereinigd en beoordeeld",
+        "title": "Tussenlagen gereinigd en beoordeeld",
+        "group": "during_welding",
+        "group_key": "during_welding",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "ndt_requirement_assessed",
+        "item_code": "ndt_requirement_assessed",
+        "criterion_key": "ndt_requirement_assessed",
+        "label": "NDO-verplichting beoordeeld",
+        "title": "NDO-verplichting beoordeeld",
+        "group": "ndt",
+        "group_key": "ndt",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "ndt_method_recorded",
+        "item_code": "ndt_method_recorded",
+        "criterion_key": "ndt_method_recorded",
+        "label": "NDO-methode vastgelegd indien vereist",
+        "title": "NDO-methode vastgelegd indien vereist",
+        "group": "ndt",
+        "group_key": "ndt",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "ndt_report_attached",
+        "item_code": "ndt_report_attached",
+        "criterion_key": "ndt_report_attached",
+        "label": "NDO-rapport gekoppeld indien vereist",
+        "title": "NDO-rapport gekoppeld indien vereist",
+        "group": "ndt",
+        "group_key": "ndt",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "repair_need_assessed",
+        "item_code": "repair_need_assessed",
+        "criterion_key": "repair_need_assessed",
+        "label": "Reparatiebehoefte beoordeeld bij afkeur",
+        "title": "Reparatiebehoefte beoordeeld bij afkeur",
+        "group": "nonconformity_repair",
+        "group_key": "nonconformity_repair",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      },
+      {
+        "code": "reinspection_after_repair",
+        "item_code": "reinspection_after_repair",
+        "criterion_key": "reinspection_after_repair",
+        "label": "Herinspectie na reparatie uitgevoerd",
+        "title": "Herinspectie na reparatie uitgevoerd",
+        "group": "nonconformity_repair",
+        "group_key": "nonconformity_repair",
+        "status": "niet_gecontroleerd",
+        "result": "niet_gecontroleerd",
+        "comment": "SOFTWARETEST — klantnotitie {0}",
+        "measured_value": "12,5 ± 0,1",
+        "unit": "mm",
+        "evidence_attachment_ids": []
+      }
+    ]
+  }
+}

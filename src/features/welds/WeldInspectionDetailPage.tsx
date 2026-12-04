@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText, builtinItemText } from '@/utils/builtinTemplatePresentation';
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -314,7 +315,7 @@ function InspectionForm({
               <strong>{String(project.data?.name || "")}</strong><span> / </span>
               <strong>{String(weld.data?.weld_no || weld.data?.weld_number || "")}</strong>
               <span>{String(weld.data?.location || "")}</span>
-              <span>{run.template_name || run.template_code || t("Template niet gekoppeld")}{run.template_version ? ` · v${run.template_version}` : ""}</span>
+              <span>{builtinTemplateText(run, "name", run.template_name || run.template_code || t("Template niet gekoppeld"))}{run.template_version ? ` · v${run.template_version}` : ""}</span>
               <Link to={returnPath}>{t("Terug naar werklijst")}</Link>
             </div>
             <div className="wi-grid-3 wi-inspection-metrics">
@@ -475,7 +476,7 @@ function InspectionForm({
                           key={criterionKey(item)}
                           value={criterionKey(item)}
                         >
-                          {index + 1}. {item.label} ·{" "}
+                          {index + 1}. {builtinItemText(run.template_presentation, item, "label", item.label)} ·{" "}
                           {normalizeInspectionResult(item.result) ===
                           "uninspected"
                             ? t("Nog beoordelen")
@@ -515,10 +516,10 @@ function InspectionForm({
                         >
                           <span>
                             <strong>
-                              {index + 1}. {item.label}
+                              {index + 1}. {builtinItemText(run.template_presentation, item, "label", item.label)}
                             </strong>
                             <small>
-                              {item.group || t("Inspectie")}
+                              {builtinItemText(run.template_presentation, item, "group", item.group || t("Inspectie"))}
                               {item.required ? t(" · Verplicht") : ""}
                             </small>
                           </span>
@@ -530,13 +531,13 @@ function InspectionForm({
                 </Card>
                 <div className="wi-stack">
                   <Card>
-                    <h2>{current.label}</h2>
+                    <h2>{builtinItemText(run.template_presentation, current, "label", current.label)}</h2>
                     <p className="wi-muted">
                       {current.norm_reference ||
                         current.norm_code ||
                         t("Geen normverwijzing vastgelegd")}
                     </p>
-                    {current.help_text ? <p>{current.help_text}</p> : null}
+                    {current.help_text ? <p>{builtinItemText(run.template_presentation, current, "help_text", current.help_text)}</p> : null}
                     <div className="wi-result-buttons">
                       {[
                         ["conform", t("Conform")],
@@ -614,6 +615,7 @@ function InspectionForm({
                     </div>
                     <CriterionEvidenceCapture
                       entries={uploads.entries}
+                      displayLabel={entry => builtinItemText(run.template_presentation, items.find(item => criterionKey(item) === entry.criterion), "label", entry.label)}
                       disabled={!writable || saving || Boolean(conflict)}
                       busy={uploads.busy}
                       onAdd={files => void uploads.add(files, criterionKey(current), current.label || current.code)}
@@ -671,10 +673,10 @@ function InspectionForm({
                       items={[
                         [
                           t("Template"),
-                          run.template_name ||
+                          builtinTemplateText(run, "name", run.template_name ||
                             run.template_code ||
                             run.template_id ||
-                            t("Niet gekoppeld"),
+                            t("Niet gekoppeld")),
                         ],
                         [t("Versie"), run.template_version || t("Niet vastgelegd")],
                         [t("Laatste opslag"), run.updated_at || run.inspected_at ? dateTime(run.updated_at || run.inspected_at) : t("Nog niet opgeslagen")],

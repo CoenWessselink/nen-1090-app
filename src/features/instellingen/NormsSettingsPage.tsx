@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { builtinTemplateText, builtinItemText, builtinSectionName } from '@/utils/builtinTemplatePresentation';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -361,7 +362,7 @@ export function NormsSettingsPage() {
                             {row.code}
                           </button>
                         </td>
-                        <td>{row.name}</td>
+                        <td>{builtinTemplateText(row, "name", row.name)}</td>
                         <td>{row.template_type || '—'}</td>
                         <td>{row.version ? t("v{value0}", { value0: row.version }) : t("Onbekend")}</td>
                       </tr>
@@ -381,10 +382,10 @@ export function NormsSettingsPage() {
                 <div className="norm-template-preview">
                   {(selectedTemplate.sections || []).map((section) => (
                     <section key={section.code}>
-                      <h4>{section.name}</h4>
+                      <h4>{builtinSectionName(selectedTemplate.template_presentation, section)}</h4>
                       {(section.items || []).map((item) => (
                         <div key={item.code} className="norm-template-item">
-                          <strong>{item.label}</strong>
+                          <strong>{builtinItemText(selectedTemplate.template_presentation, item, "label", item.label)}</strong>
                           <span>
                             {item.norm_code || ''} {item.norm_reference || ''}
                           </span>

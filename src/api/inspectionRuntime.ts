@@ -334,6 +334,7 @@ async function exactTemplateDraft(
   return {
     ...emptyRun(projectId, weldId),
     template_id: String(template.id || templateId),
+    template_presentation: template.template_presentation,
     template_name: String(template.name || template.code || ""),
     template_code: String(template.code || ""),
     template_version:

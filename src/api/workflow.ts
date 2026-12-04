@@ -33,6 +33,7 @@ export const getWorkQueue = () =>
   apiRequest<WorkQueue>("/dashboard/work-queue");
 
 export type HistoryEntry = {
+  template_presentation?: unknown;
   id: string;
   action: string;
   entity_type?: string;
