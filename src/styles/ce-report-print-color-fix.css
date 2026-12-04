@@ -28,6 +28,15 @@
     content-visibility: auto;
     contain-intrinsic-size: 420px;
   }
+
+  /* Native fragment scrolling needs the preceding page's real height,
+     including its evidence cards. Keep other offscreen pages lazy. */
+  .rpt-page[data-print-section='true']:target,
+  .rpt-page[data-print-section='true']:has(+ .rpt-page:target),
+  .rpt-page[data-print-section='true']:has(+ .rpt-page:target)
+    :is(.rpt-photo-evidence-card, .rpt-attachment-card, .rpt-attachment-full-page) {
+    content-visibility: visible;
+  }
 }
 
 @media print {
