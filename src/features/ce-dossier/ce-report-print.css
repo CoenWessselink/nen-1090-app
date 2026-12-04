@@ -102,11 +102,13 @@ td.rpt-status-green, td.rpt-status-blue, td.rpt-status-red, td.rpt-status-orange
 .rpt-inspection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
 .rpt-inspection-grid > div span { display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
 .rpt-inspection-grid > div strong { font-size: 11px; color: #334155; font-weight: 700; word-break: break-word; }
+/* Six columns: number, section, control, status, value, note/evidence. */
 .rpt-control-table-simplified th:nth-child(1), .rpt-control-table-simplified td:nth-child(1) { width: 5%; }
-.rpt-control-table-simplified th:nth-child(2), .rpt-control-table-simplified td:nth-child(2) { width: 22%; }
-.rpt-control-table-simplified th:nth-child(3), .rpt-control-table-simplified td:nth-child(3) { width: 32%; }
-.rpt-control-table-simplified th:nth-child(4), .rpt-control-table-simplified td:nth-child(4) { width: 16%; }
-.rpt-control-table-simplified th:nth-child(5), .rpt-control-table-simplified td:nth-child(5) { width: 25%; }
+.rpt-control-table-simplified th:nth-child(2), .rpt-control-table-simplified td:nth-child(2) { width: 18%; }
+.rpt-control-table-simplified th:nth-child(3), .rpt-control-table-simplified td:nth-child(3) { width: 27%; }
+.rpt-control-table-simplified th:nth-child(4), .rpt-control-table-simplified td:nth-child(4) { width: 13%; }
+.rpt-control-table-simplified th:nth-child(5), .rpt-control-table-simplified td:nth-child(5) { width: 9%; }
+.rpt-control-table-simplified th:nth-child(6), .rpt-control-table-simplified td:nth-child(6) { width: 28%; }
 
 .rpt-photo-grid { display: grid; gap: 18px; margin-top: 18px; }
 .rpt-photo-evidence-card { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: center; break-inside: avoid; page-break-inside: avoid; }
