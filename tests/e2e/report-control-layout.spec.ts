@@ -46,6 +46,39 @@ test.beforeEach(({ baseURL }) => {
 });
 test.use({ viewport: { width: 1440, height: 1000 } });
 
+for (const viewport of [{ width: 1440, height: 1000 }, { width: 393, height: 851 }]) {
+test(`the report print control leaves the header language selector pointer-accessible at ${viewport.width}px`, async ({ page }, info) => {
+  const fixture = await reportFixture(page);
+  await page.setViewportSize(viewport);
+  await page.goto(`/projecten/${projectId}/ce-report?lang=nl`);
+  await expect(page.locator('.rpt-toc')).toBeVisible();
+  const language = page.locator('.wip-language-select select').first();
+  for (const [position, nextLanguage] of [['initial', 'de'], ['photo', 'en']]) {
+    if (position === 'photo') await page.locator('.rpt-toc a[href="#photo-evidence"]').click();
+    const geometry = await language.evaluate(select => {
+      const box = select.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return { select: box.toJSON(), hitTag: hit?.tagName, hitClass: hit?.className, hitIsSelect: hit === select, print: document.querySelector('.rpt-print-btn')!.getBoundingClientRect().toJSON() };
+    });
+    const geometryPath = info.outputPath(`language-pointer-${position}.json`);
+    await writeFile(geometryPath, JSON.stringify(geometry, null, 2));
+    await info.attach(`language-pointer-${position}.json`, { path: geometryPath, contentType: 'application/json' });
+    await language.click({ timeout: 4000 });
+    expect(geometry.hitIsSelect).toBe(true);
+    await expect(language).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(language).toHaveValue(nextLanguage);
+    await expect(page).toHaveURL(new RegExp(`[?&]lang=${nextLanguage}(?:&|#|$)`));
+    await expect(page.locator('.rpt-toc')).toBeVisible();
+  }
+  await expect(page.locator('.rpt-print-btn')).toContainText('Print draft');
+  await page.screenshot({ path: info.outputPath('report-header-language-access.png') });
+  expect(fixture.writes).toEqual([]);
+  expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
+});
+}
+
 test('all six control columns give the original note usable screen and A4 print width', async ({ page }, info) => {
   const fixture = await reportFixture(page);
   await page.goto(`/projecten/${projectId}/ce-report?lang=nl`);
@@ -72,6 +105,7 @@ test('all six control columns give the original note usable screen and A4 print 
   await page.screenshot({ path: info.outputPath('report-note-screen.png') });
   await page.setViewportSize({ width: 794, height: 1123 });
   await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.rpt-print-btn')).toBeHidden();
   const printed = await cell.evaluate(td => ({ width: td.getBoundingClientRect().width, height: td.parentElement!.getBoundingClientRect().height, text: td.textContent, overflow: td.scrollWidth - td.clientWidth }));
   measurements.push({ media: 'print', ...printed });
   expect(printed.width).toBeGreaterThan(140);
