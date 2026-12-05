@@ -29,11 +29,11 @@
     contain-intrinsic-size: 420px;
   }
 
-  /* Native fragment scrolling needs the preceding page's real height,
-     including its evidence cards. Keep other offscreen pages lazy. */
-  .rpt-page[data-print-section='true']:target,
-  .rpt-page[data-print-section='true']:has(+ .rpt-page:target),
-  .rpt-page[data-print-section='true']:has(+ .rpt-page:target)
+  /* Native fragment scrolling needs every preceding page's real height.
+     Otherwise an earlier lazy page can resize after the jump and move the
+     heading beneath the app header. Later offscreen pages stay lazy. */
+  .rpt-page[data-print-section='true']:is(:target, :has(~ .rpt-page:target)),
+  .rpt-page[data-print-section='true']:is(:target, :has(~ .rpt-page:target))
     :is(.rpt-photo-evidence-card, .rpt-attachment-card, .rpt-attachment-full-page) {
     content-visibility: visible;
   }
