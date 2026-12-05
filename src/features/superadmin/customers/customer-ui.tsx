@@ -4,7 +4,15 @@ import { type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { customerStatusLabel } from "@/api/superadminCustomers";
+import { ApiError } from "@/api/client";
 import "./customers.css";
+
+function PricingReviewAction({ error }: { error: unknown }) {
+  if (!(error instanceof ApiError) || !error.details || typeof error.details !== 'object') return null;
+  const details = error.details as { code?: unknown; detail?: { code?: unknown } };
+  if ((details.code ?? details.detail?.code) !== 'BILLING_PRICING_REVIEW_REQUIRED') return null;
+  return <p><a className="customer-link" href="mailto:info@weldinspectpro.com?subject=WeldInspectPro%20tariefcontrole">{t('Tarief laten bevestigen')}</a></p>;
+}
 
 export function State({
   loading,
@@ -31,6 +39,7 @@ export function State({
             ? translateSystemMessage(error.message)
             : t("De server heeft geen geldig antwoord gegeven.")}
         </p>
+        <PricingReviewAction error={error} />
         {onRetry && (
           <Button variant="secondary" onClick={onRetry}>{t("Opnieuw proberen")}</Button>
         )}
@@ -95,6 +104,7 @@ export function Notice({
       {error ? (
         <div className="customer-alert is-error" role="alert">
           {translateSystemMessage(error instanceof Error ? error.message : String(error))}
+          <PricingReviewAction error={error} />
         </div>
       ) : null}
       {message && (

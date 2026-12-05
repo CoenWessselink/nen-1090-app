@@ -15838,5 +15838,20 @@
     "nl": "Geen open afwijkingen of herinspecties.",
     "en": "No open nonconformities or reinspections.",
     "de": "Keine offenen Abweichungen oder Nachprüfungen."
+  },
+  "Het tarief van uw eerdere aanvraag moet worden bevestigd. Neem contact op met info@weldinspectpro.com en vermeld uw bedrijf. Vernieuw daarna dit overzicht en controleer het bedrag opnieuw.": {
+    "nl": "Het tarief van uw eerdere aanvraag moet worden bevestigd. Neem contact op met info@weldinspectpro.com en vermeld uw bedrijf. Vernieuw daarna dit overzicht en controleer het bedrag opnieuw.",
+    "en": "The price for your earlier request needs confirmation. Contact info@weldinspectpro.com and include your company name. Then refresh this overview and review the amount again.",
+    "de": "Der Preis Ihrer früheren Anfrage muss bestätigt werden. Kontaktieren Sie info@weldinspectpro.com und nennen Sie Ihr Unternehmen. Aktualisieren Sie danach diese Übersicht und prüfen Sie den Betrag erneut."
+  },
+  "De tariefbron moet eerst door de beheerder worden gecontroleerd.": {
+    "nl": "De tariefbron moet eerst door de beheerder worden gecontroleerd.",
+    "en": "The administrator must review the pricing source first.",
+    "de": "Die Preisquelle muss zuerst vom Administrator geprüft werden."
+  },
+  "Tarief laten bevestigen": {
+    "nl": "Tarief laten bevestigen",
+    "en": "Request price confirmation",
+    "de": "Preis bestätigen lassen"
   }
 }
