@@ -115,8 +115,8 @@ it("creates one uninspected weld, keeps its exact template, and retries only the
     screen.getByRole("button", { name: "Opslaan", exact: true }),
   );
   await screen.findByRole("button", { name: "Opslaan en uploads hervatten" });
-  expect(screen.getByLabelText("Huidige route")).toHaveTextContent(
-    "?created=w",
+  await waitFor(() =>
+    expect(screen.getByLabelText("Huidige route")).toHaveTextContent("?created=w"),
   );
   expect(api.create).toHaveBeenCalledTimes(1);
   expect(api.create.mock.calls[0][1]).toMatchObject({
