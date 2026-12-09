@@ -1,10 +1,10 @@
 import { t, useLanguage } from '@/i18n';
-import { useMemo, useState } from 'react';
-import { FolderKanban, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FolderKanban, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+
 import { InlineMessage } from '@/components/feedback/InlineMessage';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { useProjects } from '@/hooks/useProjects';
@@ -34,6 +34,34 @@ export function ProjectScopePicker({ description = t("Selecteer een projectconte
 
   const rows = useMemo<Project[]>(() => (projectsQuery.data?.items || []) as Project[], [projectsQuery.data]);
 
+  const pickerHost = useRef<HTMLDivElement>(null);
+  const onPick = useRef<(id: string) => void>(() => {});
+  onPick.current = id => {
+    const project = rows.find(row => String(row.id) === id);
+    if (!project) return;
+    const name = projectText(project, 'name', projectText(project, 'omschrijving'));
+    setProject({id, name, projectnummer: projectText(project, 'projectnummer', id)});
+    const target = targetPathForSelection(location.pathname, id);
+    if (target && location.pathname !== target) navigate(target);
+  };
+  const placeholder = t("Zoek project op nummer, naam of opdrachtgever");
+  useEffect(() => {
+    const field = document.createElement('cws-project-search');
+    field.setAttribute('placeholder', placeholder);
+    field.setAttribute('clear-label', t("Zoekopdracht wissen"));
+    field.addEventListener('cws-query', (e: CustomEvent<string>) => setSearch(e.detail));
+    field.addEventListener('cws-project', (e: CustomEvent<string>) => onPick.current(e.detail));
+    pickerHost.current?.replaceChildren(field);
+    return () => field.remove();
+  }, [placeholder]);
+  useEffect(() => {
+    const field = pickerHost.current?.firstElementChild as HTMLElement & {setItems: (items: {id:string,label:string}[], value:string) => void};
+    const options = rows.map(row => ({id:String(row.id),label:[row.projectnummer, projectText(row,'name',projectText(row,'omschrijving')), projectText(row,'client_name',projectText(row,'opdrachtgever'))].filter(Boolean).join(' · ')}));
+    if (activeProject && !options.some(p=>p.id===String(activeProject.id))) options.push({id:String(activeProject.id),label:projectLabel});
+    let current = true;
+    customElements.whenDefined('cws-project-search').then(()=>{if(current) field?.setItems(options,String(activeProject?.id??''));});
+    return () => {current=false;};
+  }, [rows, activeProject, projectLabel, placeholder]);
   return (
     <Card>
       <div className="section-title-row">
@@ -42,10 +70,7 @@ export function ProjectScopePicker({ description = t("Selecteer een projectconte
       </div>
       <div className="list-subtle" style={{ marginBottom: 12 }}>{description}</div>
       {hasProject ? <InlineMessage tone="success">{t("Actief project: {value0}", { value0: projectLabel })}</InlineMessage> : <InlineMessage tone="danger">{t("Nog geen project geselecteerd. Kies hieronder een project om documenten, welds en CE-dossier project-scoped te openen.")}</InlineMessage>}
-      <div className="search-shell inline-search-shell" style={{ marginTop: 12 }}>
-        <Search size={16} />
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Zoek project op nummer, naam of opdrachtgever")} />
-      </div>
+      <div ref={pickerHost} style={{ marginTop: 12 }} />
       {projectsQuery.isLoading ? <LoadingState label={t("Projecten laden...")} /> : null}
       {!projectsQuery.isLoading ? (
         <div className="list-stack compact-list" style={{ marginTop: 12 }}>
