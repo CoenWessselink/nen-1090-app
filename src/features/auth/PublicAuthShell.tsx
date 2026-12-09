@@ -15,8 +15,7 @@ export function PublicAuthShell({ children }: { children: ReactNode }) {
       <section className="wi-auth-story" aria-label={t("WeldInspect Pro")}>
         <WorkPhoto kind="workshop" className="wi-auth-photo" priority />
         <Link to={authContinuationPath('/login', location.search)} className="wi-auth-brand">
-          <span aria-hidden="true">{t("W")}</span>
-          <strong>{t("WeldInspect Pro")}</strong>
+          <img src="/weldinspect-logo.svg" width="207" height="48" alt="WeldInspectPro" />
         </Link>
         <div className="wi-auth-story-copy">
           <h2>{t("Van inspectie naar een onderbouwd dossier.")}</h2>

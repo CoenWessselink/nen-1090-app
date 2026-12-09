@@ -44,3 +44,14 @@ it("prints exactly once after a successful source is marked ready", async () => 
   expect(await startCeReportPrintWhenReady()).toBe(false);
   expect(window.print).toHaveBeenCalledTimes(1);
 });
+
+it("opens only one print dialog when load and component readiness coincide", async () => {
+  document.body.innerHTML = '<div class="rpt-page-wrap"></div>';
+  document.documentElement.setAttribute("data-ce-report-ready", "1");
+  const results = await Promise.all([
+    startCeReportPrintWhenReady(),
+    startCeReportPrintWhenReady(),
+  ]);
+  expect(results.sort()).toEqual([false, true]);
+  expect(window.print).toHaveBeenCalledTimes(1);
+});

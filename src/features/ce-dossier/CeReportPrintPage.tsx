@@ -209,8 +209,23 @@ async function waitForReportAssets() {
   const frames = Array.from(root?.querySelectorAll("iframe") || []);
   const objects = Array.from(root?.querySelectorAll("object") || []);
 
-  await Promise.all(
-    images.map((img) => {
+  // Subscribe to every attachment before waiting for images. Browsers can
+  // finish embedded previews while the company logo or weld photos are loading.
+  const previewLoads = [...frames, ...objects].map((preview) =>
+    new Promise<void>((resolve) => {
+      const finish = () => {
+        window.clearTimeout(timer);
+        preview.removeEventListener("load", finish);
+        preview.removeEventListener("error", finish);
+        resolve();
+      };
+      const timer = window.setTimeout(finish, 2200);
+      preview.addEventListener("load", finish);
+      preview.addEventListener("error", finish);
+    }),
+  );
+
+  const imageLoads = images.map((img) => {
       if (img.complete)
         return img.naturalWidth > 0
           ? Promise.resolve()
@@ -250,44 +265,8 @@ async function waitForReportAssets() {
           { once: true },
         );
       });
-    }),
-  );
-
-  await Promise.all(
-    frames.map(
-      (frame) =>
-        new Promise<void>((resolve) => {
-          let done = false;
-          const finish = () => {
-            if (!done) {
-              done = true;
-              resolve();
-            }
-          };
-          frame.onload = finish;
-          frame.onerror = finish;
-          window.setTimeout(finish, 2200);
-        }),
-    ),
-  );
-
-  await Promise.all(
-    objects.map(
-      (objectEl) =>
-        new Promise<void>((resolve) => {
-          let done = false;
-          const finish = () => {
-            if (!done) {
-              done = true;
-              resolve();
-            }
-          };
-          objectEl.onload = finish;
-          objectEl.onerror = finish;
-          window.setTimeout(finish, 2200);
-        }),
-    ),
-  );
+    });
+  await Promise.all([...imageLoads, ...previewLoads]);
 
   if (
     document.querySelector(".rpt-page-wrap") === root &&

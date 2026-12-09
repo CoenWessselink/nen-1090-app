@@ -39,7 +39,7 @@ export async function startCeReportPrintWhenReady(timeoutMs = 16000) {
       } catch {
         return false;
       }
-      if (!canPrintCeReport(root) || window.location.href !== startUrl)
+      if (window[CE_REPORT_PRINT_FIRED] || !canPrintCeReport(root) || window.location.href !== startUrl)
         return false;
       window[CE_REPORT_PRINT_FIRED] = true;
       window.print();

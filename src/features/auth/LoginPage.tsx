@@ -83,7 +83,7 @@ export default function LoginPage() {
   }
   return (
     <PublicAuthShell>
-      <h1>{t("Inloggen")}</h1>
+      <h1 lang="en">Log in to WeldInspectPro</h1>
       <p className="wi-auth-intro">{t("Log in en ga verder waar je gebleven was.")}</p>
       {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
       <form onSubmit={handleSubmit}>
@@ -162,6 +162,7 @@ export default function LoginPage() {
         ) : null}
       </form>
       <p className="wi-auth-note">{t("Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.")}</p>
+      <p className="wi-auth-note"><a href="mailto:info@weldinspectpro.com">info@weldinspectpro.com</a></p>
       <p className="wi-auth-note"><a href={`/demo/?lang=${getLanguage()}`}>{t("Eerst zelf proberen? Open de demo")}</a></p>
     </PublicAuthShell>
   );
