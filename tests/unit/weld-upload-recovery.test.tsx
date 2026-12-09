@@ -159,11 +159,7 @@ it("resumes the saved weld from the recovery URL after a reload without creating
 it("prevents creation in a read-only support workspace", async () => {
   api.writable = false;
   mount();
-  await screen.findByLabelText("Lasnummer *");
-  await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Opslaan", exact: true }),
-    ).toBeDisabled(),
-  );
+  await screen.findByRole("heading", { name: "Lasoverzicht" });
+  expect(screen.queryByRole("button", { name: "Opslaan", exact: true })).not.toBeInTheDocument();
   expect(api.create).not.toHaveBeenCalled();
 });

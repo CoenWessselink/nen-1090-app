@@ -54,12 +54,14 @@ export function WeldEvidencePanel({
   selected,
   onSelect,
   allowDelete = false,
+  onlySelected = false,
 }: {
   projectId: string;
   weldId: string;
   selected?: string[];
   onSelect?: (ids: string[]) => void;
   allowDelete?: boolean;
+  onlySelected?: boolean;
 }) {
   useLanguage();
   const writable = useAccess("welds.write");
@@ -129,6 +131,7 @@ export function WeldEvidencePanel({
       setBusy("");
     }
   }
+  const visible = onlySelected ? query.data?.filter(item => selected?.includes(item.id)) : query.data;
   return (
     <div className="wi-stack">
       {error ? <Message tone="error">{error}</Message> : null}
@@ -137,13 +140,13 @@ export function WeldEvidencePanel({
         error={query.error}
         onRetry={() => query.refetch()}
         empty={
-          !query.data?.length
-            ? t("Nog geen bewijsbestanden bij deze las.")
+          !visible?.length
+            ? onlySelected ? t("Niet vastgelegd") : t("Nog geen bewijsbestanden bij deze las.")
             : undefined
         }
       >
         <div>
-          {query.data?.map((item) => (
+          {visible?.map((item) => (
             <div className="wi-file-row" key={item.id}>
               <div>
                 {onSelect ? (
