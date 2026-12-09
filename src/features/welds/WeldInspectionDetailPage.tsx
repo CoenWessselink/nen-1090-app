@@ -538,65 +538,76 @@ function InspectionForm({
                         t("Geen normverwijzing vastgelegd")}
                     </p>
                     {current.help_text ? <p>{builtinItemText(run.template_presentation, current, "help_text", current.help_text)}</p> : null}
-                    <div className="wi-result-buttons">
-                      {[
-                        ["conform", t("Conform")],
-                        ["not_conform", t("Niet conform")],
-                        ["in_control", t("In controle")],
-                        ...(current.allow_na
-                          ? [["not_applicable", t("N.v.t.")]]
-                          : []),
-                        ["uninspected", t("Niet gecontroleerd")],
-                      ].map(([value, title]) => (
-                        <Button
-                          key={value}
-                          variant={
-                            value === normalizeInspectionResult(current.result)
-                              ? "primary"
-                              : "secondary"
-                          }
-                          disabled={busy || hasPendingUploads || !writable || Boolean(conflict)}
-                          aria-pressed={
-                            value === normalizeInspectionResult(current.result)
-                          }
-                          onClick={() => patch({ result: value })}
-                        >
-                          {title}
-                        </Button>
-                      ))}
-                    </div>
-                    <div className="wi-form-grid">
-                      <label className="wi-field">{t("Gemeten waarde")}<Input
-                          value={current.measured_value || ""}
-                          disabled={busy || !writable || Boolean(conflict)}
-                          onChange={(e) =>
-                            patch({ measured_value: e.target.value })
-                          }
-                          placeholder={
-                            current.unit
-                              ? t("Waarde in {value0}", { value0: current.unit })
-                              : t("Waarde")
-                          }
-                        />
-                      </label>
-                      <label className="wi-field">{t("Eenheid")}<Input
-                          value={current.unit || ""}
-                          disabled={busy || !writable || Boolean(conflict)}
-                          onChange={(e) => patch({ unit: e.target.value })}
-                        />
-                      </label>
-                      <label className="wi-field wi-span-full">{t("Toelichting / afwijking")}<textarea
-                          value={current.comment || ""}
-                          disabled={busy || !writable || Boolean(conflict)}
-                          onChange={(e) => patch({ comment: e.target.value })}
-                          placeholder={
-                            current.result === "not_applicable"
-                              ? t("Motiveer waarom dit controlepunt niet van toepassing is.")
-                              : t("Leg de waarneming of afwijking vast.")
-                          }
-                        />
-                      </label>
-                    </div>
+                    {writable ? (
+                      <>
+                        <div className="wi-result-buttons">
+                          {[
+                            ["conform", t("Conform")],
+                            ["not_conform", t("Niet conform")],
+                            ["in_control", t("In controle")],
+                            ...(current.allow_na
+                              ? [["not_applicable", t("N.v.t.")]]
+                              : []),
+                            ["uninspected", t("Niet gecontroleerd")],
+                          ].map(([value, title]) => (
+                            <Button
+                              key={value}
+                              variant={
+                                value === normalizeInspectionResult(current.result)
+                                  ? "primary"
+                                  : "secondary"
+                              }
+                              disabled={busy || hasPendingUploads || Boolean(conflict)}
+                              aria-pressed={
+                                value === normalizeInspectionResult(current.result)
+                              }
+                              onClick={() => patch({ result: value })}
+                            >
+                              {title}
+                            </Button>
+                          ))}
+                        </div>
+                        <div className="wi-form-grid">
+                          <label className="wi-field">{t("Gemeten waarde")}<Input
+                              value={current.measured_value || ""}
+                              disabled={busy || Boolean(conflict)}
+                              onChange={(e) =>
+                                patch({ measured_value: e.target.value })
+                              }
+                              placeholder={
+                                current.unit
+                                  ? t("Waarde in {value0}", { value0: current.unit })
+                                  : t("Waarde")
+                              }
+                            />
+                          </label>
+                          <label className="wi-field">{t("Eenheid")}<Input
+                              value={current.unit || ""}
+                              disabled={busy || Boolean(conflict)}
+                              onChange={(e) => patch({ unit: e.target.value })}
+                            />
+                          </label>
+                          <label className="wi-field wi-span-full">{t("Toelichting / afwijking")}<textarea
+                              value={current.comment || ""}
+                              disabled={busy || Boolean(conflict)}
+                              onChange={(e) => patch({ comment: e.target.value })}
+                              placeholder={
+                                current.result === "not_applicable"
+                                  ? t("Motiveer waarom dit controlepunt niet van toepassing is.")
+                                  : t("Leg de waarneming of afwijking vast.")
+                              }
+                            />
+                          </label>
+                        </div>
+                      </>
+                    ) : (
+                      <DetailList items={[
+                        [t("Resultaat"), <InspectionStatus value={current.result} />],
+                        [t("Gemeten waarde"), current.measured_value],
+                        [t("Eenheid"), current.unit],
+                        [t("Toelichting / afwijking"), current.comment],
+                      ]} />
+                    )}
                     {issues
                       .filter((issue) => issue.key === criterionKey(current))
                       .map((issue) => (
@@ -613,21 +624,24 @@ function InspectionForm({
                         <Badge tone="info">{t("Document verplicht")}</Badge>
                       ) : null}
                     </div>
-                    <CriterionEvidenceCapture
-                      entries={uploads.entries}
-                      displayLabel={entry => builtinItemText(run.template_presentation, items.find(item => criterionKey(item) === entry.criterion), "label", entry.label)}
-                      disabled={!writable || saving || Boolean(conflict)}
-                      busy={uploads.busy}
-                      onAdd={files => void uploads.add(files, criterionKey(current), current.label || current.code)}
-                      onRetry={() => void uploads.retry()}
-                      onRemove={uploads.remove}
-                    />
+                    {writable && (
+                      <CriterionEvidenceCapture
+                        entries={uploads.entries}
+                        displayLabel={entry => builtinItemText(run.template_presentation, items.find(item => criterionKey(item) === entry.criterion), "label", entry.label)}
+                        disabled={saving || Boolean(conflict)}
+                        busy={uploads.busy}
+                        onAdd={files => void uploads.add(files, criterionKey(current), current.label || current.code)}
+                        onRetry={() => void uploads.retry()}
+                        onRemove={uploads.remove}
+                      />
+                    )}
                     <details className="wi-weld-defaults">
-                      <summary>{t("Bestaand bewijs kiezen")} · {current.evidence_attachment_ids?.length || 0} {t("geselecteerd")}</summary>
+                      <summary>{writable ? t("Bestaand bewijs kiezen") : t("Bewijs bij dit controlepunt")} · {current.evidence_attachment_ids?.length || 0} {t("geselecteerd")}</summary>
                       <WeldEvidencePanel
                         projectId={projectId}
                         weldId={weldId}
                         selected={current.evidence_attachment_ids || []}
+                        onlySelected={!writable}
                         onSelect={writable && !busy && !conflict ? ids => patch({ evidence_attachment_ids: ids }) : undefined}
                       />
                     </details>
@@ -657,16 +671,18 @@ function InspectionForm({
                     </div>
                   </Card>
                   <Card>
-                    <label className="wi-field">{t("Algemene opmerkingen")}<textarea
-                        value={notes}
-                        disabled={busy || !writable || Boolean(conflict)}
-                        onChange={(e) => {
-                          setNotes(e.target.value);
-                          dirtyRef.current = true;
-                          setDirty(true);
-                        }}
-                      />
-                    </label>
+                    {writable ? (
+                      <label className="wi-field">{t("Algemene opmerkingen")}<textarea
+                          value={notes}
+                          disabled={busy || Boolean(conflict)}
+                          onChange={(e) => {
+                            setNotes(e.target.value);
+                            dirtyRef.current = true;
+                            setDirty(true);
+                          }}
+                        />
+                      </label>
+                    ) : <DetailList items={[[t("Algemene opmerkingen"), notes]]} />}
                     <details className="wi-inspection-source-details">
                       <summary>{t("Inspectiegegevens")}</summary>
                       <DetailList
@@ -697,48 +713,50 @@ function InspectionForm({
               <Card>
                 <h2>{t("Geen controlepunten beschikbaar")}</h2>
                 <p>{t("Koppel het juiste inspectietemplate aan de las. Er wordt geen resultaat toegekend zolang controlepunten ontbreken.")}</p>
-                <Link
-                  className="btn btn-primary"
-                  to={`/projecten/${projectId}/lassen/${weldId}/bewerken${listParams.size ? `?list=${encodeURIComponent(listParams.toString())}` : ""}`}
-                >{t("Template koppelen")}</Link>
+                {writable && (
+                  <Link
+                    className="btn btn-primary"
+                    to={`/projecten/${projectId}/lassen/${weldId}/bewerken${listParams.size ? `?list=${encodeURIComponent(listParams.toString())}` : ""}`}
+                  >{t("Template koppelen")}</Link>
+                )}
               </Card>
             )}
-            <div className="wi-sticky-actions wi-inspection-actions">
-              <span className="wi-muted">
-                {dirty
-                  ? t("Niet-opgeslagen wijzigingen")
-                  : run.persisted
-                    ? t("Opgeslagen versie")
-                    : t("Nog niet opgeslagen")}
-              </span>
-              <div className="wi-actions">
-                {pendingRequired.length ? <span className="wi-next-note wi-muted">{t("Nog {count} verplichte controlepunten te beoordelen.", { count: pendingRequired.length })}</span> : null}
-                <Button
-                  variant="secondary"
-                  disabled={
-                    busy ||
-                    !writable ||
-                    !items.length ||
-                    Boolean(conflict) ||
-                    uploads.pending > 0
-                  }
-                  onClick={() => save(false)}
-                >
-                  {saving ? t("Opslaan…") : t("Tussentijds opslaan")}
-                </Button>
-                <Button
-                  disabled={
-                    busy ||
-                    !writable ||
-                    !items.length ||
-                    Boolean(conflict) ||
-                    uploads.pending > 0 || pendingRequired.length > 0 || issues.length > 0
-                  }
-                  title={pendingRequired.length ? t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.") : undefined}
-                  onClick={() => save(true)}
-                >{t("Opslaan en volgende las")}</Button>
+            {writable && (
+              <div className="wi-sticky-actions wi-inspection-actions">
+                <span className="wi-muted">
+                  {dirty
+                    ? t("Niet-opgeslagen wijzigingen")
+                    : run.persisted
+                      ? t("Opgeslagen versie")
+                      : t("Nog niet opgeslagen")}
+                </span>
+                <div className="wi-actions">
+                  {pendingRequired.length ? <span className="wi-next-note wi-muted">{t("Nog {count} verplichte controlepunten te beoordelen.", { count: pendingRequired.length })}</span> : null}
+                  <Button
+                    variant="secondary"
+                    disabled={
+                      busy ||
+                      !items.length ||
+                      Boolean(conflict) ||
+                      uploads.pending > 0
+                    }
+                    onClick={() => save(false)}
+                  >
+                    {saving ? t("Opslaan…") : t("Tussentijds opslaan")}
+                  </Button>
+                  <Button
+                    disabled={
+                      busy ||
+                      !items.length ||
+                      Boolean(conflict) ||
+                      uploads.pending > 0 || pendingRequired.length > 0 || issues.length > 0
+                    }
+                    title={pendingRequired.length ? t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.") : undefined}
+                    onClick={() => save(true)}
+                  >{t("Opslaan en volgende las")}</Button>
+                </div>
               </div>
-            </div>
+            )}
           </>
         ) : null}
       </ResourceState>

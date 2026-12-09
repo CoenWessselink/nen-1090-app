@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
+  Navigate,
   useNavigate,
   useParams,
   useSearchParams,
@@ -81,6 +82,7 @@ const list = (value: unknown): Row[] =>
 export function WeldFormPage({ edit = false }: { edit?: boolean }) {
   useLanguage();
   const canCreateProjects = useAccess("projects.write");
+  const canWriteWelds = useAccess("welds.write");
   const { projectId = "", weldId = "" } = useParams();
   const [params] = useSearchParams();
   const [search, setSearch] = useState("");
@@ -88,8 +90,11 @@ export function WeldFormPage({ edit = false }: { edit?: boolean }) {
   const projects = useQuery({
     queryKey: ["projects-weld-picker", search],
     queryFn: () => getProjects({ search, limit: 100 }),
-    enabled: !projectId,
+    enabled: !projectId && canWriteWelds,
   });
+  if (!canWriteWelds && !weldId && !params.get("created")) {
+    return <Navigate replace to={projectId ? worklistPath(projectId, worklistSearch(params.get("list"))) : "/projecten"} />;
+  }
   if (!projectId)
     return (
       <MobilePageScaffold
@@ -416,7 +421,7 @@ function WeldForm({
   ].find((query) => query.isError)?.error;
   return (
     <MobilePageScaffold
-      title={edit ? t("Las bewerken") : t("Nieuwe las")}
+      title={!writable ? t("Lasgegevens") : edit ? t("Las bewerken") : t("Nieuwe las")}
       subtitle={String(
         project.data?.name || t("Lasgegevens, uitvoering en bewijs"),
       )}
@@ -525,14 +530,16 @@ function WeldForm({
           <div className="wi-stack">
             <Card>
               <h2>{t("Foto’s en bewijs")}</h2>
-              <UploadQueuePanel
-                entries={uploads.entries}
-                onAdd={uploads.add}
-                onRemove={uploads.remove}
-                busy={saving || uploads.busy || !writable}
-                accept="image/*"
-                camera
-              />
+              {writable && (
+                <UploadQueuePanel
+                  entries={uploads.entries}
+                  onAdd={uploads.add}
+                  onRemove={uploads.remove}
+                  busy={saving || uploads.busy}
+                  accept="image/*"
+                  camera
+                />
+              )}
               {savedId ? (
                 <WeldEvidencePanel
                   projectId={projectId}
@@ -576,40 +583,42 @@ function WeldForm({
             </Card>
           </div>
         </div>
-        <div className="wi-sticky-actions">
-          <div className="wi-actions">
-            <Button
-              variant="secondary"
-              disabled={saving || !writable}
-              onClick={() => navigate(returnPath)}
-            >{t("Annuleren")}</Button>
-            {edit ? (
+        {writable && (
+          <div className="wi-sticky-actions">
+            <div className="wi-actions">
               <Button
-                variant="danger"
-                disabled={saving || !writable}
-                onClick={() => setRemove(true)}
-              >{t("Verwijderen")}</Button>
-            ) : null}
+                variant="secondary"
+                disabled={saving}
+                onClick={() => navigate(returnPath)}
+              >{t("Annuleren")}</Button>
+              {edit ? (
+                <Button
+                  variant="danger"
+                  disabled={saving}
+                  onClick={() => setRemove(true)}
+                >{t("Verwijderen")}</Button>
+              ) : null}
+            </div>
+            <div className="wi-actions">
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={() => save("list")}
+              >
+                {saving
+                  ? t("Opslaan…")
+                  : savedId && uploads.pending
+                    ? t("Opslaan en uploads hervatten")
+                    : t("Opslaan")}
+              </Button>
+              {!edit ? <Button variant="secondary" disabled={saving} onClick={() => save("another")}>{t("Opslaan en nog een las")}</Button> : null}
+              <Button
+                disabled={saving || !form.template_id}
+                onClick={() => save("inspect")}
+              >{t("Opslaan en controleren")}</Button>
+            </div>
           </div>
-          <div className="wi-actions">
-            <Button
-              variant="secondary"
-              disabled={saving || !writable}
-              onClick={() => save("list")}
-            >
-              {saving
-                ? t("Opslaan…")
-                : savedId && uploads.pending
-                  ? t("Opslaan en uploads hervatten")
-                  : t("Opslaan")}
-            </Button>
-            {!edit ? <Button variant="secondary" disabled={saving || !writable} onClick={() => save("another")}>{t("Opslaan en nog een las")}</Button> : null}
-            <Button
-              disabled={saving || !writable || !form.template_id}
-              onClick={() => save("inspect")}
-            >{t("Opslaan en controleren")}</Button>
-          </div>
-        </div>
+        )}
       </ResourceState>
       <ConfirmDialog
         open={remove}

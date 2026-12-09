@@ -146,50 +146,53 @@ export function InspectionRepairPanel({
           ) : (
             <p className="wi-muted">{t("Er zijn geen actuele afgekeurde controlepunten.")}</p>
           )}
-          <label className="wi-field">{t("Uitgevoerd herstel")}<textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t("Beschrijf wat is hersteld en welke controlepunten dit betreft.")}
-            />
-          </label>
-          <h3>{t("Herstelbewijs")}</h3>
-          <p className="wi-muted">{t("Voeg het herstelbewijs toe en selecteer minimaal één opgeslagen bestand voor deze registratie.")}</p>
-          <UploadQueuePanel
-            entries={uploads.entries}
-            onAdd={uploads.add}
-            onRemove={uploads.remove}
-            busy={busy || !writable}
-            accept="image/*"
-            camera
-          />
-          {uploads.pending ? (
-            <Button
-              variant="secondary"
-              disabled={busy || !writable}
-              onClick={upload}
-            >{t("Bewijs uploaden")}</Button>
-          ) : null}
-          <WeldEvidencePanel
-            projectId={projectId}
-            weldId={weldId}
-            selected={evidence}
-            onSelect={writable ? setEvidence : undefined}
-          />
-          <Button
-            disabled={
-              !writable ||
-              busy ||
-              dirty ||
-              !run.revision ||
-              !failed.length ||
-              description.trim().length < 3 ||
-              !evidence.length ||
-              uploads.pending > 0
-            }
-            onClick={() => action("repair")}
-          >
-            {busy ? t("Opslaan…") : t("Herstel vastleggen")}
-          </Button>
+          {writable && (
+            <>
+              <label className="wi-field">{t("Uitgevoerd herstel")}<textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t("Beschrijf wat is hersteld en welke controlepunten dit betreft.")}
+                />
+              </label>
+              <h3>{t("Herstelbewijs")}</h3>
+              <p className="wi-muted">{t("Voeg het herstelbewijs toe en selecteer minimaal één opgeslagen bestand voor deze registratie.")}</p>
+              <UploadQueuePanel
+                entries={uploads.entries}
+                onAdd={uploads.add}
+                onRemove={uploads.remove}
+                busy={busy}
+                accept="image/*"
+                camera
+              />
+              {uploads.pending ? (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={upload}
+                >{t("Bewijs uploaden")}</Button>
+              ) : null}
+              <WeldEvidencePanel
+                projectId={projectId}
+                weldId={weldId}
+                selected={evidence}
+                onSelect={setEvidence}
+              />
+              <Button
+                disabled={
+                  busy ||
+                  dirty ||
+                  !run.revision ||
+                  !failed.length ||
+                  description.trim().length < 3 ||
+                  !evidence.length ||
+                  uploads.pending > 0
+                }
+                onClick={() => action("repair")}
+              >
+                {busy ? t("Opslaan…") : t("Herstel vastleggen")}
+              </Button>
+            </>
+          )}
         </Card>
         <Card>
           <h2>{t("Herinspectie")}</h2>
@@ -214,25 +217,28 @@ export function InspectionRepairPanel({
           ) : currentRepair ? (
             <p>{currentRepair.description}</p>
           ) : (
-            <Message>{t("Leg eerst het herstel vast.")}</Message>
+            <Message>{writable ? t("Leg eerst het herstel vast.") : t("Niet vastgelegd")}</Message>
           )}
-          <label className="wi-field">{t("Reden voor herinspectie")}<textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </label>
-          <Button
-            disabled={
-              !writable ||
-              busy ||
-              dirty ||
-              !run.revision ||
-              !currentRepair ||
-              currentRepair.status !== "recorded" ||
-              !reason.trim()
-            }
-            onClick={() => action("reinspect")}
-          >{t("Herinspectie starten")}</Button>
+          {writable && (
+            <>
+              <label className="wi-field">{t("Reden voor herinspectie")}<textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </label>
+              <Button
+                disabled={
+                  busy ||
+                  dirty ||
+                  !run.revision ||
+                  !currentRepair ||
+                  currentRepair.status !== "recorded" ||
+                  !reason.trim()
+                }
+                onClick={() => action("reinspect")}
+              >{t("Herinspectie starten")}</Button>
+            </>
+          )}
         </Card>
       </div>
       <Card>

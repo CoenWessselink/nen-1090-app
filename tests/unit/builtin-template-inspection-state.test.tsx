@@ -3,8 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn(), upload: vi.fn() }));
-vi.mock('@/hooks/useAccess', () => ({ useAccess: () => true }));
+const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn(), upload: vi.fn(), writable: true }));
+vi.mock('@/hooks/useAccess', () => ({ useAccess: () => api.writable }));
 vi.mock('@/api/projects', () => ({ getProject: async () => ({ id: 'p', name: 'Eigen projectnaam' }), getProjectWelds: async () => ({ items: [] }) }));
 vi.mock('@/api/welds', () => ({ getWeld: async () => ({ id: 'w', weld_no: 'LAS-01' }), getWeldAttachments: async () => [], uploadWeldEvidence: api.upload }));
 vi.mock('@/api/inspectionRuntime', async original => ({ ...(await original<Record<string, unknown>>()), getSafeWeldInspection: api.read, saveSafeWeldInspection: api.save }));
@@ -18,6 +18,7 @@ const descriptor = { kind: 'builtin_en_iso_v1', template_id: 'ba046027-c975-49f5
 const rawItem = { code: source.code, criterion_key: source.code, label: source.label.nl, title: source.label.nl, help_text: source.help_text.nl, group: 'project_documentatio', section_code: 'project_documentatio', required: true, result: 'uninspected', measured_value: '2', comment: '', evidence_attachment_ids: [] as string[] };
 const run = { id: 'i', template_id: 'ba046027-c975-49f5-bdb9-4390d16a9d36', template_code: '', template_name: catalog.templates.EU_EXC2_STANDARD_WELD_V1.name.nl, template_version: 1, template_presentation: descriptor, persisted: true, revision: 'revision-1', notes: 'Eigen inspectienotitie', sections: [{ code: 'project_documentatio', name: 'project_documentatio', items: [rawItem] }] };
 beforeEach(() => {
+  api.writable = true;
   setLanguage('nl', false);
   api.read.mockReset().mockResolvedValue(structuredClone(run));
   api.save.mockReset().mockImplementation(async (_project, _weld, body) => ({ ...run, revision: 'revision-2', sections: [{ ...run.sections[0], items: body.results }] }));
@@ -50,4 +51,17 @@ it('switches rendered template text without refetching, resetting input or trans
     expected_revision: 'revision-1', template_id: 'ba046027-c975-49f5-bdb9-4390d16a9d36', remarks: 'Eigen inspectienotitie', notes: 'Eigen inspectienotitie',
     results: [{ ...rawItem, result: 'conform', comment: 'Eigen notitie — niet vertalen', evidence_attachment_ids: ['photo'] }],
   }]);
+});
+
+
+it('renders recorded values for readers without assessment, upload or save controls', async () => {
+  api.writable = false;
+  const router = createMemoryRouter([{ path: '/projecten/:projectId/lassen/:weldId/inspectie', element: <WeldInspectionDetailPage /> }], { initialEntries: ['/projecten/p/lassen/w/inspectie'] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  await screen.findByText('Je bekijkt deze inspectie alleen-lezen.');
+  expect(screen.queryByRole('button', { name: 'Conform', exact: true })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Tussentijds opslaan' })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Foto bij dit controlepunt')).not.toBeInTheDocument();
+  expect(screen.getByText('Eigen inspectienotitie')).toBeVisible();
+  expect(screen.getByText('2', { selector: 'dd' })).toBeVisible();
 });
