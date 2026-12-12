@@ -545,7 +545,7 @@
       "features/auth/LogoutPage.tsx:43",
       "features/instellingen/components/CompanySettingsCard.tsx:366",
       "features/mobile/ProjectInvitation.tsx:41",
-      "features/mobile/ProjectInvitation.tsx:135",
+      "features/mobile/ProjectInvitation.tsx:141",
       "features/mobile/UploadQueuePanel.tsx:72",
       "features/superadmin/customers/customer-ui.tsx:44"
     ],
@@ -702,7 +702,7 @@
       "features/mobile/MobileDocumentsPage.tsx:416",
       "features/mobile/MobileProjectCreatePage.tsx:207",
       "features/mobile/MobileRapportagePage.tsx:194",
-      "features/mobile/ProjectInvitation.tsx:133",
+      "features/mobile/ProjectInvitation.tsx:139",
       "features/projects/components/ProjectEditDialog.tsx:215",
       "features/settings/components/InspectionTemplatesManager.tsx:162",
       "features/superadmin/commercial-governance/TenantFeatureFlagsPanel.tsx:155",
@@ -1498,7 +1498,7 @@
       "components/overlays/Modal.tsx:238",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:768",
       "features/lascontrole/components/WeldInspectionModal.tsx:462",
-      "features/mobile/ProjectInvitation.tsx:133",
+      "features/mobile/ProjectInvitation.tsx:139",
       "features/superadmin/customers/CustomerPanels.tsx:383"
     ],
     "Selecteer een projectcontext voor project-scoped schermen.": [
@@ -7649,13 +7649,13 @@
       "features/mobile/ProjectInvitation.tsx:120"
     ],
     "Persoonlijke toelichting (optioneel)": [
-      "features/mobile/ProjectInvitation.tsx:126"
+      "features/mobile/ProjectInvitation.tsx:132"
     ],
     "Versturen…": [
-      "features/mobile/ProjectInvitation.tsx:138"
+      "features/mobile/ProjectInvitation.tsx:144"
     ],
     "Uitnodiging versturen": [
-      "features/mobile/ProjectInvitation.tsx:138",
+      "features/mobile/ProjectInvitation.tsx:144",
       "features/superadmin/customers/CustomerPanels.tsx:173",
       "features/superadmin/customers/CustomerPanels.tsx:322"
     ],

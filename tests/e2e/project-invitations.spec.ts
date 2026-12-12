@@ -17,7 +17,7 @@ async function fixture(page: Page, role = 'tenant_admin', status = 200) {
       : route.fulfill({ json: {email: 'ed@example.test', role, tenant_id: 'test', tenant: 'Demo staalbouw'} });
     if (path.endsWith('/auth/refresh')) return route.fulfill({ status: 401, json: {} });
     if (path.endsWith('/team/users')) {
-      const row = {user_id:'u1', tenant_user_id:membership, name:'Ben', email:'ben@example.test',
+      const row = {user_id:'u1', tenant_user_id:membership, name:'Ben', email:'ben.voorbeeld-met-lang-adres@staalbouw.example.test',
         status:'active', role:'viewer', created_at:null};
       return route.fulfill({json:{ok:true, users:[row,
         {...row, tenant_user_id:'self', email:'ed@example.test'},
@@ -50,6 +50,10 @@ for (const [width, lang, label] of [[1440,'nl','Collega uitnodigen'],[390,'en','
     const modal = page.getByRole('dialog');
     await expect(modal.locator('option')).toHaveCount(2);
     await modal.locator('select').selectOption(membership);
+    const recipient = modal.locator('#wi-invitation-recipient');
+    await expect(recipient).toContainText('ben.voorbeeld-met-lang-adres@staalbouw.example.test');
+    await expect(recipient).toContainText(/Lezer|Viewer|Leser/);
+    expect(await recipient.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     await modal.locator('textarea').fill('Review the assembly.');
     await expect(modal.locator('form')).toBeInViewport();
     expect(await modal.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);

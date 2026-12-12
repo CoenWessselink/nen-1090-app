@@ -113,16 +113,22 @@ function InvitationForm({projectId, title, onClose}: {projectId: string; title: 
           : <>
             <p>{t("De link opent dit project na inloggen en is zeven dagen geldig. De bestaande rechten blijven gelijk.")}</p>
             <label>{t("Actief bedrijfslid")}
-              <select required disabled={send.isPending} value={memberId} onChange={event => {
+              <select required disabled={send.isPending} value={memberId} aria-describedby={selected ? 'wi-invitation-recipient' : undefined} onChange={event => {
                 setMemberId(event.target.value);
                 send.reset();
               }}>
                 <option value="">{t("Kies een collega")}</option>
                 {members.map(member => <option key={member.tenant_user_id} value={member.tenant_user_id}>
-                  {[member.name, member.email, companyRoleLabel(member.role)].filter(Boolean).join(' · ')}
+                  {[member.name, member.email].filter(Boolean).join(' · ')}
                 </option>)}
               </select>
             </label>
+            {selected && (
+              <p id="wi-invitation-recipient" aria-live="polite">
+                <strong>{selected.name || selected.email}</strong> · {companyRoleLabel(selected.role)}
+                {selected.name && <span>{selected.email}</span>}
+              </p>
+            )}
             <label>{t("Persoonlijke toelichting (optioneel)")}
               <textarea rows={3} maxLength={500} disabled={send.isPending} value={message} onChange={e => setMessage(e.target.value)} />
             </label>
