@@ -663,6 +663,29 @@ for (const width of [1440, 390]) {
     await expect(page).toHaveURL(/\/projecten\/p2\/overzicht/);
     await expect(page.getByRole('heading', {name: /P-502.*Kademuur/})).toBeVisible();
     await expect(page.getByRole('button', {name: /Projectgegevens wijzigen|Las toevoegen/})).toHaveCount(0);
+    await page.locator('.wi-back').first().click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    // Use the same picker in the project list, including its filtered return path.
+    await page.goto('/projecten?lang=nl&status=concept');
+    const listField = picker.getByRole('combobox', { name: 'Zoeken' });
+    await expect(listField).toBeVisible();
+    await listField.fill('Kademuur');
+    await expect(page).toHaveURL(/q=Kademuur/);
+    await expect(option).toBeInViewport({ ratio: 1 });
+    await listField.press('ArrowDown');
+    await expect(option).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('link', { name: /P-501/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /P-502/ }).first()).toBeVisible();
+    await expect(option).toHaveAttribute('aria-selected', 'true');
+    await page.screenshot({path: info.outputPath('project-list-picker-' + width + '.png')});
+    await listField.press('Enter');
+    await expect(page.getByRole('heading', {name: /P-502.*Kademuur/})).toBeVisible();
+    await page.locator('.wi-back').first().click();
+    await expect(page).toHaveURL(/\/projecten\?/);
+    await expect(listField).toHaveValue('Kademuur');
+    expect(new URL(page.url()).searchParams.get('status')).toBe('concept');
+    await expect(page.getByRole('button', {name: /Bewerk|Verwijder/})).toHaveCount(0);
     expect(writes).toEqual([]);
   });
 }

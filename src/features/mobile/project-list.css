@@ -103,3 +103,21 @@
     padding: 16px;
   }
 }
+
+.project-list-search cws-project-search {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.85;
+  color: #102338;
+}
+.project-list-search cws-project-search:focus-within {
+  outline: 2px solid #176be8;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 760px) {
+  .wi-workflow-body .project-list-toolbar > .project-list-search {
+    /* Reserve space for the shared list border and its focus outline. */
+    padding-inline: 5px 9px;
+  }
+}

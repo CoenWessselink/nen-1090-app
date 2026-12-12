@@ -1,7 +1,8 @@
 import { t, useLanguage } from '@/i18n';
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, Plus, RefreshCw } from "lucide-react";
+import { ChevronRight, FolderKanban, Plus, RefreshCw } from "lucide-react";
 import { getWorkQueue, type WorkItem } from "@/api/workflow";
 import { getDashboardSummary } from "@/api/dashboard";
 import { Button } from "@/components/ui/Button";
@@ -18,8 +19,60 @@ import {
 } from "./WorkflowUI";
 import { workItemPath } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
-import { ProjectScopePicker } from '@/components/project-scope/ProjectScopePicker';
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useProjectContext } from "@/context/ProjectContext";
+import { getProjects } from "@/api/projects";
+import { projectClient, projectCode, projectTitle } from "./mobile-utils";
+import { ProjectPicker } from "./ProjectPicker";
 import { WorkPhoto } from '@/components/media/WorkPhoto';
+
+function DashboardProjectPicker() {
+  useLanguage();
+  const navigate = useNavigate();
+  const { setProject } = useProjectContext();
+  const [query, setQuery] = useState("");
+  const search = useDebouncedValue(query.trim());
+  const projects = useQuery({
+    queryKey: ["projects", "picker", search],
+    queryFn: ({ signal }) => getProjects({ page: 1, limit: 20, search }, signal),
+    staleTime: 30_000,
+  });
+  const rows = projects.isError ? [] : projects.data?.items || [];
+  return (
+    <div className="wi-project-picker">
+      <strong><FolderKanban size={18} aria-hidden="true" />{t("Project zoeken")}</strong>
+      <div className="wi-project-picker-field">
+        <ProjectPicker
+          label={t("Project zoeken")}
+          placeholder={t("Zoek project op nummer, naam of opdrachtgever")}
+          query={query}
+          onQuery={setQuery}
+          items={rows.map(project => ({
+            id: String(project.id),
+            label: [projectCode(project), projectTitle(project), projectClient(project)].join(" · "),
+            keywords: search,
+          }))}
+          onOpen={id => {
+            const row = rows.find(project => String(project.id) === id);
+            if (!row) return;
+            setProject({ id, name: projectTitle(row), projectnummer: projectCode(row) });
+            navigate(`/projecten/${encodeURIComponent(id)}/overzicht`, { state: { returnTo: "/dashboard" } });
+          }}
+        />
+      </div>
+      {projects.isError ? (
+        <Button type="button" variant="secondary" onClick={() => void projects.refetch()}>
+          {t("Gegevens laden mislukt")} · {t("Opnieuw laden")}
+        </Button>
+      ) : (
+        <span role="status">
+          {projects.isPending ? t("Projecten laden...") :
+            search && !rows.length ? t("Geen projecten gevonden.") : ""}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function WorkQueueStatus({ item }: { item: WorkItem }) {
   useLanguage();
@@ -85,7 +138,7 @@ export function MobileDashboardPage() {
         </>
       }
     >
-      {canReadProjects && !support && <ProjectScopePicker compact />}
+      {canReadProjects && !support && <DashboardProjectPicker />}
       <ResourceState
         loading={queue.isPending}
         error={queue.error}
