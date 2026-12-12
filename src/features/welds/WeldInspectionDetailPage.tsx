@@ -1,3 +1,4 @@
+import { PlanningReturn } from './PlanningReturn';
 import { t, useLanguage } from '@/i18n';
 import { builtinTemplateText, builtinItemText } from '@/utils/builtinTemplatePresentation';
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
@@ -116,6 +117,9 @@ function InspectionForm({
     refetchOnWindowFocus: false,
   });
   const [run, setRun] = useState<EvidenceInspectionRun | null>(null);
+  const [planningSave, setPlanningSave] = useState<{
+    projectId: string; weldId: string; revision: string; hash: string;
+  } | null>(null);
   const [items, setItems] = useState<EvidenceInspectionItem[]>([]);
   const [notes, setNotes] = useState("");
   const [selected, setSelected] = useState("");
@@ -212,6 +216,9 @@ function InspectionForm({
         template_id: run.template_id,
       });
       applyRun(saved);
+      if (!advance && saved.revision && !support) {
+        setPlanningSave({projectId, weldId, revision: saved.revision, hash: window.location.hash});
+      }
       await invalidateProjectWorkflow(cache, projectId);
       await cache.invalidateQueries({ queryKey: ["work-queue"] });
       await cache.invalidateQueries({
@@ -311,6 +318,9 @@ function InspectionForm({
       >
         {run ? (
           <>
+            {!support && <PlanningReturn projectId={projectId} weldId={weldId}
+              disabled={dirty || busy || hasPendingUploads || Boolean(conflict)}
+              saved={planningSave} canRequest={writable && !busy && !conflict} />}
             <div className="wi-inspection-context">
               <strong>{String(project.data?.name || "")}</strong><span> / </span>
               <strong>{String(weld.data?.weld_no || weld.data?.weld_number || "")}</strong>
