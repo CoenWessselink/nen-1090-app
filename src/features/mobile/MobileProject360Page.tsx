@@ -43,6 +43,7 @@ import type { Weld } from "@/types/domain";
 export function MobileProject360Page() {
   useLanguage();
   const writable = useAccess("projects.write");
+  const canInvite = useAccess("projects.invite");
   const canCreateWeld = useAccess("welds.write");
   const support = useSupportReadScope();
   const { projectId = "" } = useParams();
@@ -140,6 +141,9 @@ export function MobileProject360Page() {
             >
               <Pencil size={16} />{t("Projectgegevens wijzigen")}</Button>
           ) : null}
+          {canInvite && project.data && <Button variant="secondary" onClick={() => navigate(base + '/uitnodigingen')}>
+            {t("Projectkaart delen")}
+          </Button>}
           {canCreateWeld ? (
             <Button variant="secondary" onClick={() => navigate(`${base}/lassen/nieuw`)}>
               <Plus size={16} />{t(" Las toevoegen")}</Button>

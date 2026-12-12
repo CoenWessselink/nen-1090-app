@@ -37,7 +37,7 @@ test('R02 two-stage setup, repeat weld entry, direct evidence and confirmed next
   await page.getByLabel('Lasnummer *', { exact: true }).fill('R02-W002');
   await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Lassen controleren', exact: true })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Zoeken', exact: true }).fill('R02-W');
+  await page.getByRole('searchbox', { name: 'Zoeken', exact: true }).fill('R02-W');
   const listed = await page.request.get(`${API}/projects/${projectId}/welds`);
   expect(listed.ok()).toBe(true);
   const payload = await listed.json(); const welds = Array.isArray(payload) ? payload : payload.items;
@@ -51,6 +51,8 @@ test('R02 two-stage setup, repeat weld entry, direct evidence and confirmed next
   await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles({ name: 'r02-controlepunt.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 20, height: 20 } }) });
   const uploadResponse = await uploaded;
   expect(uploadResponse.ok(), await uploadResponse.text()).toBe(true);
+  const [photo] = await uploadResponse.json();
+  expect(photo.id).toBeTruthy();
   await expect(page.getByText('Geüpload en geselecteerd', { exact: true })).toBeVisible();
   await assess(page);
   const saved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url() === firstPath);
@@ -61,7 +63,12 @@ test('R02 two-stage setup, repeat weld entry, direct evidence and confirmed next
   expect(new URLSearchParams(new URL(page.url()).searchParams.get('list') || '').get('q')).toBe('R02-W');
   const persisted = await (await page.request.get(firstPath)).json();
   expect(persisted.persisted).toBe(true);
-  expect(persisted.checks[0].evidence_attachment_ids).toHaveLength(1);
+  // Equal timestamps can put the saved criteria in either order. The photo
+  // belongs to identification and must never migrate to the surface check.
+  expect(persisted.checks).toEqual(expect.arrayContaining([
+    expect.objectContaining({ criterion_key: 'IDENT', evidence_attachment_ids: [photo.id] }),
+    expect.objectContaining({ criterion_key: 'SURFACE', evidence_attachment_ids: [] }),
+  ]));
   await assess(page);
   await page.getByRole('button', { name: 'Opslaan en volgende las', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/projecten/${projectId}/ce-v2$`));

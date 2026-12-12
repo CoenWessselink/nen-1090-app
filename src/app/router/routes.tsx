@@ -12,6 +12,7 @@ import { AppShell } from '@/app/layout/AppShell';
 import { ProtectedRoute } from '@/app/router/ProtectedRoute';
 import { RoleGuard } from '@/app/router/RoleGuard';
 import { MobileDashboardPage } from '@/features/mobile/MobileDashboardPage';
+import { ProjectInvitationsPage } from '@/features/mobile/ProjectInvitationsPage';
 import { MobileProjectsPage } from '@/features/mobile/MobileProjectsPage';
 import {
   ActivateAccountPage,
@@ -186,6 +187,8 @@ export const routerConfig = [
       { path: 'projecten', element: <MobileProjectsPage /> },
       { path: 'projects', element: <Navigate to="/projecten" replace /> },
       { path: 'projecten/nieuw', element: <MobileProjectCreatePage /> },
+      { path: 'projecten/uitnodigingen', element: <ProjectInvitationsPage /> },
+      { path: 'projecten/:projectId/uitnodigingen', element: <ProjectInvitationsPage /> },
       {
         path: 'projecten/:projectId',
         element: <Navigate to="overzicht" replace />,

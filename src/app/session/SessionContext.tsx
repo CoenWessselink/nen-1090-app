@@ -18,6 +18,7 @@ export type AccessPermission =
   | 'dashboard.read'
   | 'projects.read'
   | 'projects.write'
+  | 'projects.invite'
   | 'welds.read'
   | 'welds.write'
   | 'documents.read'
@@ -65,6 +66,7 @@ const superadminPermissions: AccessPermission[] = [
 ];
 
 const tenantOwnerPermissions: AccessPermission[] = [
+  'projects.invite',
   'dashboard.read',
   'projects.read',
   'projects.write',
@@ -79,6 +81,7 @@ const tenantOwnerPermissions: AccessPermission[] = [
 ];
 
 const tenantAdminPermissions: AccessPermission[] = [
+  'projects.invite',
   'dashboard.read',
   'projects.read',
   'projects.write',
@@ -344,7 +347,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
         roles.some((role) => normalizeRole(String(role)) === normalizedRole),
       hasPermission: (permission) =>
         permissions.includes(permission) &&
-        (!support || permission.endsWith('.read')),
+        (!support || permission.endsWith('.read')) &&
+        (permission !== 'projects.invite' || !impersonation?.active),
       clearSession,
     }),
     [

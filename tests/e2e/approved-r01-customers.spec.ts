@@ -267,7 +267,7 @@ test('support preserves the platform identity, scopes reads and blocks writes', 
       response.request().method() === 'GET'
     );
   });
-  await page.getByRole('textbox', { name: 'Zoeken', exact: true }).fill(projectName);
+  await page.getByRole('combobox', { name: 'Zoeken', exact: true }).fill(projectName);
   const matchingResponse = await matchingProjects;
   expect(matchingResponse.request().headers()['x-support-session']).toBe(
     session.id,

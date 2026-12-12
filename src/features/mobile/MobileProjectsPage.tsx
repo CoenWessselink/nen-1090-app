@@ -18,7 +18,7 @@ import { ProjectPicker } from "./ProjectPicker";
 import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { MobilePageScaffold } from "./MobilePageScaffold";
-import { Message, ResourceState } from "./WorkflowUI";
+import { Message, ResourceState, useSupportReadScope } from "./WorkflowUI";
 import {
   projectClient,
   projectCode,
@@ -142,6 +142,9 @@ function ProjectRelease({ project }: { project: Project }) {
 export function MobileProjectsPage() {
   useLanguage();
   const writable = useAccess("projects.write");
+  const readable = useAccess("projects.read");
+  const support = useSupportReadScope();
+  const platform = useAccess("tenants.read");
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -260,16 +263,19 @@ export function MobileProjectsPage() {
       title={t("Projecten")}
       photo="project"
       subtitle={t("Overzicht met behoud van filters en selectie.")}
-      rightSlot={
-        writable ? (
+      rightSlot={<>
+        {readable && !support && !platform && <Link className="btn btn-secondary" to="/projecten/uitnodigingen">
+          {t("Projectuitnodigingen")}
+        </Link>}
+        {writable ? (
           <Button
             onClick={() =>
               navigate("/projecten/nieuw", { state: { returnTo } })
             }
           >
             <Plus size={16} />{t(" Nieuw project")}</Button>
-        ) : null
-      }
+        ) : null}
+      </>}
     >
       <div className="wi-toolbar project-list-toolbar">
         <label className="wi-field project-list-search">{t("Zoeken")}<ProjectPicker

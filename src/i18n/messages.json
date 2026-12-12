@@ -1,4 +1,154 @@
 {
+  "Alle projectuitnodigingen": {
+    "nl": "Alle projectuitnodigingen",
+    "en": "All project invitations",
+    "de": "Alle Projekteinladungen"
+  },
+  "Projectkaart delen": {
+    "nl": "Projectkaart delen",
+    "en": "Share project summary",
+    "de": "Projektübersicht teilen"
+  },
+  "Projectuitnodigingen": {
+    "nl": "Projectuitnodigingen",
+    "en": "Project invitations",
+    "de": "Projekteinladungen"
+  },
+  "Je kunt deze uitnodigingen hier niet bekijken.": {
+    "nl": "Je kunt deze uitnodigingen hier niet bekijken.",
+    "en": "You cannot view these invitations here.",
+    "de": "Sie können diese Einladungen hier nicht sehen."
+  },
+  "De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.": {
+    "nl": "De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.",
+    "en": "The recipient sees only the project summary, without documents or editing rights. The invitation is valid for seven days.",
+    "de": "Empfänger sehen nur die Projektübersicht, ohne Dokumente oder Bearbeitungsrechte. Die Einladung ist sieben Tage gültig."
+  },
+  "E-mailadres van de ontvanger": {
+    "nl": "E-mailadres van de ontvanger",
+    "en": "Recipient email address",
+    "de": "E-Mail-Adresse des Empfängers"
+  },
+  "Uitnodigen": {
+    "nl": "Uitnodigen",
+    "en": "Invite",
+    "de": "Einladen"
+  },
+  "Uitnodiging aangemaakt. Controleer hieronder de bezorgstatus.": {
+    "nl": "Uitnodiging aangemaakt. Controleer hieronder de bezorgstatus.",
+    "en": "Invitation created. Check delivery status below.",
+    "de": "Einladung erstellt. Prüfen Sie unten den Versandstatus."
+  },
+  "Je werkt namens {company}.": {
+    "nl": "Je werkt namens {company}.",
+    "en": "You are acting for {company}.",
+    "de": "Sie handeln im Namen von {company}."
+  },
+  "Geen projectuitnodigingen.": {
+    "nl": "Geen projectuitnodigingen.",
+    "en": "No project invitations.",
+    "de": "Keine Projekteinladungen."
+  },
+  "Deze uitnodiging is niet beschikbaar voor je huidige account en organisatie.": {
+    "nl": "Deze uitnodiging is niet beschikbaar voor je huidige account en organisatie.",
+    "en": "This invitation is unavailable for your current account and organization.",
+    "de": "Diese Einladung ist für Ihr aktuelles Konto und Ihre Organisation nicht verfügbar."
+  },
+  "Projectuitnodigingen konden niet worden geladen.": {
+    "nl": "Projectuitnodigingen konden niet worden geladen.",
+    "en": "Could not load project invitations.",
+    "de": "Projekteinladungen konnten nicht geladen werden."
+  },
+  "Uitnodigingen laden…": {
+    "nl": "Uitnodigingen laden…",
+    "en": "Loading invitations…",
+    "de": "Einladungen werden geladen…"
+  },
+  "E-mail verzonden": {
+    "nl": "E-mail verzonden",
+    "en": "Email sent",
+    "de": "E-Mail gesendet"
+  },
+  "Bezorgstatus onbekend": {
+    "nl": "Bezorgstatus onbekend",
+    "en": "Delivery status unknown",
+    "de": "Versandstatus unbekannt"
+  },
+  "Geen e-mail verzonden": {
+    "nl": "Geen e-mail verzonden",
+    "en": "No email sent",
+    "de": "Keine E-Mail gesendet"
+  },
+  "Geldig tot {date}": {
+    "nl": "Geldig tot {date}",
+    "en": "Valid until {date}",
+    "de": "Gültig bis {date}"
+  },
+  "Uitnodiging intrekken": {
+    "nl": "Uitnodiging intrekken",
+    "en": "Revoke invitation",
+    "de": "Einladung widerrufen"
+  },
+  "Uitnodiging accepteren": {
+    "nl": "Uitnodiging accepteren",
+    "en": "Accept invitation",
+    "de": "Einladung annehmen"
+  },
+  "Toegang voor {email} tot {project} intrekken?": {
+    "nl": "Toegang voor {email} tot {project} intrekken?",
+    "en": "Revoke access to {project} for {email}?",
+    "de": "Zugriff auf {project} für {email} widerrufen?"
+  },
+  "Accepteer de projectkaart van {sender} namens {company}. Je kunt deze keuze later niet zelf aanpassen.": {
+    "nl": "Accepteer de projectkaart van {sender} namens {company}. Je kunt deze keuze later niet zelf aanpassen.",
+    "en": "Accept the project summary from {sender} on behalf of {company}. You cannot change this choice later.",
+    "de": "Nehmen Sie die Projektübersicht von {sender} im Namen von {company} an. Sie können diese Auswahl später nicht selbst ändern."
+  },
+  "Projectkaart openen": {
+    "nl": "Projectkaart openen",
+    "en": "Open project summary",
+    "de": "Projektübersicht öffnen"
+  },
+  "Projectkaart sluiten": {
+    "nl": "Projectkaart sluiten",
+    "en": "Close project summary",
+    "de": "Projektübersicht schließen"
+  },
+  "De projectkaart is niet meer beschikbaar.": {
+    "nl": "De projectkaart is niet meer beschikbaar.",
+    "en": "The project summary is no longer available.",
+    "de": "Die Projektübersicht ist nicht mehr verfügbar."
+  },
+  "Aanvaardingsklasse": {
+    "nl": "Aanvaardingsklasse",
+    "en": "Acceptance class",
+    "de": "Abnahmeklasse"
+  },
+  "Uitnodiging ingetrokken.": {
+    "nl": "Uitnodiging ingetrokken.",
+    "en": "Invitation revoked.",
+    "de": "Einladung widerrufen."
+  },
+  "Uitnodiging geaccepteerd.": {
+    "nl": "Uitnodiging geaccepteerd.",
+    "en": "Invitation accepted.",
+    "de": "Einladung angenommen."
+  },
+  "Wijziging niet bevestigd. Controleer de actuele uitnodigingen en probeer opnieuw.": {
+    "nl": "Wijziging niet bevestigd. Controleer de actuele uitnodigingen en probeer opnieuw.",
+    "en": "Change unconfirmed. Review current invitations and try again.",
+    "de": "Änderung nicht bestätigt. Prüfen Sie die aktuellen Einladungen und versuchen Sie es erneut."
+  },
+  "Projectkaart": {
+    "nl": "Projectkaart",
+    "en": "Project summary",
+    "de": "Projektübersicht"
+  },
+  "Uitnodiging bestaat al of is gewijzigd. Vernieuw het overzicht.": {
+    "nl": "Uitnodiging bestaat al of is gewijzigd. Vernieuw het overzicht.",
+    "en": "Invitation exists or has changed. Refresh the list.",
+    "de": "Einladung existiert oder wurde geändert. Aktualisieren Sie die Liste."
+  },
   "E-mailcode aanvragen": {
     "nl": "E-mailcode aanvragen",
     "en": "Send code",
