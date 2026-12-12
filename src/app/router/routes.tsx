@@ -40,6 +40,7 @@ import {
   SuperadminPage,
   CustomersPage,
   ProjectHistoryPage,
+  ProjectInvitationPage,
   HelpPage,
   SuperadminControlCenterPage,
   SuperadminCommercialGovernancePage,
@@ -185,6 +186,7 @@ export const routerConfig = [
       { path: 'dashboard', element: <MobileDashboardPage /> },
       { path: 'projecten', element: <MobileProjectsPage /> },
       { path: 'projects', element: <Navigate to="/projecten" replace /> },
+      { path: 'projecten/uitnodiging/:invitationId', element: <ProjectInvitationPage /> },
       { path: 'projecten/nieuw', element: <MobileProjectCreatePage /> },
       {
         path: 'projecten/:projectId',

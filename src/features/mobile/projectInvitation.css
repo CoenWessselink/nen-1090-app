@@ -1,0 +1,25 @@
+.wi-project-invite, .wi-project-invite label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wi-project-invite label { gap: 6px; font-weight: 600; }
+.wi-project-invite p { margin: 0; line-height: 1.5; }
+.wi-project-invite :is(select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b9c9de;
+  border-radius: 6px;
+  background: white;
+  color: #142d46;
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  resize: vertical;
+}
+.wi-project-invite .wi-actions { flex-wrap: wrap; justify-content: flex-end; }

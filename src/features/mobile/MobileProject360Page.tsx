@@ -38,6 +38,7 @@ import {
   weldNumber,
 } from "./mobile-utils";
 import { reviewStatusLabel } from "./workflowModel";
+import { ProjectInvitationButton } from "./ProjectInvitation";
 import type { Weld } from "@/types/domain";
 
 export function MobileProject360Page() {
@@ -140,6 +141,7 @@ export function MobileProject360Page() {
             >
               <Pencil size={16} />{t("Projectgegevens wijzigen")}</Button>
           ) : null}
+          {project.data && writable && !support && <ProjectInvitationButton key={projectId} projectId={projectId} title={projectCode(project.data) + " · " + projectTitle(project.data)} />}
           {canCreateWeld ? (
             <Button variant="secondary" onClick={() => navigate(`${base}/lassen/nieuw`)}>
               <Plus size={16} />{t(" Las toevoegen")}</Button>
@@ -319,14 +321,14 @@ export function MobileProject360Page() {
               ) : null}
             </Card>
           </section>
-          <details className="wi-details"><summary>{t("Projectbeheer")}</summary>
+          {writable && <details className="wi-details"><summary>{t("Projectbeheer")}</summary>
             <Button
               variant="ghost"
               disabled={!writable}
               onClick={() => setConfirm(true)}
             >
               <Trash2 size={16} />{t(" Project verwijderen")}</Button>
-          </details>
+          </details>}
         </>
       ) : null}
       <ConfirmDialog
