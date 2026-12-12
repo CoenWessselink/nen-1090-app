@@ -14,7 +14,7 @@ import { deleteProject, getProjectWelds, getProjects } from "@/api/projects";
 import { getDossierReview } from "@/api/workflow";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Input } from "@/components/ui/Input";
+import { ProjectPicker } from "./ProjectPicker";
 import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { MobilePageScaffold } from "./MobilePageScaffold";
@@ -272,15 +272,19 @@ export function MobileProjectsPage() {
       }
     >
       <div className="wi-toolbar project-list-toolbar">
-        <label className="wi-field project-list-search">{t("Zoeken")}<Input
-            value={search}
-            onChange={(e) =>
-              updateFilters(
-                { q: e.target.value },
-                { resetPage: true, replace: true },
-              )
-            }
+        <label className="wi-field project-list-search">{t("Zoeken")}<ProjectPicker
+            label={t("Zoeken")}
             placeholder={t("Projectnaam, nummer of opdrachtgever")}
+            query={search}
+            items={!projects.isError
+              ? (projects.data?.items || []).map(project => ({
+                  id: String(project.id),
+                  label: [projectCode(project), projectTitle(project)].join(" · "),
+                  keywords: [projectClient(project), debouncedSearch].join(" "),
+                }))
+              : []}
+            onQuery={q => updateFilters({ q }, { resetPage: true, replace: true })}
+            onOpen={id => navigate(`/projecten/${encodeURIComponent(id)}/overzicht`, { state: { returnTo } })}
           />
         </label>
         <label className="wi-field project-list-status">{t("Status")}<Select
