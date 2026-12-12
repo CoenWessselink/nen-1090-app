@@ -53,7 +53,8 @@ for (const language of ['nl', 'de', 'en'] as const) {
     await fixture(page);
     const target = '/billing?billing_cycle=yearly&seats=3';
     await page.goto('/login?next=' + encodeURIComponent(target) + '&lang=' + language);
-    await expect(page.getByRole('heading', { name: words[language].login, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+    await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     await page.locator('form button[type=submit]').click();
     await expect.poll(() => page.locator('input[name=email]').evaluate((node: HTMLInputElement) => node.validationMessage)).toBe(words[language].required);
     await page.locator('input[name=email]').fill('language@example.test');
@@ -61,7 +62,8 @@ for (const language of ['nl', 'de', 'en'] as const) {
     const nextLanguage: Language = language === 'nl' ? 'de' : language === 'de' ? 'en' : 'nl';
     await selector(page).selectOption(nextLanguage);
     await expect(page.locator('html')).toHaveAttribute('lang', nextLanguage);
-    await expect(page.getByRole('heading', { name: words[nextLanguage].login, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+    await expect(page.locator('form button[type=submit]')).toHaveText(words[nextLanguage].login);
     await expect(page.locator('input[name=email]')).toHaveValue('language@example.test');
     await expect(page.locator('input[name=password]')).toHaveValue('Fixture-Password-123!');
     await page.locator('form button[type=submit]').click();
@@ -100,7 +102,8 @@ for (const language of ['nl', 'de', 'en'] as const) {
       expect(query.get('lang')).toBe(language);
       expect(query.get('next')).toBe(target + '&lang=' + language);
       await continuation.click();
-      await expect(page.getByRole('heading', { name: words[language].login, exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+      await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     }
     await login(page);
     await expect(page.getByRole('heading', { name: words[language].billing })).toBeVisible();

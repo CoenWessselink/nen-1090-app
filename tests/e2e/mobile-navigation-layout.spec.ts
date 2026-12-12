@@ -555,3 +555,114 @@ test.describe('inspection photo leave protection', () => {
     await expect(page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true })).toHaveValue('');
   });
 });
+
+test('desktop CWS bar keeps navigation, search and logout accessible above a white workspace', async ({ page }, info) => {
+  for (const width of [1440, 1024, 1280, 1920]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto('/help?lang=' + (width === 1024 ? 'de' : 'nl'));
+    const navigation = page.locator('#app-navigation');
+    await expect(navigation).toBeVisible();
+    await expect(navigation.locator('a[href="/projecten"]')).toBeInViewport();
+    await expect(navigation.locator('a[href="/logout"]')).toBeInViewport();
+    await expect(navigation.locator('.sidebar-brand img')).toHaveAttribute('src', '/weldinspect-logo.svg');
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await page.evaluate(() => {
+      const nav = document.getElementById('app-navigation')!;
+      const body = document.getElementById('app-content')!;
+      return {
+        navigationWidth: nav.offsetWidth, navigationHeight: nav.offsetHeight,
+        navigationBottom: nav.getBoundingClientRect().bottom,
+        workspaceLeft: body.getBoundingClientRect().left,
+        workspaceTop: body.getBoundingClientRect().top,
+        background: getComputedStyle(body).backgroundColor,
+        horizontalOverflow: nav.scrollWidth - nav.clientWidth,
+      };
+    });
+    await page.screenshot({path: info.outputPath('workspace-' + width + '.png')});
+    expect(metrics.navigationWidth).toBe(width);
+    expect(metrics.navigationHeight).toBeLessThanOrEqual(64);
+    expect(metrics.navigationBottom).toBeLessThanOrEqual(metrics.workspaceTop);
+    expect(metrics.workspaceLeft).toBe(0);
+    expect(metrics.background).toBe('rgb(255, 255, 255)');
+    expect(metrics.horizontalOverflow).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.topbar input')).toBeFocused();
+    await page.emulateMedia({media:'print'});
+    await expect(navigation).toBeHidden();
+    await page.emulateMedia({media:'screen'});
+  }
+});
+
+for (const width of [1440, 390]) {
+  test(`dashboard project picker searches the server and only opens an explicit selection at ${width}px`, async ({ page }, info) => {
+    const rows = [
+      { id: 'p1', code: 'P-501', name: 'Havenkraan', client_name: 'Voorbeeldwerf' },
+      { id: 'p2', code: 'P-502', name: 'Kademuur', client_name: 'Voorbeeldwerf' },
+      { id: 'p3', code: 'P-503', name: 'Werkplaats', client_name: 'Machinebouw' },
+    ];
+    const queries: string[] = [];
+    const writes: string[] = [];
+    await page.route('**/api/v1/**', route => {
+      const request = route.request();
+      const { pathname, searchParams } = new URL(request.url());
+      if (request.method() !== 'GET') writes.push(request.method() + ' ' + pathname);
+      if (pathname.endsWith('/auth/me')) return route.fulfill({ json: {
+        email: 'viewer@example.test', name: 'Projectlezer', canonical_role: 'viewer',
+        tenant_id: 'layout-tenant', tenant: 'Voorbeeldwerf',
+      } });
+      if (pathname.endsWith('/dashboard/work-queue')) return route.fulfill({ json: {
+        items: [], last_saved_inspection: null,
+        counts: { open_inspections: 0, nonconformities: 0, documents_to_review: 0, draft_dossiers: 0 },
+      } });
+      if (pathname.endsWith('/p2/ce/review')) return route.fulfill({ json: {
+        project_id: 'p2', revision: 'r1', source_hash: 'a'.repeat(64), status: 'draft',
+        requirements: [], blockers: [], latest_review: null, release: null,
+      } });
+      if (pathname.endsWith('/p2/ce-aggregate')) return route.fulfill({ json: {
+        project: rows[1], welds: [], inspections: [], attachments: [],
+        materials: [], wps: [], welders: [], completeness: {}, status: { label: 'Concept' },
+      } });
+      if (pathname.endsWith('/projects')) {
+        const query = searchParams.get('search') || '';
+        queries.push(query);
+        const items = query ? rows.filter(row => Object.values(row).join(' ').toLowerCase().includes(query.toLowerCase())) : rows.slice(0, 2);
+        return route.fulfill({ json: { items, total: items.length, page: 1, limit: 20 } });
+      }
+      const project = rows.find(row => pathname.endsWith('/projects/' + row.id));
+      if (project) return route.fulfill({ json: project });
+      return route.fallback();
+    });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/dashboard?lang=nl');
+    const picker = page.locator('cws-project-search');
+    const field = picker.getByRole('combobox', { name: 'Project zoeken' });
+    await expect(field).toBeInViewport();
+    await field.fill('P-503');
+    await expect(picker.getByRole('option', { name: /Werkplaats/ })).toBeVisible();
+    expect(queries).toContain('P-503');
+    await field.press('Escape');
+    await expect(field).toHaveValue('');
+    await expect(page).toHaveURL(/\/dashboard/);
+    await field.fill('onbekend');
+    await expect(page.getByText('Geen projecten gevonden.')).toBeVisible();
+    await picker.getByRole('button', { name: 'Zoekopdracht wissen' }).click();
+    await expect(field).toHaveValue('');
+    await field.fill(width === 1440 ? 'Voorbeeldwerf' : 'Kademuur');
+    await expect.poll(() => queries.at(-1)).toBe(width === 1440 ? 'Voorbeeldwerf' : 'Kademuur');
+    const option = picker.getByRole('option', { name: /Kademuur/ });
+    await expect(option).toBeInViewport({ ratio: 1 });
+    if (width === 1440) {
+      await field.press('ArrowDown');
+      await field.press('ArrowDown');
+      await expect(option).toHaveAttribute('aria-selected', 'true');
+    }
+    await page.screenshot({path: info.outputPath('project-picker-' + width + '.png')});
+    await expect(page).toHaveURL(/\/dashboard/);
+    if (width === 1440) await field.press('Enter');
+    else await option.click();
+    await expect(page).toHaveURL(/\/projecten\/p2\/overzicht/);
+    await expect(page.getByRole('heading', {name: /P-502.*Kademuur/})).toBeVisible();
+    await expect(page.getByRole('button', {name: /Projectgegevens wijzigen|Las toevoegen/})).toHaveCount(0);
+    expect(writes).toEqual([]);
+  });
+}

@@ -145,20 +145,30 @@ export async function onRequest({ request, env }) {
     });
   }
 
+  // Code requests are independent of any previous cookie session. Never replay a code.
+  if (url.pathname === "/api/v1/auth/login-code/request" && request.method === "POST") {
+    const upstream = await forwardWithAuth(request, azureOrigin, "");
+    const headers = new Headers(upstream.headers);
+    headers.set("Cache-Control", "no-store");
+    return new Response(upstream.body, { status: upstream.status, headers });
+  }
+
   // ── Login: verwerk response en zet cookies ───────────────────────────
-  if (url.pathname === "/api/v1/auth/login" && request.method === "POST") {
+  if (request.method === "POST" && (
+    url.pathname === "/api/v1/auth/login" || url.pathname === "/api/v1/auth/login-code/verify"
+  )) {
     const upstream = await forwardWithAuth(request, azureOrigin, "");
     if (!upstream.ok) {
       const body = await upstream.text();
       return new Response(body, {
         status: upstream.status,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
     }
     const { json } = await readJsonSafe(upstream);
     const newAccess  = json?.access_token;
     const newRefresh = json?.refresh_token;
-    const headers = new Headers({ "Content-Type": "application/json" });
+    const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
     if (newAccess) {
       headers.append("Set-Cookie",
         setCookieHeader(COOKIE_ACCESS, newAccess, request.url, ACCESS_TTL_SEC));

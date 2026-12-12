@@ -2,14 +2,14 @@
    Scoped to management: the inspection workspace retains its existing shell. */
 @font-face {
   font-family: 'Management Open Sans';
-  src: url('/fonts/open-sans-regular.woff2') format('woff2');
+  src: local('Open Sans Regular'), local('OpenSans-Regular'), url('/fonts/open-sans-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Management Open Sans';
-  src: url('/fonts/open-sans-semibold.woff2') format('woff2');
+  src: local('Open Sans SemiBold'), local('OpenSans-SemiBold'), url('/fonts/open-sans-semibold.woff2') format('woff2');
   font-style: normal;
   font-weight: 600 800;
   font-display: swap;
@@ -26,8 +26,8 @@
   --wi-border: #d6e4ef;
   --management-header-height: 74px;
   color: var(--text);
-  background: #f2f5f9;
-  font-family: 'Management Open Sans', 'Segoe UI', sans-serif;
+  background: white;
+  font-family: 'Management Open Sans', 'Open Sans', Arial, sans-serif;
   font-size: 14px;
   min-height: 100dvh;
 }
@@ -183,6 +183,27 @@
   .management-brand strong { font-size: 14px; }
   .management-brand-mark { display: none; }
   .management-header-button { padding: 9px; }
+}
+@media screen and (min-width: 761px) {
+  .management-body { display: block; }
+  .management-sidebar {
+    position: static;
+    height: auto;
+    padding: 10px clamp(20px, 2vw, 42px);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+  }
+  .management-sidebar-footer, .management-context .management-eyebrow { display: none; }
+  .management-context { padding: 0; }
+  .management-context > strong, .management-context > small { margin: 0; }
+  .management-navigation, .management-nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .management-platform-nav { margin: 0; padding: 0; border-top: 0; }
+  .management-nav-label { margin: 0 12px; }
+  .management-link { min-height: 40px; padding: 9px 12px; gap: 7px; }
 }
 @media print {
   .management-header, .management-sidebar, .management-page-eyebrow { display: none; }

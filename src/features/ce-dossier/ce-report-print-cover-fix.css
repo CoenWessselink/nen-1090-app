@@ -352,3 +352,75 @@
     font-size: 8px !important;
   }
 }
+/* The supplied SVG is drawn for a navy background, including on white pages. */
+.rpt-page-wrap .rpt-header-left .rpt-weld-logo {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+  height: auto;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #102338 !important;
+}
+
+.rpt-page-wrap .rpt-cover .rpt-header-left .rpt-weld-logo {
+  width: 205px;
+  padding: 0;
+  background: transparent !important;
+}
+
+.rpt-page .rpt-mono {
+  font-family: 'SF Mono', 'Fira Code', 'DejaVu Sans Mono', Inter, monospace;
+}
+
+.rpt-toc .rpt-toc-appendix {
+  display: block;
+  margin: 6px 0 0 24px;
+  font-size: 0.9em;
+}
+
+@media print {
+  /* A single inspection can span several sheets. Count the physical sheets
+     after the browser has laid out the tables, not the React sections. */
+  html:has(.rpt-page-wrap) {
+    page: weld-report;
+  }
+  @page weld-report {
+    size: A4 portrait;
+    margin: 0 0 12mm;
+    @bottom-left {
+      content: var(--weld-sheet-label, "WeldInspectPro");
+      margin-left: 8mm;
+      color: #405972;
+      font: 500 8pt Inter, Arial, sans-serif;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      margin-right: 8mm;
+      color: #102338;
+      font: 600 9pt Inter, Arial, sans-serif;
+    }
+  }
+  .rpt-page-wrap .rpt-page.rpt-cover {
+    min-height: 284mm !important;
+    height: 284mm !important;
+  }
+  .rpt-page-wrap .rpt-page .rpt-footer {
+    display: none !important;
+  }
+  .rpt-page-wrap .rpt-attachment-preview-list {
+    display: block;
+  }
+  .rpt-page-wrap .rpt-attachment-card {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    margin-bottom: 4mm;
+  }
+  .rpt-page-wrap h3 {
+    break-after: avoid;
+  }
+  .rpt-page-wrap thead {
+    display: table-header-group;
+  }
+}

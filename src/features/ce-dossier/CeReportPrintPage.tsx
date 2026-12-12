@@ -25,7 +25,7 @@ import {
   RenderControlsAuditRows,
   RenderInspectionCompletenessRow,
   RenderWeldControlsTable,
-  controlRowsLabel,
+  controlsCountForWeld,
 } from "@/features/ce-dossier/ceReportInspectionControls";
 import {
   RenderCeAttachmentAppendixPages,
@@ -42,6 +42,7 @@ import {
 import type { CeDocument, Project } from "@/types/domain";
 import {
   documentEvidence,
+  indexInspections,
   inspectionOutcomeForWeld,
   reportEvidence,
   sourceHash as actualSourceHash,
@@ -141,7 +142,6 @@ const TOC_ITEMS = [
   { id: "photo-evidence", get label() { return t("Fotobewijs"); } },
   { id: "certificates-wps", get label() { return t("Certificaten en WPS-documenten"); } },
   { id: "attachments-appendix", get label() { return t("Bijlagenregister"); } },
-  { id: "document-attachments", get label() { return t("PDF- en documentbijlagen"); } },
   { id: "audit-trail", get label() { return t("Herkomst en auditspoor"); } },
   { id: "approval-release", get label() { return t("Beoordeling en vrijgave"); } },
 ] as const;
@@ -193,13 +193,6 @@ function documentMatchesWeld(document: CeDocument, weld: R) {
     sameId(row.weld_number, number) ||
     sameId(row.weld_no, number) ||
     sameId(row.weld, number)
-  );
-}
-
-function photosForWeld(weld: R, documents: CeDocument[]) {
-  return documents.filter(
-    (document) =>
-      isCeImageDocument(document) && documentMatchesWeld(document, weld),
   );
 }
 
@@ -436,7 +429,7 @@ function ReportPrintDocument() {
 
   const welds = useMemo(() => (aggregate?.welds || []) as R[], [aggregate]);
   const inspections = useMemo(
-    () => (aggregate?.inspections || []) as R[],
+    () => indexInspections((aggregate?.inspections || []) as R[]),
     [aggregate],
   );
   const materials = useMemo(
@@ -449,12 +442,41 @@ function ReportPrintDocument() {
     () => documents.filter(isCeImageDocument),
     [documents],
   );
+  // Keep the overview and the detail pages on the same set of controls,
+  // outcomes and image links. Compute once, not again per table and page.
+  const weldRows = useMemo(
+    () => welds.map((weld, index) => ({
+      weld,
+      ordinal: index + 1,
+      outcome: inspectionOutcomeForWeld(weld, inspections),
+      count: controlsCountForWeld(weld, inspections),
+      photos: photoDocuments.filter(document => documentMatchesWeld(document, weld)),
+    })),
+    [welds, inspections, photoDocuments],
+  );
   const documentAppendixRows = useMemo(
     () => nonImageAppendixDocuments(documents),
     [documents],
   );
 
-  const detailedWeldPageCount = Math.max(welds.length, 1);
+  // Only consecutive welds without controls, an inspection result or photos
+  // may share a sheet. All original fields and their register order remain.
+  const weldSheets = useMemo(() => {
+    const sheets: (typeof weldRows)[] = [];
+    let open: typeof weldRows = [];
+    for (const row of weldRows) {
+      if (row.count || row.photos.length || row.outcome !== "uninspected") {
+        sheets.push([row]);
+        open = [];
+      } else {
+        if (!open.length) sheets.push(open);
+        open.push(row);
+        if (open.length === 3) open = [];
+      }
+    }
+    return sheets;
+  }, [weldRows]);
+  const detailedWeldPageCount = Math.max(weldSheets.length, 1);
   const photoPage = 7 + detailedWeldPageCount;
   const certificatesPage = photoPage + 1;
   const appendixPage = photoPage + 2;
@@ -542,15 +564,22 @@ function ReportPrintDocument() {
   const reportStatusClass = `rpt-status-${evidence.tone}`;
   const normLine = t("EN 1090 · ISO 3834 · ISO 5817 · Onderbouwing lasinspecties");
 
+  // Named @page margin boxes inherit custom properties from the root.
+  // Use a quoted string value so the project code is always literal text.
+  const sheetLabel = [projCode.slice(0, 40), evidence.label, generatedAt.slice(0, 10),
+    t("Export ID ") + exportId.slice(0, 8)].join(" · ");
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--weld-sheet-label", JSON.stringify(sheetLabel));
+    return () => { root.style.removeProperty("--weld-sheet-label"); };
+  }, [sheetLabel]);
+
   function header() {
     return (
       <div className="rpt-header rpt-brand-header">
         <div className="rpt-header-left">
-          <div className="rpt-product-logo" aria-label={t("WeldInspect Pro logo")}>
-            <span className="rpt-product-logo-title">{t("WeldInspect ")}<b>{t("PRO")}</b>
-            </span>
-            <small>{t("Platform voor lasinspectie en dossierbeheer")}</small>
-          </div>
+          <img className="rpt-weld-logo" src="/weldinspect-logo.svg"
+            alt={t("WeldInspect Pro logo")} width="172" height="40" />
         </div>
         <div className="rpt-header-center">
           <span>
@@ -579,7 +608,7 @@ function ReportPrintDocument() {
           {projCode} · {evidence.label}
         </span>
         <span>{t("Export ID ")}{exportId.slice(0, 8)}… ·{" "}
-          {generatedAt.slice(0, 16).replace("T", " ")}{t(" · Enterprise rapportindeling R01 · Pagina ")}{pageNum}{t(" van ")}{totalPagesCount}
+          {generatedAt.slice(0, 16).replace("T", " ")} · {t("Onderdeel")} {pageNum}{t(" van ")}{totalPagesCount}
         </span>
       </div>
     );
@@ -715,6 +744,11 @@ function ReportPrintDocument() {
             {TOC_ITEMS.map((item) => (
               <li key={item.id}>
                 <a href={`#${item.id}`}>{item.label}</a>
+                {item.id === "attachments-appendix" && documentAppendixRows.length > 0 && (
+                  <a className="rpt-toc-appendix" href="#document-attachments">
+                    {t("PDF- en documentbijlagen")}
+                  </a>
+                )}
               </li>
             ))}
           </ol>
@@ -967,8 +1001,7 @@ function ReportPrintDocument() {
             </thead>
             <tbody>
               {welds.length ? (
-                welds.map((w, i) => {
-                  const weldPhotos = photosForWeld(w, documents);
+                weldRows.map(({ weld: w, photos: weldPhotos, outcome, count }, i) => {
                   return (
                     <tr key={String(w.id || i)}>
                       <td>
@@ -984,20 +1017,18 @@ function ReportPrintDocument() {
                       <td>{val(w.wps || w.wps_number || w.wps_id)}</td>
                       <td>{val(w.welder_name || w.welders || w.welder_id)}</td>
                       <td
-                        className={resultClass(
-                          inspectionOutcomeForWeld(w, inspections),
-                        )}
+                        className={resultClass(outcome)}
                       >
-                        {resultLabel(inspectionOutcomeForWeld(w, inspections))}
+                        {resultLabel(outcome)}
                       </td>
                       <td
                         className={
-                          controlRowsLabel(w, inspections) === "Ontbreekt"
+                          count === 0
                             ? "rpt-status-red"
                             : "rpt-status-green"
                         }
                       >
-                        {controlRowsLabel(w, inspections)}
+                        {count || t("Ontbreekt")}
                       </td>
                       <td>
                         {weldPhotos.length ||
@@ -1018,118 +1049,127 @@ function ReportPrintDocument() {
       </section>
 
       {welds.length ? (
-        welds.map((w, i) => {
-          const weldPhotos = photosForWeld(w, documents);
+        weldSheets.map((sheet, i) => {
           return (
             <section
               className="rpt-page rpt-anchor-offset"
               id={i === 0 ? "weld-inspections" : undefined}
               data-print-section="true"
-              key={String(w.id || i)}
+              key={String(sheet[0].weld.id || i)}
             >
               {header()}
-              <div className="rpt-body">
-                <h2>
-                  5.{i + 1}{t(". Detailed weld inspection —")}{" "}
-                  {val(w.weld_number || w.weld_no || w.code)}
-                </h2>
-                <div className="rpt-inspection-card">
-                  <div className="rpt-inspection-head">
-                    <strong>{t("Weld inspection —")}{" "}
-                      {val(w.weld_number || w.weld_no || w.code)}
-                    </strong>
-                    <span
-                      className={`rpt-pill-sm ${resultClass(inspectionOutcomeForWeld(w, inspections))}`}
-                    >
-                      {resultLabel(
-                        inspectionOutcomeForWeld(w, inspections),
-                      ).toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="rpt-inspection-grid">
-                    <div>
-                      <span>{t("Locatie")}</span>
-                      <strong>{val(w.location)}</strong>
-                    </div>
-                    <div>
-                      <span>{t("Onderdeel")}</span>
-                      <strong>{val(w.assembly || w.assembly_name)}</strong>
-                    </div>
-                    <div>
-                      <span>{t("Lasmethode")}</span>
-                      <strong>{val(w.process || w.welding_process)}</strong>
-                    </div>
-                    <div>
-                      <span>{t("Materiaal")}</span>
-                      <strong>
-                        {val(w.material || w.material_name || w.material_grade)}
+              {sheet.map(({ weld: w, photos: weldPhotos, outcome, ordinal }) => (
+                <div className={sheet.length > 1 ? "rpt-body rpt-short-weld" : "rpt-body"} key={ordinal}>
+                  <h2>
+                    5.{ordinal}{t(". Detailed weld inspection —")}{" "}
+                    {val(w.weld_number || w.weld_no || w.code)}
+                  </h2>
+                  <div className="rpt-inspection-card">
+                    <div className="rpt-inspection-head">
+                      <strong>{t("Weld inspection —")}{" "}
+                        {val(w.weld_number || w.weld_no || w.code)}
                       </strong>
-                    </div>
-                    <div>
-                      <span>{t("Dikte")}</span>
-                      <strong>
-                        {val(w.thickness || w.material_thickness)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>{t("WPS")}</span>
-                      <strong>{val(w.wps || w.wps_number || w.wps_id)}</strong>
-                    </div>
-                    <div>
-                      <span>{t("Lasser(s)")}</span>
-                      <strong>
-                        {val(w.welder_name || w.welders || w.welder_id)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>{t("Executieklasse")}</span>
-                      <strong>
-                        {val(w.execution_class || w.exc || w.exc_class)}
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-
-                <h3>{t("Opgeslagen controlepunten")}</h3>
-                <RenderWeldControlsTable weld={w} inspections={inspections} presentations={aggregate.inspection_template_presentations} />
-
-                <h3>{t("Foto's per las / photos for this weld")}</h3>
-                {weldPhotos.length ? (
-                  <div className="rpt-photo-grid">
-                    {weldPhotos.map((d, photoIndex) => (
-                      <div
-                        className="rpt-photo-evidence-card"
-                        key={`weld-photo-${String(docRecord(d).id || `${i}-${photoIndex}`)}`}
+                      <span
+                        className={`rpt-pill-sm ${resultClass(outcome)}`}
                       >
-                        <img
-                          src={ceDocumentSource(d)}
-                          alt={ceDocumentName(d)}
-                          loading="eager"
-                        />
-                        <div>
-                          <strong>{ceDocumentName(d)}</strong>
-                          <span>{t("Linked scope:")}{" "}
-                            {docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type
-                              ? photoScopeLabel(docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type)
-                              : val(w.weld_number || w.weld_no || w.code)}
-                          </span>
-                          <span>{t("Uploaded:")}{" "}
-                            {val(
-                              docRecord(d).uploaded_at ||
-                                docRecord(d).created_at ||
-                                docRecord(d).date,
-                              "—",
-                            )}
-                          </span>
-                          <em>{t("FOTOBEWIJS")}</em>
-                        </div>
+                        {resultLabel(outcome).toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="rpt-inspection-grid">
+                      <div>
+                        <span>{t("Locatie")}</span>
+                        <strong>{val(w.location)}</strong>
                       </div>
-                    ))}
+                      <div>
+                        <span>{t("Onderdeel")}</span>
+                        <strong>{val(w.assembly || w.assembly_name)}</strong>
+                      </div>
+                      <div>
+                        <span>{t("Lasmethode")}</span>
+                        <strong>{val(w.process || w.welding_process)}</strong>
+                      </div>
+                      <div>
+                        <span>{t("Materiaal")}</span>
+                        <strong>
+                          {val(w.material || w.material_name || w.material_grade)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{t("Dikte")}</span>
+                        <strong>
+                          {val(w.thickness || w.material_thickness)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{t("WPS")}</span>
+                        <strong>{val(w.wps || w.wps_number || w.wps_id)}</strong>
+                      </div>
+                      <div>
+                        <span>{t("Lasser(s)")}</span>
+                        <strong>
+                          {val(w.welder_name || w.welders || w.welder_id)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{t("Executieklasse")}</span>
+                        <strong>
+                          {val(w.execution_class || w.exc || w.exc_class)}
+                        </strong>
+                      </div>
+                    </div>
                   </div>
-                ) : (
-                  <p className="rpt-empty">{t("Geen foto's gekoppeld aan deze las.")}</p>
-                )}
-              </div>
+
+                  {sheet.length > 1 ? (
+                    <div className="rpt-short-evidence">
+                      <strong>{t("Opgeslagen controlepunten")} · {t("Ontbreekt")}</strong>
+                      <span>{t("Voor deze las zijn geen actuele opgeslagen controlepunten gevonden. Het inspectieresultaat is niet vastgesteld.")}</span>
+                      <span>{t("Geen foto's gekoppeld aan deze las.")}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <h3>{t("Opgeslagen controlepunten")}</h3>
+                      <RenderWeldControlsTable weld={w} inspections={inspections} presentations={aggregate.inspection_template_presentations} />
+
+                      <h3>{t("Foto's per las / photos for this weld")}</h3>
+                      {weldPhotos.length ? (
+                        <div className="rpt-photo-grid">
+                          {weldPhotos.map((d, photoIndex) => (
+                            <div
+                              className="rpt-photo-evidence-card"
+                              key={`weld-photo-${String(docRecord(d).id || `${i}-${photoIndex}`)}`}
+                            >
+                              <img
+                                src={ceDocumentSource(d)}
+                                alt={ceDocumentName(d)}
+                                loading="eager"
+                              />
+                              <div>
+                                <strong>{ceDocumentName(d)}</strong>
+                                <span>{t("Linked scope:")}{" "}
+                                  {docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type
+                                    ? photoScopeLabel(docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type)
+                                    : val(w.weld_number || w.weld_no || w.code)}
+                                </span>
+                                <span>{t("Uploaded:")}{" "}
+                                  {val(
+                                    docRecord(d).uploaded_at ||
+                                      docRecord(d).created_at ||
+                                      docRecord(d).date,
+                                    "—",
+                                  )}
+                                </span>
+                                <em>{t("FOTOBEWIJS")}</em>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="rpt-empty">{t("Geen foto's gekoppeld aan deze las.")}</p>
+                      )}
+                    </>
+                  )}
+                </div>
+              ))}
               {footer(7 + i, totalPages)}
             </section>
           );
@@ -1402,9 +1442,8 @@ function ReportPrintDocument() {
                       />
                     ) : null}
                     {pdf && src ? (
-                      <p className="rpt-attachment-note">{t("PDF-bijlage is volledig opgenomen als eigen appendixpagina na dit register:")}{" "}
-                        <a href={src} target="_blank" rel="noreferrer">{t("open origineel")}</a>
-                        .
+                      <p className="rpt-attachment-note">
+                        <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a>
                       </p>
                     ) : null}
                     {!image && !pdf ? (

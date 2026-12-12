@@ -2,7 +2,7 @@ import { t, useLanguage, getLanguage } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import { login } from '@/api/auth';
+import { login, requestLoginCode, verifyLoginCode } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { useAuthStore } from '@/app/store/auth-store';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,11 @@ import {
 import { PublicAuthShell } from './PublicAuthShell';
 
 type TenantChoice = { id: string; name: string; display_name?: string };
+type CodeStage =
+  | { step: 'request' }
+  | { step: 'verify'; challengeId: string }
+  | { step: 'select'; challengeId: string; selectionToken: string };
+
 export default function LoginPage() {
   useLanguage();
   const location = useLocation();
@@ -32,17 +37,43 @@ export default function LoginPage() {
   const [choices, setChoices] = useState<TenantChoice[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [codeStage, setCodeStage] = useState<CodeStage | null>(null);
+  const [code, setCode] = useState('');
+
+  function switchMethod(useCode: boolean) {
+    setPassword('');
+    setVisible(false);
+    setCode('');
+    setCodeStage(useCode ? { step: 'request' } : null);
+    setTenant(useCode ? '' : query.get('tenant') || '');
+    setChoices([]);
+    setError(null);
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const response = await login({
-        email: email.trim(),
-        password,
-        tenant: tenant.trim() || undefined,
-      });
+      if (codeStage?.step === 'request') {
+        const challenge = await requestLoginCode(email.trim());
+        if (!challenge.ok || !challenge.challenge_id) throw new Error();
+        setCodeStage({ step: 'verify', challengeId: challenge.challenge_id });
+        return;
+      }
+
+      const response = codeStage
+        ? await verifyLoginCode(
+            codeStage.step === 'select'
+              ? { challenge_id: codeStage.challengeId, selection_token: codeStage.selectionToken, tenant }
+              : { challenge_id: codeStage.challengeId, code },
+          )
+        : await login({
+            email: email.trim(),
+            password,
+            tenant: tenant.trim() || undefined,
+          });
       if (!response.access_token || !response.user?.email)
         throw new Error(
           t("Aanmelden kon niet worden bevestigd. Probeer opnieuw."),
@@ -60,21 +91,49 @@ export default function LoginPage() {
         response.refresh_token || null,
       );
       setPassword('');
+      setCode('');
+      setCodeStage(null);
       const continuation = new URLSearchParams(location.search);
       continuation.set('lang', getLanguage());
       window.location.replace(resolveLoginDestination(continuation.toString(), from));
     } catch (requestError) {
+      setCode('');
       if (requestError instanceof ApiError) {
         const body = requestError.details as
-          { detail?: { code?: string; tenants?: TenantChoice[] } } | undefined;
+          { detail?: { code?: string; tenants?: TenantChoice[]; selection_token?: string } } | undefined;
         if (
           body?.detail?.code === 'TENANT_SELECTION_REQUIRED' &&
-          Array.isArray(body.detail.tenants)
+          Array.isArray(body.detail.tenants) && body.detail.tenants.length
         ) {
-          setChoices(body.detail.tenants);
-          setError(t("Kies de organisatie waarin je wilt werken."));
+          if (!codeStage) {
+            setChoices(body.detail.tenants);
+            setError(t("Kies de organisatie waarin je wilt werken."));
+            return;
+          }
+          if (codeStage.step === 'verify' && requestError.status === 409 && body.detail.selection_token) {
+            // The one-time code is consumed. Keep its short-lived replacement in memory only.
+            setCodeStage({
+              step: 'select',
+              challengeId: codeStage.challengeId,
+              selectionToken: body.detail.selection_token,
+            });
+            setChoices(body.detail.tenants);
+            return;
+          }
+        }
+        if (codeStage && requestError.status === 401) {
+          if (codeStage.step === 'select') {
+            switchMethod(true);
+            setError(t("Vraag een nieuwe code aan om een organisatie te kiezen."));
+          } else {
+            setError(t("De code is onjuist of verlopen. Probeer het opnieuw of vraag een nieuwe code aan."));
+          }
           return;
         }
+      }
+      if (codeStage) {
+        setError(t("Inloggen met een code is nu niet gelukt. Probeer het later opnieuw."));
+        return;
       }
       setError(getFriendlyAuthErrorMessage(requestError, t("Inloggen mislukt.")));
     } finally {
@@ -85,6 +144,18 @@ export default function LoginPage() {
     <PublicAuthShell>
       <h1 lang="en">Log in to WeldInspectPro</h1>
       <p className="wi-auth-intro">{t("Log in en ga verder waar je gebleven was.")}</p>
+      {import.meta.env.VITE_WELD_LOGIN_CODE === 'true' && (
+        <div className="wi-sign-in-methods" lang="en" role="group" aria-label="Sign in">
+          <Button type="button" disabled={submitting} aria-pressed={!codeStage}
+            variant={codeStage ? 'secondary' : 'primary'} onClick={() => codeStage && switchMethod(false)}>
+            Sign in with mail
+          </Button>
+          <Button type="button" disabled={submitting} aria-pressed={!!codeStage}
+            variant={codeStage ? 'primary' : 'secondary'} onClick={() => !codeStage && switchMethod(true)}>
+            Sign in with code
+          </Button>
+        </div>
+      )}
       {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
       <form onSubmit={handleSubmit}>
         <label>
@@ -93,6 +164,7 @@ export default function LoginPage() {
             name="email"
             type="email"
             value={email}
+            readOnly={submitting || !!codeStage && codeStage.step !== 'request'}
             onChange={(event) => {
               setEmail(event.target.value);
               setChoices([]);
@@ -101,31 +173,48 @@ export default function LoginPage() {
             required
           />
         </label>
-        <label>
-          <span>{t("Wachtwoord")}</span>
-          <span className="wi-password-field">
-            <Input
-              name="password"
-              type={visible ? 'text' : 'password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              aria-label={visible ? t("Wachtwoord verbergen") : t("Wachtwoord tonen")}
-              onClick={() => setVisible(!visible)}
-            >
-              {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-            </button>
-          </span>
-        </label>
+        {codeStage?.step === 'verify' && (
+          <>
+            <InlineMessage tone="info">{t("Als je account deze optie ondersteunt, ontvang je per e-mail een code die 10 minuten geldig is.")}</InlineMessage>
+            <label>
+              <span>{t("E-mailcode (8 cijfers)")}</span>
+              <Input name="code" inputMode="numeric" autoComplete="one-time-code" autoFocus
+                pattern="[0-9]{8}" maxLength={8} required value={code} readOnly={submitting}
+                onChange={(event) => setCode(event.target.value)} />
+            </label>
+          </>
+        )}
+        {codeStage?.step === 'select' && (
+          <InlineMessage tone="info">{t("Kies binnen twee minuten je organisatie.")}</InlineMessage>
+        )}
+        {!codeStage && (
+          <label>
+            <span>{t("Wachtwoord")}</span>
+            <span className="wi-password-field">
+              <Input
+                name="password"
+                type={visible ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                aria-label={visible ? t("Wachtwoord verbergen") : t("Wachtwoord tonen")}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </span>
+          </label>
+        )}
         {choices.length ? (
           <label>
             <span>{t("Organisatie")}</span>
             <select
               name="tenant"
+              disabled={submitting}
               value={tenant}
               onChange={(e) => setTenant(e.target.value)}
               required
@@ -139,13 +228,18 @@ export default function LoginPage() {
             </select>
           </label>
         ) : null}
-        <div className="wi-auth-links">
+        {!codeStage && <div className="wi-auth-links">
           <Link to={authContinuationPath('/forgot-password', location.search)}>{t("Wachtwoord vergeten?")}</Link>
-        </div>
+        </div>}
         <Button type="submit" disabled={submitting}>
-          {submitting ? t("Bezig met inloggen…") : t("Inloggen")}
+          {submitting ? t("Bezig met inloggen…") : codeStage?.step === 'request' ? t("E-mailcode aanvragen") : t("Inloggen")}
         </Button>
-        {!choices.length ? (
+        {codeStage && codeStage.step !== 'request' && (
+          <Button type="button" variant="secondary" disabled={submitting} onClick={() => switchMethod(true)}>
+            {t("Opnieuw beginnen")}
+          </Button>
+        )}
+        {!codeStage && !choices.length ? (
           <details className="wi-auth-tenant" open={tenant ? true : undefined}>
             <summary>{t("Andere organisatie selecteren")}</summary>
             <label>

@@ -67,6 +67,22 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
   return normalizeLoginResponse(raw, payload.tenant);
 }
 
+export function requestLoginCode(email: string) {
+  return client.post<{ ok: boolean; challenge_id: string }>(
+    '/auth/login-code/request',
+    { email },
+  );
+}
+
+type LoginCodeProof =
+  | { challenge_id: string; code: string }
+  | { challenge_id: string; selection_token: string; tenant: string };
+
+export async function verifyLoginCode(payload: LoginCodeProof) {
+  const raw = await client.post('/auth/login-code/verify', payload);
+  return normalizeLoginResponse(raw, 'tenant' in payload ? payload.tenant : '');
+}
+
 export async function getMe() {
   return client.get<any>('/auth/me');
 }

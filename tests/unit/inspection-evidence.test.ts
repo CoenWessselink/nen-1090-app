@@ -9,6 +9,7 @@ import {
 } from "@/features/welds/inspectionFormModel";
 import {
   reportEvidence,
+  indexInspections,
   inspectionOutcomeForWeld,
   currentInspectionForWeld,
   documentEvidence,
@@ -45,6 +46,21 @@ const state: DossierReview = {
   },
 };
 describe("Inspection evidence semantics", () => {
+  it("preserves ID precedence, ambiguity and current revision in indexed reports", () => {
+    const weld = {id: "w", weld_no: "12"};
+    const fromId = {weldId: "w", weld_number: "11"};
+    const legacy = {weld_number: " 12 "};
+    const unrelated = {weld_id: "other", weld_no: "12", is_current: true};
+    const current = { ...fromId, is_current: true };
+    const read = (rows: Record<string, unknown>[]) => currentInspectionForWeld(weld, indexInspections(rows));
+    expect(read([fromId, unrelated])).toBe(fromId);
+    expect(read([legacy, unrelated])).toBe(legacy);
+    expect(read([fromId, legacy])).toBeNull();
+    expect(read([current, legacy, unrelated])).toBe(current);
+    expect(read([current, { ...legacy, is_current: true }])).toBeNull();
+    expect(read([{ ...current, persisted: false }])).toBeNull();
+    expect(read([{ weld_id: "12" }, { weld_no: "w" }])).toBeNull();
+  });
   it.each([
     undefined,
     null,

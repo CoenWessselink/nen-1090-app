@@ -254,3 +254,26 @@ td.rpt-status-green, td.rpt-status-blue, td.rpt-status-red, td.rpt-status-orange
   .rpt-print-fallback-note { font-size: 8px !important; margin-top: 5px !important; }
   .page-canvas { margin: 0 !important; padding: 0 !important; }
 }
+
+/* Uninspected welds share a sheet until controls or photo evidence exist. */
+.rpt-page .rpt-short-weld {
+  flex: 0 0 auto;
+  break-inside: avoid;
+  margin-bottom: 24px;
+}
+.rpt-short-weld h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+.rpt-short-evidence {
+  display: grid;
+  padding-left: 12px;
+  border-left: 3px solid var(--rpt-blue);
+  gap: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #405972;
+}
+.rpt-short-evidence strong {
+  color: var(--rpt-ink);
+}

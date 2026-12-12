@@ -34,6 +34,7 @@ export function Topbar() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         search.current?.focus();
+        search.current?.select();
       }
       if (event.key === 'Escape') setGlobalSearch('');
     };
@@ -79,13 +80,13 @@ export function Topbar() {
               <button
                 className="icon-button"
                 type="button"
-                onClick={() => setGlobalSearch('')}
+                onClick={() => { setGlobalSearch(''); search.current?.focus(); }}
                 aria-label={t("Zoekopdracht wissen")}
               >
                 <X size={14} />
               </button>
             ) : (
-              <kbd aria-hidden="true">{t("⌘ K")}</kbd>
+              <kbd aria-hidden="true">{navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
             )}
             <SearchResultsPopover />
           </div>

@@ -72,7 +72,7 @@ function normalizeStatus(value: unknown): WeldStatus {
 function statusPalette(status: WeldStatus | InspectionCheckStatus, active: boolean) {
   if (status === 'niet-conform' || status === 'defect') {
     return active
-      ? { border: '#ef4444', background: '#fee2e2', color: '#991b1b' }
+      ? { border: '#176be8', background: '#ffffff', color: '#102338' }
       : { border: '#cbd5e1', background: '#ffffff', color: '#0f172a' };
   }
   if (status === 'gerepareerd') {
@@ -153,7 +153,7 @@ function mutedTextStyle(): React.CSSProperties {
 }
 
 function inlineAlertStyle(kind: 'error' | 'success' | 'info'): React.CSSProperties {
-  if (kind === 'error') return { borderRadius: 12, border: '1px solid #fecaca', background: '#fef2f2', color: '#991b1b', padding: '12px 14px' };
+  if (kind === 'error') return { borderRadius: 12, border: '1px solid #b3c9df', background: '#ffffff', color: '#102338', padding: '12px 14px' };
   if (kind === 'success') return { borderRadius: 12, border: '1px solid #bbf7d0', background: '#f0fdf4', color: '#166534', padding: '12px 14px' };
   return { borderRadius: 12, border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1d4ed8', padding: '12px 14px' };
 }

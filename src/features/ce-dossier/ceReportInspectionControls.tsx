@@ -5,7 +5,7 @@ import {
   inspectionResultLabel,
   normalizeInspectionResult,
 } from "@/features/welds/inspectionEvidence";
-import { currentInspectionForWeld, inspectionControls } from "./reportEvidence";
+import { currentInspectionForWeld, inspectionControls, type InspectionSource } from "./reportEvidence";
 
 type R = Record<string, unknown>;
 
@@ -72,19 +72,19 @@ function itemComment(item: R) {
   );
 }
 
-export function controlsForWeld(weld: R, inspections: R[]): R[] {
+export function controlsForWeld(weld: R, inspections: InspectionSource): R[] {
   const current = currentInspectionForWeld(weld, inspections);
   return current ? inspectionControls(current) : [];
 }
-export function inspectionForWeld(weld: R, inspections: R[]): R | null {
+export function inspectionForWeld(weld: R, inspections: InspectionSource): R | null {
   return currentInspectionForWeld(weld, inspections);
 }
 
-export function controlsCountForWeld(weld: R, inspections: R[]) {
+export function controlsCountForWeld(weld: R, inspections: InspectionSource) {
   return controlsForWeld(weld, inspections).length;
 }
 
-export function renderedControlsCompleteness(welds: R[], inspections: R[]) {
+export function renderedControlsCompleteness(welds: R[], inspections: InspectionSource) {
   const total = welds.length;
   const withControls = welds.filter(
     (weld) => controlsForWeld(weld, inspections).length > 0,
@@ -111,7 +111,7 @@ export function RenderWeldControlsTable({
   presentations,
 }: {
   weld: R;
-  inspections: R[];
+  inspections: InspectionSource;
   presentations?: Record<string, unknown>;
 }) {
   useLanguage();
@@ -189,7 +189,7 @@ export function RenderInspectionCompletenessRow({
   inspections,
 }: {
   welds: R[];
-  inspections: R[];
+  inspections: InspectionSource;
 }) {
   useLanguage();
   const completeness = renderedControlsCompleteness(welds, inspections);
@@ -221,7 +221,7 @@ export function RenderControlsAuditRows({
   inspections,
 }: {
   welds: R[];
-  inspections: R[];
+  inspections: InspectionSource;
 }) {
   useLanguage();
   const completeness = renderedControlsCompleteness(welds, inspections);
@@ -245,7 +245,7 @@ export function RenderControlsAuditRows({
   );
 }
 
-export function controlRowsLabel(weld: R, inspections: R[]) {
+export function controlRowsLabel(weld: R, inspections: InspectionSource) {
   const count = controlsCountForWeld(weld, inspections);
   return count ? String(count) : t("Ontbreekt");
 }

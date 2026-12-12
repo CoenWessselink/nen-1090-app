@@ -13,14 +13,14 @@ const templateSource = catalog.templates.EU_EXC2_STANDARD_WELD_V1;
 const descriptor = { kind: 'builtin_en_iso_v1', template_id: templateId, template_code: 'EU_EXC2_STANDARD_WELD_V1', template_version: 1, profile_code: 'EU_EXC2_STANDARD', items: { project_specification_checked: { catalog_key: 'project_specification_checked', section_code: 'project_documentation' } } };
 const check = { code: source.code, item_code: source.code, criterion_key: source.code, label: source.label.nl, title: source.label.nl, help_text: source.help_text.nl, group_key: 'project_documentatio', group: 'project_documentatio', section_code: 'project_documentatio', required: true, result: 'niet_gecontroleerd', status: 'niet_gecontroleerd', measured_value: '2', comment: '', evidence_attachment_ids: [] };
 const inspection = postgres.saved;
-async function fixture(page: Page) {
+async function fixture(page: Page, role = 'tenant_admin') {
   const writes: Array<{ path: string; body: Record<string, unknown> }> = [];
   let inspectionReads = 0;
   await page.route('**/api/v1/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (request.method() === 'POST' || request.method() === 'PUT') writes.push({ path, body: request.postDataJSON() });
-    if (path.endsWith('/auth/me')) return route.fulfill({ json: { email: 'template@example.test', name: 'Voorbeeldbeheerder', role: 'tenant_admin', tenant_id: 'c41b1ed3-1d5e-4411-a769-89e70e22bc46', tenant: 'Presentatiecontrole' } });
+    if (path.endsWith('/auth/me')) return route.fulfill({ json: { email: 'template@example.test', name: 'Voorbeeldbeheerder', role, tenant_id: 'c41b1ed3-1d5e-4411-a769-89e70e22bc46', tenant: 'Presentatiecontrole' } });
     if (path.endsWith('/billing/current')) return route.fulfill({ json: { ok: true, tenant_status: 'trial', access_mode: 'full_access', revision: 1, subscription: { plan_code: 'professional', status: 'trial', seats: 1, revision: 1 } } });
     if (path.endsWith('/norms/runtime')) return route.fulfill({ json: { success: true, systems: [], standards: [], profiles: [], templates: [
       { id: templateId, code: descriptor.template_code, name: templateSource.name.nl, version: 1, exc_class: 'EXC2', tenant_id: null, is_locked: true, profile_code: 'EU_EXC2_STANDARD', template_presentation: descriptor, items: [{ ...check, section_code: 'project_documentation', group: catalog.sections.project_documentation.nl }] },
@@ -35,6 +35,9 @@ async function fixture(page: Page) {
       return route.fulfill({ json: inspection });
     }
     if (path.endsWith(`/projects/${projectId}/welds/${weldId}`)) return route.fulfill({ json: { id: weldId, project_id: projectId, weld_no: 'LAS-01', template_id: templateId, execution_class: 'EXC2' } });
+    if (path.endsWith(`/projects/${projectId}/welds`) && request.method() === 'GET') return route.fulfill({ json: { items: [
+      { id: weldId, project_id: projectId, weld_no: 'LAS-01', execution_class: 'EXC2', location: 'K02', wps: 'WPS-15' },
+    ] } });
     if (path.endsWith(`/projects/${projectId}/welds`) && request.method() === 'POST') return route.fulfill({ json: { id: weldId, ...request.postDataJSON() } });
     if (path.endsWith(`/projects/${projectId}`)) return route.fulfill({ json: { id: projectId, name: 'Eigen projectnaam', code: 'PROJECT-TEST', execution_class: 'EXC2', template_id: templateId } });
     return route.fulfill({ json: { items: [] } });
@@ -87,3 +90,23 @@ test('inspection switches built-in headings and saved group keys without reloadi
   expect((payload.results as Record<string, unknown>[])[0]).not.toHaveProperty('help_text');
   expect((payload.results as Record<string, unknown>[])[0]).toMatchObject({ code: source.code, criterion_key: source.code, label: source.label.nl, group: 'project_documentatio', result: 'conform', comment: 'Eigen notitie — niet vertalen', measured_value: postgres.saved.checks[0].measured_value });
 });
+
+for (const width of [390, 1440]) {
+  test(`viewer can inspect the weld list and detail without write controls at ${width}px`, async ({page}, info) => {
+    await page.setViewportSize({width, height: 900});
+    const {writes} = await fixture(page, 'viewer');
+    await page.goto(`/projecten/${projectId}/lassen?view=all&lang=nl`);
+    const main = page.getByTestId('app-main');
+    await expect(main.getByText('Je bekijkt deze inspectie alleen-lezen.')).toBeVisible();
+    await expect(main.getByRole('link', {name:'Nieuwe las'})).toHaveCount(0);
+    await expect(main.locator('.wi-row-menu')).toHaveCount(0);
+    await main.getByPlaceholder('Lasnummer, locatie, WPS of lasser').fill('WPS-15');
+    await page.screenshot({path: info.outputPath('viewer-list-' + width + '.png')});
+    await main.getByRole('link', {name:'Inspectie bekijken'}).click();
+    await expect(main.getByText('Je bekijkt deze inspectie alleen-lezen.')).toBeVisible();
+    await expect(main.getByRole('button', {name:/Conform|Opslaan|Verwijderen|Herstel vastleggen/i})).toHaveCount(0);
+    await expect(main.locator('input[type=file], textarea:enabled')).toHaveCount(0);
+    await page.screenshot({path: info.outputPath('viewer-inspection-' + width + '.png')});
+    expect(writes).toEqual([]);
+  });
+}

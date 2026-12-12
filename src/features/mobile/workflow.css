@@ -182,8 +182,10 @@
   overflow-wrap: anywhere;
 }
 .wi-workflow-body .wi-alert-error {
-  background: #fdebec;
-  color: #a93235;
+  background: #ffffff;
+  color: #102338;
+  border: 1px solid #cbd9e8;
+  border-inline-start: 4px solid #176be8;
 }
 .wi-workflow-body .wi-alert-success {
   background: #e3f3eb;
@@ -621,5 +623,50 @@
   }
   .wi-workflow-body .wi-inspection-layout > .card {
     padding: 14px;
+  }
+}
+
+.wi-project-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: #102338;
+  font-size: 14px;
+}
+.wi-project-picker strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wi-project-picker strong svg {
+  color: #176be8;
+}
+.wi-project-picker-field {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 560px;
+}
+.wi-project-picker-field cws-project-search {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.85;
+}
+.wi-project-picker-field:focus-within {
+  outline: 2px solid #176be8;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.wi-project-picker [role="status"]:empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  .wi-project-picker {
+    /* Keep the shared picker outline and its bordered list inside the page. */
+    padding-inline: 5px 9px;
+  }
+  .wi-project-picker-field {
+    flex-basis: 100%;
   }
 }

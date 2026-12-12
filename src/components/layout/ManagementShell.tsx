@@ -77,8 +77,7 @@ export function ManagementShell({ children }: PropsWithChildren) {
       <a className="skip-link" href="#app-content">{t("Naar inhoud")}</a>
       <header className="management-header">
         <Link className="management-brand" to={platformPage && platform ? '/superadmin' : '/beheer'} aria-label={t("WeldInspectPro beheer")}>
-          <span className="management-brand-mark" aria-hidden="true">{t("W")}</span>
-          <span><strong>{t("WeldInspect")}<span>{t("Pro")}</span></strong><small>{t("Bedrijfsbeheer")}</small></span>
+          <img src="/weldinspect-logo.svg" alt="WeldInspectPro" width="172" height="40" />
         </Link>
         <div className="management-account-actions">
           <LanguageSelect />

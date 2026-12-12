@@ -15,7 +15,7 @@
   --polish-success-text: #166534;
   --polish-info-bg: #dbeafe;
   --polish-info-text: #1d4ed8;
-  --polish-danger-bg: #fee2e2;
+  --polish-danger-bg: #ffffff;
   --polish-danger-text: #b91c1c;
 }
 
@@ -101,9 +101,9 @@ button:disabled,
 }
 
 .mobile-danger-button {
-  border: 1px solid #fecaca;
+  border: 1px solid #b3c9df;
   color: #b91c1c;
-  background: #fff5f5;
+  background: #ffffff;
 }
 
 .mobile-page-header,

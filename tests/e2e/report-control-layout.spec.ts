@@ -7,9 +7,9 @@ import postgres from '../fixtures/builtin-template-postgres.json' with { type: '
 const projectId = postgres.saved.project_id;
 const weldId = postgres.saved.weld_id;
 const note = 'SOFTWARETEST: fictieve beoordelingswaarde om de applicatie te controleren. Geen beoordeling van een echte las.';
-const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#dbeafe"/><text x="50" y="190" font-size="40" fill="#10233d">SOFTWARETEST</text></svg>')}`;
+const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#dbeafe"/><text x="50" y="190" font-size="40" font-family="Inter, Arial, sans-serif" fill="#10233d">SOFTWARETEST</text></svg>')}`;
 
-async function reportFixture(page: Page) {
+async function reportFixture(page: Page, withDocument = false) {
   const writes: string[] = [];
   const checks = postgres.saved.checks.map(check => ({
     ...check, measured_value: '', unit: '', comment: check.code === 'vt_completed' ? note : '',
@@ -26,6 +26,10 @@ async function reportFixture(page: Page) {
     attachments: [{ id: 'test-photo', filename: 'SOFTWARETEST.svg', mime_type: 'image/svg+xml', scope_type: 'weld', scope_id: weldId, url: image }],
     materials: [], wps: [], welders: [], completeness: {}, status: { label: 'Concept' },
   };
+  if (withDocument) aggregate.attachments.push({
+    id: 'test-document', filename: 'SOFTWARETEST.pdf', mime_type: 'application/pdf',
+    scope_type: 'project', scope_id: projectId, url: '/api/v1/attachments/test-document/download',
+  });
   const original = JSON.stringify(aggregate);
   await page.route('**/api/v1/**', async route => {
     const request = route.request();
@@ -102,10 +106,22 @@ test('all six control columns give the original note usable screen and A4 print 
     expect(dimensions.overflow).toBeLessThanOrEqual(1);
     expect(dimensions.text).toContain(note);
   }
+  await expect(page.locator('.rpt-toc a[href="#document-attachments"]')).toHaveCount(0);
+  expect(await page.locator('.rpt-toc a').evaluateAll(anchors =>
+    anchors.every(anchor => document.getElementById((anchor as HTMLAnchorElement).hash.slice(1))),
+  )).toBe(true);
   await page.screenshot({ path: info.outputPath('report-note-screen.png') });
   await page.setViewportSize({ width: 794, height: 1123 });
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.rpt-print-btn')).toBeHidden();
+  await expect(page.locator('.rpt-footer').first()).toBeHidden();
+  await expect(page.locator('.rpt-page').first().locator('.rpt-weld-logo')).toBeVisible();
+  expect(await page.locator('.rpt-page').evaluateAll(sheets => sheets.every(sheet => {
+    const logo = sheet.querySelector<HTMLImageElement>('.rpt-weld-logo');
+    return logo && logo.getAttribute('src') === '/weldinspect-logo.svg' && logo.naturalWidth > 0;
+  }))).toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement)
+    .getPropertyValue('--weld-sheet-label'))).toContain('TEST-001');
   const printed = await cell.evaluate(td => ({ width: td.getBoundingClientRect().width, height: td.parentElement!.getBoundingClientRect().height, text: td.textContent, overflow: td.scrollWidth - td.clientWidth }));
   measurements.push({ media: 'print', ...printed });
   expect(printed.width).toBeGreaterThan(140);
@@ -113,9 +129,30 @@ test('all six control columns give the original note usable screen and A4 print 
   expect(printed.overflow).toBeLessThanOrEqual(1);
   expect(printed.text).toContain(note);
   await page.pdf({ path: info.outputPath('report-layout.pdf'), format: 'A4', preferCSSPageSize: true, printBackground: true });
+  for (const language of ['nl', 'de']) {
+    await page.emulateMedia({ media: 'screen' });
+    await page.locator('.wip-language-select select').first().selectOption(language);
+    await expect(page).toHaveURL(new RegExp('[?&]lang=' + language));
+    await expect(cell).toContainText(note);
+    await page.emulateMedia({ media: 'print' });
+    await page.pdf({ path: info.outputPath('report-layout-' + language + '.pdf'), format: 'A4', preferCSSPageSize: true, printBackground: true });
+  }
   const measurementsPath = info.outputPath('layout-measurements.json');
   await writeFile(measurementsPath, JSON.stringify(measurements, null, 2));
   await info.attach('layout-measurements.json', { path: measurementsPath, contentType: 'application/json' });
+  expect(fixture.writes).toEqual([]);
+  expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
+});
+
+test('a document adds an appendix link and describes its original as a separate download', async ({ page }) => {
+  const fixture = await reportFixture(page, true);
+  await page.goto(`/projecten/${projectId}/ce-report?lang=en`);
+  await page.locator('.rpt-toc a[href="#document-attachments"]').click();
+  const appendix = page.locator('#document-attachments');
+  await expect(appendix.locator('h2')).toBeInViewport();
+  await expect(appendix.locator('h2')).toContainText('8.1');
+  await expect(appendix.locator('a')).toHaveAttribute('href', '/api/v1/attachments/test-document/download');
+  await expect(page.locator('.rpt-attachment-note')).not.toContainText('fully included');
   expect(fixture.writes).toEqual([]);
   expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
 });
@@ -139,7 +176,7 @@ test(`the existing ${target} table-of-contents link reaches its section on a fre
     await expect(heading).toBeInViewport({ ratio: 1 });
     if (target === 'photo-evidence') {
       await expect(section).toContainText('6. Fotobewijs');
-      const photo = section.locator('img');
+      const photo = section.locator('.rpt-photo-evidence-card img');
       await expect(photo).toBeInViewport({ ratio: 1 });
       await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(640);
     }
@@ -147,7 +184,7 @@ test(`the existing ${target} table-of-contents link reaches its section on a fre
   } finally {
     const geometry = await section.evaluate(section => {
       const rect = (element: Element | null) => element?.getBoundingClientRect().toJSON();
-      return { hash: location.hash, scrollY, scrollBehavior: getComputedStyle(document.scrollingElement!).scrollBehavior, bodyScrollBehavior: getComputedStyle(document.body).scrollBehavior, overflowAnchor: getComputedStyle(document.body).overflowAnchor, section: rect(section), heading: rect(section.querySelector('h2')), photo: rect(section.querySelector('img')), previous: rect(section.previousElementSibling) };
+      return { hash: location.hash, scrollY, scrollBehavior: getComputedStyle(document.scrollingElement!).scrollBehavior, bodyScrollBehavior: getComputedStyle(document.body).scrollBehavior, overflowAnchor: getComputedStyle(document.body).overflowAnchor, section: rect(section), heading: rect(section.querySelector('h2')), photo: rect(section.querySelector('.rpt-photo-evidence-card img')), previous: rect(section.previousElementSibling) };
     });
     const geometryPath = info.outputPath('toc-geometry.json');
     await writeFile(geometryPath, JSON.stringify(geometry, null, 2));

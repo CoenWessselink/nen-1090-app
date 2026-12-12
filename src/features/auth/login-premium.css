@@ -2,7 +2,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 44% 56%;
-  background: #f3f6fa;
+  background: #fff;
   color: #172b40;
   font-family:
     Inter,
@@ -131,8 +131,10 @@
   margin: 16px 0;
 }
 .wi-auth-form .inline-danger {
-  color: #b5373a;
-  background: #fdebec;
+  color: #102338;
+  background: #fff;
+  border: 1px solid #cbd9e8;
+  border-inline-start: 4px solid #176be8;
 }
 .wi-auth-form .inline-success {
   color: #137e6a;
@@ -226,7 +228,7 @@
   min-height: 100dvh;
   text-align: center;
   padding: 30px;
-  background: #f3f6fa;
+  background: #fff;
 }
 .session-status h1 {
   font-size: 26px;
@@ -290,4 +292,19 @@
   .wi-auth-form form {
     gap: 20px;
   }
+}
+.wi-sign-in-methods {
+  display: grid;
+  gap: 6px;
+}
+.wi-auth-form input[name="code"] {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+}
+.wi-auth-form form .inline-info {
+  background: #fff;
+  border: 1px solid #cbd9e8;
+  color: #102338;
+  margin: 0;
 }

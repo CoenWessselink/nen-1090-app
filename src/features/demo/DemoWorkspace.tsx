@@ -25,7 +25,7 @@ function Note({ children, error = false }: { children: ReactNode; error?: boolea
 }
 function Status({ weld }: { weld: DemoWeld }) { const outcome = weldOutcome(weld); return <span className={`demo-status demo-status-${outcome}`}>{outcomeLabel(outcome)}</span>; }
 function Header({ language }: { language: string }) {
-  return <header className="demo-header"><a className="demo-brand" href={`/demo?lang=${language}`}><span className="demo-brand-mark">W</span><strong>WeldInspect<span>Pro</span></strong></a><div className="demo-header-actions"><LanguageSelect /><a className="btn btn-secondary demo-pricing" href={marketingUrl('pricing', language)}>{t('Tarieven')}</a><a className="btn btn-secondary demo-login" href={`/login?lang=${language}`}><LogIn size={17} aria-hidden="true" />{t('Inloggen')}</a><a className="btn btn-primary demo-start" href={marketingUrl('trial', language)}>{t('Eigen bedrijf starten')}</a></div></header>;
+  return <header className="demo-header"><a className="demo-brand" href={`/demo?lang=${language}`}><img src="/weldinspect-logo.svg" alt="WeldInspectPro" width="172" height="40" /></a><div className="demo-header-actions"><LanguageSelect /><a className="btn btn-secondary demo-pricing" href={marketingUrl('pricing', language)}>{t('Tarieven')}</a><a className="btn btn-secondary demo-login" href={`/login?lang=${language}`}><LogIn size={17} aria-hidden="true" />{t('Inloggen')}</a><a className="btn btn-primary demo-start" href={marketingUrl('trial', language)}>{t('Eigen bedrijf starten')}</a></div></header>;
 }
 export function DemoWorkspace() {
   const language = useLanguage();

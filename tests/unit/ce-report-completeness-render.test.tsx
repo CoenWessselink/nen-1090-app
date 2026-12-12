@@ -95,6 +95,11 @@ it('supplies the canonical print title from actual project and client fields wit
 
   vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
   fireEvent.click(screen.getByRole('button', { name: /Concept afdrukken/ }));
+  // jsdom does not fetch SVGs. Printing must wait for the real report logo.
+  const logos = container.querySelectorAll('img[src="/weldinspect-logo.svg"]');
+  expect(logos).toHaveLength(container.querySelectorAll('.rpt-page').length);
+  expect(window.print).not.toHaveBeenCalled();
+  logos.forEach(logo => fireEvent.load(logo));
   await waitFor(() => expect(window.print).toHaveBeenCalledTimes(1));
   expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026');
   expect(within(container.querySelector('#audit-trail') as HTMLElement)
@@ -304,4 +309,24 @@ it('translates only known photo scope enums in NL, DE and EN without altering at
   expect(photos.getByText('Linked scope: Eigen lasgroep')).toBeVisible();
   expect(screen.getByText('Linked scope: weld', { exact: true })).toBeVisible();
   expect(JSON.stringify(attachments)).toBe(original);
+});
+
+it('groups only consecutive uninspected welds, preserves order and keeps photo welds separate', async () => {
+  const { aggregate } = fixture();
+  const welds = Array.from({ length: 7 }, (_, index) => ({ id: 'w' + index, weld_no: 'W-0' + index }));
+  api.aggregate.mockResolvedValue({
+    ...aggregate, welds,
+    attachments: [{ id: 'evidence', filename: 'w4.png', mime_type: 'image/png', scope_type: 'weld', scope_id: 'w4' }],
+  });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
+  const sheets = [...container.querySelectorAll('.rpt-page')].filter(sheet => sheet.querySelector('.rpt-inspection-card'));
+  expect(sheets.map(sheet => sheet.querySelectorAll('.rpt-inspection-card').length)).toEqual([3, 1, 1, 2]);
+  const headings = sheets.flatMap(sheet => [...sheet.querySelectorAll('h2')].map(h => h.textContent));
+  welds.forEach((weld, index) => {
+    expect(headings[index]).toContain(weld.weld_no);
+    expect(headings[index]).toContain('5.' + (index + 1));
+  });
+  expect(sheets[2].querySelector('.rpt-short-evidence')).toBeNull();
+  expect(sheets[2]).toHaveTextContent('w4.png');
 });

@@ -18,6 +18,7 @@ import {
 } from "./WorkflowUI";
 import { workItemPath } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
+import { ProjectScopePicker } from '@/components/project-scope/ProjectScopePicker';
 import { WorkPhoto } from '@/components/media/WorkPhoto';
 
 function WorkQueueStatus({ item }: { item: WorkItem }) {
@@ -38,6 +39,7 @@ function WorkQueueStatus({ item }: { item: WorkItem }) {
 export function MobileDashboardPage() {
   useLanguage();
   const navigate = useNavigate();
+  const canReadProjects = useAccess("projects.read");
   const canCreateProjects = useAccess("projects.write");
   const canInspect = useAccess("welds.write");
   const support = useSupportReadScope();
@@ -83,6 +85,7 @@ export function MobileDashboardPage() {
         </>
       }
     >
+      {canReadProjects && !support && <ProjectScopePicker compact />}
       <ResourceState
         loading={queue.isPending}
         error={queue.error}

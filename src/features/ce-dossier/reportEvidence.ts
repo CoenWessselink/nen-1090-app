@@ -91,18 +91,38 @@ export function inspectionControls(inspection: RecordData): RecordData[] {
   return sections.length ? sections : records(inspection.items);
 }
 
+// Build once for each immutable report snapshot. A record with an explicit
+// weld ID must never fall back to another weld with the same display number.
+export function indexInspections(rows: RecordData[]) {
+  const byId = new Map<string, RecordData[]>();
+  const byNumber = new Map<string, RecordData[]>();
+  for (const row of rows) {
+    const id = text(row.weld_id ?? row.weldId);
+    const key = id || text(row.weld_number ?? row.weld_no);
+    if (!key) continue;
+    const groups = id ? byId : byNumber;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  return {
+    length: rows.length,
+    candidates(weld: RecordData) {
+      const byIdMatches = byId.get(text(weld.id)) ?? [];
+      const byNumberMatches = byNumber.get(text(weld.weld_number ?? weld.weld_no ?? weld.code));
+      return byNumberMatches ? byIdMatches.concat(byNumberMatches) : byIdMatches;
+    },
+  };
+}
+
+export type InspectionSource = RecordData[] | ReturnType<typeof indexInspections>;
+
 export function currentInspectionForWeld(
   weld: RecordData,
-  inspections: RecordData[],
+  inspections: InspectionSource,
 ): RecordData | null {
-  const id = text(weld.id);
-  const number = text(weld.weld_number ?? weld.weld_no ?? weld.code);
-  const candidates = inspections.filter((inspection) => {
-    const linkedId = text(inspection.weld_id ?? inspection.weldId);
-    if (linkedId) return Boolean(id) && linkedId === id;
-    const linkedNumber = text(inspection.weld_number ?? inspection.weld_no);
-    return Boolean(number) && linkedNumber === number;
-  });
+  const index = Array.isArray(inspections) ? indexInspections(inspections) : inspections;
+  const candidates = index.candidates(weld);
   const markedCurrent = candidates.filter(
     (inspection) => inspection.is_current === true,
   );
@@ -114,7 +134,7 @@ export function currentInspectionForWeld(
 
 export function inspectionOutcomeForWeld(
   weld: RecordData,
-  inspections: RecordData[],
+  inspections: InspectionSource,
 ): InspectionResult {
   const inspection = currentInspectionForWeld(weld, inspections);
   if (!inspection) return "uninspected";
@@ -135,7 +155,7 @@ export function inspectionOutcomeForWeld(
 
 export function reportEvidence(aggregate: RecordData) {
   const welds = records(aggregate.welds);
-  const inspections = records(aggregate.inspections);
+  const inspections = indexInspections(records(aggregate.inspections));
   const outcomes = welds.map((weld) =>
     inspectionOutcomeForWeld(weld, inspections),
   );

@@ -26,6 +26,8 @@ try{
   const runs=[],photos=Array.from({length:40},(_,i)=>testImage(i));
   for(let i=0;i<3;i++){
     const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+    // The isolated benchmark deliberately disables Vite's public directory.
+    await page.route('**/weldinspect-logo.svg',r=>r.fulfill({contentType:'image/svg+xml',path:path.join(root,'public/weldinspect-logo.svg')}));
     await page.route('**/fixture-photo.png*',r=>r.fulfill({contentType:'image/png',body:photos[Number(new URL(r.request().url()).searchParams.get('i'))]}));
     const start=performance.now();
     await page.goto(url);await page.locator('html[data-ce-report-ready="1"]').waitFor({state:'attached',timeout:12000}).catch(async e=>{throw Error([e.message,errors.join(' '),(await page.locator('body').textContent()).slice(0,1200)].join('\n'));});

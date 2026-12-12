@@ -151,11 +151,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
           className="sidebar-brand"
           onClick={close}
         >
-          <span className="brand-mark" aria-hidden="true">{t("W")}</span>
-          <span>
-            <strong className="brand-title">{t("WeldInspect")}</strong>
-            <span className="brand-subtitle">{t("Pro")}</span>
-          </span>
+          <img src="/weldinspect-logo.svg" alt="WeldInspectPro" width="172" height="40" />
         </NavLink>
         <button
           className="sidebar-close mobile-only"
@@ -167,7 +163,7 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         <p className="sidebar-section-label">
           {platform ? t("Platform") : t("Werkomgeving")}
         </p>
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label={platform ? t("Platformnavigatie") : t("Werkomgeving")}>
           {(platform && canManagePlatform
             ? platformItems
             : workItems.filter(
@@ -203,25 +199,26 @@ export function Sidebar({ mobileOpen }: { mobileOpen: boolean }) {
         </nav>
         <div className="sidebar-footer">
           {!supporting && (
-            <NavLink className="sidebar-secondary-link" to="/beheer" onClick={close}>
-              <Building2 size={17} />{t(" Bedrijfsbeheer")}</NavLink>
+            <NavLink className="sidebar-secondary-link" to="/beheer" title={t("Bedrijfsbeheer")} onClick={close}>
+              <Building2 size={17} /><span>{t(" Bedrijfsbeheer")}</span></NavLink>
           )}
           {canManagePlatform ? (
             <NavLink
               className="sidebar-secondary-link"
               to={platform ? '/dashboard' : '/superadmin'}
+              title={platform ? t("Naar werkruimte") : t("Platformbeheer")}
               onClick={close}
             >
               <ArrowLeftRight size={17} />
-              {platform ? t("Naar werkruimte") : t("Platformbeheer")}
+              <span>{platform ? t("Naar werkruimte") : t("Platformbeheer")}</span>
             </NavLink>
           ) : (
             <NavLink
               className="sidebar-secondary-link"
-              to="/help"
+              to="/help" title={t("Help & ondersteuning")}
               onClick={close}
             >
-              <CircleHelp size={17} />{t("Help & ondersteuning")}</NavLink>
+              <CircleHelp size={17} /><span>{t("Help & ondersteuning")}</span></NavLink>
           )}
           <div className="sidebar-account">
             <Building2 size={17} />

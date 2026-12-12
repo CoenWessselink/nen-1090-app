@@ -88,7 +88,8 @@ export function MobileWeldsPage() {
   return <MobilePageScaffold title={t('Lassen controleren')} subtitle={String(project.data?.name || t('Lasregistratie en inspecties'))} backTo={`/projecten/${projectId}/overzicht`}
     rightSlot={writable ? <Link className="btn btn-secondary" to={createPath}><Plus size={16}/>{t('Nieuwe las')}</Link> : null}>
     <ProjectTabs projectId={projectId} active="lassen"/>
-    {query.isSuccess ? <section className="wi-worklist-intro" aria-label={t('Volgende stap')}>
+    {query.isSuccess && !writable ? <div className="wi-worklist-intro"><Message>{t("Je bekijkt deze inspectie alleen-lezen.")}</Message>{allAssessed ? <Link className="btn btn-secondary" to={`/projecten/${projectId}/ce-v2`}>{t("Verder naar rapportage")}</Link> : null}</div> : null}
+    {query.isSuccess && writable ? <section className="wi-worklist-intro" aria-label={t('Volgende stap')}>
       <div><h2>{!all.length ? t('Voeg de eerste las toe') : next ? t('Ga verder waar je was gebleven') : allAssessed ? t('De lassen zijn beoordeeld') : t('Deze selectie is afgerond')}</h2>
         <p>{!all.length ? t('Leg de las vast. De uitgangspunten van dit project worden overgenomen.') : allAssessed ? t('Controleer nu de dossierpunten en het rapport. Beoordeling en vrijgave blijven afzonderlijke stappen.') : t('Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.')}</p></div>
       {!all.length && writable ? <Link className="btn btn-primary" to={createPath}>{t('Eerste las toevoegen')}<Plus size={16}/></Link>
@@ -100,13 +101,13 @@ export function MobileWeldsPage() {
       {views.map(item => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => filter('view', item.value)}><span>{item.label}</span><strong>{query.isSuccess ? item.count : '—'}</strong></button>)}
     </div>
     <div className="wi-toolbar">
-      <label className="wi-field">{t('Zoeken')}<Input value={search} placeholder={t('Lasnummer, locatie, WPS of lasser')} onChange={event => filter('q', event.target.value)}/></label>
+      <label className="wi-field">{t('Zoeken')}<Input type="search" value={search} placeholder={t('Lasnummer, locatie, WPS of lasser')} onChange={event => filter('q', event.target.value)}/></label>
       {assembly ? <Button variant="secondary" onClick={() => filter('assembly', '')}>{t('Alle assemblages')}</Button> : null}
       {params.get('status') && !params.has('view') ? <Button variant="secondary" onClick={() => filter('view', 'all')}>{t('Resultaatfilter wissen')}</Button> : null}
       {view === 'reinspection' ? <p className="wi-muted">{t('Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.')}</p> : null}
     </div>
     {error ? <Message tone="error">{error}</Message> : null}
-    <ResourceState loading={query.isPending} error={query.error} onRetry={() => query.refetch()} empty={!rows.length ? t('Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.') : undefined}>
+    <ResourceState loading={query.isPending} error={query.error} onRetry={() => query.refetch()} empty={!rows.length ? (writable ? t('Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.') : t('Geen lassen in deze selectie.')) : undefined}>
       <div className="wi-table-wrap wi-weld-table"><table className="wi-table"><thead><tr><th>{t('Las')}</th><th>{t('Locatie / assemblage')}</th><th>{t('WPS / lasser')}</th><th>{t('Resultaat')}</th><th>{t('Laatst geïnspecteerd')}</th><th>{t('Volgende actie')}</th></tr></thead><tbody>
         {visible.map(weld => <tr key={String(weld.id)}><td><Link to={inspectPath(weld)}>{weldNumber(weld)}</Link><small>{String(weld.execution_class || t('Klasse niet ingesteld'))}</small></td>
           <td>{String(weld.location || '—')}<small>{String(weld.assembly_name || weld.assembly_code || '')}</small></td>

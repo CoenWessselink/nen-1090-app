@@ -40,7 +40,7 @@ test('login retains checkout selection and language through a full navigation', 
   await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
 test('public checkout return uses the marketing host, preserving the receipt identifier', async ({ page }) => {
-  await page.route('https://weldinspectpro.com/**', route => route.fulfill({ contentType: 'text/html', body: '<h1>Public checkout fixture</h1>' }));
+  await page.route('https://weldinspectpro.com/**', route => route.fulfill({ contentType: 'text/html', body: '<h1 style="font-family:Inter,Arial,sans-serif">Public checkout fixture</h1>' }));
   await page.goto('/login?next=' + encodeURIComponent(`/de/checkout/?payment_id=${payment}`) + '&lang=de');
   await login(page);
   await expect(page).toHaveURL(`https://weldinspectpro.com/de/checkout/?payment_id=${payment}&lang=de`);

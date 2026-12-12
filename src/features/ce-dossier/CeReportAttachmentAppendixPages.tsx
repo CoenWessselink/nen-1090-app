@@ -118,7 +118,7 @@ export function RenderCeAttachmentAppendixPages({
           >
             {header()}
             <div className="rpt-body">
-              <h2>9.{index + 1}{t(". Document attachment — ")}{appendixId}</h2>
+              <h2>8.{index + 1}{t(". Document attachment — ")}{appendixId}</h2>
               <table className="rpt-table rpt-meta-table rpt-attachment-meta-table">
                 <tbody>
                   <tr><td>{t("Attachment ID")}</td><td className="rpt-mono">{appendixId}</td></tr>
