@@ -69,6 +69,10 @@ test('recipient sees the named project without edit actions', async({page})=>{
   await expect(page.getByRole('heading',{name:/Hal Noord/}).first()).toBeVisible();
   await expect(page.getByText('Collega uitnodigen')).toHaveCount(0);
   await expect(page.getByText('Project verwijderen')).toHaveCount(0);
+  await expect(page.getByText('Uitgangspunten aanvullen')).toHaveCount(0);
+  await expect(page.getByText('Voeg de eerste las toe om het inspectiewerk te starten.')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Lassen en inspecties bekijken'})).toBeVisible();
+  await expect(page.locator('a[href*="/bewerken"]')).toHaveCount(0);
 });
 
 test('missing link does not redirect to unrelated project', async({page})=>{

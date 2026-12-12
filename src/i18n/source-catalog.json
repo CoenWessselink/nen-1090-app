@@ -180,7 +180,7 @@
       "features/lascontrole/components/InspectionForm.tsx:75",
       "features/lascontrole/components/WeldForm.tsx:215",
       "features/lascontrole/components/WeldInspectionModal.tsx:520",
-      "features/mobile/MobileProject360Page.tsx:208",
+      "features/mobile/MobileProject360Page.tsx:211",
       "features/mobile/MobileProjectCreatePage.tsx:194",
       "features/projecten/components/ProjectForm.tsx:220",
       "features/projects/components/ProjectEditDialog.tsx:178",
@@ -766,7 +766,7 @@
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
       "features/lascontrole/components/WeldInspectionModal.tsx:460",
-      "features/mobile/MobileProject360Page.tsx:203",
+      "features/mobile/MobileProject360Page.tsx:206",
       "features/mobile/MobileProjectCreatePage.tsx:174",
       "features/mobile/MobileProjectCreatePage.tsx:212",
       "features/projecten/components/ProjectContextHeader.tsx:42",
@@ -777,7 +777,7 @@
       "components/dialogs/ProjectEditDialog.tsx:61",
       "features/ce-dossier/CeReportPrintPage.tsx:694",
       "features/demo/DemoWorkspace.tsx:110",
-      "features/mobile/MobileProject360Page.tsx:204",
+      "features/mobile/MobileProject360Page.tsx:207",
       "features/mobile/MobileProjectCreatePage.tsx:176",
       "features/mobile/MobileProjectCreatePage.tsx:212",
       "features/projecten/components/ProjectContextHeader.tsx:38",
@@ -788,7 +788,7 @@
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileProject360Page.tsx:203",
+      "features/mobile/MobileProject360Page.tsx:206",
       "features/mobile/MobileProjectCreatePage.tsx:175",
       "features/mobile/MobileProjectCreatePage.tsx:212",
       "features/mobile/MobileProjectsPage.tsx:338",
@@ -1023,7 +1023,7 @@
       "features/ce-dossier/components/CePdfBlocks.tsx:121",
       "features/demo/DemoWorkspace.tsx:95",
       "features/mobile/MobileCeDossierPage.tsx:111",
-      "features/mobile/MobileProject360Page.tsx:266",
+      "features/mobile/MobileProject360Page.tsx:269",
       "features/mobile/ProjectFlowNavigation.tsx:20",
       "features/projecten/components/ProjectContextTabs.tsx:12",
       "features/projecten/components/ProjectForm.tsx:274",
@@ -1955,6 +1955,7 @@
       "features/billing/BillingPage.tsx:335",
       "features/instellingen/components/MasterDataManager.tsx:1354",
       "features/management/CompanyManagementPage.tsx:95",
+      "features/mobile/projectFlowModel.ts:52",
       "features/superadmin/TenantProfilePage.tsx:186",
       "features/superadmin/commercial-governance/TenantSubscriptionPanel.tsx:249"
     ],
@@ -2603,8 +2604,8 @@
       "features/management/CompanyManagementPage.tsx:162",
       "features/management/PaymentSettingsPage.tsx:77",
       "features/mobile/MobilePdfViewerPage.tsx:309",
-      "features/mobile/MobileProject360Page.tsx:288",
-      "features/mobile/MobileProject360Page.tsx:292",
+      "features/mobile/MobileProject360Page.tsx:291",
+      "features/mobile/MobileProject360Page.tsx:295",
       "features/mobile/WorkflowUI.tsx:130",
       "features/mobile/WorkflowUI.tsx:172",
       "features/projecten/ProjectHistoryPage.tsx:109",
@@ -3127,7 +3128,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:883",
       "features/instellingen/components/MasterDataManager.tsx:83",
       "features/mobile/MobileAssemblyCreatePage.tsx:85",
-      "features/mobile/MobileProject360Page.tsx:264",
+      "features/mobile/MobileProject360Page.tsx:267",
       "features/projecten/components/AssemblyForm.tsx:49",
       "features/projecten/components/ProjectForm.tsx:262",
       "features/settings/components/InspectionTemplatesManager.tsx:207",
@@ -3267,7 +3268,7 @@
       "features/management/BillingNoticesPanel.tsx:207",
       "features/mobile/MobileDocumentsPage.tsx:311",
       "features/mobile/MobileDocumentsPage.tsx:400",
-      "features/mobile/MobileProject360Page.tsx:310",
+      "features/mobile/MobileProject360Page.tsx:313",
       "features/mobile/MobileProjectsPage.tsx:428",
       "features/mobile/MobileRapportagePage.tsx:158",
       "features/mobile/MobileWeldsPage.tsx:125",
@@ -3279,7 +3280,7 @@
       "features/management/BillingNoticesPanel.tsx:209",
       "features/mobile/MobileDocumentsPage.tsx:316",
       "features/mobile/MobileDocumentsPage.tsx:409",
-      "features/mobile/MobileProject360Page.tsx:315",
+      "features/mobile/MobileProject360Page.tsx:318",
       "features/mobile/MobileProjectsPage.tsx:433",
       "features/mobile/MobileRapportagePage.tsx:163",
       "features/mobile/MobileWeldsPage.tsx:126",
@@ -3363,7 +3364,7 @@
     ],
     "Rapport bekijken": [
       "features/ce-dossier/ReportPreviewCard.tsx:48",
-      "features/mobile/projectFlowModel.ts:78"
+      "features/mobile/projectFlowModel.ts:79"
     ],
     "Concept bekijken": [
       "features/ce-dossier/ReportPreviewCard.tsx:48"
@@ -3715,7 +3716,7 @@
     ],
     "Projectgegevens": [
       "features/ce-dossier/components/CeItemActionModal.tsx:56",
-      "features/mobile/MobileProject360Page.tsx:202",
+      "features/mobile/MobileProject360Page.tsx:205",
       "features/mobile/MobileProjectCreatePage.tsx:172"
     ],
     "Vul de ontbrekende projectgegevens in.": [
@@ -4139,7 +4140,7 @@
     "Uitgangspunten": [
       "features/demo/DemoWorkspace.tsx:95",
       "features/demo/DemoWorkspace.tsx:132",
-      "features/mobile/MobileProject360Page.tsx:206",
+      "features/mobile/MobileProject360Page.tsx:209",
       "features/mobile/MobileProjectCreatePage.tsx:159",
       "features/mobile/MobileProjectCreatePage.tsx:213",
       "features/mobile/ProjectFlowNavigation.tsx:19",
@@ -4251,7 +4252,7 @@
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:110",
       "features/demo/DemoWorkspace.tsx:195",
-      "features/mobile/MobileProject360Page.tsx:207",
+      "features/mobile/MobileProject360Page.tsx:210",
       "features/mobile/MobileProjectCreatePage.tsx:187"
     ],
     "Maak een keuze": [
@@ -4328,7 +4329,7 @@
     "Volgende las controleren": [
       "features/demo/DemoWorkspace.tsx:132",
       "features/mobile/MobileWeldsPage.tsx:96",
-      "features/mobile/projectFlowModel.ts:75"
+      "features/mobile/projectFlowModel.ts:76"
     ],
     "Naar rapportage": [
       "features/demo/DemoWorkspace.tsx:132",
@@ -4775,7 +4776,7 @@
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:898",
       "features/instellingen/components/InspectionTemplatesManagerRuntime.tsx:1090",
       "features/instellingen/components/MasterDataManager.tsx:82",
-      "features/mobile/MobileProject360Page.tsx:263",
+      "features/mobile/MobileProject360Page.tsx:266",
       "features/projecten/components/ProjectForm.tsx:261",
       "features/settings/components/InspectionTemplatesManager.tsx:211",
       "features/settings/components/InspectionTemplatesManager.tsx:258"
@@ -5840,7 +5841,7 @@
     "Lascoördinator": [
       "features/lascontrole/components/WeldForm.tsx:178",
       "features/lascontrole/components/WeldForm.tsx:183",
-      "features/mobile/MobileProject360Page.tsx:204",
+      "features/mobile/MobileProject360Page.tsx:207",
       "features/mobile/MobileProjectCreatePage.tsx:199",
       "features/projecten/components/ProjectForm.tsx:288",
       "features/welds/WeldFormPage.tsx:513"
@@ -6595,7 +6596,7 @@
     ],
     "Rapportage afronden": [
       "features/mobile/MobileCeDossierPage.tsx:109",
-      "features/mobile/projectFlowModel.ts:78"
+      "features/mobile/projectFlowModel.ts:79"
     ],
     "Geef een toelichting bij de beoordeling.": [
       "features/mobile/MobileCeDossierPage.tsx:122"
@@ -6649,7 +6650,7 @@
     ],
     "Dossier": [
       "features/mobile/MobileCeDossierPage.tsx:286",
-      "features/mobile/MobileProject360Page.tsx:196",
+      "features/mobile/MobileProject360Page.tsx:199",
       "features/mobile/MobileProjectsPage.tsx:348",
       "features/mobile/MobileProjectsPage.tsx:369"
     ],
@@ -7141,9 +7142,14 @@
     "Voeg de eerste las toe om het inspectiewerk te starten.": [
       "features/mobile/MobileProject360Page.tsx:189"
     ],
+    "Nog geen lassen geregistreerd in dit project.": [
+      "features/mobile/MobileProject360Page.tsx:189",
+      "features/mobile/projectFlowModel.ts:61"
+    ],
     "Lassen en inspecties bekijken": [
       "features/mobile/MobileProject360Page.tsx:190",
-      "features/mobile/projectFlowModel.ts:51"
+      "features/mobile/projectFlowModel.ts:51",
+      "features/mobile/projectFlowModel.ts:52"
     ],
     "Registraties binnen deze meekijksessie": [
       "features/mobile/MobileProject360Page.tsx:190",
@@ -7156,67 +7162,67 @@
       "features/mobile/MobileProject360Page.tsx:193"
     ],
     "Rapportage openen": [
-      "features/mobile/MobileProject360Page.tsx:198",
+      "features/mobile/MobileProject360Page.tsx:201",
       "features/mobile/MobileProjectsPage.tsx:213",
       "features/mobile/MobileRapportagePage.tsx:200"
     ],
     "Onderbouwing, beoordeling en rapport bij elkaar.": [
-      "features/mobile/MobileProject360Page.tsx:198"
+      "features/mobile/MobileProject360Page.tsx:201"
     ],
     "Template gekoppeld": [
-      "features/mobile/MobileProject360Page.tsx:208",
+      "features/mobile/MobileProject360Page.tsx:211",
       "features/mobile/MobileProjectCreatePage.tsx:196"
     ],
     "Nog niet gekoppeld": [
-      "features/mobile/MobileProject360Page.tsx:208",
+      "features/mobile/MobileProject360Page.tsx:211",
       "features/mobile/MobileProjectCreatePage.tsx:194",
       "features/mobile/MobileProjectCreatePage.tsx:196"
     ],
     "Uitgangspunten bekijken of wijzigen": [
-      "features/mobile/MobileProject360Page.tsx:211"
+      "features/mobile/MobileProject360Page.tsx:214"
     ],
     "Onderdelen / assemblies": [
-      "features/mobile/MobileProject360Page.tsx:221"
+      "features/mobile/MobileProject360Page.tsx:224"
     ],
     " Onderdeel toevoegen": [
-      "features/mobile/MobileProject360Page.tsx:227"
+      "features/mobile/MobileProject360Page.tsx:230"
     ],
     "Geselecteerd onderdeel:": [
-      "features/mobile/MobileProject360Page.tsx:238"
+      "features/mobile/MobileProject360Page.tsx:241"
     ],
     "Lassen van dit onderdeel bekijken": [
-      "features/mobile/MobileProject360Page.tsx:247"
+      "features/mobile/MobileProject360Page.tsx:250"
     ],
     "Tekening / revisie": [
-      "features/mobile/MobileProject360Page.tsx:265"
+      "features/mobile/MobileProject360Page.tsx:268"
     ],
     "Lassen bekijken": [
-      "features/mobile/MobileProject360Page.tsx:296",
-      "features/mobile/projectFlowModel.ts:60"
+      "features/mobile/MobileProject360Page.tsx:299",
+      "features/mobile/projectFlowModel.ts:61"
     ],
     " onderdelen": [
-      "features/mobile/MobileProject360Page.tsx:304"
+      "features/mobile/MobileProject360Page.tsx:307"
     ],
     "Nog geen onderdelen geregistreerd.": [
-      "features/mobile/MobileProject360Page.tsx:320"
+      "features/mobile/MobileProject360Page.tsx:323"
     ],
     "Projectbeheer": [
-      "features/mobile/MobileProject360Page.tsx:324"
+      "features/mobile/MobileProject360Page.tsx:327"
     ],
     " Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:330"
+      "features/mobile/MobileProject360Page.tsx:333"
     ],
     "Project verwijderen": [
-      "features/mobile/MobileProject360Page.tsx:336",
       "features/mobile/MobileProject360Page.tsx:339",
+      "features/mobile/MobileProject360Page.tsx:342",
       "features/mobile/MobileProjectsPage.tsx:440",
       "features/mobile/MobileProjectsPage.tsx:443"
     ],
     "Het project en alle gekoppelde lassen, inspecties en documenten worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.": [
-      "features/mobile/MobileProject360Page.tsx:337"
+      "features/mobile/MobileProject360Page.tsx:340"
     ],
     "Verwijderen…": [
-      "features/mobile/MobileProject360Page.tsx:339",
+      "features/mobile/MobileProject360Page.tsx:342",
       "features/mobile/MobileProjectsPage.tsx:443",
       "features/mobile/MobileWeldsPage.tsx:130"
     ],
@@ -7549,7 +7555,7 @@
     ],
     "Eerste las toevoegen": [
       "features/mobile/MobileWeldsPage.tsx:95",
-      "features/mobile/projectFlowModel.ts:59"
+      "features/mobile/projectFlowModel.ts:60"
     ],
     "Werklijst kiezen": [
       "features/mobile/MobileWeldsPage.tsx:100"
@@ -7730,47 +7736,44 @@
       "features/mobile/mobile-utils.ts:117"
     ],
     "Uitgangspunten aanvullen": [
-      "features/mobile/projectFlowModel.ts:53"
+      "features/mobile/projectFlowModel.ts:54"
     ],
     "Leg de uitvoeringsklasse en de controlebasis van dit project vast.": [
-      "features/mobile/projectFlowModel.ts:53"
+      "features/mobile/projectFlowModel.ts:54"
     ],
     "Controlebasis aanvullen": [
-      "features/mobile/projectFlowModel.ts:57",
-      "features/mobile/projectFlowModel.ts:71"
+      "features/mobile/projectFlowModel.ts:58",
+      "features/mobile/projectFlowModel.ts:72"
     ],
     "Kies het inspectietemplate voordat je de eerste las controleert.": [
-      "features/mobile/projectFlowModel.ts:57"
+      "features/mobile/projectFlowModel.ts:58"
     ],
     "De vastgelegde projectwaarden staan klaar voor de nieuwe las.": [
-      "features/mobile/projectFlowModel.ts:59"
-    ],
-    "Nog geen lassen geregistreerd in dit project.": [
       "features/mobile/projectFlowModel.ts:60"
     ],
     "Open lassen bekijken": [
-      "features/mobile/projectFlowModel.ts:68"
+      "features/mobile/projectFlowModel.ts:69"
     ],
     "Controleer de actuele lasregistraties voordat je verdergaat.": [
-      "features/mobile/projectFlowModel.ts:68"
+      "features/mobile/projectFlowModel.ts:69"
     ],
     "Koppel de controlebasis voor de nog niet beoordeelde lassen.": [
-      "features/mobile/projectFlowModel.ts:71"
+      "features/mobile/projectFlowModel.ts:72"
     ],
     "Afwijking en herstel openen": [
-      "features/mobile/projectFlowModel.ts:75"
-    ],
-    "Controle voortzetten": [
-      "features/mobile/projectFlowModel.ts:75"
-    ],
-    "{value0} · {value1} open lasacties": [
       "features/mobile/projectFlowModel.ts:76"
     ],
+    "Controle voortzetten": [
+      "features/mobile/projectFlowModel.ts:76"
+    ],
+    "{value0} · {value1} open lasacties": [
+      "features/mobile/projectFlowModel.ts:77"
+    ],
     "Open het rapport van de vastgelegde vrijgave.": [
-      "features/mobile/projectFlowModel.ts:79"
+      "features/mobile/projectFlowModel.ts:80"
     ],
     "Bekijk de onderbouwing, open punten en beoordeling in één scherm.": [
-      "features/mobile/projectFlowModel.ts:79"
+      "features/mobile/projectFlowModel.ts:80"
     ],
     "In beoordeling": [
       "features/mobile/workflowModel.ts:52"

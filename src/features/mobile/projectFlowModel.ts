@@ -49,6 +49,7 @@ export function projectNextAction({ projectId, project, welds, inspections, revi
 }): ProjectNextAction | null {
   const base = `/projecten/${encodeURIComponent(projectId)}`;
   if (support) return { step: 'lassen', to: `${base}/lassen`, title: t('Lassen en inspecties bekijken'), detail: t('Registraties binnen deze meekijksessie') };
+  if (!writable && !canCreateWeld) return { step: 'lassen', to: `${base}/lassen`, title: t('Lassen en inspecties bekijken'), detail: t('Alleen lezen') };
   const executionClass = project.execution_class || project.executieklasse || project.exc_class;
   if (!executionClass) return { step: 'uitgangspunten', to: projectBasisPath(projectId, writable), title: t('Uitgangspunten aanvullen'), detail: t('Leg de uitvoeringsklasse en de controlebasis van dit project vast.') };
   if (!welds || !inspections) return null;
