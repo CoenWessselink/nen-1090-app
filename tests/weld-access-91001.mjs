@@ -103,7 +103,31 @@ try {
     for (const path of ['/dashboard','/projecten']) await chooseProject(owner, path, width);
     console.log('Authorized keyboard picker on dashboard and project list passed at', width);
   }
-  await owner.getByRole('button', {name:'Projectkaart delen'}).click();
+  // A colleague receives a link to a project in an existing membership. It is
+  // separate from the external, organization-bound read-only summary below.
+  const inspector = 'e2e-inspector@example.com';
+  await owner.getByRole('button',{name:'Collega uitnodigen'}).click();
+  const modal = owner.getByRole('dialog');
+  await expect(modal.locator('option')).toHaveCount(2);
+  await modal.locator('select').selectOption({index:1});
+  await expect(modal.locator('#wi-invitation-recipient')).toContainText(inspector);
+  await modal.locator('textarea').fill('Inspect the current assembly.');
+  const delivered = owner.waitForResponse(r => r.url() === api + '/projects/' + project + '/invitations' && r.request().method() === 'POST');
+  await modal.locator('button[type=submit]').click();
+  expect((await delivered).status()).toBe(202);
+  await expect(modal.getByRole('status')).toBeVisible();
+  await owner.keyboard.press('Escape');
+  const internal = new URL(await receive(inspector, /(https:\/\/app\.weldinspectpro\.com\/projecten\/uitnodiging\/[a-f0-9-]{36})/));
+  const reference = internal.pathname.split('/').pop();
+  expect((await owner.request.get(api + '/project-invitations/' + reference)).status()).toBe(404);
+  const colleague = await makePage(browser, 390);
+  await signIn(colleague, inspector, internal.pathname);
+  await expect(colleague).toHaveURL(new RegExp('/projecten/' + project + '/overzicht'));
+  await expect(colleague.getByRole('heading', {name:/E2E-001/}).first()).toBeVisible();
+  await expect(colleague.getByRole('button',{name:/Collega uitnodigen|Projectkaart extern delen/})).toHaveCount(0);
+  expect((await (await colleague.request.get(api + '/auth/me')).json()).role).toBe('tenant_user');
+  console.log('Internal invitation opens for the intended colleague without adding privileges.');
+  await owner.getByRole('button', {name:'Projectkaart extern delen'}).click();
   await owner.getByLabel('E-mailadres van de ontvanger').fill(recipient);
   const sending = owner.waitForResponse(r => r.url() === api + '/project-invitations' && r.request().method() === 'POST');
   await owner.getByRole('button', {name:'Uitnodigen',exact:true}).click();
@@ -125,7 +149,7 @@ try {
   await guest.getByRole('dialog').getByRole('button',{name:'Bevestigen'}).click();
   await guest.getByRole('button',{name:'Projectkaart openen'}).click();
   await expect(guest.locator('.wi-shared-project')).toContainText('EXC2');
-  await expect(guest.getByRole('button',{name:'Projectkaart delen'})).toHaveCount(0);
+  await expect(guest.getByRole('button',{name:'Projectkaart extern delen'})).toHaveCount(0);
   if (process.env.WELD_E2E_SCREENSHOTS) await guest.screenshot({
     path: join(process.env.WELD_E2E_SCREENSHOTS, 'project-card-mobile.png'), fullPage:true,
   });

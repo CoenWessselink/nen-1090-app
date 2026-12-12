@@ -36,6 +36,10 @@ export const MobileProjectCreatePage = named(
   () => import('@/features/mobile/MobileProjectCreatePage'),
   'MobileProjectCreatePage',
 );
+export const ProjectInvitationPage = named(
+  () => import('@/features/mobile/ProjectInvitation'),
+  'ProjectInvitationPage',
+);
 export const MobileProject360Page = named(
   () => import('@/features/mobile/MobileProject360Page'),
   'MobileProject360Page',

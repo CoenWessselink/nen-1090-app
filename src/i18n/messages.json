@@ -4,10 +4,10 @@
     "en": "All project invitations",
     "de": "Alle Projekteinladungen"
   },
-  "Projectkaart delen": {
-    "nl": "Projectkaart delen",
-    "en": "Share project summary",
-    "de": "Projektübersicht teilen"
+  "Projectkaart extern delen": {
+    "nl": "Projectkaart extern delen",
+    "en": "Share project summary externally",
+    "de": "Projektübersicht extern teilen"
   },
   "Projectuitnodigingen": {
     "nl": "Projectuitnodigingen",
@@ -16038,5 +16038,85 @@
     "nl": "Tarief laten bevestigen",
     "en": "Request price confirmation",
     "de": "Preis bestätigen lassen"
+  },
+  "Projectuitnodiging": {
+    "nl": "Projectuitnodiging",
+    "en": "Project invitation",
+    "de": "Projekteinladung"
+  },
+  "Uitnodiging controleren…": {
+    "nl": "Uitnodiging controleren…",
+    "en": "Checking invitation…",
+    "de": "Einladung wird geprüft…"
+  },
+  "De uitnodiging is niet beschikbaar. Controleer je account en bedrijf of vraag een nieuwe uitnodiging.": {
+    "nl": "De uitnodiging is niet beschikbaar. Controleer je account en bedrijf of vraag een nieuwe uitnodiging.",
+    "en": "The invitation is unavailable. Check your account and company or ask for another invitation.",
+    "de": "Die Einladung ist nicht verfügbar. Prüfe dein Konto und dein Unternehmen oder bitte um eine neue Einladung."
+  },
+  "Er is al een uitnodiging aangevraagd. Wacht een minuut voordat je opnieuw verstuurt.": {
+    "nl": "Er is al een uitnodiging aangevraagd. Wacht een minuut voordat je opnieuw verstuurt.",
+    "en": "An invitation was just requested. Wait a minute before resending.",
+    "de": "Eine Einladung wurde gerade angefordert. Warte vor dem erneuten Versand eine Minute."
+  },
+  "Uitnodigen is niet toegestaan voor dit account of bedrijf.": {
+    "nl": "Uitnodigen is niet toegestaan voor dit account of bedrijf.",
+    "en": "This account or company cannot send invitations.",
+    "de": "Dieses Konto oder Unternehmen darf keine Einladungen verschicken."
+  },
+  "Het project, het lid of de uitnodigingsfunctie is niet beschikbaar.": {
+    "nl": "Het project, het lid of de uitnodigingsfunctie is niet beschikbaar.",
+    "en": "The project, member or invitation service is unavailable.",
+    "de": "Das Projekt, das Mitglied oder der Einladungsdienst ist nicht verfügbar."
+  },
+  "Verzending niet bevestigd. Controleer de ontvangst voordat je opnieuw verstuurt.": {
+    "nl": "Verzending niet bevestigd. Controleer de ontvangst voordat je opnieuw verstuurt.",
+    "en": "Sending could not be confirmed. Check with the recipient before resending.",
+    "de": "Der Versand wurde nicht bestätigt. Bitte vor dem erneuten Senden den Empfang prüfen."
+  },
+  "Collega uitnodigen": {
+    "nl": "Collega uitnodigen",
+    "en": "Invite a colleague",
+    "de": "Kollegen einladen"
+  },
+  "De maildienst heeft de uitnodiging geaccepteerd. De link is geldig tot {value0}.": {
+    "nl": "De maildienst heeft de uitnodiging geaccepteerd. De link is geldig tot {value0}.",
+    "en": "The email service accepted the invitation. The link is valid until {value0}.",
+    "de": "Der E-Mail-Dienst hat die Einladung angenommen. Der Link ist bis {value0} gültig."
+  },
+  "Leden ophalen…": {
+    "nl": "Leden ophalen…",
+    "en": "Loading members…",
+    "de": "Mitglieder werden geladen…"
+  },
+  "Er zijn geen andere actieve bedrijfsleden beschikbaar.": {
+    "nl": "Er zijn geen andere actieve bedrijfsleden beschikbaar.",
+    "en": "There are no other active company members.",
+    "de": "Keine weiteren aktiven Unternehmensmitglieder verfügbar."
+  },
+  "De link opent dit project na inloggen en is zeven dagen geldig. De bestaande rechten blijven gelijk.": {
+    "nl": "De link opent dit project na inloggen en is zeven dagen geldig. De bestaande rechten blijven gelijk.",
+    "en": "The link opens this project after sign-in and is valid for seven days. Existing permissions stay the same.",
+    "de": "Der Link öffnet dieses Projekt nach der Anmeldung und gilt sieben Tage. Die bisherigen Rechte bleiben unverändert."
+  },
+  "Actief bedrijfslid": {
+    "nl": "Actief bedrijfslid",
+    "en": "Active company member",
+    "de": "Aktives Unternehmensmitglied"
+  },
+  "Kies een collega": {
+    "nl": "Kies een collega",
+    "en": "Select a colleague",
+    "de": "Person auswählen"
+  },
+  "Persoonlijke toelichting (optioneel)": {
+    "nl": "Persoonlijke toelichting (optioneel)",
+    "en": "Personal message (optional)",
+    "de": "Persönliche Nachricht (optional)"
+  },
+  "Versturen…": {
+    "nl": "Versturen…",
+    "en": "Sending…",
+    "de": "Wird gesendet…"
   }
 }

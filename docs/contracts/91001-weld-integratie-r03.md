@@ -4,7 +4,10 @@ De gezamenlijke app bevat de projectkiezer van 91002 en de presentatie en inlogc
 
 ## Gebruikersroute
 
-Een bedrijfsbeheerder opent **Projectkaart delen** in het projectoverzicht. Een uitnodiging is zeven dagen geldig en vereist een bestaand actief gastaccount met een eigen organisatie. De ontvanger vindt de uitnodiging op de projectenlijst of via de link in de mail. Na aanmelden kiest de ontvanger bij meerdere bedrijven de gewenste organisatie en bevestigt de keuze op de uitnodiging.
+Een bedrijfsbeheerder kiest in het projectoverzicht wie toegang nodig heeft.
+
+- **Collega uitnodigen** verstuurt een projectlink aan een actief lid van hetzelfde bedrijf. De ontvanger meldt zich aan met het eigen account. De bestaande rechten blijven gelijk.
+- **Projectkaart extern delen** geeft een externe ontvanger tijdelijk inzage in de projectkaart. Een externe uitnodiging is zeven dagen geldig en vereist een bestaand actief gastaccount met een eigen organisatie. De ontvanger vindt de uitnodiging op de projectenlijst of via de link in de mail. Na aanmelden kiest de ontvanger bij meerdere bedrijven de gewenste organisatie en bevestigt de keuze op de uitnodiging.
 
 De kaart toont de status, uitvoeringsklasse, aanvaardingsklasse en aantallen lassen en inspecties. Documenten en het volledige project blijven afgeschermd. De bronbeheerder kan de uitnodiging intrekken. De API controleert elke aanvraag opnieuw. Een geopende kaart wordt iedere vijftien seconden opnieuw opgehaald.
 
@@ -37,4 +40,4 @@ npm run build
 node tests/weld-access-91001.mjs
 ```
 
-De testomgeving vervangt alleen het mailtransport van de lokale API, controleert het domein van de uitnodiging en opent het pad via de lokale webserver. De browser gebruikt echte sessiecookies, API-routes en PostgreSQL. Controleer de projectkiezer op dashboard en projectenlijst, aanmelding met één en twee bedrijven, bevestiging, geweigerde toegang via het andere bedrijf en intrekking. Begin bij herhaling met een nieuwe database en een lege tijdelijke mailmap.
+De testomgeving vervangt alleen het mailtransport van de lokale API, controleert het domein van de uitnodiging en opent het pad via de lokale webserver. De browser gebruikt echte sessiecookies, API-routes en PostgreSQL. Controleer de projectkiezer op dashboard en projectenlijst, aanmelding met één en twee bedrijven, een interne uitnodiging die uitsluitend de bedoelde collega kan openen, externe bevestiging, geweigerde toegang via het andere bedrijf en intrekking. Begin bij herhaling met een nieuwe database en een lege tijdelijke mailmap.

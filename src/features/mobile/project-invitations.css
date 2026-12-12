@@ -1,4 +1,4 @@
-.wi-project-invite {
+.wi-external-project-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: .75rem;
@@ -8,9 +8,9 @@
   background: var(--surface, #fff);
   overflow-wrap: anywhere;
 }
-.wi-project-invite :is(h2,h3,p) { margin: 0; }
-.wi-project-invite .wi-field { max-width: 32rem; }
-.wi-project-invite button { justify-self: start; white-space: normal; }
+.wi-external-project-card :is(h2,h3,p) { margin: 0; }
+.wi-external-project-card .wi-field { max-width: 32rem; }
+.wi-external-project-card button { justify-self: start; white-space: normal; }
 .wi-shared-project {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

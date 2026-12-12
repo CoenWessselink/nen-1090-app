@@ -64,7 +64,7 @@ export function ProjectInvitationCard({item, scope, sending, onConfirm}: Props) 
   };
   const date = new Date(item.expires_at);
   const active = item.status === 'accepted' || item.status === 'pending';
-  return <article className="wi-project-invite">
+  return <article className="wi-external-project-card">
     <h3>{item.project_code} · {item.project_name}</h3>
     <p>{sending ? item.email : item.organization}</p>
     <p>{statuses[item.status]}{sending && <> · {delivery(item.mail_status)}</>}</p>

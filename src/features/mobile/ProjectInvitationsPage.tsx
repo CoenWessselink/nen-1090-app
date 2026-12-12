@@ -89,14 +89,14 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
     }
   }
 
-  return <MobilePageScaffold title={sending ? t("Projectkaart delen") : t("Projectuitnodigingen")}
+  return <MobilePageScaffold title={sending ? t("Projectkaart extern delen") : t("Projectuitnodigingen")}
     backTo={projectId ? '/projecten/' + encodeURIComponent(projectId) + '/overzicht' : '/projecten'}
     subtitle={t("Je werkt namens {company}.", {company})}
     rightSlot={<Button variant="secondary" disabled={list.isFetching} onClick={() => {
       if (projectId) void project.refetch();
       void list.refetch();
     }}>{t("Vernieuwen")}</Button>}>
-    {projectId && ready && project.data && <form className="wi-project-invite" onSubmit={submit}>
+    {projectId && ready && project.data && <form className="wi-external-project-card" onSubmit={submit}>
       <h2>{projectCode(project.data)} · {projectTitle(project.data)}</h2>
       <p>{t("De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.")}</p>
       <label className="wi-field">{t("E-mailadres van de ontvanger")}

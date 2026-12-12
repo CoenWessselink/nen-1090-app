@@ -38,6 +38,7 @@ import {
   weldNumber,
 } from "./mobile-utils";
 import { reviewStatusLabel } from "./workflowModel";
+import { ProjectInvitationButton } from "./ProjectInvitation";
 import type { Weld } from "@/types/domain";
 
 export function MobileProject360Page() {
@@ -141,9 +142,13 @@ export function MobileProject360Page() {
             >
               <Pencil size={16} />{t("Projectgegevens wijzigen")}</Button>
           ) : null}
-          {canInvite && project.data && <Button variant="secondary" onClick={() => navigate(base + '/uitnodigingen')}>
-            {t("Projectkaart delen")}
-          </Button>}
+          {project.data && canInvite && writable && !support && <>
+            <ProjectInvitationButton key={projectId} projectId={projectId}
+              title={projectCode(project.data) + " · " + projectTitle(project.data)} />
+            <Button variant="secondary" onClick={() => navigate(base + '/uitnodigingen')}>
+              {t("Projectkaart extern delen")}
+            </Button>
+          </>}
           {canCreateWeld ? (
             <Button variant="secondary" onClick={() => navigate(`${base}/lassen/nieuw`)}>
               <Plus size={16} />{t(" Las toevoegen")}</Button>
@@ -188,14 +193,17 @@ export function MobileProject360Page() {
                   </div>;
                 })}
                 <ActionLink to={`${base}/lassen`} title={t("Volledige werklijst openen")} detail={t("Zoeken, filteren en verder controleren binnen dit project.")} />
-              </div> : aggregate.data && !aggregate.isError ? <Message>{welds.length ? t("De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.") : t("Voeg de eerste las toe om het inspectiewerk te starten.")}</Message> : null}
+              </div> : aggregate.data && !aggregate.isError ? <Message>{welds.length ? t("De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.") : canCreateWeld ? t("Voeg de eerste las toe om het inspectiewerk te starten.") : t("Nog geen lassen geregistreerd in dit project.")}</Message> : null}
               {support ? <ActionLink to={`${base}/lassen`} title={t("Lassen en inspecties bekijken")} detail={t("Registraties binnen deze meekijksessie")} /> : null}
               <ResourceState error={review.error} onRetry={() => void review.refetch()} />
               {review.data && !review.isError ? <Card className="wi-panel"><h3>{t("Rapportage en onderbouwing")}</h3>
                 <p className="wi-muted">{requirements ? t("{value0} van {value1} dossieronderdelen onderbouwd", { value0: requirements.filter(item => item.satisfied).length, value1: requirements.length }) : t("Bron niet geladen")}</p>
                 {review.data.blockers.length ? <div className="wi-action-list">{review.data.blockers.slice(0, 4).map((blocker, index) => {
                   const requirement = requirements?.find(item => item.key === blocker.section);
-                  return <ActionLink key={`${blocker.code}-${index}`} to={blockerDestination(projectId, blocker)} title={dossierBlockerMessage(blocker)} detail={requirement ? dossierRequirementLabel(requirement) : t("Dossier")} />;
+                  const target = blockerDestination(projectId, blocker);
+                  const to = !writable && (target.startsWith(base + "/bewerken") || target.startsWith("/settings-v2"))
+                    ? projectBasisPath(projectId, false) : target;
+                  return <ActionLink key={`${blocker.code}-${index}`} to={to} title={dossierBlockerMessage(blocker)} detail={requirement ? dossierRequirementLabel(requirement) : t("Dossier")} />;
                 })}</div> : null}
                 <ActionLink to={`${base}/ce-v2`} title={t("Rapportage openen")} detail={t("Onderbouwing, beoordeling en rapport bij elkaar.")} />
               </Card> : null}
@@ -323,14 +331,14 @@ export function MobileProject360Page() {
               ) : null}
             </Card>
           </section>
-          <details className="wi-details"><summary>{t("Projectbeheer")}</summary>
+          {writable && <details className="wi-details"><summary>{t("Projectbeheer")}</summary>
             <Button
               variant="ghost"
               disabled={!writable}
               onClick={() => setConfirm(true)}
             >
               <Trash2 size={16} />{t(" Project verwijderen")}</Button>
-          </details>
+          </details>}
         </>
       ) : null}
       <ConfirmDialog

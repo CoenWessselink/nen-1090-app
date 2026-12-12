@@ -37,7 +37,7 @@ class FixtureTransport:
 
     @staticmethod
     def post(url, *, headers, json, timeout):
-        allowed = {"e2e-recipient@example.com", "e2e-admin@example.com"}
+        allowed = {"e2e-recipient@example.com", "e2e-admin@example.com", "e2e-inspector@example.com"}
         if url != notification_delivery.RESEND_API_URL or not set(json["to"]) <= allowed:
             raise requests.RequestException("Non-fixture delivery refused")
         receipt = str(uuid4())
