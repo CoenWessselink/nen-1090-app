@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { apiRequest } from '@/api/client';
 import { useLanguage } from '@/i18n';
@@ -42,8 +42,11 @@ export function PlanningReturn({projectId, weldId, disabled, saved, canRequest =
     en: 'Return the status to Planning automatically after Save (once, except when continuing to the next weld)',
     de: 'Nach Speichern automatisch mit Status zu Planning zurückkehren (einmalig, außer bei Weiter)',
   }[language];
-  const [armed, setArmed] = useState(false);
-  const lastSave = useRef(saved);
+  // An opt-in applies only to a new save on this exact Planning link.
+  const [choice, setChoice] = useState<{
+    hash: string; projectId: string; weldId: string; previous: typeof saved;
+  } | null>(null);
+  const armed = choice?.hash === hash && choice.projectId === projectId && choice.weldId === weldId;
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -54,22 +57,11 @@ export function PlanningReturn({projectId, weldId, disabled, saved, canRequest =
   }, [hash, projectId, weldId, disabled]);
   const match = /^#cws-planning=(cop|stage|nl|com)\.([a-f0-9-]{36})$/.exec(hash);
   const linked = Boolean(match && uuid.test(match[2]) && uuid.test(projectId) && uuid.test(weldId));
-  useEffect(() => {
-    setArmed(false);
-    lastSave.current = saved;
-  }, [hash, projectId, weldId]);
-  useEffect(() => {
-    if (!linked || !armed || !saved || saved === lastSave.current || disabled || !canRequest) return;
-    lastSave.current = saved;
-    setArmed(false);
-    if (saved.hash === hash && saved.projectId === projectId && saved.weldId === weldId && saved.revision)
-      void returnToPlanning(saved.revision);
-  }, [armed, linked, saved, disabled, canRequest, hash, projectId, weldId]);
-  if (!linked || !match) return null;
-  const target = destinations[match[1] as keyof typeof destinations];
-  const ticket = match[2];
-  async function returnToPlanning(expectedRevision?: string) {
-    if (disabled || active.current) return;
+  useEffect(() => { setChoice(null); }, [hash, projectId, weldId]);
+  const target = match ? destinations[match[1] as keyof typeof destinations] : undefined;
+  const ticket = match?.[2];
+  const returnToPlanning = useCallback(async (expectedRevision?: string) => {
+    if (!linked || !target || !ticket || disabled || active.current) return;
     const controller = new AbortController();
     active.current = controller;
     setLoading(true);
@@ -95,13 +87,21 @@ export function PlanningReturn({projectId, weldId, disabled, saved, canRequest =
         setLoading(false);
       }
     }
-  }
+  }, [linked, target, ticket, disabled, projectId, weldId, hash]);
+  useEffect(() => {
+    if (!armed || !saved || saved === choice.previous || disabled || !canRequest) return;
+    setChoice(null);
+    if (saved.hash === hash && saved.projectId === projectId && saved.weldId === weldId && saved.revision)
+      void returnToPlanning(saved.revision);
+  }, [armed, choice, saved, disabled, canRequest, hash, projectId, weldId, returnToPlanning]);
+  if (!linked) return null;
   return <div className="wi-actions">
     <button className="btn btn-secondary" type="button" disabled={disabled || loading}
       onClick={() => void returnToPlanning()}>{send}</button>
     {(canRequest || armed) && <label>
       <input type="checkbox" checked={armed} disabled={!canRequest || loading}
-        onChange={event => { lastSave.current = saved; setArmed(event.currentTarget.checked); }} />
+        onChange={event => setChoice(event.currentTarget.checked
+          ? {hash, projectId, weldId, previous: saved} : null)} />
       {afterSave}
     </label>}
     <small role="status">{failed ? unavailable : help}</small>
