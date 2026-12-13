@@ -1,4 +1,5 @@
 import { expect, test, type APIResponse, type Page } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
@@ -446,7 +447,11 @@ test("project, weld, document, review and release retain one authoritative Postg
     const finalPdf = await buffer(await download.createReadStream());
     expect(finalPdf.subarray(0, 5).toString()).toBe("%PDF-");
     expect(finalPdf.subarray(-32).toString().trimEnd()).toMatch(/%%EOF$/);
-    expect(finalPdf).toEqual(await response.body());
+    // Chromium can discard a download response body before Playwright reads it.
+    // Compare the actual saved bytes with the digest of this exact server response.
+    const expectedDigest = response.headers()["x-report-sha256"];
+    expect(expectedDigest).toMatch(/^[a-f0-9]{64}$/);
+    expect(createHash("sha256").update(finalPdf).digest("hex")).toBe(expectedDigest);
   });
 
   await test.step("history identifies the actor and source changes invalidate the current release", async () => {
