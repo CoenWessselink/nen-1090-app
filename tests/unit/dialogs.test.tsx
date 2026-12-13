@@ -51,6 +51,29 @@ describe('dialog keyboard and failed confirmation', () => {
       cancel.mockRestore();
     }
   });
+  it('does not redirect input to the opener when focus has already moved outside the closing dialog', async () => {
+    const user = userEvent.setup();
+    const view = (open: boolean) => (
+      <>
+        <input aria-label="Projectnaam" defaultValue="Ongewijzigd" />
+        <input aria-label="Opdrachtgever" />
+        <Modal open={open} onClose={vi.fn()} title="Invoer verlaten?" />
+      </>
+    );
+    const mounted = render(view(false));
+    const project = screen.getByLabelText('Projectnaam');
+    const customer = screen.getByLabelText('Opdrachtgever');
+    project.focus();
+    mounted.rerender(view(true));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sluiten' })).toHaveFocus());
+    // Simulate a user choosing the next input before the passive cleanup runs.
+    customer.focus();
+    mounted.rerender(view(false));
+    expect(customer).toHaveFocus();
+    await user.keyboard('Example');
+    expect(customer).toHaveValue('Example');
+    expect(project).toHaveValue('Ongewijzigd');
+  });
   it('labels the modal, traps tab and restores focus after Escape', async () => {
     const user = userEvent.setup();
     render(<Host />);

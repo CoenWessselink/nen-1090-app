@@ -112,7 +112,7 @@ export function Modal({
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', keydown, true);
-      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+      restoreOpenerFocus(panel, previouslyFocused);
     };
   }, [open, portalHost]);
 
@@ -246,4 +246,11 @@ export function Modal({
   );
 
   return createPortal(modal, portalHost);
+}
+
+// A passive cleanup may run after the user has selected the next input.
+function restoreOpenerFocus(panel: HTMLElement | null, opener: HTMLElement | null) {
+  const active = document.activeElement;
+  if (active && active !== document.body && active !== document.documentElement && !panel?.contains(active)) return;
+  if (opener?.isConnected) opener.focus();
 }

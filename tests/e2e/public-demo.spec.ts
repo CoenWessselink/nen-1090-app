@@ -202,7 +202,14 @@ test('browser back asks before discarding input, local storage failure keeps the
   await page.getByRole('button', { name: 'Annuleren', exact: true }).click();
   await expect(page.getByLabel('Projectnaam', { exact: true })).toHaveValue('Unsaved project');
   await page.getByLabel('Projectnummer', { exact: true }).fill('DEMO-BACK');
-  await page.getByLabel('Opdrachtgever', { exact: true }).fill('Example');
+  const customer = page.getByLabel('Opdrachtgever', { exact: true });
+  await customer.fill('Example');
+  // Continue typing without re-focusing the input after the closing paint.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await page.keyboard.insertText(' BV');
+  await expect(customer).toHaveValue('Example BV');
+  await expect(page.getByLabel('Projectnummer', { exact: true })).toHaveValue('DEMO-BACK');
+  await expect(page.getByLabel('Projectnaam', { exact: true })).toHaveValue('Unsaved project');
   await page.evaluate(() => { const native = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key.startsWith('wip.public-demo.')) throw new DOMException('Blocked', 'QuotaExceededError'); native.call(this, key, value); }; });
   await page.getByRole('button', { name: 'Verder naar uitgangspunten' }).click();
   await expect(page.getByRole('alert')).toContainText('Bewaren in deze browser is niet gelukt.');
