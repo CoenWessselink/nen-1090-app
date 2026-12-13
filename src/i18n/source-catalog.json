@@ -1338,9 +1338,10 @@
     "Inloggen": [
       "components/layout/SiteNavbar.tsx:128",
       "components/layout/SiteNavbar.tsx:148",
-      "features/auth/LoginPage.tsx:260",
       "features/demo/DemoEntry.tsx:18",
-      "features/demo/DemoWorkspace.tsx:28"
+      "features/demo/DemoWorkspace.tsx:28",
+      "features/auth/AccessCallbackPage.tsx:79",
+      "features/auth/LoginPage.tsx:293"
     ],
     "Book a Demo": [
       "components/layout/SiteNavbar.tsx:129",
@@ -1631,13 +1632,13 @@
     ],
     "E-mail": [
       "features/auth/ForgotPasswordPage.tsx:49",
-      "features/auth/LoginPage.tsx:187",
       "features/instellingen/InstellingenPage.tsx:59",
       "features/instellingen/components/MasterDataManager.tsx:104",
       "features/superadmin/control-center/SuperadminOnboardingCenter.tsx:98",
       "features/superadmin/control-center/Tenant360Drawer.tsx:54",
       "features/superadmin/control-center/Tenant360Drawer.tsx:77",
-      "features/superadmin/control-center/Tenant360Drawer.tsx:125"
+      "features/superadmin/control-center/Tenant360Drawer.tsx:125",
+      "features/auth/LoginPage.tsx:220"
     ],
     "Aanvragen…": [
       "features/auth/ForgotPasswordPage.tsx:60"
@@ -1647,91 +1648,94 @@
     ],
     "Terug naar inloggen": [
       "features/auth/ForgotPasswordPage.tsx:65",
-      "features/auth/PasswordPage.tsx:208"
+      "features/auth/PasswordPage.tsx:208",
+      "features/auth/AccessCallbackPage.tsx:81"
     ],
     "Aanmelden kon niet worden bevestigd. Probeer opnieuw.": [
-      "features/auth/LoginPage.tsx:97"
+      "features/auth/LoginPage.tsx:124"
     ],
     "Kies de organisatie waarin je wilt werken.": [
-      "features/auth/LoginPage.tsx:128"
+      "features/auth/LoginPage.tsx:155"
     ],
     "Vraag een nieuwe code aan om een organisatie te kiezen.": [
-      "features/auth/LoginPage.tsx:145"
+      "features/auth/LoginPage.tsx:172"
     ],
     "De code is onjuist of verlopen. Probeer het opnieuw of vraag een nieuwe code aan.": [
-      "features/auth/LoginPage.tsx:147"
+      "features/auth/LoginPage.tsx:174"
     ],
     "Inloggen met een code is nu niet gelukt. Probeer het later opnieuw.": [
-      "features/auth/LoginPage.tsx:153"
+      "features/auth/LoginPage.tsx:180"
     ],
     "Inloggen mislukt.": [
-      "features/auth/LoginPage.tsx:156"
+      "features/auth/LoginPage.tsx:183"
     ],
     "Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.": [
-      "features/auth/LoginPage.tsx:164"
+      "features/auth/LoginPage.tsx:191"
     ],
     "Eerst zelf proberen? Open de demo": [
-      "features/auth/LoginPage.tsx:165",
-      "features/auth/LoginPage.tsx:285"
+      "features/auth/LoginPage.tsx:192",
+      "features/auth/LoginPage.tsx:318"
     ],
     "Log in en ga verder waar je gebleven was.": [
-      "features/auth/LoginPage.tsx:171"
+      "features/auth/LoginPage.tsx:198"
     ],
     "Als je account deze optie ondersteunt, ontvang je per e-mail een code die 10 minuten geldig is.": [
-      "features/auth/LoginPage.tsx:203"
+      "features/auth/LoginPage.tsx:236"
     ],
     "E-mailcode (8 cijfers)": [
-      "features/auth/LoginPage.tsx:205"
+      "features/auth/LoginPage.tsx:238"
     ],
     "Kies binnen twee minuten je organisatie.": [
-      "features/auth/LoginPage.tsx:213"
+      "features/auth/LoginPage.tsx:246"
     ],
     "Wachtwoord": [
-      "features/auth/LoginPage.tsx:217"
+      "features/auth/LoginPage.tsx:250"
     ],
     "Wachtwoord verbergen": [
-      "features/auth/LoginPage.tsx:229",
-      "features/auth/PasswordPage.tsx:156"
+      "features/auth/PasswordPage.tsx:156",
+      "features/auth/LoginPage.tsx:262"
     ],
     "Wachtwoord tonen": [
-      "features/auth/LoginPage.tsx:229",
-      "features/auth/PasswordPage.tsx:156"
+      "features/auth/PasswordPage.tsx:156",
+      "features/auth/LoginPage.tsx:262"
     ],
     "Organisatie": [
-      "features/auth/LoginPage.tsx:239",
       "features/instellingen/InstellingenPage.tsx:61",
       "features/instellingen/components/SettingsNav.tsx:9",
       "features/instellingen/components/SettingsOverviewTiles.tsx:17",
-      "features/instellingen/components/SettingsOverviewTiles.tsx:61"
+      "features/instellingen/components/SettingsOverviewTiles.tsx:61",
+      "features/auth/AccessCallbackPage.tsx:73",
+      "features/auth/LoginPage.tsx:272"
     ],
     "Kies je organisatie": [
-      "features/auth/LoginPage.tsx:247"
+      "features/auth/AccessCallbackPage.tsx:75",
+      "features/auth/LoginPage.tsx:280"
     ],
     "Wachtwoord vergeten?": [
-      "features/auth/LoginPage.tsx:257"
+      "features/auth/LoginPage.tsx:290"
     ],
     "Bezig met inloggen…": [
-      "features/auth/LoginPage.tsx:260"
+      "features/auth/LoginPage.tsx:293"
     ],
     "E-mailcode aanvragen": [
-      "features/auth/LoginPage.tsx:260"
+      "features/auth/LoginPage.tsx:293"
     ],
     "Opnieuw beginnen": [
-      "features/auth/LoginPage.tsx:264",
-      "features/demo/DemoWorkspace.tsx:106"
+      "features/demo/DemoWorkspace.tsx:106",
+      "features/auth/LoginPage.tsx:297"
     ],
     "Andere organisatie selecteren": [
-      "features/auth/LoginPage.tsx:269"
+      "features/auth/LoginPage.tsx:302"
     ],
     "Organisatienaam (optioneel)": [
-      "features/auth/LoginPage.tsx:271"
+      "features/auth/LoginPage.tsx:304"
     ],
     "Automatisch kiezen": [
-      "features/auth/LoginPage.tsx:277",
-      "features/lascontrole/components/WeldForm.tsx:217"
+      "features/lascontrole/components/WeldForm.tsx:217",
+      "features/auth/LoginPage.tsx:310"
     ],
     "Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.": [
-      "features/auth/LoginPage.tsx:283"
+      "features/auth/LoginPage.tsx:316"
     ],
     "Uitloggen kon niet worden bevestigd. Probeer opnieuw.": [
       "features/auth/LogoutPage.tsx:23"
@@ -10608,6 +10612,24 @@
     ],
     "Unknown upload error": [
       "utils/uploadRecoveryStore.ts:66"
+    ],
+    "Je aanmelding wordt gecontroleerd…": [
+      "features/auth/AccessCallbackPage.tsx:70"
+    ],
+    "Je aanmelding kon niet worden bevestigd. Begin opnieuw of log in met e-mail.": [
+      "features/auth/AccessCallbackPage.tsx:71"
+    ],
+    "Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail.": [
+      "features/auth/LoginPage.tsx:68"
+    ],
+    "Inlogmethode": [
+      "features/auth/LoginPage.tsx:199"
+    ],
+    "Inloggen met Google": [
+      "features/auth/LoginPage.tsx:202"
+    ],
+    "Inloggen met passkey": [
+      "features/auth/LoginPage.tsx:202"
     ]
   },
   "dynamicBindings": [

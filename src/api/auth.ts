@@ -83,6 +83,21 @@ export async function verifyLoginCode(payload: LoginCodeProof) {
   return normalizeLoginResponse(raw, 'tenant' in payload ? payload.tenant : '');
 }
 
+export type AccessMethod = 'google' | 'passkeys';
+
+export function getAccessMethods() {
+  return client.get<{ methods: { type: AccessMethod; label: string }[] }>('/auth/access/methods');
+}
+
+export function startAccessSignIn(method: AccessMethod) {
+  return client.post<{ state: string; login_path: string }>('/auth/access/start', { method });
+}
+
+export async function exchangeAccessSession(payload: { method: AccessMethod; state: string; tenant?: string }) {
+  const raw = await client.post('/auth/access/session', payload);
+  return normalizeLoginResponse(raw, payload.tenant);
+}
+
 export async function getMe() {
   return client.get<any>('/auth/me');
 }
