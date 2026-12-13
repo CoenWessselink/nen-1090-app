@@ -65,6 +65,7 @@ function SessionIdentity() {
     tenantId: session.user?.tenantId,
     tenantDisplayName: session.user?.tenantDisplayName,
     contextTenant: session.tenant,
+    planningReturn: session.hasPermission("planning.return"),
     isBootstrapping: session.isBootstrapping,
   })}</output>;
 }
@@ -204,5 +205,32 @@ describe('tenant display name stays separate from the session identifier', () =>
     expect(useAuthStore.getState().user).toEqual(target);
     useAuthStore.getState().stopImpersonation();
     expect(useAuthStore.getState().user).toEqual(original);
+  });
+});
+
+
+describe('inspection return permission', () => {
+  it.each([
+    ['tenant_admin', true], ['owner', true], ['tenant_user', true], ['tenantuser', true],
+    ['inspector', true], ['welding_coordinator', true], ['qc', true],
+    ['viewer', false], ['user', false], ['auditor', false], ['guest', false], ['planner', false],
+    ['platform_admin', false], ['superadmin', false], ['support', false], ['other', false],
+  ] as const)('checks the live session for %s', async (role, allowed) => {
+    mockSession({ ...authUser, role });
+    renderSession();
+    await waitFor(() => expect(identity().isBootstrapping).toBe(false));
+    expect(identity().planningReturn).toBe(allowed);
+  });
+
+  it('disables the return when the account enters support mode', async () => {
+    mockSession({ ...authUser, role: 'tenant_admin' });
+    renderSession();
+    await waitFor(() => expect(identity().planningReturn).toBe(true));
+    act(() => useSupportSessionStore.getState().start({
+      id: 'preview', tenant_id: 'target', tenant_name: 'QA',
+      expires_at: new Date(Date.now() + 60000).toISOString(), mode: 'read_only',
+    }));
+    expect(identity().planningReturn).toBe(false);
+    act(() => useSupportSessionStore.getState().clear());
   });
 });

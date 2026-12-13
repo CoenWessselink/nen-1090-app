@@ -19,6 +19,7 @@ export type AccessPermission =
   | 'projects.read'
   | 'projects.write'
   | 'projects.invite'
+  | 'planning.return'
   | 'dossier.review'
   | 'welds.read'
   | 'welds.write'
@@ -68,6 +69,7 @@ const superadminPermissions: AccessPermission[] = [
 ];
 
 const tenantOwnerPermissions: AccessPermission[] = [
+  'planning.return',
   'dossier.review',
   'projects.invite',
   'dashboard.read',
@@ -84,6 +86,7 @@ const tenantOwnerPermissions: AccessPermission[] = [
 ];
 
 const tenantAdminPermissions: AccessPermission[] = [
+  'planning.return',
   'dossier.review',
   'projects.invite',
   'dashboard.read',
@@ -110,6 +113,7 @@ const permissionMap: Record<string, AccessPermission[]> = {
   TENANTADMIN: tenantAdminPermissions,
   TENANT_ADMIN: tenantAdminPermissions,
   TENANTUSER: [
+    'planning.return',
     'dashboard.read',
     'projects.read',
     'projects.write',
@@ -120,6 +124,7 @@ const permissionMap: Record<string, AccessPermission[]> = {
     'settings.read',
   ],
   TENANT_USER: [
+    'planning.return',
     'dashboard.read',
     'projects.read',
     'projects.write',
@@ -138,6 +143,7 @@ const permissionMap: Record<string, AccessPermission[]> = {
     'documents.read',
   ],
   INSPECTOR: [
+    'planning.return',
     'dashboard.read',
     'projects.read',
     'welds.read',
@@ -155,10 +161,12 @@ const permissionMap: Record<string, AccessPermission[]> = {
     'settings.read',
   ],
   WELDINGCOORDINATOR: [
+    'planning.return',
     'dashboard.read', 'projects.read', 'welds.read', 'welds.write',
     'documents.read', 'dossier.review',
   ],
   QC: [
+    'planning.return',
     'dossier.review',
     'dashboard.read',
     'projects.read',
@@ -357,7 +365,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       hasPermission: (permission) =>
         permissions.includes(permission) &&
         (!support || permission.endsWith('.read')) &&
-        (permission !== 'projects.invite' || !impersonation?.active),
+        (!impersonation?.active || (permission !== 'projects.invite' && permission !== 'planning.return')),
       clearSession,
     }),
     [

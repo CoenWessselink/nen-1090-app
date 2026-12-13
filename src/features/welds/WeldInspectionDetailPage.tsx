@@ -79,6 +79,7 @@ function InspectionForm({
   const navigate = useNavigate();
   const cache = useQueryClient();
   const writable = useAccess("welds.write");
+  const canReturn = useAccess("planning.return");
   const support = useSupportReadScope();
   const [params, setParams] = useSearchParams();
   const uploads = useCriterionEvidence(projectId, weldId, (key, ids) => {
@@ -318,7 +319,7 @@ function InspectionForm({
       >
         {run ? (
           <>
-            {!support && <PlanningReturn projectId={projectId} weldId={weldId}
+            {!support && writable && canReturn && <PlanningReturn projectId={projectId} weldId={weldId}
               disabled={dirty || busy || hasPendingUploads || Boolean(conflict)}
               saved={planningSave} canRequest={writable && !busy && !conflict} />}
             <div className="wi-inspection-context">
