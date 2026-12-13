@@ -4,11 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { setLanguage } from '@/i18n/language';
+import { GuestProjectPage } from '@/features/mobile/GuestProjectPage';
 import { ProjectInvitationsPage } from '@/features/mobile/ProjectInvitationsPage';
 
 const fixture = vi.hoisted(() => ({
   support: false, admin: false, impersonating: false, platform: false, company: 'Beta',
-  invitations: vi.fn(), invite: vi.fn(), updateInvitation: vi.fn(), sharedProject: vi.fn(),
+  readGuestCard: vi.fn(), invitations: vi.fn(), invite: vi.fn(), updateInvitation: vi.fn(), sharedProject: vi.fn(),
 }));
 vi.mock('@/api/projectInvitations', () => fixture);
 vi.mock('@/api/projects', () => ({
@@ -30,6 +31,7 @@ function mount(path = '/projecten/uitnodigingen') {
   const client = new QueryClient({defaultOptions:{queries:{retry:false}}});
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}>
     <Routes>
+      <Route path="/projecten/gast/:invitationId" element={<GuestProjectPage />} />
       <Route path="/projecten/uitnodigingen" element={<ProjectInvitationsPage />} />
       <Route path="/projecten/:projectId/uitnodigingen" element={<ProjectInvitationsPage />} />
     </Routes>
@@ -103,4 +105,40 @@ it('reuses the request id after a lost response and changes it for a new address
   await user.click(send);
   await waitFor(() => expect(fixture.invite).toHaveBeenCalledTimes(3));
   expect(fixture.invite.mock.calls[2][2]).not.toBe(fixture.invite.mock.calls[0][2]);
+});
+
+
+it('offers guests only with a compatible API and requires explicit selection', async () => {
+  fixture.admin = true;
+  const legacy = mount('/projecten/p/uitnodigingen');
+  await screen.findByLabelText('E-mailadres van de ontvanger');
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  legacy.unmount();
+  fixture.invitations.mockResolvedValue({items:[], guest_enabled:true});
+  const user = userEvent.setup();
+  mount('/projecten/p/uitnodigingen');
+  const box = await screen.findByRole('checkbox');
+  expect(box).not.toBeChecked();
+  await user.click(box);
+  await user.type(screen.getByLabelText('E-mailadres van de ontvanger'), 'guest@example.test');
+  await user.click(screen.getByRole('button', {name:'Uitnodigen'}));
+  await waitFor(() => expect(fixture.invite).toHaveBeenCalledWith(
+    'p','guest@example.test',expect.any(String),'',true));
+});
+
+it('opens a single verified guest summary and clears the display on close', async () => {
+  const id = '23357d64-133e-4bb3-9adc-853f5d3137fa';
+  const user = userEvent.setup();
+  fixture.readGuestCard.mockResolvedValue({session:'private', item:{...pending,id,guest:true,status:'accepted',
+    expires_at:new Date(Date.now()+60000).toISOString()},project:{id:'p',code:'QA',name:'Bridge',inspection_count:2}});
+  mount('/projecten/gast/' + id);
+  expect(fixture.readGuestCard).not.toHaveBeenCalled();
+  await user.type(screen.getByLabelText('Tiencijferige code uit de e-mail'), '0102030405');
+  await user.click(screen.getByRole('button', {name:'Projectkaart openen'}));
+  expect(await screen.findByText(/Bridge/)).toBeVisible();
+  expect(fixture.readGuestCard).toHaveBeenCalledWith(id,'0102030405',expect.any(AbortSignal));
+  expect(fixture.invitations).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', {name:'Projectkaart sluiten'}));
+  expect(screen.queryByText(/Bridge/)).toBeNull();
+  expect(screen.getByLabelText('Tiencijferige code uit de e-mail')).toHaveValue('');
 });

@@ -20,3 +20,8 @@
   margin: 0;
 }
 .wi-shared-project dd { margin: 0; font-weight: 600; }
+
+.wi-guest-card { max-width: 34rem; margin: clamp(1rem, 8vh, 5rem) auto; }
+.wi-guest-card h1 { margin: 0; font-size: 1.5rem; }
+.wi-guest-card form { display: grid; gap: 1rem; }
+.wi-guest-card input { font-variant-numeric: tabular-nums; letter-spacing: .15em; }

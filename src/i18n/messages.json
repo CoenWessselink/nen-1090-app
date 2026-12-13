@@ -16178,5 +16178,45 @@
     "nl": "Versturen…",
     "en": "Sending…",
     "de": "Wird gesendet…"
+  },
+  "Tijdelijke gasttoegang": {
+    "nl": "Tijdelijke gasttoegang",
+    "en": "Temporary guest access",
+    "de": "Zeitlich begrenzter Gastzugang"
+  },
+  "Gratis gast zonder account uitnodigen": {
+    "nl": "Gratis gast zonder account uitnodigen",
+    "en": "Invite a guest without an account for free",
+    "de": "Gast ohne Konto kostenlos einladen"
+  },
+  "De gast krijgt een eenmalige e-mailcode die 24 uur geldig is. Alleen de projectkaart is maximaal 15 minuten zichtbaar.": {
+    "nl": "De gast krijgt een eenmalige e-mailcode die 24 uur geldig is. Alleen de projectkaart is maximaal 15 minuten zichtbaar.",
+    "en": "The guest receives a one-time email code valid for 24 hours. Only the project summary is visible, for up to 15 minutes.",
+    "de": "Der Gast erhält per E-Mail einen Einmalcode, der 24 Stunden gültig ist. Nur die Projektübersicht ist bis zu 15 Minuten sichtbar."
+  },
+  "Te veel uitnodigingen. Probeer het over een uur opnieuw.": {
+    "nl": "Te veel uitnodigingen. Probeer het over een uur opnieuw.",
+    "en": "Too many invitations. Try again in an hour.",
+    "de": "Zu viele Einladungen. Versuchen Sie es in einer Stunde erneut."
+  },
+  "Gastuitnodiging niet beschikbaar. Controleer eerdere uitnodigingen en of de ontvanger al een account heeft.": {
+    "nl": "Gastuitnodiging niet beschikbaar. Controleer eerdere uitnodigingen en of de ontvanger al een account heeft.",
+    "en": "Guest invitation unavailable. Check previous invitations and whether the recipient already has an account.",
+    "de": "Gasteinladung nicht verfügbar. Prüfen Sie frühere Einladungen und ob der Empfänger bereits ein Konto hat."
+  },
+  "Je kunt de projectkaart één keer openen, maximaal 15 minuten. Sluiten of herladen beëindigt de inzage.": {
+    "nl": "Je kunt de projectkaart één keer openen, maximaal 15 minuten. Sluiten of herladen beëindigt de inzage.",
+    "en": "You can open the project summary once for up to 15 minutes. Closing or reloading the page ends access.",
+    "de": "Sie können die Projektübersicht einmal für bis zu 15 Minuten öffnen. Schließen oder Neuladen beendet den Zugriff."
+  },
+  "Tiencijferige code uit de e-mail": {
+    "nl": "Tiencijferige code uit de e-mail",
+    "en": "Ten-digit code from the email",
+    "de": "Zehnstelliger Code aus der E-Mail"
+  },
+  "Controleer de code. De uitnodiging kan ook verlopen, ingetrokken of al gebruikt zijn.": {
+    "nl": "Controleer de code. De uitnodiging kan ook verlopen, ingetrokken of al gebruikt zijn.",
+    "en": "Check the code. The invitation may have expired, been revoked or already been used.",
+    "de": "Prüfen Sie den Code. Die Einladung ist möglicherweise abgelaufen, widerrufen oder bereits verwendet worden."
   }
 }

@@ -34,6 +34,7 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
   const [search] = useSearchParams();
   const selected = projectId ? null : search.get('invitation');
   const [email, setEmail] = useState('');
+  const [guest, setGuest] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const request = useRef<string | null>(null);
@@ -61,13 +62,18 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
     try {
       // Retry the same delivery request if its response was lost.
       request.current ??= crypto.randomUUID();
-      await invite(projectId, email.trim(), request.current, message.trim());
+      await invite(projectId, email.trim(), request.current, message.trim(), guest && list.data?.guest_enabled === true);
       request.current = null;
       setEmail('');
       setMessage('');
+      setGuest(false);
       setNotice(t("Uitnodiging aangemaakt. Controleer hieronder de bezorgstatus."));
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 409
+      setError(e instanceof ApiError && e.status === 429
+        ? t("Te veel uitnodigingen. Probeer het over een uur opnieuw.")
+        : guest && e instanceof ApiError && e.status === 409
+        ? t("Gastuitnodiging niet beschikbaar. Controleer eerdere uitnodigingen en of de ontvanger al een account heeft.")
+        : e instanceof ApiError && e.status === 409
         ? t("Uitnodiging bestaat al of is gewijzigd. Vernieuw het overzicht.")
         : t("Wijziging niet bevestigd. Controleer de actuele uitnodigingen en probeer opnieuw."));
     } finally {
@@ -100,8 +106,20 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
     }}>{t("Vernieuwen")}</Button>}>
     {projectId && ready && project.data && <form className="wi-external-project-card" onSubmit={submit}>
       <h2>{projectCode(project.data)} · {projectTitle(project.data)}</h2>
-      <p>{t("De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.")}</p>
-      <p>{t("De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.")}</p>
+      {list.data?.guest_enabled === true && <label>
+        <input type="checkbox" checked={guest} disabled={busy} onChange={event => {
+          setGuest(event.target.checked);
+          request.current = null;
+          setError('');
+          setNotice('');
+        }} /> {t("Gratis gast zonder account uitnodigen")}
+      </label>}
+      {guest && list.data?.guest_enabled === true
+        ? <p>{t("De gast krijgt een eenmalige e-mailcode die 24 uur geldig is. Alleen de projectkaart is maximaal 15 minuten zichtbaar.")}</p>
+        : <>
+          <p>{t("De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.")}</p>
+          <p>{t("De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.")}</p>
+        </>}
       <label className="wi-field">{t("E-mailadres van de ontvanger")}
         <Input type="email" autoComplete="off" maxLength={254} required disabled={busy}
           value={email} onChange={event => {

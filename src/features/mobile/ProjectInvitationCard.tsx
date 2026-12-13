@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { t, getLocale } from '@/i18n';
-import { sharedProject, type ProjectInvitation } from '@/api/projectInvitations';
+import { sharedProject, type ProjectInvitation, type Summary } from '@/api/projectInvitations';
 import { Button } from '@/components/ui/Button';
 
 function delivery(status: ProjectInvitation['mail_status']) {
@@ -40,6 +40,10 @@ function SharedProject({item, scope}: {item: ProjectInvitation; scope: string}) 
       || read.data.item.role !== 'viewer' || project.id !== item.project_id) {
     return <p role="alert">{t("De projectkaart is niet meer beschikbaar.")}</p>;
   }
+  return <ProjectSummary project={project} />;
+}
+
+export function ProjectSummary({project}: {project: Summary}) {
   return <dl className="wi-shared-project" aria-label={t("Projectkaart")}>
     <dt>{t("Status")}</dt><dd>{projectStatus(project.status)}</dd>
     <dt>{t("Uitvoeringsklasse")}</dt><dd>{project.execution_class || '—'}</dd>
@@ -67,6 +71,7 @@ export function ProjectInvitationCard({item, scope, sending, onConfirm}: Props) 
   return <article className="wi-external-project-card">
     <h3>{item.project_code} · {item.project_name}</h3>
     <p>{sending ? item.email : item.organization}</p>
+    {item.guest && <p>{t("Tijdelijke gasttoegang")}</p>}
     <p>{statuses[item.status]}{sending && <> · {delivery(item.mail_status)}</>}</p>
     {active && Number.isFinite(date.getTime()) && <p>{t("Geldig tot {date}", {date: date.toLocaleString(getLocale())})}</p>}
     {sending && active && <Button variant="secondary" onClick={() => onConfirm(item)}>
