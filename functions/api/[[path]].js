@@ -148,6 +148,25 @@ export async function onRequest({ request, env }) {
   }
 
   // Code requests are independent of any previous cookie session. Never replay a code.
+  // Federation also owns its browser state cookie. Preserve every upstream
+  // cookie and never replace its proof with an older native session or retry.
+  if (["/api/v1/auth/access/methods", "/api/v1/auth/access/start", "/api/v1/auth/access/session"].includes(url.pathname)) {
+    const upstream = await forwardWithAuth(request, azureOrigin, "", { Authorization: null });
+    const headers = new Headers(upstream.headers);
+    headers.set("Cache-Control", "no-store");
+    if (url.pathname !== "/api/v1/auth/access/session" || !upstream.ok) {
+      return new Response(upstream.body, { status: upstream.status, headers });
+    }
+    const { json } = await readJsonSafe(upstream);
+    headers.delete("Content-Length");
+    headers.delete("Content-Encoding");
+    if (json?.access_token) headers.append("Set-Cookie",
+      setCookieHeader(COOKIE_ACCESS, json.access_token, request.url, ACCESS_TTL_SEC));
+    if (json?.refresh_token) headers.append("Set-Cookie",
+      setCookieHeader(COOKIE_REFRESH, json.refresh_token, request.url, REFRESH_TTL_SEC));
+    return new Response(JSON.stringify(json), { status: upstream.status, headers });
+  }
+
   if (url.pathname === "/api/v1/auth/login-code/request" && request.method === "POST") {
     const upstream = await forwardWithAuth(request, azureOrigin, "");
     const headers = new Headers(upstream.headers);

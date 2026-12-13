@@ -3,7 +3,8 @@ import { t, useLanguage, getLanguage } from '@/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import { login, requestLoginCode, verifyLoginCode } from '@/api/auth';
+import { getAccessMethods, login, requestLoginCode, startAccessSignIn, verifyLoginCode, type AccessMethod } from '@/api/auth';
+import { accessSignInUrl } from './access-flow';
 import { ApiError } from '@/api/client';
 import { useAuthStore } from '@/app/store/auth-store';
 import { Button } from '@/components/ui/Button';
@@ -40,8 +41,34 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [codeStage, setCodeStage] = useState<CodeStage | null>(null);
   const [code, setCode] = useState('');
+  const [accessMethods, setAccessMethods] = useState<AccessMethod[]>([]);
 
   const [previewUnavailable, setPreviewUnavailable] = useState<boolean | null>(() => isAppPreview() ? null : false);
+
+  useEffect(() => {
+    let active = true;
+    if (previewUnavailable === false) getAccessMethods().then(result => {
+      if (active && Array.isArray(result.methods)) setAccessMethods(
+        [...new Set(result.methods.map(method => method.type).filter(type => type === 'google' || type === 'passkeys'))],
+      );
+    }).catch(() => { if (active) setAccessMethods([]); });
+    return () => { active = false; };
+  }, [previewUnavailable]);
+
+  async function externalSignIn(method: AccessMethod) {
+    if (submitting) return;
+    setSubmitting(true);
+    setPassword('');
+    setCode('');
+    setError(null);
+    try {
+      const started = await startAccessSignIn(method);
+      window.location.assign(accessSignInUrl(method, started, location.search, from));
+    } catch {
+      setError(t("Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail."));
+      setSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     if (!isAppPreview()) return undefined;
@@ -169,6 +196,12 @@ export default function LoginPage() {
     <PublicAuthShell>
       <h1 lang="en">Log in to WeldInspectPro</h1>
       <p className="wi-auth-intro">{t("Log in en ga verder waar je gebleven was.")}</p>
+      {accessMethods.length > 0 && <div className="wi-sign-in-methods" role="group" aria-label={t("Inlogmethode")}>
+        {accessMethods.map(method => <Button key={method} type="button" variant="secondary" disabled={submitting}
+          onClick={() => void externalSignIn(method)}>
+          {method === 'google' ? t("Inloggen met Google") : t("Inloggen met passkey")}
+        </Button>)}
+      </div>}
       {import.meta.env.VITE_WELD_LOGIN_CODE === 'true' && (
         <div className="wi-sign-in-methods" lang="en" role="group" aria-label="Sign in">
           <Button type="button" disabled={submitting} aria-pressed={!codeStage}

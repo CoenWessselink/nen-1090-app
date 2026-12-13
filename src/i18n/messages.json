@@ -16218,5 +16218,35 @@
     "nl": "Controleer de code. De uitnodiging kan ook verlopen, ingetrokken of al gebruikt zijn.",
     "en": "Check the code. The invitation may have expired, been revoked or already been used.",
     "de": "Prüfen Sie den Code. Die Einladung ist möglicherweise abgelaufen, widerrufen oder bereits verwendet worden."
+  },
+  "Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail.": {
+    "nl": "Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail.",
+    "en": "Sign-in with this method failed. Try again or choose email.",
+    "de": "Die Anmeldung mit dieser Methode ist fehlgeschlagen. Versuchen Sie es erneut oder wählen Sie E-Mail."
+  },
+  "Inlogmethode": {
+    "nl": "Inlogmethode",
+    "en": "Sign-in method",
+    "de": "Anmeldemethode"
+  },
+  "Inloggen met Google": {
+    "nl": "Inloggen met Google",
+    "en": "Sign in with Google",
+    "de": "Mit Google anmelden"
+  },
+  "Inloggen met passkey": {
+    "nl": "Inloggen met passkey",
+    "en": "Sign in with a passkey",
+    "de": "Mit einem Passkey anmelden"
+  },
+  "Je aanmelding wordt gecontroleerd…": {
+    "nl": "Je aanmelding wordt gecontroleerd…",
+    "en": "Verifying your sign-in…",
+    "de": "Ihre Anmeldung wird überprüft…"
+  },
+  "Je aanmelding kon niet worden bevestigd. Begin opnieuw of log in met e-mail.": {
+    "nl": "Je aanmelding kon niet worden bevestigd. Begin opnieuw of log in met e-mail.",
+    "en": "Your sign-in could not be verified. Start again or sign in with email.",
+    "de": "Ihre Anmeldung konnte nicht bestätigt werden. Beginnen Sie erneut oder melden Sie sich mit E-Mail an."
   }
 }

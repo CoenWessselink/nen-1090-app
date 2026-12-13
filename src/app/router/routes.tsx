@@ -54,6 +54,7 @@ import {
 } from '@/app/router/lazyPages';
 import { NotFoundPage } from '@/components/feedback/NotFoundPage';
 import LoginPage from '@/features/auth/LoginPage';
+import AccessCallbackPage from '@/features/auth/AccessCallbackPage';
 
 function PreserveQueryRedirect({ to }: { to: string }) {
   const { search, hash } = useLocation();
@@ -159,6 +160,7 @@ export const appRouteMeta = [
 export const routerConfig = [
   { path: '/projecten/gast/:invitationId', element: <GuestProjectPage /> },
   { path: '/login', element: <LoginPage /> },
+  { path: '/auth/access/:method', element: <AccessCallbackPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {
