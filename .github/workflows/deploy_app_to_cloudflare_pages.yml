@@ -30,6 +30,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    env:
+      VITE_WELD_LOGIN_CODE: "true"
     timeout-minutes: 15
 
     steps:
@@ -78,6 +80,9 @@ jobs:
 
       - name: Verify public routes and session rejection
         run: npm run test:smoke
+
+      - name: Verify email codes and password fallback locally on mobile and desktop
+        run: npx playwright test tests/e2e/login-code.spec.ts
 
       - name: Upload validated release
         uses: actions/upload-artifact@v4
