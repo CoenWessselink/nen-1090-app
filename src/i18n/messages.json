@@ -16219,6 +16219,41 @@
     "en": "Check the code. The invitation may have expired, been revoked or already been used.",
     "de": "Prüfen Sie den Code. Die Einladung ist möglicherweise abgelaufen, widerrufen oder bereits verwendet worden."
   },
+  "{count} lassen · {pending} open": {
+    "nl": "{count} lassen · {pending} open",
+    "en": "{count} welds · {pending} open",
+    "de": "{count} Schweißnähte · {pending} offen"
+  },
+  "Bekijk alle lassen om de filters te wissen en verder te gaan.": {
+    "nl": "Bekijk alle lassen om de filters te wissen en verder te gaan.",
+    "en": "Show all welds to clear the filters and continue.",
+    "de": "Zeigen Sie alle Schweißnähte an, um die Filter zurückzusetzen und fortzufahren."
+  },
+  "Open {weld}, bekijk de afwijking en leg het herstel met bewijs vast. Daarna volgt de herinspectie.": {
+    "nl": "Open {weld}, bekijk de afwijking en leg het herstel met bewijs vast. Daarna volgt de herinspectie.",
+    "en": "Open {weld}, check the nonconformity and record the repair with evidence. Then reinspect the weld.",
+    "de": "Öffnen Sie {weld}, prüfen Sie die Abweichung und erfassen Sie die Nacharbeit mit Nachweis. Danach folgt die Nachprüfung."
+  },
+  "Beoordeel de drie controlepunten van {weld} opnieuw. De oorspronkelijke bevinding blijft bewaard.": {
+    "nl": "Beoordeel de drie controlepunten van {weld} opnieuw. De oorspronkelijke bevinding blijft bewaard.",
+    "en": "Reassess all three checkpoints for {weld}. The original finding stays on record.",
+    "de": "Bewerten Sie die drei Prüfpunkte für {weld} erneut. Der ursprüngliche Befund bleibt erhalten."
+  },
+  "Afwijking bij {weld} openen": {
+    "nl": "Afwijking bij {weld} openen",
+    "en": "Open finding for {weld}",
+    "de": "Abweichung bei {weld} öffnen"
+  },
+  "Opslaan en naar afwijkingen": {
+    "nl": "Opslaan en naar afwijkingen",
+    "en": "Save and view nonconformities",
+    "de": "Speichern und Abweichungen ansehen"
+  },
+  "Opslaan en naar rapportage": {
+    "nl": "Opslaan en naar rapportage",
+    "en": "Save and open report",
+    "de": "Speichern und zum Bericht"
+  },
   "Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail.": {
     "nl": "Inloggen met deze methode is nu niet gelukt. Probeer opnieuw of kies e-mail.",
     "en": "Sign-in with this method failed. Try again or choose email.",

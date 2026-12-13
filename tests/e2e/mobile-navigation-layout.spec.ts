@@ -689,3 +689,34 @@ for (const width of [1440, 390]) {
     expect(writes).toEqual([]);
   });
 }
+
+test('weld list opens the remaining work and honours an explicitly empty filter', async ({ page }) => {
+  const project = { id: 'list-focus', name: 'Laslijst test', execution_class: 'EXC2' };
+  const path = '/projecten/list-focus/lassen';
+  let outcome = 'not_conform';
+  await page.route('**/api/v1/projects/**', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname.endsWith('/list-focus')) return route.fulfill({ json: project });
+    if (pathname.endsWith('/welds')) return route.fulfill({ json: [
+      { id: 'done', project_id: project.id, weld_no: 'W-001', inspection_status: 'conform' },
+      { id: 'open', project_id: project.id, weld_no: 'W-002', inspection_status: outcome },
+    ] });
+    return route.fallback();
+  });
+  const selected = page.locator('.wi-worklist-views button[aria-pressed=true]');
+  await page.goto(path);
+  await expect(selected).toContainText('Afwijkingen');
+  await expect(page.getByRole('link', { name: 'W-002', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Te controleren/ }).click();
+  await expect(selected).toContainText('Te controleren');
+  await expect(page.getByRole('link', { name: 'W-002', exact: true })).toHaveCount(0);
+  outcome = 'in_control';
+  await page.goto(path);
+  await expect(selected).toContainText('Herinspectie');
+  await expect(page.getByRole('link', { name: 'W-002', exact: true })).toBeVisible();
+  outcome = 'conform';
+  await page.reload();
+  await expect(selected).toContainText('Alle lassen');
+  await expect(page.getByRole('link', { name: 'W-001', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'W-002', exact: true })).toBeVisible();
+});

@@ -25,6 +25,17 @@ export function worklistView(params: URLSearchParams): WeldWorkView {
   const legacy = params.get('status');
   return legacy === 'not_conform' ? 'defects' : legacy === 'in_control' ? 'reinspection' : legacy && legacy !== 'uninspected' ? 'all' : 'todo';
 }
+// Only infer the opening tab. A user-selected view, legacy status or saved
+// preference stays explicit, even when it contains no welds. Derive the tab
+// from the selected assembly and search results without changing the URL.
+export function initialWorklistParams(scope: Weld[], params: URLSearchParams): URLSearchParams {
+  if (params.has('view') || params.has('status') || !scope.length) return params;
+  const outcomes = new Set(scope.map(weldOutcome));
+  if (outcomes.has('uninspected')) return params;
+  const result = new URLSearchParams(params);
+  result.set('view', outcomes.has('not_conform') ? 'defects' : outcomes.has('in_control') ? 'reinspection' : 'all');
+  return result;
+}
 export function weldsForWorklist(welds: Weld[], params: URLSearchParams, includeView = true): Weld[] {
   const search = (params.get('q') || '').toLocaleLowerCase();
   const assembly = params.get('assembly');

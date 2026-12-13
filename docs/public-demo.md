@@ -50,6 +50,17 @@ preserved when repair is recorded. Repair needs a description and evidence; it
 starts a separate blank reinspection. Repeated repair rounds retain their prior
 repair and reinspection results.
 
+The demo opens the work list at the next unfinished inspection or reinspection.
+If only findings remain, the deviations tab opens with the affected weld in view.
+When all welds conform, the list shows every weld and offers reporting. Searching
+or changing tabs limits the primary action to the visible results. Clearing a
+selection restores all rows. A saved repair link stops offering another repair
+when that weld is already under reinspection or conforms.
+
+The signed-in weld list also picks a nonempty tab within the search and assembly
+scope. An explicit tab or status from a link or saved preference always takes
+precedence. This display choice leaves the project data and release rules intact.
+
 Evidence is either an explicitly watermarked demo illustration or a locally read
 JPG/PNG/WebP sample file (up to 1 MB per image; three per checkpoint). No file
 leaves the browser. Navigating away during reading is guarded and unmounted
@@ -79,7 +90,10 @@ remain visible. This does not call the production PDF/export endpoints.
 - `tests/e2e/public-demo.spec.ts` uses the real browser demo route on loopback,
   without API fixtures. It covers creation through reporting, local evidence,
   persistence, navigation protection, storage failure, source guards, language,
-  mobile width and zero API access.
+  mobile width down to 320 CSS pixels and zero API access.
+- `tests/unit/weld-flow-model.test.ts` and the “weld list opens” test in
+  `tests/e2e/mobile-navigation-layout.spec.ts` cover the signed-in work list.
+  The latter runs against local API fixtures.
 - Run a production build before the standard Playwright command, or run Vite and
   Playwright in the same process environment with
   `PLAYWRIGHT_REUSE_EXISTING_SERVER=1` when testing a dev server.

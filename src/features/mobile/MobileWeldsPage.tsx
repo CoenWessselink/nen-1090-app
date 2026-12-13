@@ -15,7 +15,7 @@ import { InspectionStatus, Message, ProjectTabs, ResourceState, dateTime } from 
 import { normalizeApiError, weldNumber } from './mobile-utils';
 import { invalidateProjectWorkflow } from './workflowCache';
 import { weldOutcome } from './workflowModel';
-import { weldInspectionPath, weldsForWorklist, worklistSearch, worklistView, type WeldWorkView } from '@/features/welds/weldWorklistModel';
+import { initialWorklistParams, weldInspectionPath, weldsForWorklist, worklistSearch, worklistView, type WeldWorkView } from '@/features/welds/weldWorklistModel';
 import type { Weld } from '@/types/domain';
 import '@/features/welds/weld-flow.css';
 
@@ -38,9 +38,10 @@ export function MobileWeldsPage() {
   const all = query.data?.items || [];
   const search = params.get('q') || '';
   const assembly = params.get('assembly') || '';
-  const view = worklistView(params);
   const scope = weldsForWorklist(all, params, false);
-  const rows = weldsForWorklist(all, params);
+  const active = initialWorklistParams(scope, params);
+  const view = worklistView(active);
+  const rows = weldsForWorklist(scope, active);
   const pages = Math.max(1, Math.ceil(rows.length / 20));
   const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1));
   const visible = rows.slice((page - 1) * 20, page * 20);
