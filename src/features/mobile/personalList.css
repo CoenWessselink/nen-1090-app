@@ -1,0 +1,5 @@
+.wi-personal-list { margin: 8px 0 16px; }
+.wi-personal-list > summary { color: #234b80; cursor: pointer; font-weight: 600; width: fit-content; }
+.wi-personal-list .wi-actions { display: flex; flex-wrap: wrap; margin-top: 12px; gap: 12px; align-items: center; }
+.wi-personal-list label { display: inline-flex; gap: 6px; align-items: center; }
+.wi-personal-list select { padding: 6px; border: 1px solid #ccd7e6; border-radius: 6px; }

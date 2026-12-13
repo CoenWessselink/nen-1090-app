@@ -14,6 +14,7 @@ import { deleteProject, getProjectWelds, getProjects } from "@/api/projects";
 import { getDossierReview } from "@/api/workflow";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { usePersonalList } from './usePersonalList';
 import { ProjectPicker } from "./ProjectPicker";
 import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
@@ -147,7 +148,11 @@ export function MobileProjectsPage() {
   const platform = useAccess("tenants.read");
   const navigate = useNavigate();
   const location = useLocation();
-  const [params, setParams] = useSearchParams();
+  const [, setParams] = useSearchParams();
+  const personal = usePersonalList('projects', {
+    client: t("Opdrachtgever"), inspections: t("Inspecties"), dossier: t("Dossier"),
+  });
+  const {params} = personal;
   const search = params.get("q") || "";
   const debouncedSearch = useDebouncedValue(search, 250);
   const status = params.get("status") || "";
@@ -179,13 +184,14 @@ export function MobileProjectsPage() {
     options: { resetPage?: boolean; replace?: boolean } = {},
   ) {
     setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
+      () => {
+        const next = new URLSearchParams(params);
         for (const [key, value] of Object.entries(values)) {
           if (value) next.set(key, value);
           else next.delete(key);
         }
         if (options.resetPage) next.delete("page");
+        if (personal.hasFilters && !next.has("view")) next.set("view", view);
         return next;
       },
       { replace: options.replace || false },
@@ -325,6 +331,7 @@ export function MobileProjectsPage() {
           onClick={() => void projects.refetch()}
         >{t("Vernieuwen")}</Button>
       </div>
+      {personal.controls}
       {error ? <Message tone="error">{error}</Message> : null}
       <ResourceState
         loading={projects.isPending}
@@ -335,27 +342,27 @@ export function MobileProjectsPage() {
         <>
           {projects.data.items.length ? (
             cardView ? (
-              <ul className="project-list-cards" aria-label={t("Projecten")}>
+              <ul style={personal.style} className="project-list-cards" aria-label={t("Projecten")}>
                 {projects.data.items.map((project) => (
                   <li key={project.id} className="project-list-card">
                     {projectIdentity(project)}
                     <dl>
-                      <div>
+                      {personal.shown('client') && <div>
                         <dt>{t("Opdrachtgever")}</dt>
                         <dd>{projectClient(project)}</dd>
-                      </div>
-                      <div>
+                      </div>}
+                      {personal.shown('inspections') && <div>
                         <dt>{t("Inspecties")}</dt>
                         <dd>
                           <ProjectProgress project={project} />
                         </dd>
-                      </div>
-                      <div>
+                      </div>}
+                      {personal.shown('dossier') && <div>
                         <dt>{t("Dossier")}</dt>
                         <dd>
                           <ProjectRelease project={project} />
                         </dd>
-                      </div>
+                      </div>}
                     </dl>
                     <div className="project-list-card-footer">
                       <span className="project-list-step-label">{t("Volgende stap")}</span>
@@ -366,13 +373,13 @@ export function MobileProjectsPage() {
               </ul>
             ) : (
               <div className="wi-table-wrap project-list-table">
-                <table className="wi-table" aria-label={t("Projecten")}>
+                <table style={personal.style} className="wi-table" aria-label={t("Projecten")}>
                   <thead>
                     <tr>
                       <th scope="col">{t("Project")}</th>
-                      <th scope="col">{t("Opdrachtgever")}</th>
-                      <th scope="col">{t("Inspecties")}</th>
-                      <th scope="col">{t("Dossier")}</th>
+                      {personal.shown('client') && <th scope="col">{t("Opdrachtgever")}</th>}
+                      {personal.shown('inspections') && <th scope="col">{t("Inspecties")}</th>}
+                      {personal.shown('dossier') && <th scope="col">{t("Dossier")}</th>}
                       <th scope="col">{t("Volgende stap")}</th>
                     </tr>
                   </thead>
@@ -380,13 +387,13 @@ export function MobileProjectsPage() {
                     {projects.data.items.map((project) => (
                       <tr key={project.id}>
                         <td>{projectIdentity(project)}</td>
-                        <td>{projectClient(project)}</td>
-                        <td>
+                        {personal.shown('client') && <td>{projectClient(project)}</td>}
+                        {personal.shown('inspections') && <td>
                           <ProjectProgress project={project} />
-                        </td>
-                        <td>
+                        </td>}
+                        {personal.shown('dossier') && <td>
                           <ProjectRelease project={project} />
-                        </td>
+                        </td>}
                         <td>{projectActions(project)}</td>
                       </tr>
                     ))}

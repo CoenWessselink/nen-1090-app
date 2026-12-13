@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import { usePersonalList } from './usePersonalList';
 import { useAccess } from '@/hooks/useAccess';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,7 +23,11 @@ export function MobileWeldsPage() {
   useLanguage();
   const writable = useAccess('welds.write');
   const { projectId = '' } = useParams();
-  const [params, setParams] = useSearchParams();
+  const [, setParams] = useSearchParams();
+  const personal = usePersonalList('inspections', {
+    location: t('Locatie / assemblage'), wps: t('WPS / lasser'), date: t('Laatst geïnspecteerd'),
+  }, projectId);
+  const {params} = personal;
   const cache = useQueryClient();
   const [deleting, setDeleting] = useState(false);
   const [selected, setSelected] = useState<Weld | null>(null);
@@ -55,6 +60,7 @@ export function MobileWeldsPage() {
     const nextParams = new URLSearchParams(params);
     if (value) nextParams.set(key, value); else nextParams.delete(key);
     nextParams.delete('page');
+    if (personal.hasFilters && !nextParams.has('status') && !nextParams.has('view')) nextParams.set('view', view);
     if (key === 'view') nextParams.delete('status');
     setParams(nextParams, { replace: true });
   }
@@ -106,19 +112,20 @@ export function MobileWeldsPage() {
       {params.get('status') && !params.has('view') ? <Button variant="secondary" onClick={() => filter('view', 'all')}>{t('Resultaatfilter wissen')}</Button> : null}
       {view === 'reinspection' ? <p className="wi-muted">{t('Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.')}</p> : null}
     </div>
+    {personal.controls}
     {error ? <Message tone="error">{error}</Message> : null}
     <ResourceState loading={query.isPending} error={query.error} onRetry={() => query.refetch()} empty={!rows.length ? (writable ? t('Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.') : t('Geen lassen in deze selectie.')) : undefined}>
-      <div className="wi-table-wrap wi-weld-table"><table className="wi-table"><thead><tr><th>{t('Las')}</th><th>{t('Locatie / assemblage')}</th><th>{t('WPS / lasser')}</th><th>{t('Resultaat')}</th><th>{t('Laatst geïnspecteerd')}</th><th>{t('Volgende actie')}</th></tr></thead><tbody>
+      <div className="wi-table-wrap wi-weld-table"><table style={personal.style} className="wi-table"><thead><tr><th>{t('Las')}</th>{personal.shown('location') && <th>{t('Locatie / assemblage')}</th>}{personal.shown('wps') && <th>{t('WPS / lasser')}</th>}<th>{t('Resultaat')}</th>{personal.shown('date') && <th>{t('Laatst geïnspecteerd')}</th>}<th>{t('Volgende actie')}</th></tr></thead><tbody>
         {visible.map(weld => <tr key={String(weld.id)}><td><Link to={inspectPath(weld)}>{weldNumber(weld)}</Link><small>{String(weld.execution_class || t('Klasse niet ingesteld'))}</small></td>
-          <td>{String(weld.location || '—')}<small>{String(weld.assembly_name || weld.assembly_code || '')}</small></td>
-          <td>{String(weld.wps || weld.wps_code || '—')}<small>{String(weld.welder_name || weld.welders || t('Geen lasser gekoppeld'))}</small></td>
-          <td><InspectionStatus value={weldOutcome(weld)}/></td><td>{dateTime(weld.inspected_at)}</td>
+          {personal.shown('location') && <td>{String(weld.location || '—')}<small>{String(weld.assembly_name || weld.assembly_code || '')}</small></td>}
+          {personal.shown('wps') && <td>{String(weld.wps || weld.wps_code || '—')}<small>{String(weld.welder_name || weld.welders || t('Geen lasser gekoppeld'))}</small></td>}
+          <td><InspectionStatus value={weldOutcome(weld)}/></td>{personal.shown('date') && <td>{dateTime(weld.inspected_at)}</td>}
           <td><div className="wi-actions"><Link to={inspectPath(weld)}>{actionLabel(weld)}</Link>{maintenance(weld)}</div></td></tr>)}
       </tbody></table></div>
-      <div className="wi-weld-cards">{visible.map(weld => <article className="wi-weld-card" key={String(weld.id)}>
+      <div style={personal.style} className="wi-weld-cards">{visible.map(weld => <article className="wi-weld-card" key={String(weld.id)}>
         <div className="wi-weld-card-head"><h3><Link to={inspectPath(weld)}>{weldNumber(weld)}</Link></h3><InspectionStatus value={weldOutcome(weld)}/></div>
-        <p>{String(weld.location || weld.assembly_name || weld.assembly_code || '—')}</p>
-        <dl><div><dt>WPS</dt><dd>{String(weld.wps || weld.wps_code || '—')}</dd></div><div><dt>{t('Lasser')}</dt><dd>{String(weld.welder_name || weld.welders || '—')}</dd></div></dl>
+        {personal.shown('location') && <p>{String(weld.location || weld.assembly_name || weld.assembly_code || '—')}</p>}
+        {personal.shown('wps') && <dl><div><dt>WPS</dt><dd>{String(weld.wps || weld.wps_code || '—')}</dd></div><div><dt>{t('Lasser')}</dt><dd>{String(weld.welder_name || weld.welders || '—')}</dd></div></dl>}
         <div className="wi-actions"><Link className="btn btn-secondary" to={inspectPath(weld)}>{actionLabel(weld)}<ArrowRight size={15}/></Link>{maintenance(weld)}</div>
       </article>)}</div>
       <div className="wi-pagination"><span>{t('{count} lassen · pagina {page} van {pages}', { count: rows.length, page, pages })}</span><div className="wi-actions">

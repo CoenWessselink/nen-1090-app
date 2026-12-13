@@ -103,6 +103,50 @@ try {
     for (const path of ['/dashboard','/projecten']) await chooseProject(owner, path, width);
     console.log('Authorized keyboard picker on dashboard and project list passed at', width);
   }
+  // An independent browser context has a fresh cache, as on a second device.
+  const secondDevice = await makePage(browser, 1366);
+  await secondDevice.context().addCookies(await owner.context().cookies());
+  async function preferences(page, path) {
+    const loaded = page.waitForResponse(r => r.url().startsWith(api + '/preferences?') && r.request().method() === 'GET');
+    await page.goto(path);
+    expect((await loaded).status()).toBe(200);
+    const panel = page.locator('.wi-personal-list');
+    await panel.locator('summary').click();
+    return panel;
+  }
+  async function save(page, panel, expected = 200) {
+    const response = page.waitForResponse(r => r.url().startsWith(api + '/preferences?') && r.request().method() === 'PUT');
+    await panel.getByRole('button',{name:'Weergave en filters bewaren'}).click();
+    expect((await response).status()).toBe(expected);
+  }
+  const mobile = await preferences(owner, '/projecten?q=E2E-001');
+  const stale = await preferences(secondDevice, '/projecten');
+  await mobile.getByLabel('Opdrachtgever').uncheck();
+  await mobile.getByLabel('Tekstgrootte').selectOption('110');
+  await save(owner, mobile);
+  await expect(mobile.getByRole('status')).toBeVisible();
+  expect(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await save(secondDevice, stale, 409);
+  await expect(stale.getByRole('alert')).toContainText('elders gewijzigd');
+  await stale.getByRole('button',{name:'Opnieuw laden'}).click();
+  await expect(stale.getByLabel('Opdrachtgever')).not.toBeChecked();
+  await expect(stale.getByLabel('Tekstgrootte')).toHaveValue('110');
+  await expect(secondDevice.locator('cws-project-search input')).toHaveValue('E2E-001');
+  await expect(secondDevice.getByRole('columnheader',{name:'Opdrachtgever'})).toHaveCount(0);
+  const explicit = await preferences(secondDevice, '/projecten?q=ander');
+  await expect(secondDevice.locator('cws-project-search input')).toHaveValue('ander');
+  await explicit.getByRole('button',{name:'Standaard herstellen'}).click();
+  await expect(explicit.getByLabel('Opdrachtgever')).toBeChecked();
+  await expect(explicit.getByLabel('Tekstgrootte')).toHaveValue('100');
+  const weldPrefs = await preferences(owner, '/projecten/' + project + '/lassen?view=all');
+  await weldPrefs.getByLabel('WPS / lasser').uncheck();
+  await save(owner, weldPrefs);
+  const restored = await preferences(secondDevice, '/projecten/' + project + '/lassen');
+  await expect(restored.getByLabel('WPS / lasser')).not.toBeChecked();
+  await expect(secondDevice.getByRole('button', {name:/Alle lassen/}).first()).toHaveAttribute('aria-pressed','true');
+  await secondDevice.close();
+  await owner.goto('/projecten/' + project + '/overzicht');
+  console.log('Personal filters, columns, worklist, zoom, stale write and reset passed in two browser contexts.');
   // A colleague receives a link to a project in an existing membership. It is
   // separate from the external, organization-bound read-only summary below.
   const inspector = 'e2e-inspector@example.com';

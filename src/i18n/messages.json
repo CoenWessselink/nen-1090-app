@@ -1,4 +1,39 @@
 {
+  "Mijn weergave": {
+    "nl": "Mijn weergave",
+    "en": "My view",
+    "de": "Meine Ansicht"
+  },
+  "Tekstgrootte": {
+    "nl": "Tekstgrootte",
+    "en": "Text size",
+    "de": "Textgröße"
+  },
+  "Weergave en filters bewaren": {
+    "nl": "Weergave en filters bewaren",
+    "en": "Save view and filters",
+    "de": "Ansicht und Filter speichern"
+  },
+  "Standaard herstellen": {
+    "nl": "Standaard herstellen",
+    "en": "Restore defaults",
+    "de": "Standard wiederherstellen"
+  },
+  "De weergave is elders gewijzigd. Laad de instellingen opnieuw.": {
+    "nl": "De weergave is elders gewijzigd. Laad de instellingen opnieuw.",
+    "en": "This view has changed elsewhere. Reload your settings.",
+    "de": "Die Ansicht wurde an anderer Stelle geändert. Einstellungen neu laden."
+  },
+  "Instellingen niet beschikbaar. Probeer opnieuw.": {
+    "nl": "Instellingen niet beschikbaar. Probeer opnieuw.",
+    "en": "Settings unavailable. Please try again.",
+    "de": "Einstellungen nicht verfügbar. Bitte erneut versuchen."
+  },
+  "Weergave opgeslagen.": {
+    "nl": "Weergave opgeslagen.",
+    "en": "View saved.",
+    "de": "Ansicht gespeichert."
+  },
   "Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.": {
     "nl": "Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.",
     "en": "This preview has no dedicated test server yet. Sign-in is disabled. The demo is available.",
