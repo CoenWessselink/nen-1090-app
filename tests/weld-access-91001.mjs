@@ -117,7 +117,8 @@ try {
   expect((await delivered).status()).toBe(202);
   await expect(modal.getByRole('status')).toBeVisible();
   await owner.keyboard.press('Escape');
-  const internal = new URL(await receive(inspector, /(https:\/\/app\.weldinspectpro\.com\/projecten\/uitnodiging\/[a-f0-9-]{36})/));
+  const internal = new URL(await receive(inspector, /(https?:\/\/\S+\/projecten\/uitnodiging\/[a-f0-9-]{36})/));
+  expect(internal.origin).toBe(baseURL);
   const reference = internal.pathname.split('/').pop();
   expect((await owner.request.get(api + '/project-invitations/' + reference)).status()).toBe(404);
   const colleague = await makePage(browser, 390);
@@ -129,13 +130,14 @@ try {
   console.log('Internal invitation opens for the intended colleague without adding privileges.');
   await owner.getByRole('button', {name:'Projectkaart extern delen'}).click();
   await owner.getByLabel('E-mailadres van de ontvanger').fill(recipient);
+  await owner.getByLabel('Persoonlijke toelichting (optioneel)').fill('Please check the test project.');
   const sending = owner.waitForResponse(r => r.url() === api + '/project-invitations' && r.request().method() === 'POST');
   await owner.getByRole('button', {name:'Uitnodigen',exact:true}).click();
   const response = await sending;
   expect(response.ok(), 'send project invitation').toBe(true);
   const id = (await response.json()).item.id;
   const invitation = new URL(await receive(recipient, /(https?:\/\/\S+\/login\?\S+)/));
-  expect(invitation.origin).toBe('https://app.weldinspectpro.com');
+  expect(invitation.origin).toBe(baseURL);
   expect(invitation.pathname).toBe('/login');
   expect(invitation.searchParams.get('next')).toBe('/projecten/uitnodigingen?invitation=' + id);
   // Follow the path only on the local Vite origin, never on the published host.
@@ -168,7 +170,7 @@ try {
   await expect(guest.getByText(/Deze uitnodiging is niet beschikbaar/)).toBeVisible();
   await expect(guest.locator('.wi-shared-project')).toHaveCount(0);
   const revoked = new URL(await receive(recipient, /(https?:\/\/\S+\/login\?\S+)/));
-  expect(revoked.origin).toBe('https://app.weldinspectpro.com');
+  expect(revoked.origin).toBe(baseURL);
   expect(revoked.searchParams.get('next')).toBe('/projecten/uitnodigingen');
   console.log('Revocation, local notification and browser state after reload passed.');
 } finally {

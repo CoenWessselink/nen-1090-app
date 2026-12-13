@@ -32,9 +32,9 @@ export function invitations(projectId?: string, signal?: AbortSignal) {
   return client.get<{items: ProjectInvitation[]}>(url, {signal, cache: 'no-store'});
 }
 
-export function invite(projectId: string, email: string, requestId: string) {
+export function invite(projectId: string, email: string, requestId: string, message = '') {
   return client.post<{item: ProjectInvitation}>(base, {
-    project_id: projectId, email, request_id: requestId, expires_in_days: 7, send_email: true,
+    project_id: projectId, email, request_id: requestId, message, expires_in_days: 7, send_email: true,
   });
 }
 

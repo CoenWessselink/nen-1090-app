@@ -34,6 +34,7 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
   const [search] = useSearchParams();
   const selected = projectId ? null : search.get('invitation');
   const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const request = useRef<string | null>(null);
   const [target, setTarget] = useState<ProjectInvitation | null>(null);
@@ -60,9 +61,10 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
     try {
       // Retry the same delivery request if its response was lost.
       request.current ??= crypto.randomUUID();
-      await invite(projectId, email.trim(), request.current);
+      await invite(projectId, email.trim(), request.current, message.trim());
       request.current = null;
       setEmail('');
+      setMessage('');
       setNotice(t("Uitnodiging aangemaakt. Controleer hieronder de bezorgstatus."));
     } catch (e) {
       setError(e instanceof ApiError && e.status === 409
@@ -103,6 +105,15 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
         <Input type="email" autoComplete="off" maxLength={254} required disabled={busy}
           value={email} onChange={event => {
             setEmail(event.target.value);
+            request.current = null;
+            setError('');
+            setNotice('');
+          }} />
+      </label>
+      <label className="wi-field">{t("Persoonlijke toelichting (optioneel)")}
+        <textarea rows={3} maxLength={500} disabled={busy} value={message}
+          onChange={event => {
+            setMessage(event.target.value);
             request.current = null;
             setError('');
             setNotice('');
