@@ -10,8 +10,8 @@ import { ConfirmDialog } from '@/components/confirm-dialog/ConfirmDialog';
 import {
   ACKNOWLEDGMENTS, CHECK_IDS, DEMO_SCENARIOS, answerComplete, answersComplete, blankAnswers,
   canReleaseDemo, canReviewDemo, changeDemoSource, createDemoState, demoSourceReady, isDemoScenario,
-  newDemoWeld, nextInspection, persistDemoState, readDemoState, releaseDemo, reviewDemo, sampleEvidence, weldOutcome,
-  type DemoAnswers, type DemoCheckId, type DemoEvidence, type DemoOutcome, type DemoProject, type DemoScenario, type DemoState, type DemoWeld,
+  afterInspection, demoWorkList, newDemoWeld, persistDemoState, readDemoState, releaseDemo, reviewDemo, sampleEvidence, weldOutcome,
+  type DemoAnswers, type DemoCheckId, type DemoEvidence, type DemoOutcome, type DemoProject, type DemoScenario, type DemoState, type DemoWeld, type DemoWeldFilter,
 } from './demoModel';
 import './demo.css';
 
@@ -48,6 +48,7 @@ function DemoSession({ scenario }: { scenario: DemoScenario }) {
     catch { loaded.current = { state: createDemoState(scenario), unavailable: true }; }
   }
   const [state, setState] = useState(loaded.current.state);
+  const [resetCount, setResetCount] = useState(0);
   const [error, setError] = useState(loaded.current.unavailable ? t('Dit voorbeeld kon niet worden teruggelezen. Je kunt opnieuw beginnen; andere voorbeelden blijven bewaard.') : '');
   const [notice, setNotice] = useState('');
   const [dirty, setDirtyState] = useState(false);
@@ -86,20 +87,55 @@ function DemoSession({ scenario }: { scenario: DemoScenario }) {
   function guarded(action: () => void) { action(); }
   function reset() {
     const fresh = createDemoState(scenario);
-    if (commit(fresh)) { setConfirm(null); go(scenario === 'project' ? 1 : 3); }
+    if (commit(fresh)) { setConfirm(null); setResetCount(n => n + 1); setShowGuide(true); go(scenario === 'project' ? 1 : 3); }
   }
   const sourceReady = demoSourceReady(state);
   const released = state.release?.revision === state.revision && canReleaseDemo(state);
-  const sourceConfigured = Boolean(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() && state.project.executionClass && state.project.template && state.project.drawing.trim());
-  const pending = state.welds.filter(item => ['uninspected', 'reinspection'].includes(weldOutcome(item))).length;
-  return <div className={`demo-root${step === 3 && weld ? ' demo-inspecting' : ''}`}><Header language={language} /><aside className="demo-bar" aria-label={t('Demobediening')}><div><strong><FlaskConical size={16} /> DEMO · {scenarioTitle(scenario)}</strong><span>{t('Fictieve gegevens · alleen in deze browser')}</span></div><div className="demo-bar-actions"><Button variant="ghost" onClick={() => guarded(() => setParams({ lang: language }))}>{t('Ander voorbeeld')}</Button><Button variant="ghost" onClick={() => setShowGuide(!showGuide)}>{t('Rondleiding')}</Button><Button variant="ghost" onClick={() => setConfirm({ kind: 'reset', action: reset })}><RotateCcw size={15} />{t('Opnieuw beginnen')}</Button></div></aside><main className="demo-main"><div className="demo-project-heading"><div><p className="demo-kicker">{state.project.number || t('Nieuw project')} · DEMO</p><h1>{state.project.name || t('Start je project')}</h1><p>{state.project.client || t('Projectgegevens invullen')}</p></div><span className="demo-project-version">{t('Bronversie {revision}', { revision: state.revision })}</span></div><nav className="demo-steps" aria-label={t('Projectstappen')}>{([1, 2, 3, 4] as Step[]).map((value) => <button key={value} type="button" className={value === step ? 'active' : ''} aria-current={value === step ? 'step' : undefined} onClick={() => guarded(() => go(value))}><span>{value}</span><b className="demo-step-full">{[t('Project'), t('Uitgangspunten'), t('Lassen controleren'), t('Rapportage')][value - 1]}</b><b className="demo-step-short">{[t('Project'), t('Basis'), t('Lassen'), t('Rapport')][value - 1]}</b><ChevronRight size={16} /></button>)}</nav>{showGuide && <aside className="demo-guide"><div><strong>{t('Probeer het zelf')} · {t('Stap {step} van 4', { step })}</strong><p>{step === 1 ? t('Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.') : step === 2 ? t('Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.') : step === 3 ? t('Open een las, beoordeel de drie controlepunten en kies Opslaan en volgende las. Bij een afwijking leg je eerst herstel vast.') : t('Los open punten op, bevestig elk dossieronderdeel en voer daarna de afzonderlijke demobeoordeling en demovrijgave uit.')}</p></div><button type="button" aria-label={t('Rondleiding sluiten')} onClick={() => setShowGuide(false)}><X size={18} /></button></aside>}{error && <Note error>{error}</Note>}{notice && <Note>{notice}</Note>}
+  const projectConfigured = Boolean(state.project.number.trim() && state.project.name.trim() && state.project.client.trim());
+  const sourceConfigured = Boolean(projectConfigured && state.project.executionClass && state.project.template && state.project.drawing.trim());
+  function openBasis() { go(projectConfigured ? 2 : 1); }
+  const pending = state.welds.filter(item => weldOutcome(item) !== 'conform').length;
+  const listVisible = step === 3 && !weld && view !== 'new';
+  const repairView = view === 'repair' && weld && weldOutcome(weld) === 'not_conform';
+  function guide(message: string) {
+    return showGuide && <aside className="demo-guide">
+      <div><strong>{t('Probeer het zelf')} · {t('Stap {step} van 4', { step })}</strong><p>{message}</p></div>
+      <button type="button" aria-label={t('Rondleiding sluiten')} onClick={() => setShowGuide(false)}><X size={18} /></button>
+    </aside>;
+  }
+  return <div className={`demo-root${step === 3 && weld ? ' demo-inspecting' : ''}`}><Header language={language} /><aside className="demo-bar" aria-label={t('Demobediening')}><div><strong><FlaskConical size={16} /> DEMO · {scenarioTitle(scenario)}</strong><span>{t('Fictieve gegevens · alleen in deze browser')}</span></div><div className="demo-bar-actions"><Button variant="ghost" onClick={() => guarded(() => setParams({ lang: language }))}>{t('Ander voorbeeld')}</Button><Button variant="ghost" onClick={() => setShowGuide(!showGuide)}>{t('Rondleiding')}</Button><Button variant="ghost" onClick={() => setConfirm({ kind: 'reset', action: reset })}><RotateCcw size={15} />{t('Opnieuw beginnen')}</Button></div></aside><main className="demo-main"><div className="demo-project-heading"><div><p className="demo-kicker">{state.project.number || t('Nieuw project')} · DEMO</p><h1>{state.project.name || t('Start je project')}</h1><p>{state.project.client || t('Projectgegevens invullen')}</p></div><span className="demo-project-version">{t('Bronversie {revision}', { revision: state.revision })}</span></div><nav className="demo-steps" aria-label={t('Projectstappen')}>{([1, 2, 3, 4] as Step[]).map((value) => <button key={value} type="button" className={value === step ? 'active' : ''} aria-current={value === step ? 'step' : undefined} onClick={() => guarded(() => go(value))}><span>{value}</span><b className="demo-step-full">{[t('Project'), t('Uitgangspunten'), t('Lassen controleren'), t('Rapportage')][value - 1]}</b><b className="demo-step-short">{[t('Project'), t('Basis'), t('Lassen'), t('Rapport')][value - 1]}</b><ChevronRight size={16} /></button>)}</nav>
+      {!listVisible && guide(
+        step === 1 ? t('Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.')
+        : step === 2 ? t('Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.')
+        : step === 4 ? t('Los open punten op, bevestig elk dossieronderdeel en voer daarna de afzonderlijke demobeoordeling en demovrijgave uit.')
+        : !sourceConfigured ? t('Vul eerst de uitgangspunten aan.')
+        : view === 'new' ? t('Leg de las vast. De uitgangspunten van dit project worden overgenomen.')
+        : weld && weldOutcome(weld) === 'not_conform' ? t('Beschrijf het herstel en voeg ten minste één bewijsbestand toe.')
+        : t('Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.')
+      )}
+      {error && <Note error>{error}</Note>}{notice && <Note>{notice}</Note>}
       {step <= 2 && <ProjectForm key={`${step}:${state.project.number}`} project={state.project} step={step as 1 | 2} onDirty={setDirty} onSave={(project) => { if (commit(changeDemoSource(state, { project }, step === 1 ? 'project' : 'basis'))) go(step === 1 ? 2 : 3); }} />}
-      {step === 3 && !sourceConfigured && (view === 'new' || weld) && <Card className="demo-card"><h2>{t('Vul eerst de uitgangspunten aan.')}</h2><p>{t('Nieuwe lassen nemen deze projectinstellingen over. Elke controle blijft een bewuste beoordeling.')}</p><Button onClick={() => go(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() ? 2 : 1)}>{t('Uitgangspunten openen')}<ArrowRight size={17} /></Button></Card>}
+      {step === 3 && !sourceConfigured && (view === 'new' || weld) && <Card className="demo-card"><h2>{t('Vul eerst de uitgangspunten aan.')}</h2><p>{t('Nieuwe lassen nemen deze projectinstellingen over. Elke controle blijft een bewuste beoordeling.')}</p><Button onClick={openBasis}>{t('Uitgangspunten openen')}<ArrowRight size={17} /></Button></Card>}
       {step === 3 && sourceConfigured && view === 'new' && <NewWeldForm state={state} onDirty={setDirty} onCancel={() => guarded(() => go(3))} onSave={(item, inspect) => { const next = changeDemoSource(state, { welds: [...state.welds, item] }, 'weld', item.number); if (!commit(next)) return false; go(3, inspect ? item.id : undefined, inspect ? undefined : 'new'); return true; }} />}
-      {step === 3 && sourceConfigured && weld && view !== 'new' && <InspectionForm key={`${weld.id}:${view || 'inspect'}:${weld.repair?.at || ''}`} weld={weld} state={state} repairView={view === 'repair'} onDirty={setDirty} onBack={() => guarded(() => go(3))} onRepair={() => guarded(() => go(3, weld.id, 'repair'))} onSave={(updated, nextItem, action) => { const next = changeDemoSource(state, { welds: state.welds.map(item => item.id === updated.id ? updated : item) }, action, weld.number); if (!commit(next)) return false; if (action === 'repair') { go(3, weld.id); } else if (nextItem) { const following = nextInspection(next, weld.id); if (following) go(3, following.id); else go(next.welds.some(item => weldOutcome(item) === 'not_conform') ? 3 : 4); } return true; }} />}
-      {step === 3 && !weld && view !== 'new' && <WeldList state={state} onOpen={(id) => go(3, id)} onAdd={() => go(3, undefined, 'new')} onReport={() => go(4)} onBasis={() => go(2)} />}
-      {step === 4 && <ReportPanel state={state} onWeld={(id) => go(3, id)} onBasis={() => go(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() ? 2 : 1)} onNew={() => go(3, undefined, 'new')} onAcknowledge={(key, checked) => { commit({ ...state, acknowledgments: { ...state.acknowledgments, [key]: checked }, review: null, release: null }); }} onReview={() => { if (canReviewDemo(state)) commit(reviewDemo(state)); }} onRelease={() => setConfirm({ kind: 'release', action: () => { if (canReleaseDemo(state) && commit(releaseDemo(state))) setConfirm(null); } })} />}
-      <footer className="demo-footer"><span>{t('{count} lassen · {pending} controles open', { count: state.welds.length, pending })}</span><span>{released ? t('Demovrijgave vastgelegd') : sourceReady ? t('Klaar voor demobeoordeling') : t('Dossier in opbouw')}</span></footer>
+      {step === 3 && sourceConfigured && weld && view !== 'new' && <InspectionForm
+        key={`${weld.id}:${view || 'inspect'}:${weld.repair?.at || ''}`}
+        weld={weld} state={state} repairView={repairView} onDirty={setDirty}
+        onBack={() => guarded(() => go(3))} onRepair={() => guarded(() => go(3, weld.id, 'repair'))}
+        onSave={(updated, nextItem, action) => {
+          const next = changeDemoSource(state, { welds: state.welds.map(item => item.id === updated.id ? updated : item) }, action, weld.number);
+          if (!commit(next)) return false;
+          if (action === 'repair') go(3, weld.id);
+          else if (nextItem) {
+            const destination = afterInspection(next, updated);
+            if (destination.page === 'inspection') go(3, destination.id);
+            else go(destination.page === 'deviations' ? 3 : 4);
+          }
+          return true;
+        }}
+      />}
+      {listVisible && <WeldList key={resetCount} state={state} sourceConfigured={sourceConfigured} guide={guide} onOpen={(id) => go(3, id)} onAdd={() => go(3, undefined, 'new')} onReport={() => go(4)} onBasis={openBasis} />}
+      {step === 4 && <ReportPanel state={state} onWeld={(id) => go(3, id)} onBasis={openBasis} onNew={() => go(3, undefined, 'new')} onAcknowledge={(key, checked) => { commit({ ...state, acknowledgments: { ...state.acknowledgments, [key]: checked }, review: null, release: null }); }} onReview={() => { if (canReviewDemo(state)) commit(reviewDemo(state)); }} onRelease={() => setConfirm({ kind: 'release', action: () => { if (canReleaseDemo(state) && commit(releaseDemo(state))) setConfirm(null); } })} />}
+      <footer className="demo-footer"><span>{t('{count} lassen · {pending} open', { count: state.welds.length, pending })}</span><span>{released ? t('Demovrijgave vastgelegd') : sourceReady ? t('Klaar voor demobeoordeling') : t('Dossier in opbouw')}</span></footer>
     </main><ConfirmDialog open={Boolean(confirm) || blocker.state === 'blocked'} title={confirm?.kind === 'reset' ? t('Dit voorbeeld opnieuw beginnen?') : confirm?.kind === 'release' ? t('Demorapport vrijgeven?') : t('Niet-opgeslagen invoer verlaten?')} description={confirm?.kind === 'reset' ? t('Alleen dit voorbeeld wordt teruggezet. Wijzigingen in andere voorbeelden blijven bewaard.') : confirm?.kind === 'release' ? t('Je legt een gesimuleerde vrijgave vast voor de huidige bronversie. Het rapport blijft gemarkeerd als DEMO en heeft geen officiële status.') : t('De invoer sinds de laatste keer opslaan gaat verloren. Je bewaarde demo blijft beschikbaar.')} confirmLabel={confirm?.kind === 'reset' ? t('Dit voorbeeld terugzetten') : confirm?.kind === 'release' ? t('Demovrijgave bevestigen') : t('Invoer verlaten')} danger={confirm?.kind !== 'release'} onConfirm={() => { if (!confirm && blocker.state === 'blocked') { setDirty(false); blocker.proceed(); return; } const action = confirm?.action; if (confirm?.kind === 'leave') setConfirm(null); action?.(); }} onClose={() => { setConfirm(null); if (blocker.state === 'blocked') blocker.reset(); }} /></div>;
 }
 function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="demo-field"><span>{label}</span>{children}</label>; }
@@ -121,15 +157,82 @@ function NewWeldForm({ state, onSave, onCancel, onDirty }: { state: DemoState; o
   }
   return <Card className="demo-card"><Button variant="ghost" onClick={onCancel}><ArrowLeft size={16} />{t('Terug naar de laslijst')}</Button><h2>{t('Een las toevoegen')}</h2>{error && <Note error>{error}</Note>}<form onSubmit={submit}><div className="demo-form-grid"><Field label={t('Lasnummer')}><Input value={number} maxLength={50} required onChange={event => { setNumber(event.target.value); onDirty(true); }} /></Field><Field label={t('Locatie of samenstelling')}><Input value={location} maxLength={150} onChange={event => { setLocation(event.target.value); onDirty(true); }} /></Field></div><div className="demo-inherited"><strong>{t('Overgenomen uit dit project')}</strong><span>{[state.project.executionClass, state.project.drawing, state.project.material, state.project.wps, state.project.welder].filter(Boolean).join(' · ') || t('Vul eerst de uitgangspunten aan.')}</span></div><div className="demo-form-actions"><Button type="submit" variant="secondary" name="action" value="another">{t('Opslaan en nog een las')}</Button><Button type="submit" name="action" value="inspect">{t('Opslaan en controleren')}<ArrowRight size={17} /></Button></div></form></Card>;
 }
-function WeldList({ state, onOpen, onAdd, onReport, onBasis }: { state: DemoState; onOpen: (id: string) => void; onAdd: () => void; onReport: () => void; onBasis: () => void }) {
-  const [filter, setFilter] = useState('pending'); const [search, setSearch] = useState('');
-  const sourceConfigured = Boolean(state.project.executionClass && state.project.template && state.project.drawing);
-  const next = nextInspection(state);
-  const visible = state.welds.filter(weld => {
-    const outcome = weldOutcome(weld);
-    return (filter === 'all' || filter === 'pending' && outcome === 'uninspected' || filter === 'deviations' && outcome === 'not_conform' || filter === 'reinspection' && outcome === 'reinspection') && `${weld.number} ${weld.location}`.toLocaleLowerCase().includes(search.toLocaleLowerCase());
-  });
-  return <><div className="demo-work-heading"><div><h2>{t('Lassen controleren')}</h2><p>{t('{done} van {total} lassen conform', { done: state.welds.filter(weld => weldOutcome(weld) === 'conform').length, total: state.welds.length })}</p></div><div className="demo-toolbar"><Button variant="secondary" onClick={onAdd}>{t('Las toevoegen')}</Button>{next ? <Button disabled={!sourceConfigured} onClick={() => onOpen(next.id)}>{t('Volgende las controleren')}<ArrowRight size={16} /></Button> : <Button onClick={onReport}>{t('Naar rapportage')}<ArrowRight size={16} /></Button>}</div></div>{!sourceConfigured && <Note><span>{t('Vul eerst de uitgangspunten aan.')}</span> <Button variant="secondary" onClick={onBasis}>{t('Uitgangspunten openen')}</Button></Note>}<Card className="demo-card demo-worklist"><div className="demo-list-controls"><div className="demo-filter-tabs" aria-label={t('Lasfilter')}>{[['pending', t('Te controleren')], ['deviations', t('Afwijkingen')], ['reinspection', t('Herinspectie')], ['all', t('Alle lassen')]].map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}<span>{state.welds.filter(weld => key === 'all' || key === 'pending' && weldOutcome(weld) === 'uninspected' || key === 'deviations' && weldOutcome(weld) === 'not_conform' || key === 'reinspection' && weldOutcome(weld) === 'reinspection').length}</span></button>)}</div><Input aria-label={t('Zoek een las')} placeholder={t('Zoek op nummer of locatie')} value={search} onChange={event => setSearch(event.target.value)} /></div><div className="demo-table-heading"><span>{t('Las / locatie')}</span><span>{t('Uitgangspunten')}</span><span>{t('Status')}</span><span>{t('Volgende actie')}</span></div>{visible.map(weld => <article className="demo-weld-row" key={weld.id}><div><strong>{weld.number}</strong><small>{weld.location || '—'}</small></div><div className="demo-weld-basis">{state.project.executionClass || '—'}<small>{state.project.wps || '—'}</small></div><Status weld={weld} /><Button variant="secondary" disabled={!sourceConfigured} onClick={() => onOpen(weld.id)}>{weldOutcome(weld) === 'not_conform' ? t('Afwijking opvolgen') : weldOutcome(weld) === 'reinspection' ? t('Herinspecteren') : weldOutcome(weld) === 'conform' ? t('Controle bekijken') : t('Controleren')}<ChevronRight size={15} /></Button></article>)}{!visible.length && <div className="demo-empty"><ClipboardCheck size={32} /><h3>{state.welds.length ? t('Geen lassen in deze selectie.') : t('Voeg je eerste las toe.')}</h3><p>{state.welds.length ? t('Kies een ander filter of open de rapportage om de volgende actie te zien.') : t('Projectinstellingen worden automatisch meegenomen. De inspectie begint met lege beoordelingen.')}</p><Button variant="secondary" onClick={state.welds.length ? onReport : onAdd}>{state.welds.length ? t('Naar rapportage') : t('Las toevoegen')}</Button></div>}</Card></>;
+function WeldList({ state, sourceConfigured, guide, onOpen, onAdd, onReport, onBasis }: {
+  state: DemoState;
+  sourceConfigured: boolean;
+  guide: (message: string) => ReactNode;
+  onOpen: (id: string) => void;
+  onAdd: () => void;
+  onReport: () => void;
+  onBasis: () => void;
+}) {
+  const [selection, setSelection] = useState<DemoWeldFilter>();
+  const [search, setSearch] = useState('');
+  const { counts, filter, visible, next } = demoWorkList(state, selection, search);
+  const filters: [DemoWeldFilter, string][] = [
+    ['uninspected', t('Te controleren')], ['not_conform', t('Afwijkingen')],
+    ['reinspection', t('Herinspectie')], ['all', t('Alle lassen')],
+  ];
+  const complete = counts.all > 0 && counts.all === counts.conform;
+  const guidance = !sourceConfigured ? t('Vul eerst de uitgangspunten aan.')
+    : !counts.all ? t('Leg de las vast. De uitgangspunten van dit project worden overgenomen.')
+    : !visible.length ? t('Bekijk alle lassen om de filters te wissen en verder te gaan.')
+    : complete ? t('Controleer nu de dossierpunten en het rapport. Beoordeling en vrijgave blijven afzonderlijke stappen.')
+    : next?.outcome === 'not_conform' ? t('Open {weld}, bekijk de afwijking en leg het herstel met bewijs vast. Daarna volgt de herinspectie.', { weld: next.weld.number })
+    : next?.outcome === 'reinspection' ? t('Beoordeel de drie controlepunten van {weld} opnieuw. De oorspronkelijke bevinding blijft bewaard.', { weld: next.weld.number })
+    : next ? t('Werk de controlepunten per las af. Je resultaten en bewijs blijven bij de juiste las.')
+    : t('Bekijk alle lassen om de filters te wissen en verder te gaan.');
+
+  function showAll() {
+    setSearch('');
+    setSelection('all');
+  }
+
+  return <>
+    {guide(guidance)}
+    <div className="demo-work-heading">
+      <div><h2>{t('Lassen controleren')}</h2><p>{t('{done} van {total} lassen conform', { done: counts.conform, total: counts.all })}</p></div>
+      {sourceConfigured && counts.all > 0 && <div className="demo-toolbar">
+        <Button variant="secondary" onClick={onAdd}>{t('Las toevoegen')}</Button>
+        {next ? <Button onClick={() => onOpen(next.weld.id)}>
+          {next.outcome === 'not_conform' ? t('Afwijking bij {weld} openen', { weld: next.weld.number })
+            : next.outcome === 'reinspection' ? t('Herinspectie openen') : t('Volgende las controleren')}
+          <ArrowRight size={16} />
+        </Button> : complete ? <Button onClick={onReport}>{t('Naar rapportage')}<ArrowRight size={16} /></Button>
+          : visible.length > 0 && <Button onClick={showAll}>{t('Alle lassen bekijken')}</Button>}
+      </div>}
+    </div>
+    {!sourceConfigured ? <Note><span>{t('Vul eerst de uitgangspunten aan.')}</span> <Button variant="secondary" onClick={onBasis}>{t('Uitgangspunten openen')}</Button></Note> :
+    <Card className="demo-card demo-worklist">
+      {counts.all > 0 && <>
+        <div className="demo-list-controls">
+          <div className="demo-filter-tabs" role="group" aria-label={t('Lasfilter')}>
+            {filters.map(([key, label]) => <button type="button" key={key} aria-pressed={filter === key} onClick={() => setSelection(key)}>
+              {label} <span>{counts[key]}</span>
+            </button>)}
+          </div>
+          <Input type="search" aria-label={t('Zoek een las')} placeholder={t('Zoek op nummer of locatie')} value={search} onChange={event => setSearch(event.target.value)} />
+        </div>
+        <div className="demo-table-heading"><span>{t('Las / locatie')}</span><span>{t('Uitgangspunten')}</span><span>{t('Status')}</span><span>{t('Volgende actie')}</span></div>
+      </>}
+      {visible.map(({ weld, outcome }) => <article className="demo-weld-row" key={weld.id}>
+        <div><strong>{weld.number}</strong><small>{weld.location || '—'}</small></div>
+        <div className="demo-weld-basis">{state.project.executionClass || '—'}<small>{state.project.wps || '—'}</small></div>
+        <Status weld={weld} />
+        <Button variant="secondary" onClick={() => onOpen(weld.id)}>
+          {outcome === 'not_conform' ? t('Afwijking opvolgen') : outcome === 'reinspection' ? t('Herinspecteren') : outcome === 'conform' ? t('Controle bekijken') : t('Controleren')}
+          <ChevronRight size={15} />
+        </Button>
+      </article>)}
+      {!visible.length && <div className="demo-empty">
+        <ClipboardCheck size={32} />
+        <h3 aria-live="polite">{counts.all ? t('Geen lassen in deze selectie.') : t('Voeg je eerste las toe.')}</h3>
+        <p>{counts.all ? t('Bekijk alle lassen om de filters te wissen en verder te gaan.') : t('Projectinstellingen worden automatisch meegenomen. De inspectie begint met lege beoordelingen.')}</p>
+        {counts.all ? <Button variant="secondary" onClick={showAll}>{t('Alle lassen bekijken')}</Button>
+          : <Button onClick={onAdd}>{t('Las toevoegen')}</Button>}
+      </div>}
+    </Card>}
+  </>;
 }
 function EvidencePicker({ evidence, onChange, onBusy, label }: { evidence: DemoEvidence[]; onChange: (items: DemoEvidence[]) => void; onBusy?: (busy: boolean) => void; label: string }) {
   const [error, setError] = useState('');
@@ -162,10 +265,11 @@ function InspectionForm({ weld, state, repairView, onDirty, onBack, onRepair, on
   const needsRepair = originalDeviation || failedReinspection;
   const current = answers[active];
   function patch(changes: Partial<DemoAnswers[DemoCheckId]>) { setAnswers(previous => ({ ...previous, [active]: { ...previous[active], ...changes } })); onDirty(true); }
+  const updated = reinspection ? { ...weld, reinspection: answers } : { ...weld, answers };
+  const destination = afterInspection(state, updated);
   function save(next: boolean) {
     if (uploading) return;
     if (next && !complete) { setError(t('Beoordeel alle controlepunten. Een afwijking vraagt een toelichting en bewijs; N.v.t. vraagt een reden.')); return; }
-    const updated = reinspection ? { ...weld, reinspection: answers } : { ...weld, answers };
     if (onSave(updated, next, reinspection ? 'reinspection' : 'inspection')) setError('');
   }
   function saveRepair(event: FormEvent) {
@@ -176,7 +280,9 @@ function InspectionForm({ weld, state, repairView, onDirty, onBack, onRepair, on
   }
   return <div className="demo-inspection"><Button variant="ghost" onClick={onBack}><ArrowLeft size={16} />{t('Terug naar de laslijst')}</Button><div className="demo-work-heading"><div><p className="demo-kicker">{state.project.name} · {state.project.number}</p><h2>{repairView ? t('Herstel vastleggen') : reinspection ? t('Herinspectie') : t('Las controleren')} · {weld.number}</h2><p>{weld.location || '—'} · {state.project.drawing}</p></div><Status weld={weld} /></div><div className="demo-inherited"><strong>{t('Visuele controle · demotemplate v1')}</strong><span>{[state.project.executionClass, state.project.wps, state.project.material, state.project.welder].filter(Boolean).join(' · ')}</span></div>{error && <Note error>{error}</Note>}
     {(repairView || needsRepair || reinspection) && <details className="demo-history-card" open={repairView || needsRepair}><summary>{t('Oorspronkelijke bevinding en herstelhistorie')}</summary>{CHECK_IDS.filter(id => weld.answers[id].result === 'not_conform').map(id => <div key={id}><strong>{checkTitle(id)}</strong><p>{weld.answers[id].note}</p><div className="demo-evidence-grid">{weld.answers[id].evidence.map(item => <figure key={item.id}><img src={item.data} alt={item.name} /><figcaption>{item.name}</figcaption></figure>)}</div></div>)}{weld.previousRounds.map((round, index) => <div key={round.repair.at}><strong>{t('Herstelronde {number}', { number: index + 1 })}</strong><p>{round.repair.description}</p></div>)}{weld.repair && <div><strong>{t('Herstel vastgelegd')}</strong><p>{weld.repair.description}</p><small>{new Date(weld.repair.at).toLocaleString(getLocale())}</small></div>}{failedReinspection && <Note error>{t('De herinspectie bevat nog een afwijking. Leg een nieuwe herstelronde vast.')}</Note>}</details>}
-    {repairView ? <Card className="demo-card"><form onSubmit={saveRepair}><h3>{t('Wat is er hersteld?')}</h3><Field label={t('Omschrijving herstel')}><textarea required maxLength={4000} value={repair} onChange={event => { setRepair(event.target.value); onDirty(true); }} rows={4} /></Field><EvidencePicker label={t('Bewijs van het herstel')} evidence={repairEvidence} onBusy={busy => { setUploading(busy); if (busy) onDirty(true); }} onChange={items => { setRepairEvidence(items); onDirty(true); }} /><Note>{t('Herstel maakt de las nog niet conform. Na het opslaan volgt een afzonderlijke herinspectie.')}</Note><div className="demo-form-actions"><Button type="submit" disabled={uploading}>{t('Herstel opslaan en herinspecteren')}<ArrowRight size={17} /></Button></div></form></Card> : needsRepair ? <Card className="demo-card"><h3>{t('Deze las vraagt opvolging.')}</h3><p>{t('De vastgelegde bevinding blijft behouden. Beschrijf eerst het herstel en voeg bewijs toe; beoordeel de las daarna opnieuw.')}</p><Button onClick={onRepair}>{t('Herstel vastleggen')}<ArrowRight size={17} /></Button></Card> : <><div className="demo-inspection-grid"><aside className="demo-check-nav" aria-label={t('Controlepunten')}>{CHECK_IDS.map((id, index) => <button key={id} type="button" aria-current={active === id ? 'step' : undefined} onClick={() => setActive(id)}><span className={answerComplete(answers[id], id) ? 'complete' : ''}>{answerComplete(answers[id], id) ? <Check size={16} /> : index + 1}</span><b>{checkTitle(id)}</b></button>)}<p>{t('{done} van {total} controlepunten ingevuld', { done: CHECK_IDS.filter(id => answerComplete(answers[id], id)).length, total: CHECK_IDS.length })}</p></aside><Card className="demo-card demo-control"><span className="demo-kicker">{t('Controlepunt {number} van 3', { number: CHECK_IDS.indexOf(active) + 1 })}</span><h3>{checkTitle(active)}</h3><p>{active === 'identification' ? t('Controleer of lasnummer, locatie en tekening overeenkomen met het werkstuk.') : active === 'surface' ? t('Beoordeel het zichtbare lasoppervlak aan de hand van de gekozen projectafspraken.') : t('Controleer de relevante afmetingen aan de hand van de projecttekening. Gebruik N.v.t. alleen met een reden.')}</p><fieldset className="demo-result-options"><legend>{t('Beoordeling')}</legend>{(['conform', 'not_conform', ...(active === 'dimensions' ? ['not_applicable'] : [])] as const).map(result => <label key={result} className={current.result === result ? `selected ${result}` : ''}><input type="radio" name={`result-${active}`} value={result} checked={current.result === result} onChange={() => patch({ result: result as DemoAnswers[DemoCheckId]['result'] })} />{result === 'conform' ? t('Conform') : result === 'not_conform' ? t('Afwijking') : t('N.v.t.')}</label>)}</fieldset><Field label={current.result === 'not_applicable' ? t('Reden niet van toepassing') : t('Toelichting')}><textarea value={current.note} maxLength={4000} rows={3} onChange={event => patch({ note: event.target.value })} /></Field><EvidencePicker label={t('Foto bij dit controlepunt')} evidence={current.evidence} onBusy={busy => { setUploading(busy); if (busy) onDirty(true); }} onChange={evidence => patch({ evidence })} />{current.result === 'not_conform' && !answerComplete(current, active) && <Note>{t('Voeg een toelichting en bewijs toe bij deze afwijking.')}</Note>}<div className="demo-control-next"><Button variant="secondary" disabled={active === 'identification'} onClick={() => setActive(CHECK_IDS[CHECK_IDS.indexOf(active) - 1])}>{t('Vorig controlepunt')}</Button><Button variant="secondary" disabled={active === 'dimensions'} onClick={() => setActive(CHECK_IDS[CHECK_IDS.indexOf(active) + 1])}>{t('Volgend controlepunt')}<ChevronRight size={16} /></Button></div></Card></div><div className="demo-inspection-actions"><span>{complete ? t('Alle controlepunten ingevuld') : t('Je kunt tussentijds opslaan.')}</span><div><Button variant="secondary" disabled={uploading} onClick={() => save(false)}>{t('Tussentijds opslaan')}</Button><Button disabled={!complete || uploading} onClick={() => save(true)}>{t('Opslaan en volgende las')}<ArrowRight size={17} /></Button></div></div></>}
+    {repairView ? <Card className="demo-card"><form onSubmit={saveRepair}><h3>{t('Wat is er hersteld?')}</h3><Field label={t('Omschrijving herstel')}><textarea required maxLength={4000} value={repair} onChange={event => { setRepair(event.target.value); onDirty(true); }} rows={4} /></Field><EvidencePicker label={t('Bewijs van het herstel')} evidence={repairEvidence} onBusy={busy => { setUploading(busy); if (busy) onDirty(true); }} onChange={items => { setRepairEvidence(items); onDirty(true); }} /><Note>{t('Herstel maakt de las nog niet conform. Na het opslaan volgt een afzonderlijke herinspectie.')}</Note><div className="demo-form-actions"><Button type="submit" disabled={uploading}>{t('Herstel opslaan en herinspecteren')}<ArrowRight size={17} /></Button></div></form></Card> : needsRepair ? <Card className="demo-card"><h3>{t('Deze las vraagt opvolging.')}</h3><p>{t('De vastgelegde bevinding blijft behouden. Beschrijf eerst het herstel en voeg bewijs toe; beoordeel de las daarna opnieuw.')}</p><Button onClick={onRepair}>{t('Herstel vastleggen')}<ArrowRight size={17} /></Button></Card> : <><div className="demo-inspection-grid"><aside className="demo-check-nav" aria-label={t('Controlepunten')}>{CHECK_IDS.map((id, index) => <button key={id} type="button" aria-current={active === id ? 'step' : undefined} onClick={() => setActive(id)}><span className={answerComplete(answers[id], id) ? 'complete' : ''}>{answerComplete(answers[id], id) ? <Check size={16} /> : index + 1}</span><b>{checkTitle(id)}</b></button>)}<p>{t('{done} van {total} controlepunten ingevuld', { done: CHECK_IDS.filter(id => answerComplete(answers[id], id)).length, total: CHECK_IDS.length })}</p></aside><Card className="demo-card demo-control"><span className="demo-kicker">{t('Controlepunt {number} van 3', { number: CHECK_IDS.indexOf(active) + 1 })}</span><h3>{checkTitle(active)}</h3><p>{active === 'identification' ? t('Controleer of lasnummer, locatie en tekening overeenkomen met het werkstuk.') : active === 'surface' ? t('Beoordeel het zichtbare lasoppervlak aan de hand van de gekozen projectafspraken.') : t('Controleer de relevante afmetingen aan de hand van de projecttekening. Gebruik N.v.t. alleen met een reden.')}</p><fieldset className="demo-result-options"><legend>{t('Beoordeling')}</legend>{(['conform', 'not_conform', ...(active === 'dimensions' ? ['not_applicable'] : [])] as const).map(result => <label key={result} className={current.result === result ? `selected ${result}` : ''}><input type="radio" name={`result-${active}`} value={result} checked={current.result === result} onChange={() => patch({ result: result as DemoAnswers[DemoCheckId]['result'] })} />{result === 'conform' ? t('Conform') : result === 'not_conform' ? t('Afwijking') : t('N.v.t.')}</label>)}</fieldset><Field label={current.result === 'not_applicable' ? t('Reden niet van toepassing') : t('Toelichting')}><textarea value={current.note} maxLength={4000} rows={3} onChange={event => patch({ note: event.target.value })} /></Field><EvidencePicker label={t('Foto bij dit controlepunt')} evidence={current.evidence} onBusy={busy => { setUploading(busy); if (busy) onDirty(true); }} onChange={evidence => patch({ evidence })} />{current.result === 'not_conform' && !answerComplete(current, active) && <Note>{t('Voeg een toelichting en bewijs toe bij deze afwijking.')}</Note>}<div className="demo-control-next"><Button variant="secondary" disabled={active === 'identification'} onClick={() => setActive(CHECK_IDS[CHECK_IDS.indexOf(active) - 1])}>{t('Vorig controlepunt')}</Button><Button variant="secondary" disabled={active === 'dimensions'} onClick={() => setActive(CHECK_IDS[CHECK_IDS.indexOf(active) + 1])}>{t('Volgend controlepunt')}<ChevronRight size={16} /></Button></div></Card></div><div className="demo-inspection-actions"><span>{complete ? t('Alle controlepunten ingevuld') : t('Je kunt tussentijds opslaan.')}</span><div><Button variant="secondary" disabled={uploading} onClick={() => save(false)}>{t('Tussentijds opslaan')}</Button><Button disabled={!complete || uploading} onClick={() => save(true)}>{destination.page === 'inspection' ? t('Opslaan en volgende las')
+      : destination.page === 'deviations' ? t('Opslaan en naar afwijkingen')
+      : t('Opslaan en naar rapportage')}<ArrowRight size={17} /></Button></div></div></>}
   </div>;
 }
 function ReportPanel({ state, onWeld, onBasis, onNew, onAcknowledge, onReview, onRelease }: { state: DemoState; onWeld: (id: string) => void; onBasis: () => void; onNew: () => void; onAcknowledge: (key: typeof ACKNOWLEDGMENTS[number], checked: boolean) => void; onReview: () => void; onRelease: () => void }) {

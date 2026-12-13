@@ -24,3 +24,37 @@
 }
 /* Fixed watermark also repeats in print engines that omit page margin boxes. */
 @media print{.demo-print-repeat{display:block;position:fixed;top:40%;left:0;right:0;text-align:center;transform:rotate(-25deg);font-family:sans-serif;font-size:80pt;font-weight:800;letter-spacing:10pt;line-height:1;color:rgba(16,40,63,.075);z-index:1000;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Keep weld numbers, action labels and counts readable in each locale. */
+.demo-weld-row, .demo-work-heading, .demo-guide, .demo-open-item, .demo-project-heading, .demo-report-controls {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.demo-weld-row > *, .demo-open-item > *, .demo-toolbar .btn, .demo-inspection-actions .btn { min-width: 0; }
+.demo-filter-tabs button { min-height: 44px; }
+.demo-filter-tabs button[aria-pressed=true] > span { background: #245fc6; color: #fff; }
+@media (max-width:760px) {
+  .demo-toolbar, .demo-filter-tabs, .demo-inspection-actions > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demo-toolbar .btn:only-child { grid-column: 1 / -1; }
+  .demo-filter-tabs button { display:flex; align-items:center; justify-content:space-between; line-height:1.25; }
+  .demo-root .demo-weld-row > .btn, .demo-root .demo-guide > button { min-height:44px; }
+  .demo-guide > button { min-width:44px; }
+  .demo-guide p { margin-bottom:0; }
+  .demo-list-controls > .input { min-height:44px; font-size:16px; }
+}
+@media (max-width:400px) {
+  /* German step names no longer collide or get cut off at 320–360px. */
+  .demo-root .demo-steps { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:12px; }
+  .demo-root .demo-steps button { flex-direction:row; min-height:44px; padding:5px 8px; gap:5px; text-align:left; }
+  .demo-root .demo-step-short { overflow-wrap:anywhere; }
+  .demo-main { padding-top:12px; }
+  .demo-main .demo-project-heading { margin-bottom:10px; }
+  .demo-project-heading .demo-kicker { margin-bottom:0; }
+  .demo-project-heading h1 { margin:2px 0; font-size:22px; }
+  .demo-project-heading p:last-child { font-size:13px; }
+  .demo-guide { margin-bottom:10px; padding:10px; gap:4px; }
+  .demo-work-heading { gap:8px; margin-bottom:12px; }
+  .demo-work-heading h2 { margin:0 0 2px; }
+  .demo-work-heading p { margin:0; }
+  .demo-toolbar .btn svg { display:none; }
+}

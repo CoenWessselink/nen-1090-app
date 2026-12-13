@@ -117,6 +117,34 @@ export function nextInspection(state: DemoState, currentId?: string): DemoWeld |
   const currentIndex = state.welds.findIndex(weld => weld.id === currentId);
   return pending.find(weld => state.welds.indexOf(weld) > currentIndex) || pending[0];
 }
+// Filters share the outcome codes used in the report. Pick the next actual task,
+// including saved examples opened at a later point in the repair cycle.
+export type DemoWeldFilter = Exclude<DemoOutcome, 'conform'> | 'all';
+export function demoWorkList(state: DemoState, selection?: DemoWeldFilter, search = '') {
+  const rows = state.welds.map(weld => ({ weld, outcome: weldOutcome(weld) }));
+  const counts = { all: rows.length, uninspected: 0, not_conform: 0, reinspection: 0, conform: 0 };
+  for (const row of rows) counts[row.outcome]++;
+  const pending = rows.find(row => row.outcome === 'uninspected' || row.outcome === 'reinspection');
+  const defaultFilter: DemoWeldFilter = pending
+    ? pending.outcome === 'reinspection' ? 'reinspection' : 'uninspected'
+    : counts.not_conform ? 'not_conform' : 'all';
+  const filter = selection ?? defaultFilter;
+  const query = search.trim().toLocaleLowerCase();
+  const visible = rows.filter(({ weld, outcome }) =>
+    (filter === 'all' || outcome === filter) && `${weld.number} ${weld.location}`.toLocaleLowerCase().includes(query));
+  const next = visible.find(row => row.outcome === 'uninspected' || row.outcome === 'reinspection')
+    ?? visible.find(row => row.outcome === 'not_conform');
+  return { counts, filter, visible, next };
+}
+
+// Compute both the label and the actual destination from the same prospective save.
+export function afterInspection(state: DemoState, updated: DemoWeld) {
+  const next = nextInspection(state, updated.id);
+  if (next) return { page: 'inspection', id: next.id } as const;
+  const open = state.welds.some(weld => weldOutcome(weld.id === updated.id ? updated : weld) === 'not_conform');
+  return { page: open ? 'deviations' : 'report' } as const;
+}
+
 export function demoSourceReady(state: DemoState): boolean {
   return Boolean(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() && state.project.executionClass && state.project.template && state.project.drawing.trim()) && state.welds.length > 0 && state.welds.every(weld => weldOutcome(weld) === 'conform');
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACKNOWLEDGMENTS, CHECK_IDS, answersComplete, blankAnswers, canReleaseDemo,
+  ACKNOWLEDGMENTS, CHECK_IDS, afterInspection, demoWorkList, answersComplete, blankAnswers, canReleaseDemo,
   canReviewDemo, changeDemoSource, createDemoState, demoSourceReady, demoStorageKey,
   newDemoWeld, nextInspection, persistDemoState, readDemoState, releaseDemo, reviewDemo,
   sampleEvidence, validateDemoState, weldOutcome, type DemoAnswers, type DemoState,
@@ -18,6 +18,36 @@ function storage() {
   return { getItem: (key: string) => values.get(key) || null, setItem: (key: string, value: string) => { values.set(key, value); } };
 }
 describe('public demo business journey', () => {
+  it('uses the saved outcome to focus the task, even after several repair rounds', () => {
+    const state = createDemoState('herstel');
+    const weld = state.welds[2];
+    expect(demoWorkList(state)).toMatchObject({
+      filter: 'not_conform', next: { weld: { number: 'L-003' } }, counts: { not_conform: 1, conform: 3 },
+    });
+    weld.repair = { description: 'First repair', at: '2026-01-01', evidence: [sampleEvidence()] };
+    weld.reinspection = blankAnswers();
+    expect(demoWorkList(state).filter).toBe('reinspection');
+    const failing = { ...weld, reinspection: structuredClone(weld.answers) };
+    expect(afterInspection(state, failing).page).toBe('deviations');
+    state.welds[2] = failing;
+    expect(demoWorkList(state).filter).toBe('not_conform');
+    const passing = { ...failing, reinspection: assessed() };
+    expect(afterInspection(state, passing).page).toBe('report');
+    state.welds[2] = passing;
+    expect(demoWorkList(state)).toMatchObject({ filter: 'all', next: undefined, counts: { conform: 4 } });
+    expect(demoWorkList(state).visible).toHaveLength(4);
+    expect(passing.answers.surface.result).toBe('not_conform');
+  });
+  it('never promotes a hidden row and honours the next pending inspection before the report', () => {
+    const state = createDemoState('inspectie');
+    expect(demoWorkList(state).filter).toBe('uninspected');
+    expect(demoWorkList(state, 'all', ' L-004 ').next?.weld.number).toBe('L-004');
+    expect(demoWorkList(state, 'not_conform').next).toBeUndefined();
+    expect(demoWorkList(state, 'all', 'L-001').next).toBeUndefined();
+    expect(demoWorkList(state, undefined, 'NO MATCH').next).toBeUndefined();
+    expect(afterInspection(state, { ...state.welds[2], answers: assessed() })).toEqual({ page: 'inspection', id: state.welds[3].id });
+    expect(demoWorkList(createDemoState('project')).visible).toHaveLength(0);
+  });
   it('keeps built-in weld links stable before the first save without writing storage', () => {
     const store = storage();
     const inspection = readDemoState('inspectie', store).state;

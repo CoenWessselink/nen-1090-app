@@ -24,7 +24,7 @@ async function completeInspectionScenario(page: Page) {
   await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
   await expect(page.getByRole('heading', { name: 'Las controleren · L-004' })).toBeVisible();
   await checkAll(page);
-  await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
+  await page.getByRole('button', { name: 'Opslaan en naar rapportage' }).click();
   await expect(page.locator('.demo-work-heading h2')).toHaveText('Rapportage');
 }
 test.beforeEach(({ baseURL }) => {
@@ -124,7 +124,7 @@ test('demo starts a project, carries explicit basis, saves a draft and resumes w
   await page.reload();
   await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Conform', exact: true })).toBeChecked();
-  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Opslaan en naar rapportage' })).toBeDisabled();
   expect(await page.evaluate(() => localStorage.getItem('nen1090.session'))).toBe('existing-account-sentinel');
   expect(requests).toEqual([]);
 });
@@ -157,9 +157,13 @@ test('next-weld journey, individual acknowledgements and separate demo release w
 test('repair needs evidence, preserves original finding and starts a blank reinspection', async ({ page }) => {
   const requests = await isolatedDemo(page);
   await page.goto('/demo/?scenario=herstel&step=3&lang=nl');
-  await page.getByRole('button', { name: /^Afwijkingen/ }).click();
+  await expect(page.getByRole('button', { name: /^Afwijkingen/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.demo-weld-row')).toContainText('L-003');
+  await expect(page.locator('.demo-footer')).toContainText('4 lassen · 1 open');
+  await expect(page.locator('.demo-toolbar')).toContainText('Afwijking bij L-003 openen');
   await page.getByRole('button', { name: 'Afwijking opvolgen', exact: true }).click();
   await page.getByRole('button', { name: 'Herstel vastleggen', exact: true }).click();
+  const repairUrl = page.url();
   await page.getByLabel('Omschrijving herstel', { exact: true }).fill('Fictieve onregelmatigheid verwijderd; opnieuw gecontroleerd.');
   await page.getByRole('button', { name: 'Herstel opslaan en herinspecteren' }).click();
   await expect(page.getByRole('alert')).toContainText('ten minste één bewijsbestand');
@@ -167,11 +171,25 @@ test('repair needs evidence, preserves original finding and starts a blank reins
   await page.getByRole('button', { name: 'Herstel opslaan en herinspecteren' }).click();
   await expect(page.getByRole('heading', { name: 'Herinspectie · L-003' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Conform', exact: true })).not.toBeChecked();
-  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Opslaan en naar rapportage' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Terug naar de laslijst' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Herinspectie 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.demo-weld-row')).toContainText('L-003');
+  await page.getByRole('button', { name: 'Herinspectie openen', exact: true }).click();
   await checkAll(page);
-  await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
+  await page.getByRole('button', { name: 'Opslaan en naar rapportage' }).click();
   await expect(page.locator('#demo-print-report')).toContainText('DEMO: zichtbare onregelmatigheid');
   await expect(page.locator('#demo-print-report')).toContainText('Fictieve onregelmatigheid verwijderd');
+  await page.locator('.demo-steps button').nth(2).click();
+  await expect(page.getByRole('button', { name: /^Alle lassen / })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.demo-weld-row')).toHaveCount(4);
+  await expect(page.locator('.demo-footer')).toContainText('4 lassen · 0 open');
+  await expect(page.getByRole('button', { name: 'Naar rapportage' })).toBeVisible();
+  // A stale repair URL must not start another repair of a now conforming weld.
+  await page.goto(repairUrl);
+  await expect(page.getByRole('heading', { name: 'Herinspectie · L-003' })).toBeVisible();
+  await expect(page.getByLabel('Omschrijving herstel', { exact: true })).toHaveCount(0);
   expect(requests).toEqual([]);
 });
 test('browser back asks before discarding input, local storage failure keeps the form and reset is scoped', async ({ page }) => {
@@ -224,5 +242,32 @@ for (const language of ['nl', 'de', 'en'] as const) test(`${language}: mobile la
   await expect(page.getByLabel(words[nextLanguage].name, { exact: true })).toHaveValue('Project <Example & Test>');
   expect(await page.locator('.demo-header-actions a.btn-primary').getAttribute('href')).toContain('lang=' + nextLanguage);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(requests).toEqual([]);
+});
+
+for (const [locale, filter, action] of [
+  ['nl', 'Afwijkingen', 'Afwijking bij L-003 openen'],
+  ['en', 'Nonconformities', 'Open finding for L-003'],
+  ['de', 'Abweichungen', 'Abweichung bei L-003 öffnen'],
+]) test(`${locale}: repair example starts with an actionable weld on a narrow phone`, async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/demo/?lang=' + locale);
+  await page.getByTestId('demo-scenario-herstel').click();
+  await expect(page.locator('.demo-filter-tabs [aria-pressed=true]')).toContainText(filter);
+  await expect(page.locator('.demo-guide')).toContainText('L-003');
+  await expect(page.locator('.demo-weld-row')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: action })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.locator('.demo-steps button').evaluateAll(buttons =>
+    buttons.every(button => button.scrollWidth <= button.clientWidth))).toBe(true);
+  await page.getByRole('searchbox').fill('NO MATCH');
+  await expect(page.locator('.demo-weld-row')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: action })).toHaveCount(0);
+  await page.locator('.demo-empty button').click();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('.demo-weld-row')).toHaveCount(4);
+  await page.getByRole('button', { name: action }).click();
+  await expect(page.locator('.demo-inspection h2')).toContainText('L-003');
   expect(requests).toEqual([]);
 });

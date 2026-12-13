@@ -1,11 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import type { Weld } from '@/types/domain';
-import { nextWeldDestination, weldsForWorklist, worklistPath, worklistSearch } from '@/features/welds/weldWorklistModel';
+import { initialWorklistParams, worklistView, nextWeldDestination, weldsForWorklist, worklistPath, worklistSearch } from '@/features/welds/weldWorklistModel';
 import { uploadedAttachmentIds } from '@/features/welds/criterionEvidence';
 import { isPublicDemoPath } from '@/lib/entryMode';
 const weld = (id: string, result = 'uninspected', assembly = 'a'): Weld => ({ id, weld_no: id, project_id: 'p', assembly_id: assembly, inspection_status: result });
 
 describe('scoped inspection work queue', () => {
+  it('shows defects, reinspection or completed welds when the default queue would be empty', () => {
+    const params = new URLSearchParams('assembly=a');
+    const pending = weld('pending');
+    const defect = weld('defect', 'not_conform');
+    const repair = weld('repair', 'in_control');
+    const done = weld('done', 'conform');
+    for (const [rows, expected] of [
+      [[defect, repair, done, pending], 'todo'],
+      [[defect, repair, done], 'defects'],
+      [[repair, done], 'reinspection'],
+      [[done], 'all'],
+    ] as const) {
+      const active = initialWorklistParams([...rows], params);
+      expect(worklistView(active)).toBe(expected);
+      expect(weldsForWorklist([...rows], active)).toHaveLength(1);
+      expect(active.get('assembly')).toBe('a');
+    }
+    expect(params.toString()).toBe('assembly=a');
+  });
+  it('honours explicit filters and restricts automatic selection to the current scope', () => {
+    const welds = [weld('other', 'uninspected', 'b'), weld('repair', 'in_control')];
+    for (const query of ['assembly=a', 'q=repair']) {
+      const params = new URLSearchParams(query);
+      expect(worklistView(initialWorklistParams(weldsForWorklist(welds, params, false), params))).toBe('reinspection');
+    }
+    for (const query of ['view=todo', 'view=defects', 'view=all', 'status=not_conform']) {
+      const params = new URLSearchParams(query);
+      expect(initialWorklistParams([welds[1]], params).toString()).toBe(query);
+    }
+  });
   it('uses the entire collection, preserves assembly/search context and chooses beyond page 1', () => {
     const rows = Array.from({ length: 22 }, (_, i) => weld(`W${i}`, i === 21 ? 'uninspected' : 'conform'));
     const params = new URLSearchParams('assembly=a&page=2&q=W&view=todo');
