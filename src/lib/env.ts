@@ -1,3 +1,5 @@
+import { isAppPreview } from './publicSite';
+
 function trimTrailingSlash(value: string) {
   return String(value || '').replace(/\/+$/, '');
 }
@@ -9,6 +11,7 @@ function resolveMarketingBaseUrl(): string {
 }
 
 function resolveApiBaseUrl(): string {
+  if (isAppPreview()) return '/api/v1';
   const explicit = trimTrailingSlash(import.meta.env.VITE_API_BASE_URL || '');
   if (explicit) return explicit;
   return '/api/v1';

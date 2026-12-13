@@ -1,3 +1,4 @@
+import { isAppPreview } from '@/lib/publicSite';
 import { t, translateSystemMessage } from '@/i18n';
 import { getLanguage } from '@/i18n/language';
 import { runtimeTrace } from '@/utils/runtimeTracing';
@@ -299,6 +300,9 @@ async function fetchWithAuthRefresh(
   const resolved = buildBasePath(path);
   const target = new URL(resolved, window.location.origin);
   const backend = new URL(apiRoot(), window.location.origin);
+  if (isAppPreview() && target.origin !== window.location.origin) {
+    throw new ApiError(t('Je hebt geen toegang tot deze handeling.'), 403);
+  }
   const trusted = target.origin === window.location.origin || target.origin === backend.origin;
   const credentials = trusted ? (init?.credentials ?? 'include') : 'omit';
   const apiPath = target.origin === backend.origin && target.pathname.startsWith(backend.pathname + '/')

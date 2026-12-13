@@ -1,3 +1,4 @@
+import { isAppPreview, previewSite } from '@/lib/publicSite';
 import { t, translateSystemMessage } from '@/i18n';
 import { getLanguage } from '@/i18n/language';
 export function getPasswordStrength(
@@ -33,6 +34,9 @@ export function normalizeAuthRedirectTarget(input?: string | null): string {
   if (/(?:^|\/)\.{1,2}(?:\/|$)|%2e|%2f/i.test(rawPath)) return '/dashboard';
   const pathOnly = url.pathname.replace(/\/+$/, '') || '/';
   const checkout = /^\/(?:nl\/|en\/|de\/)?checkout$/.test(pathOnly);
+  if (checkout && isAppPreview() && (
+    url.origin === previewSite || ['weldinspectpro.com', 'www.weldinspectpro.com', 'app.weldinspectpro.com'].includes(url.hostname)
+  )) return previewSite + url.pathname + url.search + url.hash;
   if (['weldinspectpro.com', 'www.weldinspectpro.com'].includes(url.hostname)) {
     return checkout ? url.href : '/dashboard';
   }

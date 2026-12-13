@@ -1,6 +1,7 @@
 import { expect, test, type APIResponse, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { buffer } from "node:stream/consumers";
 
 const API = process.env.PLAYWRIGHT_API_URL || "";
 const fixtureId = (number: number) =>
@@ -423,6 +424,29 @@ test("project, weld, document, review and release retain one authoritative Postg
       ),
     ).toBe(true);
     await page.setViewportSize({ width: 1440, height: 1000 });
+  });
+
+  await test.step("download the released report and verify the exact PDF served for this project", async () => {
+    const [response, download] = await Promise.all([
+      page.waitForResponse(
+        (result) =>
+          result.request().method() === "GET" &&
+          new URL(result.url()).pathname ===
+            `/api/v1/projects/${projectId}/exports/compliance/pdf`,
+        { timeout: 60_000 },
+      ),
+      page.waitForEvent("download", { timeout: 60_000 }),
+      page
+        .getByRole("button", { name: "Definitief rapport downloaden", exact: true })
+        .click(),
+    ]);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/^application\/pdf\b/i);
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
+    const finalPdf = await buffer(await download.createReadStream());
+    expect(finalPdf.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(finalPdf.subarray(-32).toString().trimEnd()).toMatch(/%%EOF$/);
+    expect(finalPdf).toEqual(await response.body());
   });
 
   await test.step("history identifies the actor and source changes invalidate the current release", async () => {

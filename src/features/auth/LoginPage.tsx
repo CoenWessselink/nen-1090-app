@@ -1,5 +1,6 @@
+import { isAppPreview } from '@/lib/publicSite';
 import { t, useLanguage, getLanguage } from '@/i18n';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { login, requestLoginCode, verifyLoginCode } from '@/api/auth';
@@ -39,6 +40,23 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [codeStage, setCodeStage] = useState<CodeStage | null>(null);
   const [code, setCode] = useState('');
+
+  const [previewUnavailable, setPreviewUnavailable] = useState<boolean | null>(() => isAppPreview() ? null : false);
+
+  useEffect(() => {
+    if (!isAppPreview()) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6500);
+    let active = true;
+    fetch('/api/v1/ready', { credentials: 'omit', cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        const ready = response.ok ? await response.json() : null;
+        if (active) setPreviewUnavailable(!(ready?.ok === true && ready.service === 'nen1090-api' && ready.schema?.ok === true));
+      })
+      .catch(() => { if (active) setPreviewUnavailable(true); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
+  }, []);
 
   function switchMethod(useCode: boolean) {
     setPassword('');
@@ -140,6 +158,13 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   }
+  if (previewUnavailable !== false) return (
+    <PublicAuthShell>
+      <h1 lang="en">Log in to WeldInspectPro</h1>
+      {previewUnavailable && <p className="wi-auth-intro" role="status">{t("Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.")}</p>}
+      <p className="wi-auth-note"><a href={'/demo/?lang=' + getLanguage()}>{t("Eerst zelf proberen? Open de demo")}</a></p>
+    </PublicAuthShell>
+  );
   return (
     <PublicAuthShell>
       <h1 lang="en">Log in to WeldInspectPro</h1>

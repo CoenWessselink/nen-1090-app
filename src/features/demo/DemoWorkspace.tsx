@@ -1,3 +1,4 @@
+import { marketingUrl } from '@/lib/publicSite';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useBlocker, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, ClipboardCheck, FileCheck2, FlaskConical, FolderPlus, LogIn, RotateCcw, ShieldCheck, Wrench, X } from 'lucide-react';
@@ -19,7 +20,6 @@ type Commit = (next: DemoState) => boolean;
 const scenarioTitle = (id: DemoScenario) => ({ project: t('Begin een nieuw project'), inspectie: t('Ga verder met inspecteren'), herstel: t('Volg een afwijking op') })[id];
 const checkTitle = (id: DemoCheckId) => ({ identification: t('Identificatie en tekening'), surface: t('Visuele controle'), dimensions: t('Afmetingen volgens tekening') })[id];
 const outcomeLabel = (outcome: DemoOutcome) => ({ uninspected: t('Te controleren'), conform: t('Conform'), not_conform: t('Afwijking'), reinspection: t('Herinspectie') })[outcome];
-const marketingUrl = (page: 'trial' | 'pricing', language: string) => `https://weldinspectpro.com/${language === 'nl' ? `nl/${page === 'pricing' ? 'prijzen' : page}` : language === 'de' ? `de/${page}` : page}?lang=${language}`;
 function Note({ children, error = false }: { children: ReactNode; error?: boolean }) {
   return <div className={`demo-note${error ? ' demo-note-error' : ''}`} role={error ? 'alert' : 'status'}>{children}</div>;
 }

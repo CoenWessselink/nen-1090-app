@@ -1,4 +1,9 @@
 {
+  "Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.": {
+    "nl": "Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.",
+    "en": "This preview has no dedicated test server yet. Sign-in is disabled. The demo is available.",
+    "de": "Diese Vorschau hat noch keinen eigenen Testserver. Die Anmeldung ist deaktiviert. Sie können die Demo nutzen."
+  },
   "Alle projectuitnodigingen": {
     "nl": "Alle projectuitnodigingen",
     "en": "All project invitations",

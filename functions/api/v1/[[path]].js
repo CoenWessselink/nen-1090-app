@@ -1,3 +1,4 @@
+import { isPreview, previewApiOrigin } from '../../../edge/preview-api.js';
 // Cloudflare Pages — thin proxy for /api/v1/* (same origin resolution as functions/api/[[path]].js)
 
 function getAzureOrigin(env) {
@@ -26,10 +27,10 @@ export async function onRequest(context) {
 
   let azureOrigin;
   try {
-    azureOrigin = getAzureOrigin(env);
+    azureOrigin = isPreview(url.hostname) ? previewApiOrigin(env) : getAzureOrigin(env);
   } catch {
     return new Response(
-      JSON.stringify({ error: 'Backend niet geconfigureerd. Stel AZURE_API_ORIGIN in.' }),
+      JSON.stringify({ error: isPreview(url.hostname) ? 'De test-API is niet geconfigureerd.' : 'Backend niet geconfigureerd. Stel AZURE_API_ORIGIN in.' }),
       { status: 503, headers: { 'Content-Type': 'application/json' } },
     );
   }
@@ -54,7 +55,7 @@ export async function onRequest(context) {
   const init = {
     method: request.method,
     headers: copyHeaders(request),
-    redirect: 'follow',
+    redirect: isPreview(url.hostname) ? 'error' : 'follow',
   };
 
   if (!['GET', 'HEAD'].includes(request.method.toUpperCase())) {

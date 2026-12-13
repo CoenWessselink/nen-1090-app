@@ -1,3 +1,4 @@
+import { marketingUrl } from '@/lib/publicSite';
 import { t, useLanguage, LanguageSelect } from '@/i18n';
 import { getLanguage } from '@/i18n/language';
 import type { ReactNode } from 'react';
@@ -29,7 +30,7 @@ export function PublicAuthShell({ children }: { children: ReactNode }) {
       <section className="wi-auth-content">
         <LanguageSelect />
         <div className="wi-auth-form">{children}</div>
-        <a className="wi-auth-home" href={`https://weldinspectpro.com/${getLanguage()}/?lang=${getLanguage()}`}>{t("Naar WeldInspect Pro")}</a>
+        <a className="wi-auth-home" href={marketingUrl('home', getLanguage())}>{t("Naar WeldInspect Pro")}</a>
       </section>
     </main>
   );

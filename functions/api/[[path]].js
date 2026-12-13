@@ -1,3 +1,4 @@
+import { isPreview, previewApiOrigin } from '../../edge/preview-api.js';
 // Cloudflare Pages Function — NEN-1090 API proxy
 // Eén enkele onRequest export (dubbele definitie verwijderd).
 // Gebruikt HttpOnly-cookie sessies voor veilige auth.
@@ -80,15 +81,16 @@ async function forwardWithAuth(req, azureOrigin, accessToken, extraHeaders = {})
     method: req.method,
     headers,
     body: ["GET", "HEAD"].includes(req.method) ? undefined : req.body,
-    redirect: "manual",
+    redirect: isPreview(new URL(req.url).hostname) ? "error" : "manual",
   });
 }
 
-async function refreshTokens(azureOrigin, refreshToken) {
+async function refreshTokens(azureOrigin, refreshToken, preview) {
   if (!refreshToken) return null;
   const res = await fetch(`${azureOrigin}/api/v1/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    redirect: preview ? "error" : "follow",
     body: JSON.stringify({ refresh_token: refreshToken }),
   });
   if (!res.ok) return null;
@@ -104,10 +106,10 @@ export async function onRequest({ request, env }) {
   let azureOrigin;
 
   try {
-    azureOrigin = getAzureOrigin(env);
+    azureOrigin = isPreview(url.hostname) ? previewApiOrigin(env) : getAzureOrigin(env);
   } catch {
     return new Response(
-      JSON.stringify({ error: "Backend niet geconfigureerd. Stel AZURE_API_ORIGIN in." }),
+      JSON.stringify({ error: isPreview(url.hostname) ? 'De test-API is niet geconfigureerd.' : 'Backend niet geconfigureerd. Stel AZURE_API_ORIGIN in.' }),
       { status: 503, headers: { "Content-Type": "application/json" } }
     );
   }
@@ -191,6 +193,7 @@ export async function onRequest({ request, env }) {
     const upstream = await fetch(`${azureOrigin}/api/v1/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      redirect: isPreview(url.hostname) ? "error" : "follow",
       body,
     });
     const { json } = await readJsonSafe(upstream);
@@ -214,7 +217,7 @@ export async function onRequest({ request, env }) {
   // ── Alle andere requests: injecteer access-token uit cookie ──────────
   // Als access-token ontbreekt maar refresh-token aanwezig: probeer te vernieuwen
   if (!access && refresh) {
-    const refreshed = await refreshTokens(azureOrigin, refresh);
+    const refreshed = await refreshTokens(azureOrigin, refresh, isPreview(url.hostname));
     if (refreshed) {
       access  = refreshed.access;
       refresh = refreshed.refresh;
@@ -225,7 +228,7 @@ export async function onRequest({ request, env }) {
 
   // Als 401 én refresh beschikbaar: eenmalig retry met verse tokens
   if (upstream.status === 401 && refresh) {
-    const refreshed = await refreshTokens(azureOrigin, refresh);
+    const refreshed = await refreshTokens(azureOrigin, refresh, isPreview(url.hostname));
     if (refreshed) {
       const retried = await forwardWithAuth(request, azureOrigin, refreshed.access);
       const responseHeaders = new Headers(retried.headers);

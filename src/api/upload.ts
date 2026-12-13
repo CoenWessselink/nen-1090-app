@@ -1,3 +1,4 @@
+import { isAppPreview } from '@/lib/publicSite';
 import { t } from '@/i18n';
 import { ApiError, apiRequest } from "./client";
 import { useSupportSessionStore } from "@/features/superadmin/customers/supportSessionStore";
@@ -23,6 +24,7 @@ function trimTrailingSlash(value: string): string {
 }
 
 function resolveDirectUploadOrigin(): string {
+  if (isAppPreview()) return '';
   return trimTrailingSlash(
     import.meta.env.VITE_DIRECT_UPLOAD_API_ORIGIN ||
       import.meta.env.VITE_AZURE_API_ORIGIN ||
