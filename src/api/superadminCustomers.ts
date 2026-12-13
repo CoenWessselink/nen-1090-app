@@ -162,12 +162,15 @@ export async function updateCustomerProfile(
     }),
   );
 }
+export const customerRoles = ["tenant_user", "inspector", "welding_coordinator", "viewer", "tenant_admin"] as const;
+export type CustomerRole = typeof customerRoles[number];
+
 export async function addCustomerUser(
   customerId: string,
   body: CustomerMutation & {
     name: string;
     email: string;
-    role: "tenant_admin" | "tenant_user";
+    role: CustomerRole;
   },
 ) {
   return parseCustomerResponse(
@@ -188,7 +191,7 @@ export async function changeCustomerUser(
   customerId: string,
   userId: string,
   body: CustomerMutation & {
-    role?: "tenant_admin" | "tenant_user";
+    role?: CustomerRole;
     revoke?: boolean;
   },
 ) {

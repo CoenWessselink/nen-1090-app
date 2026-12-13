@@ -19,6 +19,7 @@ export type AccessPermission =
   | 'projects.read'
   | 'projects.write'
   | 'projects.invite'
+  | 'dossier.review'
   | 'welds.read'
   | 'welds.write'
   | 'documents.read'
@@ -50,6 +51,7 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 const AUTH_VALIDATE_TTL_MS = 5 * 60 * 1000;
 
 const superadminPermissions: AccessPermission[] = [
+  'dossier.review',
   'dashboard.read',
   'projects.read',
   'projects.write',
@@ -66,6 +68,7 @@ const superadminPermissions: AccessPermission[] = [
 ];
 
 const tenantOwnerPermissions: AccessPermission[] = [
+  'dossier.review',
   'projects.invite',
   'dashboard.read',
   'projects.read',
@@ -81,6 +84,7 @@ const tenantOwnerPermissions: AccessPermission[] = [
 ];
 
 const tenantAdminPermissions: AccessPermission[] = [
+  'dossier.review',
   'projects.invite',
   'dashboard.read',
   'projects.read',
@@ -150,7 +154,12 @@ const permissionMap: Record<string, AccessPermission[]> = {
     'documents.read',
     'settings.read',
   ],
+  WELDINGCOORDINATOR: [
+    'dashboard.read', 'projects.read', 'welds.read', 'welds.write',
+    'documents.read', 'dossier.review',
+  ],
   QC: [
+    'dossier.review',
     'dashboard.read',
     'projects.read',
     'welds.read',

@@ -101,6 +101,7 @@ function InvitationList({scope, projectId, company}: {scope:string; projectId?:s
     {projectId && ready && project.data && <form className="wi-external-project-card" onSubmit={submit}>
       <h2>{projectCode(project.data)} · {projectTitle(project.data)}</h2>
       <p>{t("De ontvanger ziet alleen de projectkaart, zonder documenten of bewerkrechten. De uitnodiging is zeven dagen geldig.")}</p>
+      <p>{t("De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.")}</p>
       <label className="wi-field">{t("E-mailadres van de ontvanger")}
         <Input type="email" autoComplete="off" maxLength={254} required disabled={busy}
           value={email} onChange={event => {

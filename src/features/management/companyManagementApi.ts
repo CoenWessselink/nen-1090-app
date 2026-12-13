@@ -41,6 +41,7 @@ export function companyRoleLabel(value: string | null | undefined) {
     tenantuser: t("Medewerker"),
     user: t("Medewerker"),
     inspector: t("Inspecteur"),
+    weldingcoordinator: t("Lascoördinator"),
     viewer: t("Lezer"),
     planner: t("Planner"),
     qc: t("Kwaliteitscontrole"),

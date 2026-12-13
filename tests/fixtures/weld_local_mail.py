@@ -1,4 +1,5 @@
 """Only for the separate, disposable loopback browser fixture. Run via uvicorn."""
+from datetime import datetime, timedelta, timezone
 from json import dumps
 import os
 from pathlib import Path
@@ -70,6 +71,11 @@ def add_recipient():
                 tenant = Tenant(id=identifier(number), name="e2e-" + name,
                                 display_name="E2E " + name.title(), plan="professional",
                                 status="active", access_mode="full_access", seats=5)
+                # Beta is an active free trial, without a subscription or a source-company seat.
+                if name == "beta":
+                    tenant.plan = "trial"
+                    tenant.status = "trial"
+                    tenant.trial_ends_at = datetime.now(timezone.utc) + timedelta(days=14)
                 db.add(tenant)
                 db.flush()
                 db.add(TenantUser(tenant_id=tenant.id, user_id=user.id, role="viewer"))

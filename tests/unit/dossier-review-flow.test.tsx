@@ -10,8 +10,9 @@ const api = vi.hoisted(() => ({
   aggregate: vi.fn(),
   download: vi.fn(),
   support: false,
+  reviewer: true,
 }));
-vi.mock("@/hooks/useAccess", () => ({ useAccess: () => true }));
+vi.mock("@/hooks/useAccess", () => ({ useAccess: (name:string) => name !== "dossier.review" || api.reviewer }));
 vi.mock("@/api/projects", () => ({
   getProject: async () => ({ id: "p", name: "Klantproject" }),
 }));
@@ -84,6 +85,7 @@ beforeEach(() => {
   api.aggregate.mockReset().mockResolvedValue(aggregate);
   api.download.mockReset();
   api.support = false;
+  api.reviewer = true;
 });
 it("requires review acknowledgements and a reason; completeness alone cannot release", async () => {
   const user = userEvent.setup();
@@ -157,7 +159,7 @@ it("does not export or mutate during a read-only support session", async () => {
   await screen.findByRole("heading", { name: "Controle vóór vrijgave" });
   expect(api.aggregate).not.toHaveBeenCalled();
   expect(screen.getByLabelText(/Controlepunten/)).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Beoordeling goedkeuren" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Beoordeling goedkeuren" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Formeel vrijgeven" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Concept downloaden" })).not.toBeInTheDocument();
   expect(api.download).not.toHaveBeenCalled();
@@ -223,4 +225,15 @@ it("keeps the reason on a version conflict and requires renewed acknowledgement"
     "Gecontroleerd door mij",
   );
   expect(api.release).not.toHaveBeenCalled();
+});
+
+
+it("does not grant review or release merely for project edit access", async () => {
+  api.reviewer = false;
+  mount();
+  await screen.findByRole("heading", { name: "Controle vóór vrijgave" });
+  expect(screen.queryByRole("button", { name: "Beoordeling goedkeuren" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Formeel vrijgeven" })).toBeNull();
+  expect(screen.queryByLabelText("Toelichting bij beoordeling")).toBeNull();
+  expect(screen.getByRole("button", { name: "Concept downloaden" })).toBeEnabled();
 });

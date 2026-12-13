@@ -40,4 +40,10 @@ npm run build
 node tests/weld-access-91001.mjs
 ```
 
-De testomgeving vervangt alleen het mailtransport van de lokale API, controleert het domein van de uitnodiging en opent het pad via de lokale webserver. De browser gebruikt echte sessiecookies, API-routes en PostgreSQL. Controleer de projectkiezer op dashboard en projectenlijst, aanmelding met één en twee bedrijven, een interne uitnodiging die uitsluitend de bedoelde collega kan openen, externe bevestiging, geweigerde toegang via het andere bedrijf en intrekking. Begin bij herhaling met een nieuwe database en een lege tijdelijke mailmap.
+De testomgeving vervangt het mailtransport van de lokale API en controleert dat de interne uitnodiging, de gastkaart en de intrekking terugkeren op de lokale webserver. De browserproef gebruikt voor Beta een gratis proeforganisatie. Er ontstaat geen lidmaatschap bij de afzender. De tijdelijke kaart bevat geen inspectierapporten of documenten.
+
+Gebruik in de aparte online proefomgeving de API-instellingen ENV=qa en APP_URL=https://qa-910-1312.nen-1090-app.pages.dev. Alleen de vooraf goedgekeurde testhost wordt geaccepteerd. Houd de externe maildienst uitgeschakeld tot de bezorgproef is afgestemd.
+
+Alleen een platformbeheerder wijst bedrijfsrollen toe vanuit het klantdossier. De inspecteur registreert inspecties. De lascoördinator kan bovendien een dossier beoordelen en vrijgeven. De interne lezer ziet gegevens binnen het bedrijf. Een externe kaartlezer heeft geen interne bedrijfsrol.
+
+Controleer de persoonlijke weergave van Projecten en Lassen op twee browsers. Bewaar kolommen, tekstgrootte en filters. Bij een gelijktijdige wijziging krijgt het oudere venster een melding en kan de gebruiker opnieuw laden. Een rechtstreeks geopende filterlink gaat voor de opgeslagen selectie. De browser gebruikt echte sessiecookies, API-routes en PostgreSQL. Controleer de projectkiezer op dashboard en projectenlijst, aanmelding met één en twee bedrijven, een interne uitnodiging die uitsluitend de bedoelde collega kan openen, externe bevestiging, geweigerde toegang via het andere bedrijf en intrekking. Begin bij herhaling met een nieuwe database en een lege tijdelijke mailmap.

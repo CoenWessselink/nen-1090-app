@@ -37,6 +37,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
   const cache = useQueryClient();
   const permission = useAccess("projects.write");
   const writable = permission && !support;
+  const reviewer = useAccess("dossier.review") && !support;
   const lock = useRef(false);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const downloadRequest = useRef(0);
@@ -94,8 +95,8 @@ function ProjectDossier({ projectId }: { projectId: string }) {
   const noBlockers = Boolean(state && state.blockers.length === 0);
   const underpinned = Boolean(state?.requirements.length && state.requirements.every((item) => item.satisfied));
   const reviewed = Boolean(sourceReady && state?.latest_review?.decision === "approved" && state.latest_review.revision === state.revision);
-  const canApprove = Boolean(writable && sourceReady && !busy && state?.can_review && noBlockers && underpinned && reason.trim() && reviewAcknowledgementsComplete(state, acknowledged));
-  const canRelease = Boolean(writable && sourceReady && !busy && state?.can_release && reviewed && !released);
+  const canApprove = Boolean(reviewer && sourceReady && !busy && state?.can_review && noBlockers && underpinned && reason.trim() && reviewAcknowledgementsComplete(state, acknowledged));
+  const canRelease = Boolean(reviewer && sourceReady && !busy && state?.can_release && reviewed && !released);
   const sourceMismatch = !support && Boolean(state && aggregate.data && !reportSourceMatches(state, aggregate.data));
   const projectName = String(project.data?.name || t("Project"));
   const firstOpen = summary?.firstOpenWeld;
@@ -117,7 +118,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
   ];
 
   async function recordReview(decision: "approved" | "changes_requested") {
-    if (!writable || !state?.can_review || lock.current || !sourceReady) return;
+    if (!reviewer || !state?.can_review || lock.current || !sourceReady) return;
     if (!reason.trim()) {
       setError(t("Geef een toelichting bij de beoordeling."));
       return;
@@ -287,7 +288,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                         const source = blocker.code !== "SOURCE_EVIDENCE_MISSING" ? blockerSourceKind(blocker) : null;
                         return <li key={`${blocker.code}:${index}`}>
                           <div><strong>{label}</strong><p>{dossierBlockerMessage(blocker)}</p></div>
-                          {!support ? source && writable ? <Button variant="secondary" disabled={busy} onClick={() => setSourceKind(source)}>{t("Aanvullen")}<ArrowRight size={15} /></Button> : <Link to={blockerDestination(projectId, blocker)}>{t("Aanvullen")}<ArrowRight size={15} /></Link> : <span>{t("Alleen bekijken")}</span>}
+                          {writable ? source ? <Button variant="secondary" disabled={busy} onClick={() => setSourceKind(source)}>{t("Aanvullen")}<ArrowRight size={15} /></Button> : <Link to={blockerDestination(projectId, blocker)}>{t("Aanvullen")}<ArrowRight size={15} /></Link> : <span>{t("Alleen bekijken")}</span>}
                         </li>;
                       })}
                     </ul>
@@ -312,7 +313,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                       {state.requirements.map((requirement) => {
                         const details = dossierRequirementDetails(requirement, state.blockers);
                         return <label className="wi-checkbox wi-report-check" key={requirement.key}>
-                          <input type="checkbox" disabled={!writable || busy || !sourceReady || !state.can_review} checked={acknowledged.includes(requirement.key)} onChange={(event) => setAcknowledged((current) => event.target.checked ? [...current, requirement.key] : current.filter((key) => key !== requirement.key))} />
+                          <input type="checkbox" disabled={!reviewer || busy || !sourceReady || !state.can_review} checked={acknowledged.includes(requirement.key)} onChange={(event) => setAcknowledged((current) => event.target.checked ? [...current, requirement.key] : current.filter((key) => key !== requirement.key))} />
                           <span><strong>{dossierRequirementLabel(requirement)}</strong>
                             <Badge tone={requirement.satisfied ? "success" : "warning"}>{requirement.satisfied ? t("Onderbouwd") : t("Aanvulling nodig")}</Badge>
                             {details ? <small>{details}</small> : null}
@@ -323,11 +324,11 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     </div>
                     {reviewed ? <Message tone="success">{t("Beoordeling vastgelegd")} · {state.latest_review?.actor_name || t("Gebruiker vastgelegd")}</Message> : null}
                     {state.latest_review?.reason ? <blockquote className="wi-report-review-reason">{state.latest_review.reason}</blockquote> : null}
-                    <label className="wi-field">{t("Toelichting bij beoordeling")}<textarea disabled={!writable || busy} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("Beschrijf de beoordeling of de benodigde aanvulling.")} /></label>
+                    {reviewer && <><label className="wi-field">{t("Toelichting bij beoordeling")}<textarea disabled={!reviewer || busy} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("Beschrijf de beoordeling of de benodigde aanvulling.")} /></label>
                     <div className="wi-actions wi-report-review-actions">
-                      <Button variant="secondary" disabled={!writable || busy || !sourceReady || !state.can_review || !reason.trim()} onClick={() => recordReview("changes_requested")}>{t("Aanvulling vragen")}</Button>
+                      <Button variant="secondary" disabled={!reviewer || busy || !sourceReady || !state.can_review || !reason.trim()} onClick={() => recordReview("changes_requested")}>{t("Aanvulling vragen")}</Button>
                       <Button disabled={!canApprove} onClick={() => recordReview("approved")}>{t("Beoordeling goedkeuren")}</Button>
-                    </div>
+                    </div></>}
                   </Card>
                 )}
               </div>
@@ -349,8 +350,8 @@ function ProjectDossier({ projectId }: { projectId: string }) {
             {!support ? <div className="wi-sticky-actions wi-report-actions">
               <div className="wi-report-action-caption">{released ? <CheckCircle2 size={19} /> : <LockKeyhole size={19} />}<div><strong>{released ? t("Rapport beschikbaar") : canRelease ? t("Gereed voor formele vrijgave") : t("Vrijgave nog niet beschikbaar")}</strong><small>{released ? t("Deze projectversie is formeel vrijgegeven.") : t("Beoordeling en vrijgave blijven afzonderlijke stappen.")}</small></div></div>
               <div className="wi-actions">
-                <Button variant={canRelease ? "primary" : "secondary"} disabled={!canRelease} onClick={() => setReleaseOpen(true)}>{released ? t("Vrijgave geregistreerd") : t("Formeel vrijgeven")}</Button>
-                {released ? <Button disabled={downloading || !sourceReady} onClick={downloadReport}><Download size={17} />{downloading ? t("Rapport ophalen…") : t("Definitief rapport downloaden")}</Button> : canRelease ? <Link className="btn btn-secondary" to={`${base}/ce-report`}><FileText size={17} />{t("Rapport controleren")}</Link> : sourceReady && (state.blockers.length || summary?.open) ? nextSource && writable ? <Button onClick={() => setSourceKind(nextSource)}><ArrowRight size={17} />{t("Open punten afronden")}</Button> : <Link className="btn btn-primary" to={nextPath}><ArrowRight size={17} />{t("Open punten afronden")}</Link> : <Button variant="secondary" disabled={!sourceReady} onClick={openReview}>{t("Naar beoordeling")}<ArrowRight size={17} /></Button>}
+                {reviewer && <Button variant={canRelease ? "primary" : "secondary"} disabled={!canRelease} onClick={() => setReleaseOpen(true)}>{released ? t("Vrijgave geregistreerd") : t("Formeel vrijgeven")}</Button>}
+                {released ? <Button disabled={downloading || !sourceReady} onClick={downloadReport}><Download size={17} />{downloading ? t("Rapport ophalen…") : t("Definitief rapport downloaden")}</Button> : canRelease ? <Link className="btn btn-secondary" to={`${base}/ce-report`}><FileText size={17} />{t("Rapport controleren")}</Link> : writable && sourceReady && (state.blockers.length || summary?.open) ? nextSource && writable ? <Button onClick={() => setSourceKind(nextSource)}><ArrowRight size={17} />{t("Open punten afronden")}</Button> : <Link className="btn btn-primary" to={nextPath}><ArrowRight size={17} />{t("Open punten afronden")}</Link> : <Button variant="secondary" disabled={!sourceReady} onClick={openReview}>{t("Naar beoordeling")}<ArrowRight size={17} /></Button>}
               </div>
             </div> : null}
             {!support && !released && sourceReady ? <div className="wi-report-concept-download"><Button variant="ghost" disabled={downloading} onClick={downloadReport}><Download size={16} />{downloading ? t("Rapport ophalen…") : t("Concept downloaden")}</Button><span>{t("Een concept bevat de huidige resultaten en open punten.")}</span></div> : null}

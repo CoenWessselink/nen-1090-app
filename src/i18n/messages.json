@@ -1,4 +1,24 @@
 {
+  "De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.": {
+    "nl": "De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.",
+    "en": "Recipients need their own account with an active organization. A valid free trial is sufficient.",
+    "de": "Empfänger benötigen ein eigenes Konto bei einer aktiven Organisation. Eine gültige kostenlose Testphase reicht aus."
+  },
+  "Registreert inspecties, zonder dossierbeoordeling of vrijgave.": {
+    "nl": "Registreert inspecties, zonder dossierbeoordeling of vrijgave.",
+    "en": "Records inspections without reviewing or releasing dossiers.",
+    "de": "Erfasst Prüfungen ohne Dossierprüfung oder Freigabe."
+  },
+  "Registreert inspecties en mag dossiers beoordelen en vrijgeven.": {
+    "nl": "Registreert inspecties en mag dossiers beoordelen en vrijgeven.",
+    "en": "Records inspections and can review and release dossiers.",
+    "de": "Erfasst Prüfungen und darf Dossiers prüfen und freigeben."
+  },
+  "Leest projecten en documenten van dit bedrijf zonder ze te wijzigen.": {
+    "nl": "Leest projecten en documenten van dit bedrijf zonder ze te wijzigen.",
+    "en": "Can view this company’s projects and documents without making changes.",
+    "de": "Kann Projekte und Dokumente dieses Unternehmens ansehen, ohne sie zu ändern."
+  },
   "Mijn weergave": {
     "nl": "Mijn weergave",
     "en": "My view",

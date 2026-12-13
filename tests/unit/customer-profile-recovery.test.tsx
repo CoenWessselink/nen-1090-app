@@ -180,6 +180,14 @@ it("does not relabel or submit an old customer's open user action for another ca
   await user.click(screen.getByText("Acties", { exact: true }));
   await user.click(screen.getByRole("button", { name: "Rol wijzigen", exact: true }));
   await screen.findByRole("dialog", { name: "Rol wijzigen · Testklant" });
+  const role = screen.getByRole("combobox", { name: /Nieuwe rol/ });
+  expect(Array.from((role as HTMLSelectElement).options).map(item => item.value)).toEqual([
+    "tenant_user","inspector","welding_coordinator","viewer","tenant_admin",
+  ]);
+  await user.selectOptions(role,"inspector");
+  expect(screen.getByText(/zonder dossierbeoordeling/)).toBeVisible();
+  await user.selectOptions(role,"welding_coordinator");
+  expect(screen.getByText(/mag dossiers beoordelen/)).toBeVisible();
   await user.type(screen.getByLabelText("Reden"), "Reden voor eerste klant");
   const otherId = "00000000-0000-4000-8000-000000000200";
   const other = { ...first, customer: { ...first.customer, id: otherId, name: "Andere klant" } };

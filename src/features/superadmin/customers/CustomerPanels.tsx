@@ -18,6 +18,8 @@ import {
   type Customer,
   type CustomerDossier,
   type CustomerUser,
+  type CustomerRole,
+  customerRoles,
 } from "@/api/superadminCustomers";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -33,6 +35,21 @@ import {
   type ProfileChoice,
 } from "./customerProfileModel";
 
+import { companyRoleLabel } from "@/features/management/companyManagementApi";
+
+function roleLabel(role: string) {
+  return role === "tenant_admin" ? t("Klantbeheerder") : companyRoleLabel(role);
+}
+
+function roleHelp(role: CustomerRole) {
+  if (role === "inspector") return t("Registreert inspecties, zonder dossierbeoordeling of vrijgave.");
+  if (role === "welding_coordinator") return t("Registreert inspecties en mag dossiers beoordelen en vrijgeven.");
+  if (role === "viewer") return t("Leest projecten en documenten van dit bedrijf zonder ze te wijzigen.");
+  return role === "tenant_admin"
+    ? t("Beheert de eigen organisatie, gebruikers en werkzaamheden.")
+    : t("Werkt in de projecten van deze organisatie.");
+}
+
 type Refresh = () => Promise<unknown>;
 export function AddUserDialog({
   dossier,
@@ -46,7 +63,7 @@ export function AddUserDialog({
   useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"tenant_admin" | "tenant_user">(
+  const [role, setRole] = useState<CustomerRole>(
     "tenant_user",
   );
   const [send, setSend] = useState(false);
@@ -131,17 +148,12 @@ export function AddUserDialog({
             <label className="wi-field full">{t("Rol")}<select
                 value={role}
                 onChange={(event) =>
-                  setRole(event.target.value as "tenant_admin" | "tenant_user")
+                  setRole(event.target.value as CustomerRole)
                 }
               >
-                <option value="tenant_user">{t("Medewerker")}</option>
-                <option value="tenant_admin">{t("Klantbeheerder")}</option>
+                {customerRoles.map(value => <option key={value} value={value}>{roleLabel(value)}</option>)}
               </select>
-              <small>
-                {role === "tenant_admin"
-                  ? t("Beheert de eigen organisatie, gebruikers en werkzaamheden.")
-                  : t("Werkt in de projecten van deze organisatie.")}
-              </small>
+              <small>{roleHelp(role)}</small>
             </label>
           </div>
           <ReasonField value={reason} onChange={setReason} />
@@ -188,7 +200,7 @@ export function CustomerUsers({
   useLanguage();
   const [target, setTarget] = useState<CustomerUser | null>(null);
   const [action, setAction] = useState<UserAction>("send");
-  const [role, setRole] = useState<"tenant_admin" | "tenant_user">(
+  const [role, setRole] = useState<CustomerRole>(
     "tenant_user",
   );
   const [reason, setReason] = useState("");
@@ -203,7 +215,7 @@ export function CustomerUsers({
   function open(user: CustomerUser, next: UserAction) {
     setTarget(user);
     setAction(next);
-    setRole(user.role === "tenant_admin" ? "tenant_admin" : "tenant_user");
+    setRole(customerRoles.find(value => value === user.role) ?? "viewer");
     setReason("");
     setError(null);
     setActivation(null);
@@ -282,11 +294,7 @@ export function CustomerUsers({
                   </span>
                 </td>
                 <td>
-                  {user.role === "tenant_admin"
-                    ? t("Klantbeheerder")
-                    : user.role === "tenant_user"
-                      ? t("Medewerker")
-                      : user.role}
+                  {roleLabel(user.role)}
                 </td>
                 <td>
                   <Badge tone={user.is_active ? "success" : "neutral"}>
@@ -389,18 +397,14 @@ export function CustomerUsers({
                   value={role}
                   onChange={(event) =>
                     setRole(
-                      event.target.value as "tenant_admin" | "tenant_user",
+                      event.target.value as CustomerRole,
                     )
                   }
                 >
-                  <option value="tenant_user">{t("Medewerker")}</option>
-                  <option value="tenant_admin">{t("Klantbeheerder")}</option>
+                  {customerRoles.map(value => <option key={value} value={value}>{roleLabel(value)}</option>)}
                 </select>
-                <small>{t("Huidige rol:")}{" "}
-                  {target?.role === "tenant_admin"
-                    ? t("Klantbeheerder")
-                    : target?.role}
-                </small>
+                <small>{t("Huidige rol:")} {roleLabel(target?.role || "")}</small>
+                <small>{roleHelp(role)}</small>
               </label>
             ) : (
               <p>
