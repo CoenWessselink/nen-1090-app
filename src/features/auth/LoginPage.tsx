@@ -44,7 +44,7 @@ export default function LoginPage() {
   const [previewUnavailable, setPreviewUnavailable] = useState<boolean | null>(() => isAppPreview() ? null : false);
 
   useEffect(() => {
-    if (!isAppPreview()) return;
+    if (!isAppPreview()) return undefined;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 6500);
     let active = true;
