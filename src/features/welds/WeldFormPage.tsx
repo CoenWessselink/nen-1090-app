@@ -49,6 +49,9 @@ import { UploadQueuePanel } from "@/features/mobile/UploadQueuePanel";
 import { useUploadQueue } from "@/features/mobile/uploadQueue";
 import { WeldEvidencePanel } from "./WeldEvidencePanel";
 import { weldInspectionPath, worklistPath, worklistSearch } from "./weldWorklistModel";
+import {
+  currentWeldChoice, linkChanges, weldLinkPayload, type LinkChanges, type LinkKey,
+} from "./weldSelections";
 import "./weld-flow.css";
 
 type Row = Record<string, unknown>;
@@ -71,8 +74,6 @@ type Form = {
 const label = (item: Row) =>
   String(item.name || item.title || item.label || item.code || item.id || "");
 const templateLabel = (item: Row) => builtinTemplateText(item, "name", label(item));
-const code = (item: Row | undefined) =>
-  item ? String(item.code || item.name || item.title || "") : "";
 const list = (value: unknown): Row[] =>
   Array.isArray(value)
     ? value
@@ -176,6 +177,7 @@ function WeldForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [remove, setRemove] = useState(false);
+  const [changes, setChanges] = useState<LinkChanges>({});
   const [form, setForm] = useState<Form>({
     assembly_id: initialAssembly,
     weld_no: "",
@@ -258,6 +260,41 @@ function WeldForm({
   }, [project.data, weld.data, initialId, initialAssembly]);
   const patch = (key: keyof Form, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
+  const catalogs = {
+    wps_id: list(wps.data), material_id: list(materials.data), welder_id: list(welders.data),
+  };
+  const currentWps = changes.wps_id ?? currentWeldChoice("wps_id", form, catalogs.wps_id);
+
+  function linkSelect(key: LinkKey, title: string) {
+    const rows = catalogs[key];
+    const original = currentWeldChoice(key, form, rows);
+    const selected = changes[key] ?? original;
+    const hasOption = (id: string) => rows.some(item => String(item.id) === id);
+    return (
+      <label className="wi-field">
+        {title}
+        <select
+          value={selected.id}
+          disabled={saving || !writable}
+          onChange={event => {
+            const id = event.target.value;
+            setChanges(previous => linkChanges(previous, key, id, original, rows));
+          }}
+        >
+          <option value="">{t("Selecteer ")}{title.toLowerCase()}</option>
+          {original.id && !hasOption(original.id) && (
+            <option value={original.id}>{original.text || original.id}{t(" · huidige koppeling")}</option>
+          )}
+          {selected.id && selected.id !== original.id && !hasOption(selected.id) && (
+            <option value={selected.id}>{selected.text}</option>
+          )}
+          {rows.filter(item => item.id).map(item => (
+            <option key={String(item.id)} value={String(item.id)}>{label(item)}</option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   function select(
     key: keyof Form,
     title: string,
@@ -300,15 +337,6 @@ function WeldForm({
     setSaving(true);
     setError("");
     try {
-      const selectedWps = list(wps.data).find(
-        (item) => String(item.id) === form.wps_id,
-      );
-      const material = list(materials.data).find(
-        (item) => String(item.id) === form.material_id,
-      );
-      const welder = list(welders.data).find(
-        (item) => String(item.id) === form.welder_id,
-      );
       const payload = {
         project_id: projectId,
         assembly_id: form.assembly_id || null,
@@ -317,13 +345,7 @@ function WeldForm({
         location: form.location || null,
         execution_class: form.execution_class,
         process: form.process || null,
-        wps_id: form.wps_id || null,
-        wps: code(selectedWps) || form.wps || null,
-        material_id: form.material_id || null,
-        material: code(material) || form.material || null,
-        welder_id: form.welder_id || null,
-        welder_name: welder ? label(welder) : form.welders || null,
-        welders: welder ? label(welder) : form.welders || null,
+        ...weldLinkPayload(form, changes, catalogs, Boolean(initialId)),
         coordinator_id: form.coordinator_id || null,
         welding_coordinator_id: form.coordinator_id || null,
         template_id: form.template_id || null,
@@ -479,7 +501,7 @@ function WeldForm({
             <div className="wi-inspection-context">
               <span>{t("Uitgangspunten")}</span><strong>{form.execution_class || t("Niet ingesteld")}</strong>
               <span>{form.template_id ? templateLabel(list(templates.data).find(item => String(item.id) === form.template_id) || { id: form.template_id }) : t("Template niet gekoppeld")}</span>
-              <span>{form.wps_id ? code(list(wps.data).find(item => String(item.id) === form.wps_id)) || form.wps_id : t("WPS niet gekoppeld")}</span>
+              <span>{currentWps.text || currentWps.id || t("WPS niet gekoppeld")}</span>
             </div>
             <details className="wi-weld-defaults" open={edit || !form.execution_class || !form.template_id ? true : undefined}>
               <summary>{t("Uitgangspunten voor deze las bekijken of wijzigen")}</summary>
@@ -505,9 +527,9 @@ function WeldForm({
                 <small>{t("De inspectiedatum wordt bij een echte inspectie vastgelegd.")}</small>
               </label>
               {select("process", t("Lasmethode"), list(processes.data), "code")}
-              {select("wps_id", "WPS", list(wps.data))}
-              {select("material_id", t("Materiaal"), list(materials.data))}
-              {select("welder_id", t("Lasser"), list(welders.data))}
+              {linkSelect("wps_id", "WPS")}
+              {linkSelect("material_id", t("Materiaal"))}
+              {linkSelect("welder_id", t("Lasser"))}
               {select(
                 "coordinator_id",
                 t("Lascoördinator"),

@@ -271,3 +271,53 @@ for (const [locale, filter, action] of [
   await expect(page.locator('.demo-inspection h2')).toContainText('L-003');
   expect(requests).toEqual([]);
 });
+
+test('mobile setup validates the project first and each weld keeps its own defaults in the report', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?scenario=project&step=2&lang=nl');
+  const field = (name: string) => page.getByLabel(name, { exact: true });
+  const basis = page.locator('.demo-steps button').nth(1);
+  await field('Projectnummer').fill('P-001');
+  await basis.click();
+  await expect(field('Projectnummer')).toHaveValue('P-001');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await field('Projectnaam').fill('Testhal');
+  await field('Opdrachtgever').fill('Demo');
+  await basis.click();
+  await page.getByRole('combobox', { name: 'Uitvoeringsklasse', exact: true }).selectOption('EXC2');
+  await page.getByRole('combobox', { name: 'Inspectietemplate', exact: true }).selectOption('demo-vt-1');
+  async function setDefaults(code: string) {
+    await field('Tekening en revisie').fill('TEK-' + code);
+    await page.locator('.demo-form-details summary').click();
+    await field('WPS').fill('WPS-' + code);
+    await field('Materiaal').fill('Materiaal-' + code);
+    await field('Lasser').fill('Lasser-' + code);
+    await page.getByRole('button', { name: 'Opslaan en naar lassen' }).click();
+  }
+  async function addWeld(code: string) {
+    await page.getByRole('button', { name: 'Las toevoegen', exact: true }).first().click();
+    await field('Lasnummer').fill('LAS-' + code);
+    await page.getByRole('button', { name: 'Opslaan en controleren' }).click();
+    await checkAll(page);
+    await page.getByRole('button', { name: 'Opslaan en naar rapportage' }).click();
+  }
+  await setDefaults('A');
+  await addWeld('A');
+  await basis.click();
+  await setDefaults('B');
+  await expect(page.locator('.demo-weld-row')).toContainText('WPS-A');
+  await page.locator('.demo-weld-row button').click();
+  await expect(page.locator('.demo-inspection .demo-inherited')).toContainText('Lasser-A');
+  await page.getByRole('button', { name: 'Terug naar de laslijst' }).click();
+  await addWeld('B');
+  await page.reload();
+  for (const code of ['A', 'B']) {
+    const row = page.locator('.demo-report-weld').filter({ hasText: 'LAS-' + code });
+    for (const label of ['TEK-', 'WPS-', 'Materiaal-', 'Lasser-']) {
+      await expect(row.locator('.demo-report-basis')).toContainText(label + code);
+    }
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(requests).toEqual([]);
+});

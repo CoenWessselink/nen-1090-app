@@ -43,17 +43,31 @@ export default function LoginPage() {
   const [code, setCode] = useState('');
   const [accessMethods, setAccessMethods] = useState<AccessMethod[]>([]);
 
+  const [accessLookup, setAccessLookup] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [accessAttempt, setAccessAttempt] = useState(0);
   const [previewUnavailable, setPreviewUnavailable] = useState<boolean | null>(() => isAppPreview() ? null : false);
 
   useEffect(() => {
     let active = true;
-    if (previewUnavailable === false) getAccessMethods().then(result => {
-      if (active && Array.isArray(result.methods)) setAccessMethods(
-        [...new Set(result.methods.map(method => method.type).filter(type => type === 'google' || type === 'passkeys'))],
-      );
-    }).catch(() => { if (active) setAccessMethods([]); });
+    if (previewUnavailable !== false) return undefined;
+    void getAccessMethods().then(result => {
+      if (!active) return;
+      if (!Array.isArray(result?.methods)) throw new Error('Invalid sign-in methods');
+      const available = new Set(result.methods.map(method => method?.type));
+      setAccessMethods((['passkeys', 'google'] as AccessMethod[]).filter(method => available.has(method)));
+      setAccessLookup('ready');
+    }).catch(() => {
+      if (!active) return;
+      setAccessMethods([]);
+      setAccessLookup('failed');
+    });
     return () => { active = false; };
-  }, [previewUnavailable]);
+  }, [previewUnavailable, accessAttempt]);
+
+  function refreshAccess() {
+    setAccessLookup('loading');
+    setAccessAttempt(attempt => attempt + 1);
+  }
 
   async function externalSignIn(method: AccessMethod) {
     if (submitting) return;
@@ -214,6 +228,14 @@ export default function LoginPage() {
           </Button>
         </div>
       )}
+      {!codeStage && !choices.length && accessLookup === 'failed' && (
+        <div className="wi-auth-note" role="status">
+          <p>{t("Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.")}</p>
+          <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
+            {t("Inlogopties opnieuw laden")}
+          </Button>
+        </div>
+      )}
       {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
       <form onSubmit={handleSubmit}>
         <label>
@@ -313,6 +335,15 @@ export default function LoginPage() {
           </details>
         ) : null}
       </form>
+      {!codeStage && !choices.length && accessLookup === 'ready' && !accessMethods.length && (
+        <details className="wi-auth-tenant">
+          <summary>{t("Andere inlogmogelijkheden")}</summary>
+          <p className="wi-auth-note">{t("Google en passkey zijn hier nog niet ingeschakeld. Log in met je e-mailadres.")}</p>
+          <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
+            {t("Inlogopties opnieuw laden")}
+          </Button>
+        </details>
+      )}
       <p className="wi-auth-note">{t("Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.")}</p>
       <p className="wi-auth-note"><a href="mailto:info@weldinspectpro.com">info@weldinspectpro.com</a></p>
       <p className="wi-auth-note"><a href={`/demo/?lang=${getLanguage()}`}>{t("Eerst zelf proberen? Open de demo")}</a></p>

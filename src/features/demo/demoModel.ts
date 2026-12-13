@@ -11,18 +11,21 @@ const evidenceSchema = z.object({ id: z.string(), name: z.string().max(200), dat
 const answerSchema = z.object({ result: resultSchema, note: z.string().max(4000), evidence: z.array(evidenceSchema).max(3) });
 const answersSchema = z.object({ identification: answerSchema, surface: answerSchema, dimensions: answerSchema });
 const repairSchema = z.object({ description: z.string().max(4000), evidence: z.array(evidenceSchema).max(3), at: z.string() });
+const basisSchema = z.object({
+  executionClass: z.enum(['', 'EXC1', 'EXC2', 'EXC3', 'EXC4']),
+  template: z.enum(['', 'demo-vt-1']), drawing: z.string().max(150), material: z.string().max(100),
+  wps: z.string().max(100), welder: z.string().max(100),
+});
 const weldSchema = z.object({
+  basis: basisSchema.optional(),
   id: z.string(), number: z.string().min(1).max(50), location: z.string().max(150),
   answers: answersSchema,
   repair: repairSchema.nullable(),
   previousRounds: z.array(z.object({ repair: repairSchema, reinspection: answersSchema.nullable() })).max(20).default([]),
   reinspection: answersSchema.nullable(),
 });
-const projectSchema = z.object({
+const projectSchema = basisSchema.extend({
   number: z.string().max(80), name: z.string().max(150), client: z.string().max(150),
-  executionClass: z.enum(['', 'EXC1', 'EXC2', 'EXC3', 'EXC4']),
-  template: z.enum(['', 'demo-vt-1']), drawing: z.string().max(150), material: z.string().max(100),
-  wps: z.string().max(100), welder: z.string().max(100),
 });
 const stateSchema = z.object({
   version: z.literal(1), scenario: z.enum(DEMO_SCENARIOS), revision: z.number().int().positive(),
@@ -31,11 +34,16 @@ const stateSchema = z.object({
   review: z.object({ revision: z.number().int().positive(), at: z.string() }).nullable(),
   release: z.object({ revision: z.number().int().positive(), at: z.string() }).nullable(),
   history: z.array(z.object({ id: z.string(), at: z.string(), action: z.enum(['project', 'basis', 'weld', 'inspection', 'repair', 'reinspection', 'review', 'release']), weld: z.string().optional(), revision: z.number().int().positive() })).max(250),
-});
+}).transform(state => ({
+  ...state,
+  // V1 stored only the project defaults. Freeze the last known values on
+  // load, before any project edits. Never overwrite an existing snapshot.
+  welds: state.welds.map(weld => ({ ...weld, basis: weld.basis ?? basisSchema.parse(state.project) })),
+}));
 export type DemoEvidence = z.infer<typeof evidenceSchema>;
 export type DemoAnswer = z.infer<typeof answerSchema>;
 export type DemoAnswers = z.infer<typeof answersSchema>;
-export type DemoWeld = z.infer<typeof weldSchema>;
+export type DemoWeld = z.infer<typeof stateSchema>['welds'][number];
 export type DemoProject = z.infer<typeof projectSchema>;
 export type DemoState = z.infer<typeof stateSchema>;
 export type DemoAction = DemoState['history'][number]['action'];
@@ -48,8 +56,11 @@ export function blankAnswers(): DemoAnswers {
   const answer = (): DemoAnswer => ({ result: '', note: '', evidence: [] });
   return { identification: answer(), surface: answer(), dimensions: answer() };
 }
-export function newDemoWeld(number: string, location = ''): DemoWeld {
-  return { id: crypto.randomUUID(), number: number.trim(), location: location.trim(), answers: blankAnswers(), repair: null, reinspection: null, previousRounds: [] };
+export function newDemoWeld(number: string, location = '', project?: DemoProject): DemoWeld {
+  const basis = basisSchema.parse(project ?? {
+    executionClass: '', template: '', drawing: '', material: '', wps: '', welder: '',
+  });
+  return { basis, id: crypto.randomUUID(), number: number.trim(), location: location.trim(), answers: blankAnswers(), repair: null, reinspection: null, previousRounds: [] };
 }
 // Deliberately an illustration with a DEMO watermark, never a real inspection photo.
 const sampleSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#edf3fa"/><path d="M80 120H560V240H80Z" fill="#d3dfeb" stroke="#5d7186" stroke-width="3"/><path d="M320 120V240" stroke="#7791a8" stroke-width="14"/><path d="M314 130l12 10-12 10 12 10-12 10 12 10-12 10 12 10-12 10 12 10" fill="none" stroke="#fff" stroke-width="3"/><text x="320" y="72" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#172b40">DEMO</text><text x="320" y="310" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#5d7186">ILLUSTRATION · NO INSPECTION EVIDENCE</text></svg>';
@@ -68,7 +79,7 @@ export function createDemoState(scenario: DemoScenario): DemoState {
     : { number: 'DEMO-2601', name: scenario === 'herstel' ? 'Trappenhuis West' : 'Staalhal Noord', client: 'Voorbeeld Bouwbedrijf', executionClass: 'EXC2', template: 'demo-vt-1', drawing: 'DEMO-TEK-01 · rev. B', material: 'S355 · demo', wps: 'DEMO-WPS-01', welder: 'Demo lasser 01' };
   // Built-in links must survive reload before the first save. Saved examples
   // keep their IDs; user-added welds still receive UUIDs from newDemoWeld.
-  const welds = scenario === 'project' ? [] : ['L-001', 'L-002', 'L-003', 'L-004'].map((number, index) => ({ ...newDemoWeld(number, ['As A / kolomvoet', 'As A / ligger', 'As B / kolomvoet', 'As B / ligger'][index]), id: `demo-v1-${scenario}-${number}`, answers: index < 2 ? completedAnswers() : blankAnswers() }));
+  const welds = scenario === 'project' ? [] : ['L-001', 'L-002', 'L-003', 'L-004'].map((number, index) => ({ ...newDemoWeld(number, ['As A / kolomvoet', 'As A / ligger', 'As B / kolomvoet', 'As B / ligger'][index], project), id: `demo-v1-${scenario}-${number}`, answers: index < 2 ? completedAnswers() : blankAnswers() }));
   if (scenario === 'herstel') {
     welds[2].answers = completedAnswers();
     welds[2].answers.surface = { result: 'not_conform', note: 'DEMO: zichtbare onregelmatigheid; herstel en herinspectie nodig.', evidence: [sampleEvidence()] };

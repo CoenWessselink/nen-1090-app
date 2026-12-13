@@ -1,4 +1,24 @@
 {
+  "Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.": {
+    "nl": "Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.",
+    "en": "Additional sign-in options could not be loaded. You can continue with email.",
+    "de": "Weitere Anmeldeoptionen konnten nicht geladen werden. Sie können mit Ihrer E-Mail-Adresse fortfahren."
+  },
+  "Inlogopties opnieuw laden": {
+    "nl": "Inlogopties opnieuw laden",
+    "en": "Reload sign-in options",
+    "de": "Anmeldeoptionen neu laden"
+  },
+  "Andere inlogmogelijkheden": {
+    "nl": "Andere inlogmogelijkheden",
+    "en": "Other sign-in options",
+    "de": "Weitere Anmeldeoptionen"
+  },
+  "Google en passkey zijn hier nog niet ingeschakeld. Log in met je e-mailadres.": {
+    "nl": "Google en passkey zijn hier nog niet ingeschakeld. Log in met je e-mailadres.",
+    "en": "Google and passkeys are not enabled here yet. Sign in with your email address.",
+    "de": "Google und Passkeys sind hier noch nicht aktiviert. Melden Sie sich mit Ihrer E-Mail-Adresse an."
+  },
   "De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.": {
     "nl": "De ontvanger heeft een eigen account bij een actieve organisatie nodig. Een geldige gratis proefperiode volstaat.",
     "en": "Recipients need their own account with an active organization. A valid free trial is sufficient.",

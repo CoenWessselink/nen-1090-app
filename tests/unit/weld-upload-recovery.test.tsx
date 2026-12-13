@@ -29,6 +29,7 @@ vi.mock("@/api/welds", () => ({
     id: "w",
     project_id: "p",
     weld_no: "LAS-01",
+    wps: "WPS-A", material: "Material A", welders: "Welder A",
     execution_class: "EXC3",
     template_id: "chosen-template",
   }),
@@ -40,7 +41,7 @@ vi.mock("@/hooks/useSettings", () => {
     useProcesses: empty,
     useMaterials: empty,
     useWelders: empty,
-    useWps: empty,
+    useWps: () => ({ data: { items: [{ id: "wp1", code: "WPS-A" }] } }),
     useWeldCoordinators: empty,
     useInspectionTemplates: () => ({
       data: {
@@ -57,6 +58,7 @@ vi.mock("@/hooks/useSettings", () => {
     }),
   };
 });
+import { WeldFormPage } from "@/features/welds/WeldFormPage";
 import { MobileWeldCreatePage } from "@/features/mobile/MobileWeldCreatePage";
 function CurrentLocation() {
   const location = useLocation();
@@ -76,6 +78,7 @@ function mount(path = "/projecten/p/lassen/nieuw") {
       <MemoryRouter initialEntries={[path]}>
         <CurrentLocation />
         <Routes>
+          <Route path="/projecten/:projectId/lassen/:weldId/bewerken" element={<WeldFormPage edit />} />
           <Route
             path="/projecten/:projectId/lassen/nieuw"
             element={<MobileWeldCreatePage />}
@@ -162,4 +165,22 @@ it("prevents creation in a read-only support workspace", async () => {
   await screen.findByRole("heading", { name: "Lasoverzicht" });
   expect(screen.queryByRole("button", { name: "Opslaan", exact: true })).not.toBeInTheDocument();
   expect(api.create).not.toHaveBeenCalled();
+});
+
+it("shows saved references on reopen and clears their labels and IDs only on explicit removal", async () => {
+  const user = userEvent.setup();
+  mount("/projecten/p/lassen/w/bewerken");
+  const wps = await screen.findByLabelText("WPS");
+  expect(wps).toHaveValue("wp1");
+  expect(screen.getByLabelText("Materiaal")).toHaveDisplayValue(/Material A/);
+  expect(screen.getByLabelText("Lasser")).toHaveDisplayValue(/Welder A/);
+  for (const field of [wps, screen.getByLabelText("Materiaal"), screen.getByLabelText("Lasser")]) {
+    await user.selectOptions(field, "");
+  }
+  await user.click(screen.getByRole("button", { name: "Opslaan", exact: true }));
+  await screen.findByRole("heading", { name: "Lasoverzicht" });
+  expect(api.update).toHaveBeenCalledWith("p", "w", expect.objectContaining({
+    wps_id: null, wps: null, material_id: null, material: null,
+    welder_id: null, welder_name: null, welders: null,
+  }));
 });

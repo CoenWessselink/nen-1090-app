@@ -203,3 +203,32 @@ describe('public demo business journey', () => {
     expect(readDemoState('project', { getItem() { throw new DOMException('Blocked', 'SecurityError'); } }).unavailable).toBe(true);
   });
 });
+
+describe('demo weld defaults', () => {
+  it('migrates only missing snapshots without losing IDs, approvals, history or proof', () => {
+    const saved = releaseDemo(reviewDemo(ready()));
+    saved.welds[0].answers.surface.evidence.push(sampleEvidence());
+    const store = storage();
+    const legacy = JSON.stringify(saved, (key, value) => key === 'basis' ? undefined : value);
+    store.setItem(demoStorageKey('inspectie'), legacy);
+    const restored = readDemoState('inspectie', store);
+    expect(restored).toEqual({ state: saved, unavailable: false });
+    expect(store.getItem(demoStorageKey('inspectie'))).toBe(legacy);
+    const next = changeDemoSource(restored.state, {
+      project: { ...saved.project, drawing: 'Rev. C', wps: 'B', material: 'M-B', welder: 'Lasser B' },
+    }, 'basis');
+    next.welds.push(newDemoWeld('L-005', '', next.project));
+    persistDemoState(next, store);
+    const reopened = readDemoState('inspectie', store).state;
+    expect(reopened.welds[0]).toEqual(saved.welds[0]);
+    expect(reopened.welds[4].basis).toMatchObject({ drawing: 'Rev. C', wps: 'B', material: 'M-B', welder: 'Lasser B' });
+    expect(canReleaseDemo(reopened)).toBe(false);
+  });
+
+  it('does not refill intentionally blank fields after changing defaults', () => {
+    const state = createDemoState('inspectie');
+    state.welds[0].basis.wps = '';
+    state.project.wps = 'new default';
+    expect(validateDemoState(state, 'inspectie')?.welds[0].basis.wps).toBe('');
+  });
+});
