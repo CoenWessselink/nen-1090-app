@@ -34,6 +34,7 @@ test('twenty project summaries match real persisted evidence with one overview G
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/login');
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await page.getByLabel('E-mail', { exact: true }).fill('e2e-admin@example.com');
   // This account exists only in the dedicated empty quality-test database.
   await page.getByLabel('Wachtwoord', { exact: true }).fill('QualityOnly!2026');

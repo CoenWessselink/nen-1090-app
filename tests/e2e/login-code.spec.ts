@@ -43,8 +43,8 @@ async function fixture(page: Page, scenario: 'multiple' | 'single' | 'expired') 
   const submit = page.locator('button[type=submit]');
   const code = page.locator('input[name=code]');
   const tenant = page.locator('select[name=tenant]');
-  await page.locator('input[name=email]').fill(email);
   await page.getByRole('button', { name: 'Sign in with code' }).click();
+  await page.locator('input[name=email]').fill(email);
   await expect(page.locator('input[name=password]')).toHaveCount(0);
   await submit.click();
   await expect(code).toBeVisible();
@@ -58,6 +58,8 @@ test('password-only build never advertises unconfigured methods', async ({ page 
   test.skip(process.env.VITE_WELD_LOGIN_CODE === 'true');
   await page.route('**/api/v1/**', route => route.fulfill({ status: 401, json: {} }));
   await page.goto('/login?lang=en');
+  await expect(page.getByRole('button', { name: /Sign in with (code|passkey|Google)/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await expect(page.locator('input[name=password]')).toBeVisible();
   await expect(page.getByRole('button', { name: /Sign in with (code|passkey|Google)/ })).toHaveCount(0);
 });
@@ -102,7 +104,8 @@ test.describe('opt-in email code build', () => {
     await expect(page.getByRole('alert')).toContainText('Request a new code');
     await expect(tenant).toHaveCount(0);
     await expect(submit).toHaveText('Send code');
-    await page.getByRole('button', { name: 'Sign in with mail' }).click();
+    await page.getByRole('button', { name: 'Other sign-in options', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
     await expect(page.locator('input[name=password]')).toHaveValue('');
     expect(calls).toHaveLength(3);
   });

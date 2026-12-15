@@ -27,6 +27,7 @@ async function login(
   account: 'admin' | 'inspector' | 'platform' = 'admin',
 ) {
   await page.goto('/login');
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await page
     .getByLabel('E-mail', { exact: true })
     .fill(`e2e-${account}@example.com`);

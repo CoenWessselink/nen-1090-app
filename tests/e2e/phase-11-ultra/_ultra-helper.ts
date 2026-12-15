@@ -101,6 +101,7 @@ export async function corruptLocalSession(page: Page) {
 export async function login(page: Page) {
   page.setDefaultTimeout(15000);
   await page.goto('/login', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await fillIfPresent(page, ['input[name="tenant"]', 'input[placeholder*="tenant" i]'], TENANT);
   const emailFilled = await fillIfPresent(page, ['input[name="email"]', 'input[type="email"]'], EMAIL);
   const passwordFilled = await fillIfPresent(page, ['input[name="password"]', 'input[type="password"]'], PASSWORD);

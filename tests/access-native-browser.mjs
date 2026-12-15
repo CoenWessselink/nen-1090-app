@@ -19,15 +19,14 @@ try {
       await context.clearCookies();
       await page.goto(baseURL + '/login?next=%2Fhelp&lang=en');
       await expect(page.getByRole('button', { name: 'Sign in with Google', exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Sign in with a passkey', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign in with passkey', exact: true })).toBeVisible();
       if (method === 'google' || method === 'passkeys') {
-        await page.getByRole('button', { name: method === 'google' ? 'Sign in with Google' : 'Sign in with a passkey', exact: true }).click();
+        await page.getByRole('button', { name: method === 'google' ? 'Sign in with Google' : 'Sign in with passkey', exact: true }).click();
       } else {
+        await page.getByRole('button', { name: method === 'password' ? 'Sign in with mail' : 'Sign in with code', exact: true }).click();
         await page.locator('input[name=email]').fill('browser-member@example.com');
         if (method === 'password') {
           await page.locator('input[name=password]').fill('BrowserFixture!2026');
-        } else {
-          await page.getByRole('button', { name: 'Sign in with code', exact: true }).click();
         }
         await page.locator('button[type=submit]').click();
         if (method === 'code') {

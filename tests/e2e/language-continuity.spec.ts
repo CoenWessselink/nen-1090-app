@@ -54,6 +54,7 @@ for (const language of ['nl', 'de', 'en'] as const) {
     const target = '/billing?billing_cycle=yearly&seats=3';
     await page.goto('/login?next=' + encodeURIComponent(target) + '&lang=' + language);
     await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+    await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
     await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     await page.locator('form button[type=submit]').click();
     await expect.poll(() => page.locator('input[name=email]').evaluate((node: HTMLInputElement) => node.validationMessage)).toBe(words[language].required);
@@ -103,6 +104,7 @@ for (const language of ['nl', 'de', 'en'] as const) {
       expect(query.get('next')).toBe(target + '&lang=' + language);
       await continuation.click();
       await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+      await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
       await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     }
     await login(page);

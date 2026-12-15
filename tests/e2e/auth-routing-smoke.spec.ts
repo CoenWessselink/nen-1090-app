@@ -17,9 +17,8 @@ test.describe('auth + routing smoke', () => {
   test('login page opent stabiel', async ({ page }) => {
     await page.goto('/login', { waitUntil: 'networkidle' });
     await expect(page.locator('body')).toBeVisible();
-    await expect(page.locator('body')).toContainText(
-      /login|inloggen|email|wachtwoord/i,
-    );
+    await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in with mail' })).toBeVisible();
   });
 
   test('beschermde route gaat naar login indien niet ingelogd', async ({
@@ -36,6 +35,7 @@ test.describe('auth + routing smoke', () => {
   }) => {
     await page.goto('/login', { waitUntil: 'networkidle' });
 
+    await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
     const emailField = page
       .locator('input[type="email"], input[name="email"]')
       .first();
@@ -79,7 +79,7 @@ test.describe('auth + routing smoke', () => {
         : route.continue();
     });
     await page.goto('/login', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: 'Wachtwoord vergeten?' }).click();
+    await page.getByRole('link', { name: 'Forgot your password?' }).click();
     await expect(page.getByRole('heading', { name: 'De pagina kon niet worden geladen' })).toBeVisible();
     await expect(page.getByRole('alert')).not.toContainText(/Unexpected Application Error|Failed to fetch|TypeError|\/assets\//);
     await expect(page.getByRole('alert')).toContainText('niet-opgeslagen wijzigingen');

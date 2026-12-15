@@ -21,6 +21,7 @@ async function fixture(page: Page) {
   });
 }
 async function login(page: Page) {
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await page.locator('input[name=email]').fill('route@example.test');
   await page.locator('input[name=password]').fill('Fixture-Password-123!');
   await page.locator('button[type=submit]').click();

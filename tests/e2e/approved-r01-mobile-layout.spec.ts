@@ -149,6 +149,7 @@ test('mobile navigation leaves persisted inspection controls and final page cont
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/login');
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await page.getByLabel('E-mail', { exact: true }).fill('e2e-admin@example.com');
   // This account exists only in the disposable PostgreSQL seed.
   await page.getByLabel('Wachtwoord', { exact: true }).fill('QualityOnly!2026');

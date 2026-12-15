@@ -117,6 +117,7 @@ describe('tenant display name stays separate from the session identifier', () =>
     mockSession();
     const user = userEvent.setup();
     const login = render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: 'Sign in with mail', exact: true }));
     await user.type(screen.getByLabelText('E-mail'), authUser.email);
     await user.type(screen.getByLabelText('Wachtwoord', { exact: true }), 'ExamplePass123!');
     await user.click(screen.getByRole('button', { name: 'Inloggen', exact: true }));

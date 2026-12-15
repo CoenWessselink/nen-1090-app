@@ -25,6 +25,7 @@ test.beforeAll(() => {
 
 async function login(page: Page) {
   await page.goto("/login");
+  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
   await page
     .getByLabel("E-mail", { exact: true })
     .fill("e2e-admin@example.com");

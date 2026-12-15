@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LoginPage from '@/features/auth/LoginPage';
 import AccessCallbackPage from '@/features/auth/AccessCallbackPage';
 import { accessSignInUrl } from '@/features/auth/access-flow';
-import { getAccessMethods, exchangeAccessSession } from '@/api/auth';
+import { getAccessMethods, exchangeAccessSession, requestLoginCode, startAccessSignIn } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { useAuthStore } from '@/app/store/auth-store';
 
@@ -30,6 +30,64 @@ it('advertises only configured methods while keeping both native sign-in methods
   expect(await screen.findByRole('button', { name: /Google/ })).toBeVisible();
   expect(screen.getByRole('button', { name: /passkey/i })).toBeVisible();
 });
+
+it('renders the English method chooser in product order and carries a safe recovery destination', async () => {
+  vi.mocked(getAccessMethods).mockResolvedValue({ methods: [
+    { type: 'google', label: 'Google' }, { type: 'passkeys', label: 'Passkey' },
+    { type: 'google', label: 'Duplicate Google' },
+  ] });
+  render(<MemoryRouter initialEntries={['/login?next=%2Fhelp&token=discard']}><LoginPage /></MemoryRouter>);
+  expect(await screen.findByText('Choose how you want to sign in.')).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Sign in with passkey' })).toHaveClass('btn-primary');
+  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+    'Sign in with passkey', 'Sign in with mail', 'Sign in with Google', 'Sign in with code',
+  ]);
+  expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute('href', '/forgot-password?lang=nl&next=%2Fhelp');
+  expect(screen.getByRole('link', { name: 'info@weldinspectpro.com' })).toHaveAttribute('href', 'mailto:info@weldinspectpro.com');
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(startAccessSignIn).not.toHaveBeenCalled();
+  expect(requestLoginCode).not.toHaveBeenCalled();
+});
+
+it('keeps only the email address when switching between mail and code', async () => {
+  render(<MemoryRouter initialEntries={['/login?email=reader%40example.test']}><LoginPage /></MemoryRouter>);
+  await screen.findByText('Google and passkey are currently unavailable.');
+  const choose = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  choose('Sign in with mail');
+  expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveValue('reader@example.test');
+  fireEvent.change(screen.getByLabelText('Wachtwoord'), { target: { value: 'sample-password' } });
+  choose('Other sign-in options');
+  choose('Sign in with code');
+  expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveValue('reader@example.test');
+  expect(screen.queryByLabelText('Wachtwoord')).toBeNull();
+  expect(requestLoginCode).not.toHaveBeenCalled();
+  choose('Other sign-in options');
+  choose('Sign in with mail');
+  expect(screen.getByLabelText('Wachtwoord')).toHaveValue('');
+});
+
+it('hides the code route when disabled even if a provider is configured', async () => {
+  vi.stubEnv('VITE_WELD_LOGIN_CODE', 'false');
+  vi.mocked(getAccessMethods).mockResolvedValue({ methods: [{ type: 'google', label: 'Google' }] });
+  render(<MemoryRouter><LoginPage /></MemoryRouter>);
+  expect(await screen.findByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Sign in with mail' })).toHaveClass('btn-primary');
+  expect(screen.queryByRole('button', { name: 'Sign in with code' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Sign in with passkey' })).toBeNull();
+});
+
+it.each([['passkeys', 'Sign in with passkey'], ['google', 'Sign in with Google']] as const)(
+  'starts just the chosen %s provider and leaves native choices usable after failure', async (type, name) => {
+    vi.mocked(getAccessMethods).mockResolvedValue({ methods: [{ type, label: name }] });
+    vi.mocked(startAccessSignIn).mockRejectedValueOnce(new Error('Fixture failure'));
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name }));
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(startAccessSignIn).toHaveBeenCalledExactlyOnceWith(type);
+    expect(screen.getByRole('button', { name: 'Sign in with code' })).toBeEnabled();
+    expect(requestLoginCode).not.toHaveBeenCalled();
+  },
+);
 
 it('binds the login URL to its exact same-origin callback and strips foreign continuations', () => {
   const response = { state: 'x'.repeat(43), login_path: '/auth/access/google' };

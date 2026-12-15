@@ -39,6 +39,8 @@ export default function LoginPage() {
   const [choices, setChoices] = useState<TenantChoice[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const codeEnabled = import.meta.env.VITE_WELD_LOGIN_CODE === 'true';
+  const [choosing, setChoosing] = useState(true);
   const [codeStage, setCodeStage] = useState<CodeStage | null>(null);
   const [code, setCode] = useState('');
   const [accessMethods, setAccessMethods] = useState<AccessMethod[]>([]);
@@ -99,7 +101,10 @@ export default function LoginPage() {
     return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
   }, []);
 
-  function switchMethod(useCode: boolean) {
+  function switchMethod(method: 'choose' | 'mail' | 'code') {
+    const useCode = method === 'code';
+    if (useCode && !codeEnabled) return;
+    setChoosing(method === 'choose');
     setPassword('');
     setVisible(false);
     setCode('');
@@ -182,7 +187,7 @@ export default function LoginPage() {
         }
         if (codeStage && requestError.status === 401) {
           if (codeStage.step === 'select') {
-            switchMethod(true);
+            switchMethod('code');
             setError(t("Vraag een nieuwe code aan om een organisatie te kiezen."));
           } else {
             setError(t("De code is onjuist of verlopen. Probeer het opnieuw of vraag een nieuwe code aan."));
@@ -200,48 +205,68 @@ export default function LoginPage() {
     }
   }
   if (previewUnavailable !== false) return (
-    <PublicAuthShell>
+    <PublicAuthShell showDemo>
       <h1 lang="en">Log in to WeldInspectPro</h1>
       {previewUnavailable && <p className="wi-auth-intro" role="status">{t("Deze testomgeving heeft nog geen eigen testserver. Inloggen is uitgeschakeld. Je kunt de demo wel gebruiken.")}</p>}
-      <p className="wi-auth-note"><a href={'/demo/?lang=' + getLanguage()}>{t("Eerst zelf proberen? Open de demo")}</a></p>
     </PublicAuthShell>
   );
   return (
-    <PublicAuthShell>
+    <PublicAuthShell showDemo>
       <h1 lang="en">Log in to WeldInspectPro</h1>
-      <p className="wi-auth-intro">{t("Log in en ga verder waar je gebleven was.")}</p>
-      {accessMethods.length > 0 && <div className="wi-sign-in-methods" role="group" aria-label={t("Inlogmethode")}>
-        {accessMethods.map(method => <Button key={method} type="button" variant="secondary" disabled={submitting}
-          onClick={() => void externalSignIn(method)}>
-          {method === 'google' ? t("Inloggen met Google") : t("Inloggen met passkey")}
-        </Button>)}
-      </div>}
-      {import.meta.env.VITE_WELD_LOGIN_CODE === 'true' && (
-        <div className="wi-sign-in-methods" lang="en" role="group" aria-label="Sign in">
-          <Button type="button" disabled={submitting} aria-pressed={!codeStage}
-            variant={codeStage ? 'secondary' : 'primary'} onClick={() => codeStage && switchMethod(false)}>
-            Sign in with mail
-          </Button>
-          <Button type="button" disabled={submitting} aria-pressed={!!codeStage}
-            variant={codeStage ? 'primary' : 'secondary'} onClick={() => !codeStage && switchMethod(true)}>
-            Sign in with code
-          </Button>
+      {choosing ? (
+        <div lang="en">
+          <p className="wi-auth-intro">Choose how you want to sign in.</p>
+          <div className="wi-sign-in-methods" role="group" aria-label="Sign in" aria-busy={accessLookup === 'loading'}>
+            {accessLookup === 'loading' && <span className="wi-method-loading" aria-hidden="true" />}
+            {accessMethods.includes('passkeys') && (
+              <Button type="button" disabled={submitting} onClick={() => void externalSignIn('passkeys')}>
+                Sign in with passkey
+              </Button>
+            )}
+            <Button type="button" disabled={submitting} variant={accessMethods.includes('passkeys') ? 'secondary' : 'primary'}
+              onClick={() => switchMethod('mail')}>
+              Sign in with mail
+            </Button>
+            {accessLookup === 'loading' && <span className="wi-method-loading" aria-hidden="true" />}
+            {accessMethods.includes('google') && (
+              <Button type="button" variant="secondary" disabled={submitting} onClick={() => void externalSignIn('google')}>
+                Sign in with Google
+              </Button>
+            )}
+            {codeEnabled && (
+              <Button type="button" variant="secondary" disabled={submitting} onClick={() => switchMethod('code')}>
+                Sign in with code
+              </Button>
+            )}
+          </div>
+          {accessLookup === 'failed' && (
+            <div className="wi-auth-note" role="status">
+              <p>Additional sign-in options could not be loaded. You can still sign in with mail.</p>
+              <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
+                Reload sign-in options
+              </Button>
+            </div>
+          )}
+          {accessLookup === 'ready' && !accessMethods.length && (
+            <details className="wi-auth-tenant">
+              <summary>Other sign-in options</summary>
+              <p>Google and passkey are currently unavailable.</p>
+              <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
+                Reload sign-in options
+              </Button>
+            </details>
+          )}
         </div>
-      )}
-      {!codeStage && !choices.length && accessLookup === 'failed' && (
-        <div className="wi-auth-note" role="status">
-          <p>{t("Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.")}</p>
-          <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
-            {t("Inlogopties opnieuw laden")}
-          </Button>
-        </div>
+      ) : (
+        <p className="wi-auth-intro" lang="en">{codeStage ? 'Sign in with code' : 'Sign in with mail'}</p>
       )}
       {error ? <InlineMessage tone="danger">{error}</InlineMessage> : null}
-      <form onSubmit={handleSubmit}>
+      {!choosing && <form onSubmit={handleSubmit}>
         <label>
           <span>{t("E-mail")}</span>
           <Input
             name="email"
+            autoFocus
             type="email"
             value={email}
             readOnly={submitting || !!codeStage && codeStage.step !== 'request'}
@@ -308,14 +333,11 @@ export default function LoginPage() {
             </select>
           </label>
         ) : null}
-        {!codeStage && <div className="wi-auth-links">
-          <Link to={authContinuationPath('/forgot-password', location.search)}>{t("Wachtwoord vergeten?")}</Link>
-        </div>}
         <Button type="submit" disabled={submitting}>
           {submitting ? t("Bezig met inloggen…") : codeStage?.step === 'request' ? t("E-mailcode aanvragen") : t("Inloggen")}
         </Button>
         {codeStage && codeStage.step !== 'request' && (
-          <Button type="button" variant="secondary" disabled={submitting} onClick={() => switchMethod(true)}>
+          <Button type="button" variant="secondary" disabled={submitting} onClick={() => switchMethod('code')}>
             {t("Opnieuw beginnen")}
           </Button>
         )}
@@ -334,19 +356,14 @@ export default function LoginPage() {
             </label>
           </details>
         ) : null}
-      </form>
-      {!codeStage && !choices.length && accessLookup === 'ready' && !accessMethods.length && (
-        <details className="wi-auth-tenant">
-          <summary>{t("Andere inlogmogelijkheden")}</summary>
-          <p className="wi-auth-note">{t("Google en passkey zijn hier nog niet ingeschakeld. Log in met je e-mailadres.")}</p>
-          <Button type="button" variant="secondary" disabled={submitting} onClick={refreshAccess}>
-            {t("Inlogopties opnieuw laden")}
-          </Button>
-        </details>
+      </form>}
+      <div className="wi-auth-links" lang="en">
+        {!codeStage && <Link to={authContinuationPath('/forgot-password', location.search)}>Forgot your password?</Link>}
+        {!choosing && <button type="button" disabled={submitting} onClick={() => switchMethod('choose')}>Other sign-in options</button>}
+      </div>
+      {!choosing && !choices.length && (
+        <p className="wi-auth-note">{t("Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.")}</p>
       )}
-      <p className="wi-auth-note">{t("Je organisatie wordt na aanmelden automatisch gekozen. Bij meerdere organisaties kies je waar je verdergaat.")}</p>
-      <p className="wi-auth-note"><a href="mailto:info@weldinspectpro.com">info@weldinspectpro.com</a></p>
-      <p className="wi-auth-note"><a href={`/demo/?lang=${getLanguage()}`}>{t("Eerst zelf proberen? Open de demo")}</a></p>
     </PublicAuthShell>
   );
 }

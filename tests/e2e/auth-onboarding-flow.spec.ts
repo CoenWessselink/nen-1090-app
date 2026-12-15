@@ -4,6 +4,7 @@ test.describe('auth + onboarding hardening', () => {
   test('login route renders stable', async ({ page }) => {
     await page.goto('/login');
     await expect(page.locator('body')).toBeVisible();
+    await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
     await expect(page.locator('form')).toBeVisible();
   });
 
