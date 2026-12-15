@@ -22,8 +22,8 @@
   };
   const labels=[
     ['task',/^(taak|task|aufgabe|nieuwe taak|new task|neue aufgabe)$/],
-    ['plus',/^(nieuw project|new project|neues projekt|fase|phase|toevoegen|add|hinzufügen|nieuwe regel|new row|neue zeile)$/],
-    ['print',/^(afdrukken|print|drucken|afdrukvoorbeeld|print preview|druckvorschau)$/],
+    ['plus',/^((?:middel|materiaal|las|project|persoon|medewerker|locatie|regel|reservering|taak) toevoegen|add (?:asset|project|weld|material|task|employee|reservation)|(?:schweißnaht|projekt|gerät|material|aufgabe) hinzufügen|nieuwe registratie|new record|neuer eintrag|nieuw project|new project|neues projekt|fase|phase|toevoegen|add|hinzufügen|nieuwe regel|new row|neue zeile)$/],
+    ['print',/^(afdrukken . opslaan als pdf|print . save as pdf|drucken . als pdf speichern|afdrukken|print|drucken|afdrukvoorbeeld|print preview|druckvorschau)$/],
     ['history',/^(revisies?|revisions?|revisionen|geschiedenis|history|verlauf)$/],
     ['export',/^(exporteren|export|exportieren|downloaden|download|herunterladen|excel|pdf)$/],
     ['calendar',/^(kalender|calendar|vandaag|today|heute)$/],
@@ -41,6 +41,7 @@
     return '[data-cws-outline="'+name+'"]{--r03-mask:url("data:image/svg+xml,'+encodeURIComponent(svg)+'")}';
   }).join('')+`
     @media screen {
+    button[data-cws-tip] svg{width:16px;height:16px;flex-shrink:0}
     [data-cws-outline]::before{content:"";display:inline-block;flex:0 0 16px;width:16px;height:16px;vertical-align:-3px;background:currentColor;mask:var(--r03-mask) center/contain no-repeat;margin-inline-end:4px;pointer-events:none}
     [data-cws-outline=save]:not(:disabled){background:#176be8!important;color:white!important;border-color:#176be8!important}
     [data-cws-outline=save]:not(:disabled):hover{background:#1255ae!important}
@@ -48,7 +49,7 @@
     }
     @media screen and (pointer:coarse),screen and (max-width:760px){button[data-cws-outline]{min-height:44px}}
   `;
-  const saveLabel=/^(?:(?:project|wijzigingen|instellingen|gegevens|concept|tussentijds|las|inspectie|afwijking|samenstelling|controle|sjabloon|bedrijf|locatie) opslaan|opslaan|save(?: changes| project| settings| data| draft| weld| inspection| defect| assembly| check| template| company| location)?|(?:änderungen |projekt |einstellungen |daten |entwurf |naht |schweißnaht |prüfung |inspektion |vorlage |firma |standort )?speichern)$/i;
+  const saveLabel=/^(?:save progress|zwischenspeichern|opslaan en sluiten|save and close|speichern und schließen|(?:project|wijzigingen|instellingen|gegevens|concept|tussentijds|las|inspectie|afwijking|samenstelling|controle|sjabloon|bedrijf|locatie) opslaan|opslaan|save(?: changes| project| settings| data| draft| weld| inspection| defect| assembly| check| template| company| location)?|(?:änderungen |projekt |einstellungen |daten |entwurf |naht |schweißnaht |prüfung |inspektion |vorlage |firma |standort )?speichern)$/i;
   const selector='button,a.btn,a.button,[role=button]';
   const visible=b=>b?.getClientRects().length&&getComputedStyle(b).visibility==='visible'&&!b.closest('[hidden],[inert],[aria-hidden=true]');
   const label=b=>b.textContent.trim().replace(/\s+/g,' ');
@@ -56,7 +57,7 @@
   function paint(b){
     const text=label(b),name=text||b.getAttribute('aria-label')||b.title||'';
     const icon=saveLabel.test(text)?'save':labels.find(([,re])=>re.test(name.replace(/^[+＋]\s*/,'').toLowerCase()))?.[0];
-    if(!icon){delete b.dataset.cwsOutline;return;}
+    if(!icon){delete b.dataset.cwsOutline;if(b.dataset.cwsTip){b.removeAttribute("title");delete b.dataset.cwsTip;}return;}
     if(!b.title||b.dataset.cwsTip==='1'){
       b.title=name+(icon==='save'?' (Ctrl+S)':'');b.dataset.cwsTip='1';
     }
