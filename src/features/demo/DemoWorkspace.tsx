@@ -58,6 +58,7 @@ import {
   type DemoState,
   type DemoWeld,
   type DemoWeldFilter,
+  demoReportBasis,
 } from './demoModel';
 import './demo.css';
 
@@ -653,7 +654,7 @@ function ProjectForm({
           setFormError(t('Vul projectnummer, projectnaam en opdrachtgever in.'));
           return;
         }
-        if (step === 2 && (!form.executionClass || !form.template || !form.drawing.trim())) {
+        if (step === 2 && (demoReportBasis(form).manufacturer.length < 2 || !demoReportBasis(form).acceptance || !form.executionClass || !form.template || !form.drawing.trim())) {
           setFormError(t('Vul eerst de uitgangspunten aan.'));
           return;
         }
@@ -747,6 +748,13 @@ function ProjectForm({
                 maxLength={150}
                 placeholder="DEMO-TEK-01 · rev. B"
               />
+            </Field>
+            <p className="demo-standards-suggestion">{t('Fictieve fabrikant en aanvaardingsniveau voor dit voorbeeld.')}</p>
+            <Field label={t('Fabrikant')}>
+              <Input required minLength={2} maxLength={150} value={form.manufacturer ?? 'DEMO Steel'} onChange={e => patch('manufacturer', e.target.value)} />
+            </Field>
+            <Field label={t('Aanvaardingsniveau')}>
+              <Input required maxLength={10} value={form.acceptance ?? 'C'} onChange={e => patch('acceptance', e.target.value)} />
             </Field>
             <details className="demo-form-details">
               <summary>{t('Standaardwaarden voor nieuwe lassen')}</summary>
@@ -1603,7 +1611,8 @@ function ReportPanel({
   const reviewed = state.review?.revision === state.revision && canReviewDemo(state);
   const released = state.release?.revision === state.revision && canReleaseDemo(state);
   const incomplete = state.welds.filter((item) => weldOutcome(item) !== 'conform');
-  const basisMissing =
+  const reportBasis = demoReportBasis(state.project);
+  const basisMissing = reportBasis.manufacturer.length < 2 || !reportBasis.acceptance ||
     !state.project.number.trim() ||
     !state.project.name.trim() ||
     !state.project.client.trim() ||
@@ -1752,6 +1761,7 @@ function ReportPanel({
           )}
           <Card className="demo-card">
             <h3>{t('Dossier controleren')}</h3>
+            <p>{t('Fabrikant')} · {reportBasis.manufacturer} / {t('Aanvaardingsniveau')} · {reportBasis.acceptance}</p>
             <p>{t('Bevestig elk onderdeel voor deze bronversie.')}</p>
             {ACKNOWLEDGMENTS.map((key) => (
               <label className="demo-check-label" key={key}>
@@ -1917,6 +1927,8 @@ function ReportPanel({
               <dd>{state.project.number || '—'}</dd>
               <dt>{t('Opdrachtgever')}</dt>
               <dd>{state.project.client || '—'}</dd>
+              <dt>{t('Fabrikant')}</dt><dd>{reportBasis.manufacturer || '—'}</dd>
+              <dt>{t('Aanvaardingsniveau')}</dt><dd>{reportBasis.acceptance || '—'}</dd>
               <dt>{t('Uitvoeringsklasse')}</dt>
               <dd>{state.project.executionClass || '—'}</dd>
               <dt>{t('Tekening en revisie')}</dt>

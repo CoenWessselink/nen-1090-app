@@ -172,6 +172,7 @@ function mapProjectPayload(
     name: payload.name,
     client_name: payload.client_name,
     execution_class: payload.execution_class,
+    acceptance_class: payload.acceptance_class?.trim() || null,
     exc_class: payload.execution_class,
     default_execution_class: payload.execution_class,
     template_id: templateId,
@@ -211,6 +212,7 @@ function mapProjectPatch(
   if (payload.name !== undefined) set("name", payload.name);
   if (payload.client_name !== undefined)
     set("client_name", payload.client_name);
+  if (payload.acceptance_class !== undefined) set("acceptance_class", payload.acceptance_class.trim());
   if (payload.execution_class !== undefined && payload.execution_class !== "") {
     body.execution_class = payload.execution_class;
     body.exc_class = payload.execution_class;

@@ -111,6 +111,7 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page
       .getByRole("combobox", { name: "Inspectietemplate", exact: true })
       .selectOption(fixtureId(402));
+    await page.getByRole("textbox", { name: "Aanvaardingsniveau", exact: true }).fill("B");
     await page
       .getByRole("combobox", { name: "Standaard WPS", exact: true })
       .selectOption(fixtureId(500));
@@ -138,6 +139,7 @@ test("project, weld, document, review and release retain one authoritative Postg
     await page.request.get(`${API}/projects/${projectId}`),
   );
   expect(project.name).toBe("E2E volledige dossierflow");
+  expect(project.acceptance_class).toBe("B");
   const selection = await checkedJson(
     await page.request.get(`${API}/projects/${projectId}/norm-selection`),
   );
@@ -349,6 +351,7 @@ test("project, weld, document, review and release retain one authoritative Postg
     }
     const state = await checkedJson(await page.request.get(reviewPath));
     expect(state.blockers).toEqual([]);
+    expect(state.report_basis).toEqual({ manufacturer: "E2E Testbedrijf", acceptance_level: "B" });
     expect(state.release).toBeNull();
     expect(state.can_release).toBe(false);
   });
@@ -389,6 +392,8 @@ test("project, weld, document, review and release retain one authoritative Postg
     const dialog = page.getByRole("dialog", {
       name: "Dossier formeel vrijgeven",
     });
+    await expect(dialog.getByText("E2E Testbedrijf", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("B", { exact: true })).toBeVisible();
     await dialog
       .getByRole("textbox", { name: "Toelichting bij vrijgave", exact: true })
       .fill("E2E formele vrijgave van deze gecontroleerde bronversie.");

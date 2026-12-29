@@ -178,6 +178,7 @@ export type ProjectListSummary = {
 };
 
 export type Project = EntityBase & {
+  acceptance_class?: string | null;
   id: string;
   name?: string;
   projectnummer?: string;

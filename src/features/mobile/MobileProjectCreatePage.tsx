@@ -25,7 +25,7 @@ import type { ProjectFormValues } from '@/types/forms';
 const initial = (): ProjectFormValues => ({
   projectnummer: '', name: '', client_name: '', execution_class: '', status: 'concept',
   start_date: '', end_date: '', inspection_template_id: '', norm_system_id: '', norm_profile_id: '',
-  iso3834_level: '', iso5817_level: '', coordinator_id: '', default_wps_id: '', default_material_id: '', default_welder_id: '',
+  iso3834_level: '', iso5817_level: '', acceptance_class: '', coordinator_id: '', default_wps_id: '', default_material_id: '', default_welder_id: '',
 });
 const label = (item: Record<string, unknown>, template = false) =>
   [item.code, template ? builtinTemplateText(item, 'name', String(item.name || item.title || item.full_name || '')) : item.name || item.title || item.full_name, item.version ? `v${item.version}` : ''].filter(Boolean).join(' · ') || String(item.id);
@@ -80,7 +80,8 @@ function ProjectForm({ projectId }: { projectId: string }) {
       norm_system_id: String(selection.data?.norm_system_id || p.norm_system_id || ''),
       norm_profile_id: String(selection.data?.norm_profile_id || p.norm_profile_id || ''),
       iso3834_level: String(selection.data?.iso3834_level || p.iso3834_level || ''),
-      iso5817_level: String(selection.data?.iso5817_level || p.iso5817_level || ''),
+      iso5817_level: String(selection.data?.iso5817_level || ''),
+      acceptance_class: String(p.acceptance_class || ''),
       coordinator_id: String(p.coordinator_id || ''),
       default_wps_id: String(p.default_wps_id || p.wps_id || ''),
       default_material_id: String(p.default_material_id || p.material_id || ''),
@@ -235,6 +236,11 @@ function ProjectForm({ projectId }: { projectId: string }) {
             {system?.code === 'EN_ISO' ? <p className="wi-project-setup-note">{t('EN 1090-2 geldt voor staal. Controleer bij aluminium EN 1090-3 en ISO 10042 en kies een passend eigen sjabloon.')}</p> : null}
             {system && !form.norm_profile_id && form.execution_class && !profiles.length ? <Message>{t('Geen actief profiel voor dit stelsel. Controleer de bedrijfsinstellingen.')}</Message> : null}
             {chosenTemplate && Number(chosenTemplate.item_count) > 0 ? <p className="wi-project-setup-note">{t('{count} controlepunten in dit sjabloon', { count: Number(chosenTemplate.item_count) })}</p> : null}
+            <label className="wi-field">{t('Aanvaardingsniveau')}
+              <Input aria-label={t('Aanvaardingsniveau')} maxLength={10} value={form.acceptance_class || ''} placeholder={form.iso5817_level || ''}
+                onChange={event => patch('acceptance_class', event.target.value)} />
+              <small>{form.iso5817_level ? t('Uit de opgeslagen normkeuze als je dit leeg laat.') : t('Vereist voor vrijgave wanneer het normprofiel geen niveau bevat.')}</small>
+            </label>
             <DetailList items={[[t('Template'), chosenTemplate ? label(chosenTemplate, true) : form.inspection_template_id ? t('Template gekoppeld') : t('Nog niet gekoppeld')], ['ISO 3834', form.iso3834_level], ['ISO 5817', form.iso5817_level]]} />
             {!form.inspection_template_id ? <Message>{t('Een inspectie kan pas starten zodra de juiste template is gekoppeld. Je project wordt als concept vastgelegd.')}</Message> : null}
             <details className="wi-project-setup-details" open><summary>{t('Uitvoering en standaardwaarden')}</summary><div className="wi-form-grid">

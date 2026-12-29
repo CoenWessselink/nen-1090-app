@@ -26,6 +26,7 @@ const weldSchema = z.object({
   reinspection: answersSchema.nullable(),
 });
 const projectSchema = basisSchema.extend({
+  manufacturer: z.string().max(150).optional(), acceptance: z.string().max(10).optional(),
   number: z.string().max(80), name: z.string().max(150), client: z.string().max(150),
 });
 const stateSchema = z.object({
@@ -200,7 +201,13 @@ export function reopenDemo(state: DemoState, reason: string): DemoState {
       from: state.release?.revision === state.revision ? 'release' : 'review' }) };
 }
 
+export const demoReportBasis = (project: DemoProject) => ({
+  manufacturer: (project.manufacturer ?? 'DEMO Steel').trim(),
+  acceptance: (project.acceptance ?? 'C').trim(),
+});
 export function demoSourceReady(state: DemoState): boolean {
+  const basis = demoReportBasis(state.project);
+  if (basis.manufacturer.length < 2 || !basis.acceptance) return false;
   return Boolean(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() && state.project.executionClass && state.project.template && state.project.drawing.trim()) && state.welds.length > 0 && state.welds.every(weld => weldOutcome(weld) === 'conform');
 }
 export function canReviewDemo(state: DemoState): boolean {

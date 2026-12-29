@@ -38,7 +38,8 @@ export function blockerDestination(
   const base = `/projecten/${encodeURIComponent(projectId)}`;
   if (blocker.entity_type === "weld" && blocker.entity_id)
     return `${base}/lassen/${encodeURIComponent(blocker.entity_id)}/inspectie`;
-  if (blocker.code === "NORM_PROFILE_MISSING")
+  if (blocker.code === "MANUFACTURER_MISSING") return "/settings-v2?tab=organisatie";
+  if (blocker.code === "NORM_PROFILE_MISSING" || blocker.code === "ACCEPTANCE_LEVEL_MISSING")
     return `${base}/bewerken?step=uitgangspunten`;
   if (blocker.section === "project") return `${base}/bewerken`;
   const sourceKind = blockerSourceKind(blocker);

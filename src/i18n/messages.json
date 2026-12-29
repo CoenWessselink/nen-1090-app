@@ -1,4 +1,44 @@
 {
+  "De vorige beoordeling hoort bij een andere bronversie. Beoordeel dit dossier opnieuw voor een nieuwe vrijgave. Eerder opgeslagen rapporten blijven in het archief.": {
+    "nl": "De vorige beoordeling hoort bij een andere bronversie. Beoordeel dit dossier opnieuw voor een nieuwe vrijgave. Eerder opgeslagen rapporten blijven in het archief.",
+    "en": "The previous review covers a different source version. Review this dossier again before a new release. Saved reports remain in the archive.",
+    "de": "Die frühere Bewertung gilt für eine andere Quellversion. Prüfen Sie die Akte vor einer neuen Freigabe erneut. Gespeicherte Berichte bleiben im Archiv."
+  },
+  "Vul de fabrikant in bij de bedrijfsgegevens.": {
+    "nl": "Vul de fabrikant in bij de bedrijfsgegevens.",
+    "en": "Enter the manufacturer in the company profile.",
+    "de": "Tragen Sie den Hersteller im Firmenprofil ein."
+  },
+  "Leg het aanvaardingsniveau vast bij de projectuitgangspunten.": {
+    "nl": "Leg het aanvaardingsniveau vast bij de projectuitgangspunten.",
+    "en": "Record the acceptance level in the project settings.",
+    "de": "Tragen Sie das Annahmeniveau in den Projektgrundlagen ein."
+  },
+  "Fabrikant": {
+    "nl": "Fabrikant",
+    "en": "Manufacturer",
+    "de": "Hersteller"
+  },
+  "Aanvaardingsniveau": {
+    "nl": "Aanvaardingsniveau",
+    "en": "Acceptance level",
+    "de": "Annahmeniveau"
+  },
+  "Uit de opgeslagen normkeuze als je dit leeg laat.": {
+    "nl": "Uit de opgeslagen normkeuze als je dit leeg laat.",
+    "en": "Leave blank to use the saved standard selection.",
+    "de": "Leer lassen, um die gespeicherte Normauswahl zu verwenden."
+  },
+  "Vereist voor vrijgave wanneer het normprofiel geen niveau bevat.": {
+    "nl": "Vereist voor vrijgave wanneer het normprofiel geen niveau bevat.",
+    "en": "Required for release if the standards profile has no level.",
+    "de": "Für die Freigabe erforderlich, wenn das Normprofil kein Niveau enthält."
+  },
+  "Fictieve fabrikant en aanvaardingsniveau voor dit voorbeeld.": {
+    "nl": "Fictieve fabrikant en aanvaardingsniveau voor dit voorbeeld.",
+    "en": "Fictional manufacturer and acceptance level for this example.",
+    "de": "Fiktiver Hersteller und fiktives Annahmeniveau für dieses Beispiel."
+  },
   "Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.": {
     "nl": "Extra inlogopties konden niet worden geladen. Je kunt doorgaan met e-mail.",
     "en": "Additional sign-in options could not be loaded. You can continue with email.",

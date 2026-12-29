@@ -586,7 +586,8 @@ function ReportPrintDocument() {
     ["execution_class", "executieklasse", "exc_class"],
     t("Executieklasse niet aangeleverd"),
   );
-  const tenantName = firstString(
+  const reviewBasis = ((aggregate as unknown as R | null)?.review_state as {report_basis?: {manufacturer: string; acceptance_level: string}} | undefined)?.report_basis;
+  const tenantName = reviewBasis ? reviewBasis.manufacturer || t("Niet vastgelegd") : firstString(
     companySettings,
     [
       "display_name",
@@ -638,7 +639,7 @@ function ReportPrintDocument() {
     [tenantAddress, tenantPostal, tenantCity, tenantCountry]
       .filter((v) => v && v !== "—")
       .join(" · ") || "—";
-  const acceptanceLevel = firstString(
+  const acceptanceLevel = reviewBasis ? reviewBasis.acceptance_level || t("Niet vastgelegd") : firstString(
     project as R | null,
     ["acceptance_level", "acceptance_class"],
     firstString(

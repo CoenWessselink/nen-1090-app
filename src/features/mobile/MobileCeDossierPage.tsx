@@ -92,11 +92,13 @@ function ProjectDossier({ projectId }: { projectId: string }) {
   const released = sourceReady && isCurrentDossierRelease(state);
   const summary = useMemo(() => reportInspectionSummary(aggregate.data), [aggregate.data]);
   const inspectedRows = aggregate.data?.inspections || [];
-  const noBlockers = Boolean(state && state.blockers.length === 0);
+  const basis = state?.report_basis;
+  const basisReady = !basis || Boolean(basis.manufacturer.trim().length >= 2 && basis.acceptance_level.trim());
+  const noBlockers = Boolean(state && state.blockers.length === 0 && basisReady);
   const underpinned = Boolean(state?.requirements.length && state.requirements.every((item) => item.satisfied));
   const reviewed = Boolean(sourceReady && state?.latest_review?.decision === "approved" && state.latest_review.revision === state.revision);
   const canApprove = Boolean(reviewer && sourceReady && !busy && state?.can_review && noBlockers && underpinned && reason.trim() && reviewAcknowledgementsComplete(state, acknowledged));
-  const canRelease = Boolean(reviewer && sourceReady && !busy && state?.can_release && reviewed && !released);
+  const canRelease = Boolean(reviewer && sourceReady && !busy && state?.can_release && reviewed && noBlockers && !released);
   const sourceMismatch = !support && Boolean(state && aggregate.data && !reportSourceMatches(state, aggregate.data));
   const projectName = String(project.data?.name || t("Project"));
   const firstOpen = summary?.firstOpenWeld;
@@ -277,6 +279,15 @@ function ProjectDossier({ projectId }: { projectId: string }) {
                     <div><span>{t("Open lasacties")}</span><strong>{sourceReady ? summary.open : "—"}</strong></div>
                   </div>
                 ) : null}
+                {sourceReady && state.latest_review?.decision === "approved" && state.latest_review.revision !== state.revision && (
+                  <Message tone="warning">{t("De vorige beoordeling hoort bij een andere bronversie. Beoordeel dit dossier opnieuw voor een nieuwe vrijgave. Eerder opgeslagen rapporten blijven in het archief.")}</Message>
+                )}
+                {basis && <Card className="wi-report-review-card">
+                  <DetailList items={[
+                    [t("Fabrikant"), basis.manufacturer || t("Niet vastgelegd")],
+                    [t("Aanvaardingsniveau"), basis.acceptance_level || t("Niet vastgelegd")],
+                  ]} />
+                </Card>}
                 {state.blockers.length ? (
                   <Card className="wi-report-blockers">
                     <h2>{t("Open dossierpunten")}</h2>
@@ -363,6 +374,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
         <div className="wi-workflow-body">
           <p>{t("Je geeft de beoordeelde bronversie van")}{" "}{projectName}{t(" vrij. Je identiteit en het tijdstip worden bij deze vrijgave vastgelegd.")}</p>
           {error ? <Message tone="error">{error}</Message> : null}
+          {basis && <DetailList items={[[t("Fabrikant"), basis.manufacturer], [t("Aanvaardingsniveau"), basis.acceptance_level]]} />}
           <DetailList items={[[t("Beoordeling"), state?.latest_review?.id || t("Niet beschikbaar")], [t("Bronversie"), state?.revision || t("Niet beschikbaar")]]} />
           <label className="wi-field">{t("Toelichting bij vrijgave")}<textarea value={releaseReason} disabled={busy} onChange={(event) => setReleaseReason(event.target.value)} /></label>
           <div className="wi-actions"><Button variant="secondary" disabled={busy} onClick={() => setReleaseOpen(false)}>{t("Annuleren")}</Button><Button disabled={!canRelease || !releaseReason.trim()} onClick={release}>{busy ? t("Vrijgeven…") : t("Vrijgave bevestigen")}</Button></div>

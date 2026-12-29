@@ -87,6 +87,29 @@ beforeEach(() => {
   api.support = false;
   api.reviewer = true;
 });
+it("shows missing manufacturer and level with the correct recovery routes before approval", async () => {
+  api.read.mockResolvedValue({
+    ...state,
+    report_basis: { manufacturer: "", acceptance_level: "" },
+    blockers: [
+      { code: "MANUFACTURER_MISSING", message: "Vul de fabrikant in bij de bedrijfsgegevens.", section: "project" },
+      { code: "ACCEPTANCE_LEVEL_MISSING", message: "Leg het aanvaardingsniveau vast bij de projectuitgangspunten.", section: "project" },
+    ],
+  });
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole("heading", { name: "Open dossierpunten" });
+  expect(screen.getByText("Fabrikant")).toBeVisible();
+  expect(screen.getByText("Aanvaardingsniveau")).toBeVisible();
+  const links = screen.getAllByRole("link", { name: "Aanvullen" }).map(a => a.getAttribute("href"));
+  expect(links).toContain("/settings-v2?tab=organisatie");
+  expect(links).toContain("/projecten/p/bewerken?step=uitgangspunten");
+  for (const box of screen.getAllByRole("checkbox")) await user.click(box);
+  await user.type(screen.getByRole("textbox", { name: "Toelichting bij beoordeling" }), "Test");
+  expect(screen.getByRole("button", { name: "Beoordeling goedkeuren" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Formeel vrijgeven" })).toBeDisabled();
+});
+
 it("requires review acknowledgements and a reason; completeness alone cannot release", async () => {
   const user = userEvent.setup();
   mount();

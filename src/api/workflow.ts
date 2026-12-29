@@ -132,6 +132,7 @@ export type ReleaseRecord = {
   review_id: string;
 };
 export type DossierReview = {
+  report_basis?: { manufacturer: string; acceptance_level: string };
   project_id: string;
   revision: string;
   source_hash: string;

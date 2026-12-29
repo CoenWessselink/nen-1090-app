@@ -17,6 +17,8 @@ const labels = new Map<string, string>([
 ]);
 
 const blockerSources = {
+  MANUFACTURER_MISSING: "Vul de fabrikant in bij de bedrijfsgegevens.",
+  ACCEPTANCE_LEVEL_MISSING: "Leg het aanvaardingsniveau vast bij de projectuitgangspunten.",
   PROJECT_METADATA_INCOMPLETE: "Projectnaam, projectnummer en uitvoeringsklasse moeten expliciet zijn vastgelegd.",
   NORM_PROFILE_MISSING: "Kies expliciet een actief normprofiel voor het project.",
   NO_WELDS: "Er zijn geen lassen in dit dossier geregistreerd.",

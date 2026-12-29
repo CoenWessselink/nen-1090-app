@@ -46,6 +46,7 @@ export type ProjectFormValues = {
   norm_profile_id?: string;
   iso3834_level?: string;
   iso5817_level?: string;
+  acceptance_class?: string;
   apply_materials?: boolean;
   apply_wps?: boolean;
   apply_welders?: boolean;
