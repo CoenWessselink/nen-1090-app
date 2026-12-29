@@ -394,8 +394,10 @@ function InspectionForm({
         try {
           const label=String(weld.data?.weld_no || weld.data?.weld_number || weldId);
           await outbox.box.stage(projectId,weldId,label,run,input,uploads.localFiles,reviewing);
-        } catch {
-          setError(t("Opslaan op dit apparaat mislukt. Houd de inspectie open en controleer je opslagruimte en verbinding."));
+        } catch (reason) {
+          setError(reason instanceof DOMException && reason.name === "NotReadableError"
+            ? t("Dit apparaat kan de bijlage nu niet lezen. Laat de inspectie open en sla opnieuw op zodra je verbinding hebt.")
+            : t("Opslaan op dit apparaat mislukt. Houd de inspectie open en controleer je opslagruimte en verbinding."));
           return;
         }
         setReviewing(undefined);

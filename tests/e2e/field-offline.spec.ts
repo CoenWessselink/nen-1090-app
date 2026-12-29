@@ -31,6 +31,23 @@ async function pending(page: Page) {
   }));
 }
 
+// Playwright WebKit's setOffline also disables local FileReader and Blob reads.
+// For the photo round-trip block all HTTP(S) traffic and signal the connection
+// change separately. Other scenarios still use the native browser outage.
+async function photoConnection(page: Page, offline: boolean) {
+  if (page.context().browser()?.browserType().name() !== 'webkit') {
+    await page.context().setOffline(offline);
+    return;
+  }
+  const network = /^https?:/;
+  if (offline) await page.context().route(network, route => route.abort('internetdisconnected'));
+  else await page.context().unroute(network);
+  await page.evaluate(disconnected => {
+    Object.defineProperty(navigator, 'onLine', {configurable: true, value: !disconnected});
+    window.dispatchEvent(new Event(disconnected ? 'offline' : 'online'));
+  }, offline);
+}
+
 async function prepare(page: Page) {
   const project = await newProject(page);
   const target = await createWeld(page, project, 'OFF-01');
@@ -46,8 +63,9 @@ async function prepare(page: Page) {
   });
   const put = 'PUT ' + target.endpoint;
   const notice = page.getByTestId('inspection-sync');
-  const goOffline = async () => {
-    await page.context().setOffline(true);
+  const goOffline = async (withPhoto = false) => {
+    if (withPhoto) await photoConnection(page, true);
+    else await page.context().setOffline(true);
     await expect(notice).toContainText('Offline');
     await page.locator('.wi-prepare').getByRole('link', { name: 'OFF-01', exact: true }).click();
     await expect(page).toHaveURL(url => url.pathname === target.route);
@@ -65,7 +83,7 @@ for (const [mode, viewport] of [
     const { target, next, goOffline, notice, requests, put, dossier } = await prepare(page);
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await goOffline();
+    await goOffline(true);
     await page.getByLabel('Algemene opmerkingen', { exact: true }).fill('Lokale controle');
     const image = await page.screenshot({ clip: { x: 0, y: 0, width: 20, height: 20 } });
     await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles({
@@ -86,7 +104,7 @@ for (const [mode, viewport] of [
     const [photos, saved] = await Promise.all([
       page.waitForResponse(r => r.url().endsWith(`/welds/${target.weldId}/photos`) && r.request().method() === 'POST'),
       page.waitForResponse(r => r.url() === target.endpoint && r.request().method() === 'PUT'),
-      page.context().setOffline(false),
+      photoConnection(page, false),
     ]);
     expect(photos.ok()).toBe(true);
     expect(saved.ok()).toBe(true);
@@ -106,9 +124,9 @@ for (const [mode, viewport] of [
     });
     expect(await next.read()).toMatchObject({ persisted: false });
     // Another offline/online cycle must not replay a successful entry.
-    await page.context().setOffline(true);
+    await photoConnection(page, true);
     await expect(notice).toContainText('Offline');
-    await page.context().setOffline(false);
+    await photoConnection(page, false);
     await expect(notice).not.toContainText('Offline');
     await page.reload();
     await expect(button(page, 'Groen bevestigen en opslaan (2)')).toBeEnabled();
@@ -121,6 +139,39 @@ for (const [mode, viewport] of [
     await expect(button(page, 'Formeel vrijgeven')).toBeDisabled();
     await expect(page.getByText(/Synchroniseer eerst de lokale inspecties/)).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('unreadable local photo keeps the draft intact for an explicit retry', async ({page}) => {
+    const { target, goOffline, notice, requests, put } = await prepare(page);
+    await goOffline();
+    const notes = page.getByLabel('Algemene opmerkingen', {exact:true});
+    await notes.fill('Bewaar bij leesfout');
+    const image = await page.screenshot({clip:{x:0,y:0,width:20,height:20}});
+    await page.getByLabel('Foto bij dit controlepunt',{exact:true}).setInputFiles({
+      name:'retry.png',mimeType:'image/png',buffer:image,
+    });
+    await expect(page.getByText('Lokaal geselecteerd',{exact:true})).toBeVisible();
+    await page.evaluate(() => {
+      Object.defineProperty(File.prototype,'arrayBuffer',{configurable:true,value() {
+        return Promise.reject(new DOMException('Unavailable','NotReadableError'));
+      }});
+    });
+    const confirm = button(page,'Groen bevestigen en opslaan (2)');
+    await confirm.click();
+    await expect(page.getByText(/Dit apparaat kan de bijlage nu niet lezen/)).toBeVisible();
+    await expect(page).toHaveURL(url => url.pathname === target.route);
+    await expect(notes).toHaveValue('Bewaar bij leesfout');
+    expect(await pending(page)).toEqual([]);
+    expect(requests).not.toContain(put);
+    await page.evaluate(() => { Reflect.deleteProperty(File.prototype,'arrayBuffer'); });
+    await page.context().setOffline(false);
+    await expect(notice).not.toContainText('Offline');
+    await confirm.click();
+    await expect(notice).toContainText('Inspecties gesynchroniseerd.');
+    expect(requests.filter(r => r === put)).toHaveLength(1);
+    expect(requests.filter(r => r.startsWith('POST ') && r.endsWith('/photos'))).toHaveLength(1);
+    expect(await pending(page)).toEqual([]);
+    expect(await target.read()).toMatchObject({persisted:true,overall_status:'conform',notes:'Bewaar bij leesfout'});
   });
 
   test('a save in a second session blocks stale offline writes and allows comparison', async ({ page, browser }) => {

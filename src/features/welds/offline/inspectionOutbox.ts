@@ -72,6 +72,25 @@ export function sameResult(entry: PendingInspection, live: EvidenceInspectionRun
   return evidence(entry.input.results) === evidence(inspectionItems(live));
 }
 
+// Some WebKit storage modes reject native File objects even when IndexedDB is available.
+// Read each attachment before starting the transaction, so an unreadable file cannot
+// commit a partial inspection. Preserve bytes, MIME type and name without re-encoding.
+type StoredProof = {id: string; name: string; type: string; modified: number; bytes: ArrayBuffer};
+type StoredInspection = Omit<PendingInspection, 'files'> & {files: (StoredProof | LocalProof)[]};
+
+async function storeProof({id, file}: LocalProof): Promise<StoredProof> {
+  const bytes = await file.arrayBuffer();
+  if (bytes.byteLength !== file.size) throw new DOMException('Incomplete file', 'NotReadableError');
+  return {id, name: file.name, type: file.type, modified: file.lastModified, bytes};
+}
+function loadInspection(row: StoredInspection): PendingInspection {
+  const files = row.files.map(proof => 'file' in proof ? proof : {
+    id: proof.id,
+    file: new File([proof.bytes], proof.name, {type: proof.type, lastModified: proof.modified}),
+  });
+  return {...row, files};
+}
+
 let connection: Promise<IDBDatabase> | undefined;
 function database() {
   if (!connection) {
@@ -93,8 +112,13 @@ export async function readOutbox(owner: string): Promise<PendingInspection[]> {
   const db = await database();
   return new Promise((resolve,reject) => {
     const req = db.transaction('outbox').objectStore('outbox').index('owner').getAll(owner);
-    req.onsuccess = () => resolve((req.result as PendingInspection[]).filter(row =>
-      row.owner === owner && row.id === entryId(owner, row.projectId, row.weldId)).sort((a,b) => a.created-b.created));
+    req.onsuccess = () => {
+      try {
+        const entries = (req.result as StoredInspection[]).filter(row =>
+          row.owner === owner && row.id === entryId(owner, row.projectId, row.weldId));
+        resolve(entries.sort((a,b) => a.created-b.created).map(loadInspection));
+      } catch (error) { reject(error); }
+    };
     req.onerror = () => reject(req.error);
   });
 }
@@ -102,6 +126,7 @@ export async function readOutbox(owner: string): Promise<PendingInspection[]> {
 // Compare and replace in ONE transaction. Never drop older rows on quota errors or concurrent edits.
 export async function changeOutbox(entry: PendingInspection, expected: string | null, remove = false) {
   const db = await database();
+  const files = remove ? [] : await Promise.all(entry.files.map(storeProof));
   return new Promise<PendingInspection>((resolve,reject) => {
     const next = {...entry,stamp: crypto.randomUUID()};
     const tx = db.transaction('outbox','readwrite');
@@ -110,7 +135,7 @@ export async function changeOutbox(entry: PendingInspection, expected: string | 
     req.onsuccess = () => {
       if ((req.result?.stamp ?? null) !== expected) {tx.abort();return;}
       if (remove) table.delete(entry.id);
-      else table.put(next);
+      else table.put({...next,files});
     };
     tx.onabort = () => reject(tx.error || new Error('Concurrent edit'));
     tx.oncomplete = () => resolve(next);

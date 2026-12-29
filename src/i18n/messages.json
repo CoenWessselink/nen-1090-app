@@ -1,4 +1,9 @@
 {
+  "Dit apparaat kan de bijlage nu niet lezen. Laat de inspectie open en sla opnieuw op zodra je verbinding hebt.": {
+    "nl": "Dit apparaat kan de bijlage nu niet lezen. Laat de inspectie open en sla opnieuw op zodra je verbinding hebt.",
+    "en": "This device cannot read the attachment right now. Keep the inspection open and save again when connected.",
+    "de": "Das Gerät kann den Anhang momentan nicht lesen. Lass die Inspektion geöffnet und speichere sie erneut, sobald die Verbindung wiederhergestellt ist."
+  },
   "Zoek op lasnummer of project": {
     "nl": "Zoek op lasnummer of project",
     "en": "Search by weld number or project",
