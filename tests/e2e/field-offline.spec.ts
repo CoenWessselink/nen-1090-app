@@ -144,7 +144,7 @@ for (const [mode, viewport] of [
   test('unreadable local photo keeps the draft intact for an explicit retry', async ({page}) => {
     const { target, goOffline, notice, requests, put } = await prepare(page);
     await goOffline();
-    const notes = page.getByLabel('Algemene opmerkingen', {exact:true});
+    const notes = page.getByRole('textbox',{name:'Algemene opmerkingen',exact:true});
     await notes.fill('Bewaar bij leesfout');
     const image = await page.screenshot({clip:{x:0,y:0,width:20,height:20}});
     await page.getByLabel('Foto bij dit controlepunt',{exact:true}).setInputFiles({
@@ -165,7 +165,7 @@ for (const [mode, viewport] of [
     expect(requests).not.toContain(put);
     await page.evaluate(() => { Reflect.deleteProperty(File.prototype,'arrayBuffer'); });
     await page.context().setOffline(false);
-    await expect(notice).not.toContainText('Offline');
+    await expect(notice).toBeHidden();
     await confirm.click();
     await expect(notice).toContainText('Inspecties gesynchroniseerd.');
     expect(requests.filter(r => r === put)).toHaveLength(1);
