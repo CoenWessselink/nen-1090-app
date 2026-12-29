@@ -60,7 +60,7 @@ function Reports() {
       }
     >
       <label className="wi-field">{t("Rapport zoeken")}<Input
-          value={search}
+          type="search" value={search}
           placeholder={t("Project, rapportnaam of type")}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -74,41 +74,41 @@ function Reports() {
         error={reports.error}
         onRetry={() => reports.refetch()}
         empty={
-          !rows.length ? t("Nog geen opgeslagen rapporten gevonden.") : undefined
+          !rows.length ? (search.trim() ? t("Geen rapporten voor deze zoekopdracht.") : t("Nog geen opgeslagen rapporten gevonden.")) : undefined
         }
       >
-        <div className="wi-table-wrap">
+        <div className="wi-table-wrap wi-records" role="region" tabIndex={0} aria-label={t("Rapportarchief")}>
           <table className="wi-table">
             <thead>
               <tr>
-                <th>{t("Rapport")}</th>
-                <th>{t("Project")}</th>
-                <th>{t("Aangemaakt")}</th>
-                <th>{t("Status")}</th>
-                <th>{t("Acties")}</th>
+                <th scope="col">{t("Rapport")}</th>
+                <th scope="col">{t("Project")}</th>
+                <th scope="col">{t("Aangemaakt")}</th>
+                <th scope="col">{t("Status")}</th>
+                <th scope="col">{t("Acties")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={String(row.id)}>
-                  <td>
+                  <td data-label={t("Rapport")}>
                     <strong>{String(row.title || t("Rapport"))}</strong>
                     <small>{String(row.type || "CE-rapport")}</small>
                   </td>
-                  <td>
+                  <td data-label={t("Project")}>
                     {String(
                       row.project_name || row.project_id || t("Project onbekend"),
                     )}
                   </td>
-                  <td>{dateTime(row.created_at)}</td>
-                  <td>
+                  <td data-label={t("Aangemaakt")}>{dateTime(row.created_at)}</td>
+                  <td data-label={t("Status")}>
                     <Badge
                       tone={row.status === "released" ? "success" : "neutral"}
                     >
                       {reviewStatusLabel(row.status)}
                     </Badge>
                   </td>
-                  <td>
+                  <td data-label={t("Acties")}>
                     <div className="wi-actions">
                       {row.project_id ? (
                         <>

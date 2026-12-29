@@ -36,14 +36,20 @@ export function initialWorklistParams(scope: Weld[], params: URLSearchParams): U
   result.set('view', outcomes.has('not_conform') ? 'defects' : outcomes.has('in_control') ? 'reinspection' : 'all');
   return result;
 }
+// Ignore printed separators only for weld identifiers. Keep the saved spelling and all other filters intact.
+function weldSearchKey(value: unknown): string {
+  return String(value ?? '').toLowerCase().replace(/[\s\-‐‑–—]+/g, '');
+}
 export function weldsForWorklist(welds: Weld[], params: URLSearchParams, includeView = true): Weld[] {
-  const search = (params.get('q') || '').toLocaleLowerCase();
+  const search = (params.get('q') || '').trim().toLocaleLowerCase();
+  const number = weldSearchKey(search);
   const assembly = params.get('assembly');
   const view = worklistView(params);
   const status = params.get('status');
   return welds.filter(weld => {
     if (assembly && String(weld.assembly_id) !== assembly) return false;
-    if (search && ![weld.weld_number, weld.weld_no, weld.location, weld.wps, weld.wps_code, weld.welder_name, weld.welders, weld.assembly_name, weld.assembly_code]
+    if (search && !(number && [weld.weld_number, weld.weld_no].some(id => weldSearchKey(id).includes(number)))
+      && ![weld.weld_number, weld.weld_no, weld.location, weld.wps, weld.wps_code, weld.welder_name, weld.welders, weld.assembly_name, weld.assembly_code]
       .some(value => String(value || '').toLocaleLowerCase().includes(search))) return false;
     if (!includeView) return true;
     const outcome = weldOutcome(weld);

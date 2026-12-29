@@ -230,15 +230,15 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
             : undefined
         }
       >
-        <div className="wi-table-wrap">
+        <div className="wi-table-wrap wi-records" role="region" tabIndex={0} aria-label={t("Documenten")}>
           <table className="wi-table">
             <thead>
               <tr>
-                <th>{t("Document")}</th>
-                <th>{t("Type / versie")}</th>
-                <th>{t("Beoordeling")}</th>
-                <th>{t("Gewijzigd")}</th>
-                <th>{t("Acties")}</th>
+                <th scope="col">{t("Document")}</th>
+                <th scope="col">{t("Type / versie")}</th>
+                <th scope="col">{t("Beoordeling")}</th>
+                <th scope="col">{t("Gewijzigd")}</th>
+                <th scope="col">{t("Acties")}</th>
               </tr>
             </thead>
             <tbody>
@@ -246,7 +246,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                 const evidence = documentEvidence(row);
                 return (
                   <tr key={String(row.id)}>
-                    <td>
+                    <td data-label={t("Document")}>
                       <Link
                         to={`/projecten/${projectId}/documenten/${row.id}/viewer`}
                       >
@@ -258,7 +258,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                           : t("Grootte onbekend")}
                       </small>
                     </td>
-                    <td>
+                    <td data-label={t("Type / versie")}>
                       {String(row.document_type || row.type || t("Document"))}
                       <small>
                         {row.version || row.revision
@@ -266,7 +266,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                           : t("Versie niet vastgelegd")}
                       </small>
                     </td>
-                    <td>
+                    <td data-label={t("Beoordeling")}>
                       <Badge
                         tone={
                           evidence.verified
@@ -279,12 +279,12 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                         {evidence.label}
                       </Badge>
                     </td>
-                    <td>
+                    <td data-label={t("Gewijzigd")}>
                       {dateTime(
                         row.updated_at || row.uploaded_at || row.created_at,
                       )}
                     </td>
-                    <td>
+                    <td data-label={t("Acties")}>
                       <div className="wi-actions">
                         <Link
                           to={`/projecten/${projectId}/documenten/${row.id}/viewer`}
@@ -345,14 +345,14 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                 : undefined
             }
           >
-            <div className="wi-table-wrap">
+            <div className="wi-table-wrap wi-records" role="region" tabIndex={0} aria-label={t("Uit bibliotheek koppelen")}>
               <table className="wi-table">
                 <thead>
                   <tr>
-                    <th>{t("Selectie")}</th>
-                    <th>{t("Document")}</th>
-                    <th>{t("Type")}</th>
-                    <th>{t("Versie")}</th>
+                    <th scope="col">{t("Selectie")}</th>
+                    <th scope="col">{t("Document")}</th>
+                    <th scope="col">{t("Type")}</th>
+                    <th scope="col">{t("Versie")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -361,7 +361,7 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                     const linked = rows.some((item) => String(item.id) === id);
                     return (
                       <tr key={id}>
-                        <td>
+                        <td data-label={t("Selectie")}>
                           <input
                             type="checkbox"
                             aria-label={t("{value0} selecteren", { value0: fileLabel(row) })}
@@ -377,12 +377,12 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label={t("Document")}>
                           {fileLabel(row)}
                           {linked ? <small>{t("Al gekoppeld")}</small> : null}
                         </td>
-                        <td>{String(row.document_type || row.type || "—")}</td>
-                        <td>
+                        <td data-label={t("Type")}>{String(row.document_type || row.type || "—")}</td>
+                        <td data-label={t("Versie")}>
                           {String(row.version || row.revision || t("Onbekend"))}
                         </td>
                       </tr>

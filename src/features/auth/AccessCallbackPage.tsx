@@ -66,7 +66,7 @@ export default function AccessCallbackPage() {
   }, [method, state, verify]);
 
   return <PublicAuthShell>
-    <h1 lang="en">Log in to WeldInspectPro</h1>
+    <h1>{t("Inloggen bij WeldInspectPro")}</h1>
     {busy && <p role="status">{t("Je aanmelding wordt gecontroleerd…")}</p>}
     {error && <InlineMessage tone="danger">{t("Je aanmelding kon niet worden bevestigd. Begin opnieuw of log in met e-mail.")}</InlineMessage>}
     {choices.length > 0 && <form onSubmit={event => { event.preventDefault(); if (!busy && tenant) void verify(tenant); }}>

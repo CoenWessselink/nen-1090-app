@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+export const DEMO_WELD_LIMIT = 100;
 export const DEMO_SCENARIOS = ['project', 'inspectie', 'herstel'] as const;
 export type DemoScenario = (typeof DEMO_SCENARIOS)[number];
 export const CHECK_IDS = ['identification', 'surface', 'dimensions'] as const;
@@ -29,11 +30,12 @@ const projectSchema = basisSchema.extend({
 });
 const stateSchema = z.object({
   version: z.literal(1), scenario: z.enum(DEMO_SCENARIOS), revision: z.number().int().positive(),
-  project: projectSchema, welds: z.array(weldSchema).max(100),
+  project: projectSchema, welds: z.array(weldSchema).max(DEMO_WELD_LIMIT),
+  acceptedBasis: z.array(z.string()).max(DEMO_WELD_LIMIT).optional(),
   acknowledgments: z.object({ scope: z.boolean(), evidence: z.boolean(), findings: z.boolean() }),
   review: z.object({ revision: z.number().int().positive(), at: z.string() }).nullable(),
   release: z.object({ revision: z.number().int().positive(), at: z.string() }).nullable(),
-  history: z.array(z.object({ id: z.string(), at: z.string(), action: z.enum(['project', 'basis', 'weld', 'inspection', 'repair', 'reinspection', 'review', 'release']), weld: z.string().optional(), revision: z.number().int().positive() })).max(250),
+  history: z.array(z.object({ id: z.string(), at: z.string(), action: z.enum(['project', 'basis', 'weld', 'inspection', 'repair', 'reinspection', 'review', 'release', 'reopen', 'acceptBasis']), reason: z.string().max(500).optional(), from: z.enum(['review', 'release']).optional(), weld: z.string().optional(), revision: z.number().int().positive() })).max(250),
 }).transform(state => ({
   ...state,
   // V1 stored only the project defaults. Freeze the last known values on
@@ -140,9 +142,10 @@ export function demoWorkList(state: DemoState, selection?: DemoWeldFilter, searc
     ? pending.outcome === 'reinspection' ? 'reinspection' : 'uninspected'
     : counts.not_conform ? 'not_conform' : 'all';
   const filter = selection ?? defaultFilter;
-  const query = search.trim().toLocaleLowerCase();
+  const normalize = (text: string) => text.toLocaleLowerCase().replace(/[\s\-‐‑–]/g, '');
+  const query = normalize(search);
   const visible = rows.filter(({ weld, outcome }) =>
-    (filter === 'all' || outcome === filter) && `${weld.number} ${weld.location}`.toLocaleLowerCase().includes(query));
+    (filter === 'all' || outcome === filter) && normalize(`${weld.number} ${weld.location}`).includes(query));
   const next = visible.find(row => row.outcome === 'uninspected' || row.outcome === 'reinspection')
     ?? visible.find(row => row.outcome === 'not_conform');
   return { counts, filter, visible, next };
@@ -156,11 +159,42 @@ export function afterInspection(state: DemoState, updated: DemoWeld) {
   return { page: open ? 'deviations' : 'report' } as const;
 }
 
+export function changedBasis(weld: DemoWeld, project: DemoProject) {
+  return (Object.keys(weld.basis) as (keyof DemoWeld['basis'])[]).filter(key => weld.basis[key] !== project[key]);
+}
+
+export function acceptsBasis(state: DemoState, weld: DemoWeld): boolean {
+  return !changedBasis(weld, state.project).length || Boolean(state.acceptedBasis?.includes(weld.id));
+}
+
+function historyEntry(state: DemoState, event: Omit<DemoState['history'][number], 'id' | 'at'>) {
+  return [...state.history, { ...event, id: crypto.randomUUID(), at: new Date().toISOString() }].slice(-250);
+}
+
+// A checkbox can acknowledge a historical snapshot but never change its contents.
+export function acceptBasis(state: DemoState, id: string, checked: boolean): DemoState {
+  const weld = state.welds.find(item => item.id === id);
+  if (!weld || !changedBasis(weld, state.project).length || state.review?.revision === state.revision) {
+    throw new Error('Review the changed basis before confirming the dossier');
+  }
+  const accepted = (state.acceptedBasis || []).filter(key => key !== id);
+  return { ...state, acceptedBasis: checked ? [...accepted, id] : accepted,
+    history: checked ? historyEntry(state, { action: 'acceptBasis', revision: state.revision, weld: weld.number }) : state.history };
+}
+
+export function reopenDemo(state: DemoState, reason: string): DemoState {
+  if (!reason.trim() || reason.trim().length > 500 || state.review?.revision !== state.revision) throw new Error('A reason and current review are required');
+  return { ...state, review: null, release: null, acceptedBasis: [],
+    acknowledgments: { scope: false, evidence: false, findings: false },
+    history: historyEntry(state, { action: 'reopen', revision: state.revision, reason: reason.trim(),
+      from: state.release?.revision === state.revision ? 'release' : 'review' }) };
+}
+
 export function demoSourceReady(state: DemoState): boolean {
   return Boolean(state.project.number.trim() && state.project.name.trim() && state.project.client.trim() && state.project.executionClass && state.project.template && state.project.drawing.trim()) && state.welds.length > 0 && state.welds.every(weld => weldOutcome(weld) === 'conform');
 }
 export function canReviewDemo(state: DemoState): boolean {
-  return demoSourceReady(state) && ACKNOWLEDGMENTS.every(key => state.acknowledgments[key]);
+  return demoSourceReady(state) && state.welds.every(weld => acceptsBasis(state, weld)) && ACKNOWLEDGMENTS.every(key => state.acknowledgments[key]);
 }
 export function canReleaseDemo(state: DemoState): boolean {
   return canReviewDemo(state) && state.review?.revision === state.revision;
@@ -170,15 +204,18 @@ export function changeDemoSource(state: DemoState, update: Partial<Pick<DemoStat
   const weldsChanged = update.welds !== undefined && JSON.stringify(update.welds) !== JSON.stringify(state.welds);
   if (!projectChanged && !weldsChanged) return state;
   const revision = state.revision + 1;
-  return { ...state, ...update, revision, acknowledgments: { scope: false, evidence: false, findings: false }, history: [...state.history, { id: crypto.randomUUID(), at: new Date().toISOString(), action, weld, revision }].slice(-250) };
+  const prior = state.review?.revision === state.revision
+    ? { ...state, history: historyEntry(state, { action: 'reopen', revision: state.revision, from: state.release?.revision === state.revision ? 'release' : 'review' }) }
+    : state;
+  return { ...state, ...update, revision, acceptedBasis: [], acknowledgments: { scope: false, evidence: false, findings: false }, history: historyEntry(prior, { action, weld, revision }) };
 }
 export function reviewDemo(state: DemoState): DemoState {
-  if (!canReviewDemo(state)) throw new Error('Demo dossier is not ready for review');
+  if (!canReviewDemo(state) || state.review?.revision === state.revision) throw new Error('Demo dossier is not ready for review');
   const at = new Date().toISOString();
   return { ...state, review: { revision: state.revision, at }, history: [...state.history, { id: crypto.randomUUID(), at, action: 'review' as const, revision: state.revision }].slice(-250) };
 }
 export function releaseDemo(state: DemoState): DemoState {
-  if (!canReleaseDemo(state)) throw new Error('Demo review does not match the source revision');
+  if (!canReleaseDemo(state) || state.release?.revision === state.revision) throw new Error('Demo review does not match the source revision');
   const at = new Date().toISOString();
   return { ...state, release: { revision: state.revision, at }, history: [...state.history, { id: crypto.randomUUID(), at, action: 'release' as const, revision: state.revision }].slice(-250) };
 }

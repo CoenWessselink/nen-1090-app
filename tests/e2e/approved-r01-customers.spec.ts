@@ -15,7 +15,7 @@ test.beforeAll(() => {
 
 async function login(page: Page) {
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
+  await page.getByRole('button', { name: 'Inloggen met wachtwoord', exact: true }).click();
   await page
     .getByRole('textbox', { name: 'E-mail', exact: true })
     .fill('e2e-platform@example.com');
@@ -174,7 +174,7 @@ test('create customer, preserve profile, activate invited admin without sending 
     await invited
       .getByRole('link', { name: 'Naar inloggen', exact: true })
       .click();
-    await invited.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
+    await invited.getByRole('button', { name: 'Inloggen met wachtwoord', exact: true }).click();
     await invited
       .getByRole('textbox', { name: 'E-mail', exact: true })
       .fill(email);

@@ -44,3 +44,46 @@
   .wi-inspection-page .wi-workflow-header h1 { font-size: 20px; }
   .wi-inspection-page .wi-workflow-header { gap: 7px; }
 }
+
+/* Keep the weld and active question together below the application header. */
+.wi-inspection-page .wi-point { scroll-margin-top: 78px; overflow-wrap: anywhere; }
+.wi-inspection-page .wi-point-info { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #40556b; font-size: .9rem; margin-bottom: 6px; }
+.wi-inspection-page .wi-point-info strong { color: #123669; }
+.wi-inspection-page .wi-point h2:focus-visible { outline: 2px solid #205fba; outline-offset: 3px; }
+.wi-inspection-page .wi-point-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wi-inspection-page :is(.wi-point-nav, .wi-result-buttons) .btn { min-height: 44px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.wi-inspection-page .wi-inspection-actions .wi-next-note {
+  background: #ecf4ff; color: #153f7a; border-radius: 6px; border: 1px solid #c1d9fa;
+  padding: 6px 10px; cursor: pointer; font-family: inherit; font-size: .82rem; min-height: 40px;
+  overflow-wrap: anywhere; white-space: normal;
+}
+.wi-inspection-page .wi-next-note strong { text-decoration: underline; text-underline-offset: 2px; }
+.wi-inspection-page .wi-next-note:focus-visible { outline: 3px solid #205fba; outline-offset: 2px; }
+.wi-inspection-page :is(.wi-inspection-context, .wi-criterion small) { color: #40556b; }
+@media (min-width: 901px) {
+  .wi-inspection-page .wi-inspection-layout .wi-criteria {
+    max-height: max(230px, calc(100dvh - 250px)); overflow: auto; padding: 3px;
+  }
+}
+@media (max-width: 900px) {
+  .wi-inspection-page .wi-workflow-body .wi-mobile-criterion-select { display: flex; min-width: 0; }
+  .wi-inspection-page .wi-mobile-criterion-select select { width: 100%; min-width: 0; }
+  .wi-inspection-page .wi-workflow-body .wi-desktop-criteria { display: none; }
+  .wi-inspection-page .wi-workflow-body .wi-inspection-layout { grid-template-columns: minmax(0, 1fr); }
+  .wi-inspection-page .wi-inspection-layout .wi-stack > .card { gap: 12px; }
+  .wi-inspection-page .wi-inspection-layout .wi-stack > .card > p { margin-block: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 600px) {
+  .wi-inspection-page .wi-point h2 { font-size: 1.08rem; line-height: 1.3; }
+  .wi-inspection-page .wi-workflow-body .wi-result-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wi-inspection-page :is(.wi-point-nav, .wi-result-buttons) .btn { font-size: .82rem; padding: 6px; line-height: 1.3; }
+  .wi-inspection-page .wi-result-buttons .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-height: 500px) {
+  .wi-inspection-page .wi-workflow-body .wi-inspection-actions { position: static; }
+}
+.wi-inspection-page .wi-criteria > .wi-criterion { flex-shrink: 0; }
+.wi-inspection-page .wi-observations { border-top: 1px solid #d9e3ec; min-width: 0; }
+.wi-inspection-page .wi-observations > summary { cursor: pointer; color: #174eae; font-size: .93rem; font-weight: 600; padding: 14px 0; }
+.wi-inspection-page .wi-observations > :not(summary) { margin-block: 0 14px; }
+.wi-inspection-page .wi-observations :is(input,textarea,button) { scroll-margin-block: 80px 230px; }

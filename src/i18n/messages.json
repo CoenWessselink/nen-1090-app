@@ -16303,5 +16303,205 @@
     "nl": "Je aanmelding kon niet worden bevestigd. Begin opnieuw of log in met e-mail.",
     "en": "Your sign-in could not be verified. Start again or sign in with email.",
     "de": "Ihre Anmeldung konnte nicht bestätigt werden. Beginnen Sie erneut oder melden Sie sich mit E-Mail an."
+  },
+  "Inloggen bij WeldInspectPro": {
+    "nl": "Inloggen bij WeldInspectPro",
+    "en": "Log in to WeldInspectPro",
+    "de": "Bei WeldInspectPro anmelden"
+  },
+  "Kies hoe je wilt inloggen.": {
+    "nl": "Kies hoe je wilt inloggen.",
+    "en": "Choose how you want to sign in.",
+    "de": "Wähle deine Anmeldemethode."
+  },
+  "Inloggen met wachtwoord": {
+    "nl": "Inloggen met wachtwoord",
+    "en": "Sign in with password",
+    "de": "Mit Passwort anmelden"
+  },
+  "Inloggen met e-mailcode": {
+    "nl": "Inloggen met e-mailcode",
+    "en": "Sign in with email code",
+    "de": "Mit E-Mail-Code anmelden"
+  },
+  "Demo openen": {
+    "nl": "Demo openen",
+    "en": "Open demo",
+    "de": "Demo öffnen"
+  },
+  "Google en passkey zijn nu niet beschikbaar.": {
+    "nl": "Google en passkey zijn nu niet beschikbaar.",
+    "en": "Google and passkey are currently unavailable.",
+    "de": "Google und Passkey sind zurzeit nicht verfügbar."
+  },
+  "Controlepunt {current} van {total}": {
+    "nl": "Controlepunt {current} van {total}",
+    "en": "Checkpoint {current} of {total}",
+    "de": "Prüfpunkt {current} von {total}"
+  },
+  "Naar punt {number}": {
+    "nl": "Naar punt {number}",
+    "en": "Go to point {number}",
+    "de": "Zu Punkt {number}"
+  },
+  "Nog {count} te beoordelen": {
+    "nl": "Nog {count} te beoordelen",
+    "en": "{count} left to review",
+    "de": "Noch {count} zu prüfen"
+  },
+  "Details en bewijs": {
+    "nl": "Details en bewijs",
+    "en": "Details and evidence",
+    "de": "Details und Nachweise"
+  },
+  "Volgende open punt": {
+    "nl": "Volgende open punt",
+    "en": "Next open point",
+    "de": "Nächster offener Punkt"
+  },
+  "Geen rapporten voor deze zoekopdracht.": {
+    "nl": "Geen rapporten voor deze zoekopdracht.",
+    "en": "No reports match your search.",
+    "de": "Keine Berichte für diese Suche."
+  },
+  "Actualiseren en invoer behouden": {
+    "nl": "Actualiseren en invoer behouden",
+    "en": "Refresh and keep my input",
+    "de": "Aktualisieren und Eingaben behalten"
+  },
+  "Afwijkende uitgangspunten": {
+    "nl": "Afwijkende uitgangspunten",
+    "en": "Different inspection basis",
+    "de": "Abweichende Prüfgrundlagen"
+  },
+  "Beoordeeld → concept": {
+    "nl": "Beoordeeld → concept",
+    "en": "Reviewed → draft",
+    "de": "Geprüft → Entwurf"
+  },
+  "Brongegevens gewijzigd": {
+    "nl": "Brongegevens gewijzigd",
+    "en": "Source data changed",
+    "de": "Quelldaten geändert"
+  },
+  "Controleer de gewijzigde uitgangspunten per las in de rapportage.": {
+    "nl": "Controleer de gewijzigde uitgangspunten per las in de rapportage.",
+    "en": "Check the changed basis for each weld in the report.",
+    "de": "Prüfen Sie im Bericht die geänderten Grundlagen je Naht."
+  },
+  "De demo bevat maximaal 100 lassen. Ga verder met controleren of kies een ander voorbeeld.": {
+    "nl": "De demo bevat maximaal 100 lassen. Ga verder met controleren of kies een ander voorbeeld.",
+    "en": "This demo is limited to 100 welds. Continue inspecting or choose another example.",
+    "de": "Die Demo enthält maximal 100 Nähte. Prüfen Sie weiter oder wählen Sie ein anderes Beispiel."
+  },
+  "Dezelfde gegevens zijn aangepast. Kopieer je invoer voor je de nieuwste versie opent.": {
+    "nl": "Dezelfde gegevens zijn aangepast. Kopieer je invoer voor je de nieuwste versie opent.",
+    "en": "The same data was edited. Copy your input before opening the latest version.",
+    "de": "Dieselben Daten wurden geändert. Kopieren Sie Ihre Eingaben, bevor Sie die aktuelle Version öffnen."
+  },
+  "Dit tabblad": {
+    "nl": "Dit tabblad",
+    "en": "This tab",
+    "de": "Dieser Tab"
+  },
+  "Dit voorbeeld is in een ander tabblad gewijzigd.": {
+    "nl": "Dit voorbeeld is in een ander tabblad gewijzigd.",
+    "en": "This example changed in another tab.",
+    "de": "Dieses Beispiel wurde in einem anderen Tab geändert."
+  },
+  "Dossier heropenen": {
+    "nl": "Dossier heropenen",
+    "en": "Reopen dossier",
+    "de": "Dossier erneut öffnen"
+  },
+  "Eerdere uitgangspunten bevestigd": {
+    "nl": "Eerdere uitgangspunten bevestigd",
+    "en": "Earlier basis confirmed",
+    "de": "Bisherige Grundlagen bestätigt"
+  },
+  "Eerdere uitgangspunten blijven geldig voor {number}": {
+    "nl": "Eerdere uitgangspunten blijven geldig voor {number}",
+    "en": "The earlier basis remains valid for {number}",
+    "de": "Die bisherigen Grundlagen bleiben für {number} gültig"
+  },
+  "Foto vergroten · {name}": {
+    "nl": "Foto vergroten · {name}",
+    "en": "Enlarge photo · {name}",
+    "de": "Foto vergrößern · {name}"
+  },
+  "Gewijzigde lassen": {
+    "nl": "Gewijzigde lassen",
+    "en": "Changed welds",
+    "de": "Geänderte Nähte"
+  },
+  "Het dossier wordt weer concept. Controleer alle onderdelen opnieuw voordat je vrijgeeft.": {
+    "nl": "Het dossier wordt weer concept. Controleer alle onderdelen opnieuw voordat je vrijgeeft.",
+    "en": "The dossier will return to draft. Recheck all items before release.",
+    "de": "Das Dossier wird wieder zum Entwurf. Prüfen Sie vor der Freigabe alle Punkte erneut."
+  },
+  "Las {number} opgeslagen.": {
+    "nl": "Las {number} opgeslagen.",
+    "en": "Weld {number} saved.",
+    "de": "Naht {number} gespeichert."
+  },
+  "Nieuwste versie": {
+    "nl": "Nieuwste versie",
+    "en": "Latest version",
+    "de": "Aktuelle Version"
+  },
+  "Nieuwste versie openen": {
+    "nl": "Nieuwste versie openen",
+    "en": "Open latest version",
+    "de": "Aktuelle Version öffnen"
+  },
+  "Opslaan en afdrukken zijn gepauzeerd. Je eigen invoer staat nog in het formulier.": {
+    "nl": "Opslaan en afdrukken zijn gepauzeerd. Je eigen invoer staat nog in het formulier.",
+    "en": "Saving and printing are paused. Your input is still in the form.",
+    "de": "Speichern und Drucken sind angehalten. Ihre Eingaben stehen weiterhin im Formular."
+  },
+  "Punt {index} · {field} ontbreekt": {
+    "nl": "Punt {index} · {field} ontbreekt",
+    "en": "Point {index} · Missing {field}",
+    "de": "Punkt {index} · {field} fehlt"
+  },
+  "Reden voor heropening": {
+    "nl": "Reden voor heropening",
+    "en": "Reason for reopening",
+    "de": "Grund für die Wiedereröffnung"
+  },
+  "Terug naar concept": {
+    "nl": "Terug naar concept",
+    "en": "Return to draft",
+    "de": "Zurück zum Entwurf"
+  },
+  "Toelichting en bewijs": {
+    "nl": "Toelichting en bewijs",
+    "en": "Comment and evidence",
+    "de": "Kommentar und Nachweis"
+  },
+  "Vergelijk de vastgelegde waarden met de huidige projectbasis. Bevestig alleen als de eerdere controle geldig blijft.": {
+    "nl": "Vergelijk de vastgelegde waarden met de huidige projectbasis. Bevestig alleen als de eerdere controle geldig blijft.",
+    "en": "Compare recorded values with the current project basis. Confirm only if the earlier inspection remains valid.",
+    "de": "Vergleichen Sie die erfassten Werte mit der aktuellen Projektgrundlage. Bestätigen Sie nur bei weiterhin gültiger Prüfung."
+  },
+  "Verouderd voorbeeld. Laad de actuele versie voor je afdrukt.": {
+    "nl": "Verouderd voorbeeld. Laad de actuele versie voor je afdrukt.",
+    "en": "Outdated example. Load the latest version before printing.",
+    "de": "Veraltetes Beispiel. Laden Sie vor dem Drucken die aktuelle Version."
+  },
+  "Vrijgegeven → concept": {
+    "nl": "Vrijgegeven → concept",
+    "en": "Released → draft",
+    "de": "Freigegeben → Entwurf"
+  },
+  "{count} van {limit} voorbeeldlassen": {
+    "nl": "{count} van {limit} voorbeeldlassen",
+    "en": "{count} of {limit} demo welds",
+    "de": "{count} von {limit} Beispielnähten"
+  },
+  "Meting, toelichting en bewijs": {
+    "nl": "Meting, toelichting en bewijs",
+    "en": "Measurement, comments and evidence",
+    "de": "Messwert, Erläuterung und Nachweise"
   }
 }

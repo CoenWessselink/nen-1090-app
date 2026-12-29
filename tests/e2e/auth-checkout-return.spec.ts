@@ -20,8 +20,8 @@ async function fixture(page: Page) {
     return route.fulfill({ status: 501, json: { detail: 'Not part of this routing fixture' } });
   });
 }
-async function login(page: Page) {
-  await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
+async function login(page: Page, method = 'Mit Passwort anmelden') {
+  await page.getByRole('button', { name: method, exact: true }).click();
   await page.locator('input[name=email]').fill('route@example.test');
   await page.locator('input[name=password]').fill('Fixture-Password-123!');
   await page.locator('button[type=submit]').click();
@@ -50,7 +50,7 @@ test('public checkout return uses the marketing host, preserving the receipt ide
 test('an expired session resumes the authenticated payment receipt after login', async ({ page }) => {
   await page.goto(`/billing/success?payment_id=${payment}&lang=en`);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  await login(page);
+  await login(page, 'Sign in with password');
   await expect(page).toHaveURL(`/billing/success?payment_id=${payment}&lang=en`);
   await expect(page.getByRole('heading', { name: /Betaling bevestigd|Payment confirmed/ })).toBeVisible();
 });

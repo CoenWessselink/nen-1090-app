@@ -110,3 +110,46 @@ for (const width of [390, 1440]) {
     expect(writes).toEqual([]);
   });
 }
+
+for (const [width, height] of [[360, 640], [390, 844], [844, 390], [768, 1024], [1440, 900]]) {
+  test(`focus and inspection choices follow the active question at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const {writes} = await fixture(page);
+    await page.goto(`/projecten/${projectId}/lassen/${weldId}/inspectie?lang=nl`);
+    const heading = page.locator('.wi-point h2');
+    await expect(heading).toHaveText(source.label.nl);
+    await expect(heading).toBeFocused();
+    const next = page.getByRole('button', { name: 'Volgende controle', exact: true });
+    await next.click();
+    await expect(heading).not.toHaveText(source.label.nl);
+    await expect(heading).toBeFocused();
+    await expect(page.locator('.wi-point-info')).toContainText('2 van 37');
+    for (const element of [heading, page.getByRole('button', { name: 'Conform', exact: true }), next]) {
+      await expect(element).toBeInViewport({ ratio: 0.99 });
+      expect(await element.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      })).toBe(true);
+    }
+    await page.getByRole('button', { name: 'Niet conform', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Toelichting / afwijking', exact: true })).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}
+
+test('document and report cards wrap long names at 360px without losing actions', async ({page}) => {
+  await page.setViewportSize({width:360, height:640});
+  const {writes} = await fixture(page);
+  const title = 'Project-12345_' + 'Constructietekening_Overzicht_BeganeGrond_'.repeat(3) + 'R03.pdf';
+  for (const [endpoint, route] of [['reports','rapportage'], ['documents',`projecten/${projectId}/documenten`]]) {
+    await page.route('**/api/v1/**' + endpoint + '*', req => req.fulfill({ json: { items: [
+      { id: 'report-file', project_id: projectId, title, filename: title, project_name: 'Project', status: 'draft' },
+    ], total: 1 }}));
+    await page.goto('/' + route + '?lang=nl');
+    const card = page.locator('.wi-records tbody tr').first();
+    await expect(card).toContainText(title);
+    await expect(card.locator('td:last-child').first()).toBeVisible();
+    expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  expect(writes).toEqual([]);
+});

@@ -670,3 +670,30 @@
     flex-basis: 100%;
   }
 }
+
+/* The document picker, project documents and report archive share the same reading order. */
+.wi-workflow-body .badge-neutral { color: #40556b; }
+.wi-workflow-body .wi-records:focus-visible { outline: 3px solid #205fba; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .wi-workflow-body .wi-records { min-width: 0; width: 100%; overflow: visible; border: 0; }
+  .wi-workflow-body .wi-records .wi-table { display: block; min-width: 0; width: 100%; }
+  .wi-workflow-body .wi-records thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .wi-workflow-body .wi-records tbody { display: grid; gap: 12px; }
+  .wi-workflow-body .wi-records .wi-table tbody tr {
+    display: grid; min-width: 0; border: 1px solid #d9e3ec; border-radius: 8px;
+    background: #fff; padding: 12px; gap: 10px;
+  }
+  .wi-workflow-body .wi-records .wi-table td {
+    display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; white-space: normal;
+  }
+  .wi-workflow-body .wi-records td[data-label]::before {
+    content: attr(data-label); display: block; color: #40556b; font-size: .8rem; font-weight: 600; margin-bottom: 3px;
+  }
+  .wi-workflow-body .wi-records td .btn { white-space: normal; min-height: 44px; max-width: 100%; }
+  .wi-workflow-body .wi-records td .wi-actions { flex-wrap: wrap; }
+}
+.wi-workflow-body .badge-success { color: #106451; }
+.wi-workflow-body .badge-warning { color: #854806; }
+.wi-workflow-body .badge-info { color: #174eae; }

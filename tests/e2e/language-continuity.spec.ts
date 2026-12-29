@@ -45,6 +45,20 @@ async function login(page: Page) {
   await page.locator('input[name=password]').fill('Fixture-Password-123!');
   await page.locator('form button[type=submit]').click();
 }
+const authLabels = {
+  "nl": {
+    "heading": "Inloggen bij WeldInspectPro",
+    "mail": "Inloggen met wachtwoord"
+  },
+  "de": {
+    "heading": "Bei WeldInspectPro anmelden",
+    "mail": "Mit Passwort anmelden"
+  },
+  "en": {
+    "heading": "Log in to WeldInspectPro",
+    "mail": "Sign in with password"
+  }
+};
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Language fixtures require loopback.');
 });
@@ -53,8 +67,8 @@ for (const language of ['nl', 'de', 'en'] as const) {
     await fixture(page);
     const target = '/billing?billing_cycle=yearly&seats=3';
     await page.goto('/login?next=' + encodeURIComponent(target) + '&lang=' + language);
-    await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
-    await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
+    await expect(page.getByRole('heading', { name: authLabels[language].heading, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: authLabels[language].mail, exact: true }).click();
     await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     await page.locator('form button[type=submit]').click();
     await expect.poll(() => page.locator('input[name=email]').evaluate((node: HTMLInputElement) => node.validationMessage)).toBe(words[language].required);
@@ -63,7 +77,7 @@ for (const language of ['nl', 'de', 'en'] as const) {
     const nextLanguage: Language = language === 'nl' ? 'de' : language === 'de' ? 'en' : 'nl';
     await selector(page).selectOption(nextLanguage);
     await expect(page.locator('html')).toHaveAttribute('lang', nextLanguage);
-    await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { name: authLabels[nextLanguage].heading, exact: true })).toBeVisible();
     await expect(page.locator('form button[type=submit]')).toHaveText(words[nextLanguage].login);
     await expect(page.locator('input[name=email]')).toHaveValue('language@example.test');
     await expect(page.locator('input[name=password]')).toHaveValue('Fixture-Password-123!');
@@ -103,8 +117,8 @@ for (const language of ['nl', 'de', 'en'] as const) {
       expect(query.get('lang')).toBe(language);
       expect(query.get('next')).toBe(target + '&lang=' + language);
       await continuation.click();
-      await expect(page.getByRole('heading', { name: 'Log in to WeldInspectPro', exact: true })).toHaveAttribute('lang', 'en');
-      await page.getByRole('button', { name: 'Sign in with mail', exact: true }).click();
+      await expect(page.getByRole('heading', { name: authLabels[language].heading, exact: true })).toBeVisible();
+      await page.getByRole('button', { name: authLabels[language].mail, exact: true }).click();
       await expect(page.locator('form button[type=submit]')).toHaveText(words[language].login);
     }
     await login(page);

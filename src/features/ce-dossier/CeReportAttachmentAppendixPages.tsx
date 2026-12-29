@@ -51,9 +51,20 @@ export function ceDocumentMime(document: CeDocument) {
   return String(row.mime_type || row.content_type || row.type || '').toLowerCase();
 }
 
+export function photoScopeLabel(value: unknown) {
+  switch (value) {
+    case "weld": return t("Las");
+    case "project": return t("Project");
+    case "inspection": return t("Inspectie");
+    case "material": return t("Materiaal");
+    case "welder": return t("Lasser");
+    default: return val(value);
+  }
+}
+
 export function ceDocumentScope(document: CeDocument) {
   const row = record(document);
-  return val(row.scope || row.linked_scope || row.scope_type || row.category || t("Project"));
+  return photoScopeLabel(row.scope || row.linked_scope || row.scope_type || row.category || t("Project"));
 }
 
 export function ceDocumentDate(document: CeDocument) {
@@ -98,7 +109,12 @@ export function RenderCeAttachmentAppendixPages({
   startPage: number;
   totalPages: number;
 } & ReportChrome) {
-  useLanguage();
+  const language = useLanguage();
+  const documentNote = {
+    nl: "Het register bevat de bestandsgegevens. Download het originele document apart om het bij het rapport te voegen.",
+    en: "The register lists the file details. Download the original separately to include it with the report.",
+    de: "Das Verzeichnis enthält die Dateiangaben. Laden Sie das Original separat herunter, um es dem Bericht beizufügen.",
+  }[language];
   const appendixDocuments = nonImageAppendixDocuments(documents);
   if (!appendixDocuments.length) return null;
 
@@ -131,7 +147,7 @@ export function RenderCeAttachmentAppendixPages({
 
               <div className="rpt-nonpdf-attachment-block">
                 <strong>{t("Documentbijlage opgenomen in dossierregister")}</strong>
-                <p>{t("Deze bijlage is geregistreerd als onderdeel van het CE-dossier met bestandsnaam, type, scope en uploaddatum. De inhoud wordt niet automatisch in een frame geladen, zodat CSP-beleid en beveiligde downloads geen rapportfouten veroorzaken.")}</p>
+                <p>{documentNote}</p>
                 {src ? <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a> : null}
               </div>
             </div>

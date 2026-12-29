@@ -1,9 +1,25 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'compact-translation-catalog',
+    apply: 'build',
+    async load(id) {
+      if (!id.endsWith('/src/i18n/messages.json')) return null;
+      // t() falls back to the source key. Keep all keys, including those
+      // whose text is identical in all languages, for reverse translation.
+      const messages: Record<string, Record<string, string>> = JSON.parse(await readFile(id, 'utf8'));
+      for (const [key, translations] of Object.entries(messages)) {
+        for (const locale of Object.keys(translations)) {
+          if (translations[locale] === key) delete translations[locale];
+        }
+      }
+      return JSON.stringify(messages);
+    },
+  }],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

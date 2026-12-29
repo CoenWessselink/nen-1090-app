@@ -42,7 +42,7 @@ async function makePage(browser, width = 1366) {
 
 async function signIn(page, email, path, organisation) {
   await page.goto(path);
-  await page.getByRole('button',{name:'Sign in with code'}).click();
+  await page.getByRole('button',{name:/^(Inloggen met e-mailcode|Sign in with email code|Mit E-Mail-Code anmelden)$/}).click();
   await page.locator('input[name=email]').fill(email);
   const submit = page.locator('button[type=submit]');
   await submit.click();

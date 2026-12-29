@@ -14,23 +14,28 @@ export { getLanguage, getLocale };
 const systemMessageSources = new Map<string, string>();
 const systemMessageTemplates: Array<{ source: string; prefix: string; pattern: RegExp; keys: string[] }> = [];
 const escapePattern = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-for (const [source, translations] of Object.entries(catalog)) {
-  systemMessageSources.set(source, source);
-  for (const value of Object.values(translations)) systemMessageSources.set(value, source);
-  for (const template of new Set([source, ...Object.values(translations)])) {
-    const fields = [...template.matchAll(/\{(\w+)\}/g)];
-    if (!fields.length || template.replace(/\{\w+\}/g, '').trim().length < 8 || /\}\{/.test(template)) continue;
-    const keys: string[] = []; let offset = 0; let pattern = '^';
-    for (const field of fields) {
-      pattern += escapePattern(template.slice(offset, field.index)) + '([\\s\\S]*?)';
-      keys.push(field[1]); offset = field.index + field[0].length;
+// Creating the reverse lookup and its patterns is only needed for notifications.
+function prepareSystemMessages() {
+  if (systemMessageSources.size) return;
+  for (const [source, translations] of Object.entries(catalog)) {
+    systemMessageSources.set(source, source);
+    for (const value of Object.values(translations)) systemMessageSources.set(value, source);
+    for (const template of new Set([source, ...Object.values(translations)])) {
+      const fields = [...template.matchAll(/\{(\w+)\}/g)];
+      if (!fields.length || template.replace(/\{\w+\}/g, '').trim().length < 8 || /\}\{/.test(template)) continue;
+      const keys: string[] = []; let offset = 0; let pattern = '^';
+      for (const field of fields) {
+        pattern += escapePattern(template.slice(offset, field.index)) + '([\\s\\S]*?)';
+        keys.push(field[1]); offset = field.index + field[0].length;
+      }
+      pattern += escapePattern(template.slice(offset)) + '$';
+      systemMessageTemplates.push({ source, prefix: template.slice(0, fields[0].index), pattern: new RegExp(pattern), keys });
     }
-    pattern += escapePattern(template.slice(offset)) + '$';
-    systemMessageTemplates.push({ source, prefix: template.slice(0, fields[0].index), pattern: new RegExp(pattern), keys });
   }
 }
 /** Use only for application notifications/errors, never names or project data. */
 export function translateSystemMessage(message: string): string {
+  prepareSystemMessages();
   const source = systemMessageSources.get(message);
   if (source) return t(source);
   if (message.length <= 4000) for (const template of systemMessageTemplates) {

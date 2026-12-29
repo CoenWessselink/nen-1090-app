@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n';
 import { builtinItemText } from '@/utils/builtinTemplatePresentation';
-import type { ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 import {
   inspectionResultLabel,
   normalizeInspectionResult,
@@ -72,6 +72,14 @@ function itemComment(item: R) {
   );
 }
 
+export function summaryFindings(controls: R[], presentation?: unknown) {
+  return controls.flatMap((item, index) =>
+    normalizeInspectionResult(statusValue(item)) === "not_conform"
+      ? [{ point: builtinItemText(presentation, item, "label", controlPoint(item, index)), note: itemComment(item), index }]
+      : [],
+  );
+}
+
 export function controlsForWeld(weld: R, inspections: InspectionSource): R[] {
   const current = currentInspectionForWeld(weld, inspections);
   return current ? inspectionControls(current) : [];
@@ -109,10 +117,14 @@ export function RenderWeldControlsTable({
   weld,
   inspections,
   presentations,
+  weldLabel,
+  attachmentRefs,
 }: {
   weld: R;
   inspections: InspectionSource;
   presentations?: Record<string, unknown>;
+  weldLabel?: string;
+  attachmentRefs?: ReadonlyMap<string, { label: string; anchor: string }>;
 }) {
   useLanguage();
   const controls = controlsForWeld(weld, inspections);
@@ -141,7 +153,13 @@ export function RenderWeldControlsTable({
 
   return (
     <table className="rpt-table rpt-table-compact rpt-control-table rpt-control-table-simplified">
+      <colgroup>
+        {[5, 18, 27, 13, 9, 28].map(width => <col key={width} style={{ width: `${width}%` }} />)}
+      </colgroup>
       <thead>
+        {weldLabel && <tr className="rpt-repeat-weld">
+          <th colSpan={6}>{t("Lasnummer")} · {weldLabel} — {t("Opgeslagen controlepunten")}</th>
+        </tr>}
         <tr>
           <th>#</th>
           <th>{t("Groep / sectie")}</th>
@@ -152,8 +170,13 @@ export function RenderWeldControlsTable({
         </tr>
       </thead>
       <tbody>
-        {controls.map((control, index) => (
-          <tr key={`${itemCode(control, index)}-${index}`}>
+        {controls.map((control, index) => {
+          const note = itemComment(control);
+          const long = note.length > 500 || note.split("\n").length > 12;
+          const point = builtinItemText(presentation, control, "label", controlPoint(control, index));
+          return (
+          <Fragment key={`${itemCode(control, index)}-${index}`}>
+          <tr className={long ? "rpt-has-note" : undefined}>
             <td>{index + 1}</td>
             <td>
               {builtinItemText(presentation, control, "group", val(
@@ -163,22 +186,34 @@ export function RenderWeldControlsTable({
                   t("Inspectie"),
               ))}
             </td>
-            <td>{builtinItemText(presentation, control, "label", controlPoint(control, index))}</td>
+            <td>{point}</td>
             <td>{renderControlStatus(statusValue(control))}</td>
             <td>
               {val(control.measured_value)} {val(control.unit, "")}
             </td>
             <td>
-              {itemComment(control)}
+              {long ? <a href={`#rpt-note-${encodeURIComponent(String(weld.id || weldLabel))}-${index}`}>{t("Opmerking / bewijs")} ↓</a> : note}
               {Array.isArray(control.evidence_attachment_ids) &&
               control.evidence_attachment_ids.length ? (
-                <small>
-                  {" "}
-                  · {control.evidence_attachment_ids.length}{t(" bewijsbestanden")}</small>
+                <small className="rpt-control-refs">
+                  {control.evidence_attachment_ids.map((id, i) => {
+                    const ref = attachmentRefs?.get(String(id));
+                    return ref
+                      ? <a key={i} href={`#${ref.anchor}`}>{ref.label}</a>
+                      : <span key={i}>{t("Ontbreekt")} · {String(id)}</span>;
+                  })}
+                </small>
               ) : null}
             </td>
           </tr>
-        ))}
+          {long && (
+            <tr className="rpt-long-note" id={`rpt-note-${encodeURIComponent(String(weld.id || weldLabel))}-${index}`}>
+              <td colSpan={6}><strong>#{index + 1} · {point}</strong><div>{note}</div></td>
+            </tr>
+          )}
+          </Fragment>
+          );
+        })}
       </tbody>
     </table>
   );

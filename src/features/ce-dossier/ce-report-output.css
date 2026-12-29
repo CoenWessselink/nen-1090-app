@@ -1,0 +1,166 @@
+/* The format selection stays with the print action. Keep the app's header clear. */
+.rpt-print-tools {
+  display: flex;
+  position: sticky;
+  top: 76px;
+  z-index: 90;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--rpt-line);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #10233d12;
+}
+.rpt-print-tools select {
+  color: var(--rpt-ink);
+  font: 700 13px/1.3 Inter, Arial, sans-serif;
+  width: auto;
+  background: white;
+  padding: 6px;
+  border: 1px solid #9bb1c4;
+  border-radius: 7px;
+  min-height: 42px;
+}
+.rpt-print-tools .rpt-size { font-size: 12px; color: #35506c; }
+.rpt-print-tools .rpt-print-btn { position: static; min-height: 42px; padding: 10px 14px; }
+.rpt-print-tools button:disabled { opacity: .7; cursor: wait; }
+.rpt-page-wrap .rpt-summary h1 { font-size: 22px; color: var(--rpt-ink); margin-bottom: 6px; }
+.rpt-summary p { margin: 6px 0; font-size: 12px; }
+.rpt-summary .rpt-summary-notice { padding: 10px 12px; border-left: 3px solid var(--rpt-blue); }
+.rpt-summary .rpt-summary-status { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.rpt-summary dt { color: #405972; font-size: 11px; }
+.rpt-summary dd { margin: 3px 0; font-size: 15px; font-weight: bold; }
+.rpt-summary h2 { margin-top: 20px; font-size: 18px; }
+.rpt-summary, .rpt-photo-evidence-card, .rpt-evidence-row { overflow-wrap: anywhere; }
+.rpt-page-wrap .rpt-evidence-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 10px;
+  margin: 0 0 10px;
+  border-left: 3px solid var(--rpt-blue);
+  background: var(--rpt-soft);
+  font-size: 11px;
+  break-after: avoid;
+}
+.rpt-evidence-row a { font-weight: 650; color: #174e9e; }
+.rpt-control-refs > * { display: inline-block; font-size: 10px; margin-right: 5px; }
+.rpt-control-refs { display: block; }
+.rpt-table.rpt-control-table .rpt-repeat-weld th {
+  width: auto;
+  font-size: 11px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--rpt-navy);
+  border-top: 2px solid #315173;
+  background: #e8f0fa;
+}
+.rpt-control-table td:last-child { white-space: pre-wrap; }
+.rpt-register-table th { text-transform: none; letter-spacing: 0; font-size: 10px; }
+.rpt-register-table th, .rpt-register-table td { padding: 6px 3px; }
+.rpt-photo-evidence-card > a { display: block; min-width: 0; }
+.rpt-page-wrap .rpt-photo-evidence-card img { object-fit: contain; height: auto; width: 100%; }
+.rpt-page-wrap .rpt-photo-evidence-card > div { min-width: 0; }
+.rpt-page-wrap :is(.rpt-photo-evidence-card, tr[id]) { scroll-margin-top: 174px; }
+@media screen {
+  .rpt-page-wrap .rpt-anchor-offset { scroll-margin-top: 104px; }
+  .rpt-page-wrap { --rpt-muted: #405972; --rpt-blue: #1d53bc; --rpt-green: #12663c; --rpt-red: #b51a24; }
+  .rpt-page-wrap :is(.rpt-inspection-grid > div span, .rpt-empty, .rpt-kpi span, .rpt-footer, .rpt-table th, .rpt-tenant-logo-box small) {
+    color: #405972;
+  }
+  .rpt-page-wrap .rpt-cover .rpt-meta-table th { color: #fff; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-grid > div:nth-child(3) span { color: #12663c; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-status .rpt-status-green { background: #12663c !important; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-status .rpt-status-orange { background: #944400 !important; }
+  .rpt-page-wrap .rpt-cover .rpt-header-center strong { color: white; background: transparent !important; }
+  .rpt-page-wrap .rpt-cover .rpt-header-center span { color: #f0f6ff; }
+  .rpt-page-wrap .rpt-cover::before, .rpt-page-wrap .rpt-cover::after { display: none; }
+  .rpt-page-wrap .rpt-cover .rpt-header { background: #0b2544; }
+  .rpt-page-wrap .rpt-cover h1, .rpt-page-wrap .rpt-cover .rpt-cover-norms {
+    margin: 0;
+    background: #0b2544;
+    color: #fff;
+    padding: 18px 28px;
+    overflow-wrap: anywhere;
+  }
+  .rpt-page-wrap .rpt-cover .rpt-cover-norms { border-bottom: 4px solid #3475de; margin-bottom: 24px; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-body { padding-top: 0; }
+  .rpt-page-wrap .rpt-cover :is(h1, .rpt-cover-norms) { margin-left: -58px; margin-right: -58px; }
+  .rpt-page-wrap .rpt-cover .rpt-pill { min-height: 42px; height: auto; padding: 7px 15px; }
+  .rpt-page-wrap .rpt-cover .rpt-header-center { font-size: 11px; }
+  .rpt-page-wrap .rpt-page:not(.rpt-cover) .rpt-header-center { font-size: 10px; }
+  .rpt-page-wrap .rpt-table :is(td,th) { line-height: 1.4; }
+  .rpt-page-wrap .rpt-table-compact td { font-size: 11px; }
+  .rpt-page-wrap .rpt-register-scroll { max-width: 100%; overflow-x: auto; }
+  .rpt-page-wrap .rpt-register-scroll table { min-width: 700px; }
+  .rpt-page-wrap .rpt-body { min-width: 0; }
+  .rpt-page-wrap .rpt-photo-evidence-card:target { outline: 2px solid #2563eb; outline-offset: 3px; }
+  .rpt-page-wrap .rpt-page:has(:target),
+  .rpt-page-wrap .rpt-page:has(~ .rpt-page :target),
+  .rpt-page-wrap #photo-evidence:has(:target) .rpt-photo-evidence-card { content-visibility: visible; }
+}
+@media screen and (max-width: 840px) {
+  .rpt-print-tools { gap: 6px; padding: 6px; }
+  .rpt-print-tools .rpt-size { flex: 1 1 70px; text-align: center; }
+  .rpt-print-tools .rpt-print-btn { flex: 1 1 auto; }
+  .rpt-print-tools select { max-width: 100%; font-size: 12px; }
+  .rpt-page-wrap .rpt-anchor-offset { scroll-margin-top: 112px; }
+  .rpt-page-wrap .rpt-summary-status { display: grid; grid-template-columns: 1fr; }
+}
+@media print {
+  .rpt-print-tools { display: none !important; }
+  .rpt-page-wrap .rpt-register-scroll { overflow: visible !important; }
+  .rpt-page-wrap .rpt-control-table thead { display: table-header-group !important; break-inside: avoid !important; }
+  .rpt-page-wrap .rpt-control-table .rpt-long-note,
+  .rpt-page-wrap .rpt-control-table .rpt-long-note td { break-inside: auto !important; page-break-inside: auto !important; }
+  .rpt-page-wrap .rpt-control-table :is(td, th) { padding: 4px; line-height: 1.26; }
+  .rpt-page-wrap .rpt-register-table th { font-size: 9px; }
+  .rpt-page-wrap .rpt-photo-grid { display: block; }
+  .rpt-page-wrap .rpt-photo-evidence-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 6mm;
+    break-inside: avoid !important;
+    padding: 2mm 0;
+    margin: 0 0 3mm;
+  }
+  .rpt-page-wrap .rpt-photo-evidence-card img { max-height: 70mm; display: block; }
+}
+@media print {
+  /* Protect the repeating table header on non-borderless printers. The cover
+     already has its own inset. A section's top padding only affects its first sheet. */
+  @page weld-report { margin-top: 7mm; }
+  @page weld-report:first { margin-top: 0; }
+  .rpt-page-wrap .rpt-page:not(.rpt-cover):not(.rpt-summary) { padding-top: 1mm !important; }
+}
+.rpt-page-wrap .rpt-control-table .rpt-long-note td {
+  width: auto;
+  padding: 8px 12px;
+  background: #f5f8fc;
+}
+@media print {
+  .rpt-page-wrap .rpt-control-table .rpt-has-note { break-after: avoid !important; }
+  .rpt-page-wrap .rpt-control-table .rpt-long-note td { padding: 6px; }
+  .rpt-page-wrap .rpt-control-table .rpt-long-note strong { display: block; break-after: avoid; }
+}
+@media screen and (max-width: 860px) {
+  .rpt-page-wrap .rpt-cover .rpt-cover-body { padding: 0 24px 24px; }
+  .rpt-page-wrap .rpt-cover :is(h1, .rpt-cover-norms) { margin-left: -24px; margin-right: -24px; }
+  .rpt-page-wrap .rpt-cover .rpt-header { padding: 20px; grid-template-columns: 1fr; }
+  .rpt-page-wrap .rpt-cover .rpt-header-center { text-align: left; }
+  .rpt-page-wrap .rpt-cover h1 { font-size: clamp(24px, 6vw, 36px); }
+  .rpt-page-wrap .rpt-cover .rpt-pill { min-width: 0; font-size: 12px; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-grid > div { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-grid small { grid-column: 1; }
+  .rpt-page-wrap .rpt-cover .rpt-cover-grid strong { font-size: 19px; }
+  .rpt-page-wrap .rpt-cover .rpt-tenant-logo-box { min-width: 0; width: 100%; justify-self: start; }
+}
+.rpt-summary-findings h2, .rpt-summary-findings strong { display: block; break-after: avoid; }
+.rpt-summary-findings > div { border-top: 1px solid #ccd7e4; padding-block: 8px; font-size: 12px; }
+.rpt-summary-findings p { white-space: pre-wrap; overflow-wrap: anywhere; }

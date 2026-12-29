@@ -101,3 +101,18 @@ it('keeps a failed upload from enabling repair actions until the user resolves o
   expect(screen.getByRole('button', { name: 'Herstel en historie' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Conform', exact: true })).toBeEnabled();
 });
+it('focuses the active question and returns to the first outstanding check without losing work', async () => {
+  const first = original.sections[0].items[0];
+  const second = { ...first, code: 'B', criterion_key: 'VT:B', label: 'Laslengte' };
+  api.read.mockResolvedValueOnce({ ...original, sections: [{ ...original.sections[0], items: [first, second] }] });
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole('heading', { name: first.label });
+  await user.click(screen.getByRole('button', { name: 'Volgende controle' }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: second.label })).toHaveFocus());
+  await user.click(screen.getByRole('button', { name: 'Conform' }));
+  await user.click(screen.getByRole('button', { name: /Naar punt 1/ }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: first.label })).toHaveFocus());
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  expect(api.save).not.toHaveBeenCalled();
+});

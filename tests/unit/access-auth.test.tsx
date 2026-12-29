@@ -20,8 +20,8 @@ beforeEach(() => {
 it('advertises only configured methods while keeping both native sign-in methods', async () => {
   const { unmount } = render(<MemoryRouter><LoginPage /></MemoryRouter>);
   await waitFor(() => expect(getAccessMethods).toHaveBeenCalled());
-  expect(screen.getByRole('button', { name: 'Sign in with mail' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Sign in with code' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Inloggen met wachtwoord' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Inloggen met e-mailcode' })).toBeVisible();
   expect(screen.queryByRole('button', { name: /Google/ })).toBeNull();
   expect(screen.queryByRole('button', { name: /passkey/i })).toBeNull();
   unmount();
@@ -37,12 +37,12 @@ it('renders the English method chooser in product order and carries a safe recov
     { type: 'google', label: 'Duplicate Google' },
   ] });
   render(<MemoryRouter initialEntries={['/login?next=%2Fhelp&token=discard']}><LoginPage /></MemoryRouter>);
-  expect(await screen.findByText('Choose how you want to sign in.')).toBeVisible();
-  expect(await screen.findByRole('button', { name: 'Sign in with passkey' })).toHaveClass('btn-primary');
+  expect(await screen.findByText('Kies hoe je wilt inloggen.')).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Inloggen met passkey' })).toHaveClass('btn-primary');
   expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
-    'Sign in with passkey', 'Sign in with mail', 'Sign in with Google', 'Sign in with code',
+    'Inloggen met passkey', 'Inloggen met wachtwoord', 'Inloggen met Google', 'Inloggen met e-mailcode',
   ]);
-  expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute('href', '/forgot-password?lang=nl&next=%2Fhelp');
+  expect(screen.getByRole('link', { name: 'Wachtwoord vergeten?' })).toHaveAttribute('href', '/forgot-password?lang=nl&next=%2Fhelp');
   expect(screen.getByRole('link', { name: 'info@weldinspectpro.com' })).toHaveAttribute('href', 'mailto:info@weldinspectpro.com');
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(startAccessSignIn).not.toHaveBeenCalled();
@@ -51,18 +51,18 @@ it('renders the English method chooser in product order and carries a safe recov
 
 it('keeps only the email address when switching between mail and code', async () => {
   render(<MemoryRouter initialEntries={['/login?email=reader%40example.test']}><LoginPage /></MemoryRouter>);
-  await screen.findByText('Google and passkey are currently unavailable.');
+  await screen.findByText('Google en passkey zijn nu niet beschikbaar.');
   const choose = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-  choose('Sign in with mail');
+  choose('Inloggen met wachtwoord');
   expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveValue('reader@example.test');
   fireEvent.change(screen.getByLabelText('Wachtwoord'), { target: { value: 'sample-password' } });
-  choose('Other sign-in options');
-  choose('Sign in with code');
+  choose('Andere inlogmogelijkheden');
+  choose('Inloggen met e-mailcode');
   expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveValue('reader@example.test');
   expect(screen.queryByLabelText('Wachtwoord')).toBeNull();
   expect(requestLoginCode).not.toHaveBeenCalled();
-  choose('Other sign-in options');
-  choose('Sign in with mail');
+  choose('Andere inlogmogelijkheden');
+  choose('Inloggen met wachtwoord');
   expect(screen.getByLabelText('Wachtwoord')).toHaveValue('');
 });
 
@@ -70,13 +70,13 @@ it('hides the code route when disabled even if a provider is configured', async 
   vi.stubEnv('VITE_WELD_LOGIN_CODE', 'false');
   vi.mocked(getAccessMethods).mockResolvedValue({ methods: [{ type: 'google', label: 'Google' }] });
   render(<MemoryRouter><LoginPage /></MemoryRouter>);
-  expect(await screen.findByRole('button', { name: 'Sign in with Google' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Sign in with mail' })).toHaveClass('btn-primary');
-  expect(screen.queryByRole('button', { name: 'Sign in with code' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Sign in with passkey' })).toBeNull();
+  expect(await screen.findByRole('button', { name: 'Inloggen met Google' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Inloggen met wachtwoord' })).toHaveClass('btn-primary');
+  expect(screen.queryByRole('button', { name: 'Inloggen met e-mailcode' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Inloggen met passkey' })).toBeNull();
 });
 
-it.each([['passkeys', 'Sign in with passkey'], ['google', 'Sign in with Google']] as const)(
+it.each([['passkeys', 'Inloggen met passkey'], ['google', 'Inloggen met Google']] as const)(
   'starts just the chosen %s provider and leaves native choices usable after failure', async (type, name) => {
     vi.mocked(getAccessMethods).mockResolvedValue({ methods: [{ type, label: name }] });
     vi.mocked(startAccessSignIn).mockRejectedValueOnce(new Error('Fixture failure'));
@@ -84,7 +84,7 @@ it.each([['passkeys', 'Sign in with passkey'], ['google', 'Sign in with Google']
     fireEvent.click(await screen.findByRole('button', { name }));
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(startAccessSignIn).toHaveBeenCalledExactlyOnceWith(type);
-    expect(screen.getByRole('button', { name: 'Sign in with code' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Inloggen met e-mailcode' })).toBeEnabled();
     expect(requestLoginCode).not.toHaveBeenCalled();
   },
 );

@@ -58,3 +58,95 @@
   .demo-work-heading p { margin:0; }
   .demo-toolbar .btn svg { display:none; }
 }
+
+/* Each question and its actions fit together on a workshop phone. */
+.demo-root .demo-control { scroll-margin-block-start: 10px; }
+.demo-control-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; overflow-wrap:anywhere; }
+.demo-control-head > strong { color:var(--demo-navy); }
+.demo-control h3:focus { outline:none; }
+.demo-root .demo-result-options label {
+  min-height:46px; min-width:0; justify-content:center; padding:9px 5px;
+  overflow-wrap:anywhere; font-size:14px;
+}
+.demo-root .demo-control-next { margin:12px 0 18px; }
+.demo-root .demo-control-next .btn, .demo-root .demo-evidence-actions .btn, .demo-open-item .btn,
+.demo-root .demo-file-picker, .demo-root .demo-inspection > .btn, .demo-root .demo-bar .btn {
+  min-height:44px; font-size:13px;
+}
+.demo-root .demo-inspection-actions .btn { font-size:14px; min-height:46px; overflow-wrap:anywhere; }
+.demo-root .demo-missing {
+  cursor:pointer; padding:6px; background:none; color:#8f312f; text-decoration:underline;
+  border:none; font-size:14px; font-weight:650; min-height:44px; line-height:1.3;
+}
+.demo-root .demo-inspection-actions > span { font-size:13px; }
+.demo-root .demo-report-controls summary { cursor:pointer; display:list-item; padding-block:8px; min-height:44px; font-weight:700; }
+.demo-root .demo-report-controls .demo-check-label { min-height:44px; }
+.demo-basis-diff { margin-block:12px; padding:10px; border-left:3px solid #af6900; background:#fff9ed; }
+.demo-basis-diff p { font-size:14px; margin:4px 0; }
+.demo-conflict, .demo-report-grid > *, .demo-preview-toolbar, .demo-report-paper, .demo-inherited, .demo-history-card, .demo-reopen { min-width:0; overflow-wrap:anywhere; }
+.demo-reopen textarea { font-size:16px; }
+.demo-root .demo-evidence-grid img, .demo-root .demo-report-evidence img {
+  display:block; object-fit:contain; height:auto; width:100%; max-height:220px;
+}
+.demo-evidence-grid > figure { width:100%; max-width:230px; }
+.demo-evidence-grid > figure > button:not(.demo-enlarge) {
+  position:static; width:44px; height:44px; margin:0 6px 6px auto;
+}
+.demo-root .demo-enlarge { display:block; position:static; padding:0; width:100%; height:auto; border:0; border-radius:0; background:#f7fafc; cursor:zoom-in; }
+.demo-large-image { display:block; max-width:100%; max-height:76dvh; margin:auto; object-fit:contain; }
+.demo-root .demo-report-evidence { display:inline-block; width:min(240px,100%); vertical-align:top; margin:8px 8px 8px 0; overflow-wrap:anywhere; }
+.demo-report-evidence figcaption { margin:0 0 4px; font-size:12px; font-weight:600; }
+.demo-result-row p, .demo-report-weld p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.demo-stale-print { display:none; }
+@media screen and (max-width:760px) {
+  .demo-root .demo-inspection-actions { padding:7px; padding-bottom:max(7px,env(safe-area-inset-bottom)); }
+  .demo-root .demo-inspection-actions > span { margin-bottom:4px; }
+  .demo-root .demo-result-options { margin-block:12px; gap:6px; }
+  .demo-root .demo-result-options label { flex-direction:column; gap:3px; text-align:center; font-size:13px; line-height:1.2; }
+  .demo-root .demo-control-next .btn { min-width:0; flex:1; padding-inline:5px; }
+  .demo-root .demo-control-next .btn svg { display:none; }
+  .demo-root .demo-bar-actions { flex-wrap:wrap; gap:4px; }
+  .demo-root .demo-bar-actions .btn { flex:1; font-size:12px; padding:3px; }
+  .demo-root .demo-bar-actions .btn svg { display:none; }
+  .demo-root .demo-field input, .demo-root .demo-field select, .demo-root .demo-field textarea { font-size:16px; }
+  .demo-root .demo-print-now { width:100%; min-height:46px; }
+  .demo-root .demo-report-grid { grid-template-columns:minmax(0,1fr); }
+  .demo-root .demo-report-evidence { margin-right:0; }
+}
+@media screen and (max-height:490px) {
+  .demo-root .demo-control { padding:10px 12px; }
+  .demo-root .demo-control h3, .demo-root .demo-control p, .demo-root .demo-result-options, .demo-root .demo-control-next { margin-block:6px; }
+  .demo-root .demo-control p { font-size:13px; }
+  .demo-root .demo-control h3 { font-size:18px; }
+  .demo-root .demo-result-options legend { margin-bottom:2px; }
+  .demo-root .demo-inspection-actions { padding:6px; }
+  .demo-root .demo-inspection-actions > span { display:none; }
+  .demo-root .demo-inspection-actions .btn { padding:5px; font-size:13px; }
+}
+@media print {
+  html[data-demo-stale] .demo-report-grid, .demo-root:has(.demo-conflict) .demo-report-grid, .demo-conflict,
+  body:has(.demo-root) .overlay-backdrop { display:none!important; }
+  html[data-demo-stale] .demo-stale-print, .demo-root:has(.demo-conflict) .demo-stale-print { display:block!important; }
+  .demo-root .demo-report-weld.demo-report-long { break-inside:auto; }
+  .demo-report-weld .demo-result-row { orphans:3; widows:3; }
+  .demo-root .demo-report-weld { margin:10pt 0; padding-top:7pt; font-size:9pt; }
+  .demo-report-weld h4, .demo-report-basis, .demo-report-paper h3 { break-after:avoid; }
+  .demo-report-paper .demo-report-evidence {
+    break-inside:avoid; display:inline-block; vertical-align:top; width:48%; margin:4pt 1% 4pt 0;
+  }
+  .demo-root .demo-report-evidence img { width:100%; max-height:75mm; object-fit:contain; }
+  .demo-report-evidence figcaption { break-after:avoid; font-size:8pt; }
+  .demo-root .demo-report-evidence .demo-enlarge { background:white; display:block; padding:0; border:0; }
+  .demo-report-signoff { break-inside:avoid; padding-top:6pt; margin-top:8pt; }
+  .demo-report-warning { font-size:8pt; padding-top:4pt; margin-top:4pt!important; }
+  .demo-report-paper th, .demo-report-paper td { padding:4pt; }
+  .demo-report-paper thead { display:table-header-group; }
+  .demo-report-paper table { margin:8pt 0 12pt; }
+  .demo-report-paper p { orphans:3; widows:3; }
+  @page { margin:18mm 15mm 17mm;
+    @bottom-center { content:"DEMO   ·   " counter(page) " / " counter(pages); letter-spacing:0.4pt; }
+  }
+}
+@media print {
+  html:has(.demo-root), body:has(.demo-root) #root { background:#fff!important; }
+}

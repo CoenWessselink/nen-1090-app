@@ -1,5 +1,5 @@
 import { marketingUrl } from '@/lib/publicSite';
-import { useLanguage, LanguageSelect } from '@/i18n';
+import { t, useLanguage, LanguageSelect } from '@/i18n';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { authContinuationPath } from './auth-utils';
@@ -19,8 +19,8 @@ export function PublicAuthShell({ children, showDemo = false }: { children: Reac
         <a className="wi-auth-contact" href="mailto:info@weldinspectpro.com">info@weldinspectpro.com</a>
       </section>
       <footer className="wi-auth-footer">
-        <a lang="en" href={marketingUrl('home', language)}>WeldInspectPro</a>
-        {showDemo && <a lang="en" href={'/demo/?lang=' + language}>Open demo</a>}
+        <a href={marketingUrl('home', language)}>WeldInspectPro</a>
+        {showDemo && <a href={'/demo/?lang=' + language}>{t("Demo openen")}</a>}
         <LanguageSelect />
       </footer>
     </main>

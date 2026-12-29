@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACKNOWLEDGMENTS, CHECK_IDS, afterInspection, demoWorkList, answersComplete, blankAnswers, canReleaseDemo,
+  DEMO_WELD_LIMIT, acceptBasis, changedBasis, reopenDemo, ACKNOWLEDGMENTS, CHECK_IDS, afterInspection, demoWorkList, answersComplete, blankAnswers, canReleaseDemo,
   canReviewDemo, changeDemoSource, createDemoState, demoSourceReady, demoStorageKey,
   newDemoWeld, nextInspection, persistDemoState, readDemoState, releaseDemo, reviewDemo,
   sampleEvidence, validateDemoState, weldOutcome, type DemoAnswers, type DemoState,
@@ -165,7 +165,11 @@ describe('public demo business journey', () => {
     expect(canReleaseDemo(edited)).toBe(false);
     for (const key of ACKNOWLEDGMENTS) edited.acknowledgments[key] = true;
     expect(canReleaseDemo(edited)).toBe(false);
-    const rereleased = releaseDemo(reviewDemo(edited));
+    expect(() => reviewDemo(edited)).toThrow();
+    expect(changedBasis(edited.welds[0], edited.project)).toEqual(['drawing']);
+    const acknowledged = edited.welds.reduce((value,weld) => acceptBasis(value,weld.id,true),edited);
+    expect(acknowledged.welds[0].basis.drawing).toEqual(released.project.drawing);
+    const rereleased = releaseDemo(reviewDemo(acknowledged));
     expect(rereleased.history.filter(item => item.action === 'release')).toHaveLength(2);
     expect(rereleased.release?.revision).toBe(edited.revision);
   });
@@ -230,5 +234,44 @@ describe('demo weld defaults', () => {
     state.welds[0].basis.wps = '';
     state.project.wps = 'new default';
     expect(validateDemoState(state, 'inspectie')?.welds[0].basis.wps).toBe('');
+  });
+});
+
+describe('demo review guards', () => {
+  it('records why a reviewed or released dossier is reopened and invalidates all confirmations', () => {
+    const released = releaseDemo(reviewDemo(ready()));
+    expect(() => reopenDemo(released, ' ')).toThrow();
+    const draft = reopenDemo(released, '  Updated checks  ');
+    expect(draft.history.at(-1)).toMatchObject({action:'reopen',reason:'Updated checks',from:'release',revision:1});
+    expect(draft.review).toBeNull();
+    expect(draft.release).toBeNull();
+    expect(canReviewDemo(draft)).toBe(false);
+    expect(ACKNOWLEDGMENTS.every(key => !draft.acknowledgments[key])).toBe(true);
+    expect(validateDemoState(draft, 'inspectie')).toEqual(draft);
+  });
+
+  it('requires explicit acceptance for every changed weld and invalidates acceptance after a change', () => {
+    const start = ready();
+    start.project.wps = 'new WPS';
+    const partiallyAccepted = start.welds.slice(1).reduce((state,weld)=>acceptBasis(state,weld.id,true),start);
+    expect(canReviewDemo(partiallyAccepted)).toBe(false);
+    const accepted = acceptBasis(partiallyAccepted,start.welds[0].id,true);
+    expect(canReviewDemo(accepted)).toBe(true);
+    expect(canReviewDemo(acceptBasis(accepted,start.welds[0].id,false))).toBe(false);
+    const modified = changeDemoSource(accepted,{project:{...accepted.project,drawing:'C'}},'basis');
+    expect(modified.acceptedBasis).toEqual([]);
+  });
+
+  it('keeps weld numbers intact while ignoring spaces and hyphens when searching', () => {
+    for (const search of ['L003', 'L 003', 'l-003', 'L–003', '003', 'kolomvoet']) {
+      expect(demoWorkList(createDemoState('inspectie'),undefined,search).next?.weld.number).toBe('L-003');
+    }
+  });
+  it('keeps the hundredth weld and blocks the next one', () => {
+    const state = createDemoState('project');
+    state.welds = Array.from({length:DEMO_WELD_LIMIT}, (_,i)=>newDemoWeld('W-'+i));
+    expect(validateDemoState(state, 'project')?.welds).toHaveLength(100);
+    state.welds.push(newDemoWeld('W-101'));
+    expect(validateDemoState(state, 'project')).toBeNull();
   });
 });

@@ -9,12 +9,12 @@ const weldId = postgres.saved.weld_id;
 const note = 'SOFTWARETEST: fictieve beoordelingswaarde om de applicatie te controleren. Geen beoordeling van een echte las.';
 const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#dbeafe"/><text x="50" y="190" font-size="40" font-family="Inter, Arial, sans-serif" fill="#10233d">SOFTWARETEST</text></svg>')}`;
 
-async function reportFixture(page: Page, withDocument = false) {
+async function reportFixture(page: Page, withDocument = false, verdict = "conform") {
   const writes: string[] = [];
   const checks = postgres.saved.checks.map(check => ({
     ...check, measured_value: '', unit: '', comment: check.code === 'vt_completed' ? note : '',
-    result: check.code === 'vt_completed' ? 'conform' : 'niet_gecontroleerd',
-    status: check.code === 'vt_completed' ? 'conform' : 'niet_gecontroleerd',
+    result: check.code === 'vt_completed' ? verdict : 'niet_gecontroleerd',
+    status: check.code === 'vt_completed' ? verdict : 'niet_gecontroleerd',
     evidence_attachment_ids: check.code === 'vt_completed' ? ['test-photo'] : [],
   }));
   const aggregate = {
@@ -194,3 +194,28 @@ test(`the existing ${target} table-of-contents link reaches its section on a fre
   expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
 });
 }
+
+test('the summary is a separate print choice and evidence is shown once in the dossier', async ({ page }, info) => {
+  const fixture = await reportFixture(page, true, 'not_conform');
+  await page.goto(`/projecten/${projectId}/ce-report?lang=nl`);
+  const version = page.getByRole('combobox', { name: 'Afdrukversie' });
+  await expect(version).toHaveValue('full');
+  await expect(page.locator('.rpt-photo-evidence-card img')).toHaveCount(1);
+  await expect(page.locator('.rpt-control-refs a')).toHaveAttribute('href', '#photo-APP-001');
+  await expect(page.locator('.rpt-repeat-weld')).toContainText('TEST-L001');
+  await page.locator('.rpt-control-refs a').click();
+  await expect(page.locator('#photo-APP-001 img')).toBeInViewport();
+  await version.selectOption('short');
+  await expect(page.locator('.rpt-summary')).toContainText('TEST-L001');
+  await expect(page.locator('.rpt-summary')).toContainText('Niet conform · niet vrijgegeven');
+  await expect(page.locator('.rpt-summary-findings')).toContainText(note);
+  await expect(page.locator('.rpt-size')).toContainText('A4');
+  await expect(page.locator('.rpt-page')).toHaveCount(1);
+  await expect(page.locator('.rpt-control-table, .rpt-photo-evidence-card')).toHaveCount(0);
+  await page.pdf({ path: info.outputPath('summary.pdf'), format: 'A4', preferCSSPageSize: true, printBackground: true });
+  await version.selectOption('full');
+  await expect(page.locator('.rpt-control-table')).toContainText(note);
+  await expect(page.locator('#photo-APP-001 img')).toHaveCSS('object-fit', 'contain');
+  expect(fixture.writes).toEqual([]);
+  expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
+});

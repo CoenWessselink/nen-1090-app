@@ -23,21 +23,22 @@ import {
 import { useSession } from "@/app/session/SessionContext";
 import {
   RenderControlsAuditRows,
+  summaryFindings,
   RenderInspectionCompletenessRow,
   RenderWeldControlsTable,
-  controlsCountForWeld,
+  controlsForWeld,
+  inspectionForWeld,
 } from "@/features/ce-dossier/ceReportInspectionControls";
 import {
   RenderCeAttachmentAppendixPages,
   ceDocumentDate,
-  ceDocumentMime,
   ceDocumentName,
   ceDocumentScope,
   ceDocumentSource,
   ceDocumentTypeLabel,
   isCeImageDocument,
-  isCePdfDocument,
   nonImageAppendixDocuments,
+  photoScopeLabel,
 } from "@/features/ce-dossier/CeReportAttachmentAppendixPages";
 import type { CeDocument, Project } from "@/types/domain";
 import {
@@ -52,21 +53,32 @@ import { reportCompleteness } from "./reportCompleteness";
 import "./ce-report-print.css";
 import "./ce-report-print-parity.css";
 import "./ce-report-print-cover-fix.css";
+import "./ce-report-output.css";
+
+const printCopy = {
+  nl: {
+    format: "Afdrukversie", full: "Volledig dossier", short: "Kort overzicht",
+    approx: "ca.", page: "A4-pagina", pages: "A4-pagina’s", checks: "Punten", preparing: "Afdruk voorbereiden…",
+    details: "Lasregister en vastgelegde afwijkingen. Het volledige dossier bevat alle controlepunten, foto’s en bijlageverwijzingen.",
+    attachments: "Open het origineel via de bestandsnaam. Documenten zijn afzonderlijke downloads.",
+  },
+  en: {
+    format: "Print version", full: "Full dossier", short: "Summary",
+    approx: "approx.", page: "A4 page", pages: "A4 pages", checks: "Checks", preparing: "Preparing to print…",
+    details: "Weld register and recorded nonconformities. The full dossier includes all checks, photos and attachment references.",
+    attachments: "Open the original using the file name. Documents are separate downloads.",
+  },
+  de: {
+    format: "Druckversion", full: "Vollständiges Dossier", short: "Kurzübersicht",
+    approx: "ca.", page: "A4-Seite", pages: "A4-Seiten", checks: "Punkte", preparing: "Druck wird vorbereitet…",
+    details: "Nahtregister und erfasste Abweichungen. Die vollständige Akte enthält alle Prüfpunkte, Fotos und Anhangsverweise.",
+    attachments: "Das Original über den Dateinamen öffnen. Dokumente werden separat heruntergeladen.",
+  },
+};
 
 function val(v: unknown, fallback = "—") {
   if (v === null || v === undefined || v === "") return fallback;
   return String(v);
-}
-
-function photoScopeLabel(value: unknown) {
-  switch (value) {
-    case "weld": return t("Las");
-    case "project": return t("Project");
-    case "inspection": return t("Inspectie");
-    case "material": return t("Materiaal");
-    case "welder": return t("Lasser");
-    default: return val(value);
-  }
 }
 
 function fmtDate(v?: string | null) {
@@ -182,18 +194,20 @@ function sameId(a: unknown, b: unknown) {
 function documentMatchesWeld(document: CeDocument, weld: R) {
   const row = docRecord(document);
   const number = weldNumber(weld);
+  const explicitWeld = row.weld_id || row.weldId || row.linked_weld_id ||
+    (String(row.scope_type || row.scope || "").toLowerCase() === "weld" && row.scope_id);
+  if (explicitWeld) return sameId(explicitWeld, weld.id);
   return (
-    sameId(row.weld_id, weld.id) ||
-    sameId(row.weldId, weld.id) ||
-    sameId(row.linked_weld_id, weld.id) ||
     sameId(row.entity_id, weld.id) ||
     sameId(row.object_id, weld.id) ||
-    (String(row.scope_type || row.scope || "").toLowerCase() === "weld" &&
-      sameId(row.scope_id, weld.id)) ||
     sameId(row.weld_number, number) ||
     sameId(row.weld_no, number) ||
     sameId(row.weld, number)
   );
+}
+
+function appendixLabel(index: number) {
+  return `APP-${String(index + 1).padStart(3, "0")}`;
 }
 
 async function waitForReportAssets() {
@@ -283,7 +297,9 @@ export function CeReportPrintPage() {
   return <ReportPrintDocument key={projectId} />;
 }
 function ReportPrintDocument() {
-  useLanguage();
+  const copy = printCopy[useLanguage()];
+  const [summary, setSummary] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const { projectId = "" } = useParams();
   const [project, setProject] = useState<Project | null>(null);
   const [aggregate, setAggregate] = useState<CeAggregateResponse | null>(null);
@@ -398,12 +414,14 @@ function ReportPrintDocument() {
       active = false;
       window.cancelAnimationFrame(frame);
     };
-  }, [loading, error, aggregate]);
+  }, [loading, error, aggregate, summary]);
 
   const printReport = useCallback(async () => {
-    if (loading || error || assetError || !aggregate) return;
+    if (loading || error || assetError || !aggregate || preparing) return;
+    setPreparing(true);
     try {
       await waitForReportAssets();
+      await document.fonts?.ready;
       if (
         document.documentElement.getAttribute("data-ce-report-ready") === "1" &&
         document.documentElement.getAttribute("data-ce-report-blocked") !== "1"
@@ -417,8 +435,10 @@ function ReportPrintDocument() {
           t("Niet alle rapportbestanden zijn geladen. Probeer opnieuw voordat je afdrukt."),
         ),
       );
+    } finally {
+      setPreparing(false);
     }
-  }, [loading, error, assetError, aggregate]);
+  }, [loading, error, assetError, aggregate, preparing]);
 
   const completeness = reportCompleteness((aggregate as unknown as R | null)?.review_state);
   const score = completeness.percentage;
@@ -438,22 +458,66 @@ function ReportPrintDocument() {
   );
   const wpsRows = useMemo(() => (aggregate?.wps || []) as R[], [aggregate]);
   const welders = useMemo(() => (aggregate?.welders || []) as R[], [aggregate]);
-  const photoDocuments = useMemo(
-    () => documents.filter(isCeImageDocument),
-    [documents],
-  );
+  const { photoDocuments, attachmentRefs, photoRefs } = useMemo(() => {
+    const photoDocuments: CeDocument[] = [];
+    const attachmentRefs = new Map<string, { anchor: string; label: string }>();
+    const photoRefs = new Map<CeDocument, { anchor: string; label: string }>();
+    documents.forEach((doc, index) => {
+      const id = String(docRecord(doc).id ?? "");
+      const image = isCeImageDocument(doc);
+      const label = appendixLabel(index);
+      // Only a stable source ID identifies a duplicate. Different files often share a name.
+      const ref = (id && attachmentRefs.get(id)) ||
+        { label, anchor: `${image ? "photo" : "attachment"}-${label}` };
+      if (id) attachmentRefs.set(id, ref);
+      if (image) {
+        photoRefs.set(doc, ref);
+        if (ref.label === label) photoDocuments.push(doc);
+      }
+    });
+    return { photoDocuments, attachmentRefs, photoRefs };
+  }, [documents]);
   // Keep the overview and the detail pages on the same set of controls,
   // outcomes and image links. Compute once, not again per table and page.
   const weldRows = useMemo(
-    () => welds.map((weld, index) => ({
-      weld,
-      ordinal: index + 1,
-      outcome: inspectionOutcomeForWeld(weld, inspections),
-      count: controlsCountForWeld(weld, inspections),
-      photos: photoDocuments.filter(document => documentMatchesWeld(document, weld)),
-    })),
+    () => welds.map((weld, index) => {
+      const controls = controlsForWeld(weld, inspections);
+      const inspection = inspectionForWeld(weld, inspections);
+      const files = new Set(controls.flatMap(control =>
+        Array.isArray(control.evidence_attachment_ids) ? control.evidence_attachment_ids.map(String) : []));
+      return {
+        weld,
+        ordinal: index + 1,
+        outcome: inspectionOutcomeForWeld(weld, inspections),
+        controls, inspectionId: String(inspection?.id || ""),
+        count: controls.length,
+        photos: photoDocuments.filter(doc => {
+          const row = docRecord(doc);
+          return files.has(String(row.id)) || documentMatchesWeld(doc, weld) ||
+            (row.scope_type === "inspection" && sameId(row.scope_id, inspection?.id));
+        }),
+      };
+    }),
     [welds, inspections, photoDocuments],
   );
+  const findings = summary ? weldRows.flatMap(({ weld, controls, inspectionId }) =>
+    summaryFindings(controls, aggregate?.inspection_template_presentations?.[inspectionId])
+      .map(finding => ({ ...finding, number: weldNumber(weld) }))) : [];
+  const photoWelds = useMemo(() => {
+    const labels = new Map<CeDocument, string[]>();
+    for (const { weld, photos, controls } of weldRows) {
+      for (const doc of photos) {
+        const group = labels.get(doc) ?? [];
+        const id = String(docRecord(doc).id ?? "");
+        const points = controls.flatMap((item, index) =>
+          id && Array.isArray(item.evidence_attachment_ids) && item.evidence_attachment_ids.some(value => String(value) === id)
+            ? ["#" + (index + 1)] : []);
+        group.push(weldNumber(weld) + (points.length ? " (" + points.join(", ") + ")" : ""));
+        labels.set(doc, group);
+      }
+    }
+    return labels;
+  }, [weldRows]);
   const documentAppendixRows = useMemo(
     () => nonImageAppendixDocuments(documents),
     [documents],
@@ -483,6 +547,12 @@ function ReportPrintDocument() {
   const attachmentDetailsStartPage = appendixPage + 1;
   const auditPage = attachmentDetailsStartPage + documentAppendixRows.length;
   const totalPages = auditPage;
+  // Indicative A4 lengths. Only the browser knows final pagination after
+  // laying out notes, translated labels, photos and custom print settings.
+  const registerExtra = Math.max(0, Math.ceil((welds.length - 28) / 35));
+  const approximatePages = summary ? 1 + Math.max(0, Math.ceil((welds.length + findings.reduce((lines, item) => lines + 1 + Math.ceil(item.note.length / 130), 0) - 19) / 32))
+    : totalPages + registerExtra + Math.max(0, Math.ceil(photoDocuments.length / 3) - 1)
+      + weldRows.reduce((extra, row) => extra + Math.max(0, Math.ceil((row.count - 16) / 24)), 0);
 
   const exportId = useMemo(
     () => crypto.randomUUID?.() || `rpt-${Date.now()}`,
@@ -566,7 +636,7 @@ function ReportPrintDocument() {
 
   // Named @page margin boxes inherit custom properties from the root.
   // Use a quoted string value so the project code is always literal text.
-  const sheetLabel = [projCode.slice(0, 40), evidence.label, generatedAt.slice(0, 10),
+  const sheetLabel = [projCode.slice(0, 40), ...(summary ? [copy.short] : []), evidence.label, generatedAt.slice(0, 10),
     t("Export ID ") + exportId.slice(0, 8)].join(" · ");
   useEffect(() => {
     const root = document.documentElement;
@@ -630,19 +700,101 @@ function ReportPrintDocument() {
     generatedAt,
   )?.slice(0, -4);
 
+  const register = (
+    <div className="rpt-register-scroll" role="region" aria-label={t("Lasregister")} tabIndex={0}>
+    <table className="rpt-table rpt-table-compact rpt-register-table">
+      <colgroup>
+        {[12,12,14,11,9,10,16,8,8].map((width, i) => <col key={i} style={{ width: width + "%" }} />)}
+      </colgroup>
+      <thead>
+        <tr>
+          <th>{t("Las")}</th>
+          <th>{t("Locatie")}</th>
+          <th>{t("Lasmethode")}</th>
+          <th>{t("Materiaal")}</th>
+          <th>{t("WPS")}</th>
+          <th>{t("Lasser")}</th>
+          <th>{t("Resultaat")}</th>
+          <th title={t("Controlepunten")}>{copy.checks}</th>
+          <th>{t("Foto’s")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {welds.length ? (
+          weldRows.map(({ weld: w, photos: weldPhotos, outcome, count }, i) => {
+            return (
+              <tr key={String(w.id || i)}>
+                <td>
+                  <strong>
+                    {weldNumber(w)}
+                  </strong>
+                </td>
+                <td>{val(w.location)}</td>
+                <td>{val(w.process || w.welding_process)}</td>
+                <td>
+                  {val(w.material || w.material_name || w.material_grade)}
+                </td>
+                <td>{val(w.wps || w.wps_number || w.wps_id)}</td>
+                <td>{val(w.welder_name || w.welders || w.welder_id)}</td>
+                <td
+                  className={resultClass(outcome)}
+                >
+                  {resultLabel(outcome)}
+                </td>
+                <td
+                  className={
+                    count === 0
+                      ? "rpt-status-red"
+                      : "rpt-status-green"
+                  }
+                >
+                  {count || t("Ontbreekt")}
+                </td>
+                <td>
+                  {weldPhotos.length ||
+                    val(w.photo_count || w.photos_count || "")}
+                </td>
+              </tr>
+            );
+          })
+        ) : (
+          <tr>
+            <td colSpan={9} className="rpt-empty">{t("Geen lassen geregistreerd")}</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+    </div>
+  );
+
+  function changeFormat(short: boolean) {
+    if (short === summary || preparing) return;
+    document.documentElement.removeAttribute("data-ce-report-ready");
+    document.documentElement.removeAttribute("data-ce-report-blocked");
+    setAssetError(null);
+    setSummary(short);
+    window.scrollTo(0, 0);
+  }
+
   return (
-    <div className="rpt-page-wrap" data-ce-report-pdf-title={pdfTitle}>
-      <button
-        type="button"
-        className="rpt-print-btn"
-        disabled={Boolean(assetError)}
-        onClick={() => void printReport()}
-      >
-        ⎙{" "}
-        {evidence.released
-          ? t("Afdrukken / PDF opslaan")
-          : t("Concept afdrukken / PDF opslaan")}
-      </button>
+    <div className="rpt-page-wrap" key={summary ? "short" : "full"}
+      data-ce-report-pdf-title={summary && pdfTitle ? copy.short + " - " + pdfTitle : pdfTitle}>
+      <div className="rpt-print-tools">
+        <select aria-label={copy.format} value={summary ? "short" : "full"} disabled={preparing}
+          onChange={event => changeFormat(event.target.value === "short")}>
+          <option value="full">{copy.full}</option>
+          <option value="short">{copy.short}</option>
+        </select>
+        <span className="rpt-size" aria-live="polite">
+          {copy.approx} {approximatePages} {approximatePages === 1 ? copy.page : copy.pages}
+        </span>
+        <button type="button" className="rpt-print-btn" disabled={Boolean(assetError) || preparing}
+          aria-busy={preparing} onClick={() => void printReport()}>
+          {preparing ? copy.preparing : evidence.released
+            ? t("Afdrukken / PDF opslaan")
+            : t("Concept afdrukken / PDF opslaan")}
+        </button>
+      </div>
       {assetError ? (
         <div role="alert" className="rpt-error">
           <p>{assetError}</p>
@@ -653,6 +805,38 @@ function ReportPrintDocument() {
         </div>
       ) : null}
 
+      {summary ? (
+        <section className="rpt-page rpt-summary" data-print-section="true">
+          {header()}
+          <div className="rpt-body">
+            <h1>{copy.short} · {projName}</h1>
+            <p>{t("Projectnummer ")}{projCode} · {projClient} · {projExc}</p>
+            <p className="rpt-summary-notice">{copy.details}</p>
+            <dl className="rpt-summary-status">
+              <div><dt>{t("Dossierstatus")}</dt><dd>{evidence.label}</dd></div>
+              <div><dt>{t("Volledigheid dossier")}</dt><dd>{completenessLabel}</dd></div>
+              <div><dt>{t("Beoordeelde lassen")}</dt><dd>{evidence.inspected} / {evidence.total}</dd></div>
+            </dl>
+            <p className="rpt-mono">{t("Bronhash")} · {sourceHash}</p>
+            <p>{t("Rapport-ID")} · {exportId} · {fmtDate(generatedAt)}</p>
+            <h2>{t("Lasregister")}</h2>
+            {register}
+            {findings.length > 0 && (
+              <div className="rpt-summary-findings">
+                <h2>{t("Afwijkingen")} · {findings.length}</h2>
+                {findings.map(({ number, point, index, note }, i) => (
+                  <div key={i}>
+                    <strong>{number} · #{index + 1} · {point}</strong>
+                    <p>{note}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {footer(1, 1)}
+        </section>
+      ) : (
+      <>
       <section className="rpt-page rpt-cover" data-print-section="true">
         {header()}
         <div className="rpt-cover-body">
@@ -985,65 +1169,7 @@ function ReportPrintDocument() {
         {header()}
         <div className="rpt-body">
           <h2>{t("4. Lasregister")}</h2>
-          <table className="rpt-table rpt-table-compact">
-            <thead>
-              <tr>
-                <th>{t("Lasnummer")}</th>
-                <th>{t("Locatie")}</th>
-                <th>{t("Lasmethode")}</th>
-                <th>{t("Materiaal")}</th>
-                <th>{t("WPS")}</th>
-                <th>{t("Lasser")}</th>
-                <th>{t("Resultaat")}</th>
-                <th>{t("Controlepunten")}</th>
-                <th>{t("Foto’s")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {welds.length ? (
-                weldRows.map(({ weld: w, photos: weldPhotos, outcome, count }, i) => {
-                  return (
-                    <tr key={String(w.id || i)}>
-                      <td>
-                        <strong>
-                          {val(w.weld_number || w.weld_no || w.code)}
-                        </strong>
-                      </td>
-                      <td>{val(w.location)}</td>
-                      <td>{val(w.process || w.welding_process)}</td>
-                      <td>
-                        {val(w.material || w.material_name || w.material_grade)}
-                      </td>
-                      <td>{val(w.wps || w.wps_number || w.wps_id)}</td>
-                      <td>{val(w.welder_name || w.welders || w.welder_id)}</td>
-                      <td
-                        className={resultClass(outcome)}
-                      >
-                        {resultLabel(outcome)}
-                      </td>
-                      <td
-                        className={
-                          count === 0
-                            ? "rpt-status-red"
-                            : "rpt-status-green"
-                        }
-                      >
-                        {count || t("Ontbreekt")}
-                      </td>
-                      <td>
-                        {weldPhotos.length ||
-                          val(w.photo_count || w.photos_count || "")}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={9} className="rpt-empty">{t("Geen lassen geregistreerd")}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {register}
         </div>
         {footer(6, totalPages)}
       </section>
@@ -1062,12 +1188,12 @@ function ReportPrintDocument() {
                 <div className={sheet.length > 1 ? "rpt-body rpt-short-weld" : "rpt-body"} key={ordinal}>
                   <h2>
                     5.{ordinal}{t(". Detailed weld inspection —")}{" "}
-                    {val(w.weld_number || w.weld_no || w.code)}
+                    {weldNumber(w)}
                   </h2>
                   <div className="rpt-inspection-card">
                     <div className="rpt-inspection-head">
                       <strong>{t("Weld inspection —")}{" "}
-                        {val(w.weld_number || w.weld_no || w.code)}
+                        {weldNumber(w)}
                       </strong>
                       <span
                         className={`rpt-pill-sm ${resultClass(outcome)}`}
@@ -1127,45 +1253,17 @@ function ReportPrintDocument() {
                     </div>
                   ) : (
                     <>
-                      <h3>{t("Opgeslagen controlepunten")}</h3>
-                      <RenderWeldControlsTable weld={w} inspections={inspections} presentations={aggregate.inspection_template_presentations} />
-
-                      <h3>{t("Foto's per las / photos for this weld")}</h3>
-                      {weldPhotos.length ? (
-                        <div className="rpt-photo-grid">
-                          {weldPhotos.map((d, photoIndex) => (
-                            <div
-                              className="rpt-photo-evidence-card"
-                              key={`weld-photo-${String(docRecord(d).id || `${i}-${photoIndex}`)}`}
-                            >
-                              <img
-                                src={ceDocumentSource(d)}
-                                alt={ceDocumentName(d)}
-                                loading="eager"
-                              />
-                              <div>
-                                <strong>{ceDocumentName(d)}</strong>
-                                <span>{t("Linked scope:")}{" "}
-                                  {docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type
-                                    ? photoScopeLabel(docRecord(d).scope || docRecord(d).linked_scope || docRecord(d).scope_type)
-                                    : val(w.weld_number || w.weld_no || w.code)}
-                                </span>
-                                <span>{t("Uploaded:")}{" "}
-                                  {val(
-                                    docRecord(d).uploaded_at ||
-                                      docRecord(d).created_at ||
-                                      docRecord(d).date,
-                                    "—",
-                                  )}
-                                </span>
-                                <em>{t("FOTOBEWIJS")}</em>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="rpt-empty">{t("Geen foto's gekoppeld aan deze las.")}</p>
-                      )}
+                      <div className="rpt-evidence-row">
+                        <strong>{t("Fotobewijs")}</strong>
+                        {weldPhotos.length ? weldPhotos.map(doc => {
+                          const ref = photoRefs.get(doc)!;
+                          return <a key={ref.label} href={`#${ref.anchor}`}>{ref.label} · {ceDocumentName(doc)}</a>;
+                        }) : <span>{t("Geen foto's gekoppeld aan deze las.")}</span>}
+                      </div>
+                      <div className="rpt-register-scroll" role="region" aria-label={t("Opgeslagen controlepunten")} tabIndex={0}>
+                        <RenderWeldControlsTable weld={w} weldLabel={weldNumber(w)} inspections={inspections}
+                          presentations={aggregate.inspection_template_presentations} attachmentRefs={attachmentRefs} />
+                      </div>
                     </>
                   )}
                 </div>
@@ -1200,38 +1298,29 @@ function ReportPrintDocument() {
           <p className="rpt-disclaimer">{t("Inline photo previews are included below. Original files remain stored in the WeldInspect Pro attachment system and are linked to the relevant weld and inspectieregistraties.")}</p>
           {photoDocuments.length ? (
             <div className="rpt-photo-grid">
-              {photoDocuments.map((d, i) => (
-                <div
-                  className="rpt-photo-evidence-card"
-                  key={`photo-${String(docRecord(d).id || i)}`}
-                >
-                  <img
-                    src={ceDocumentSource(d)}
-                    alt={ceDocumentName(d)}
-                    loading="eager"
-                  />
-                  <div>
-                    <strong>{t("Photo evidence ")}{i + 1}</strong>
-                    <span>{t("Linked scope:")}{" "}
-                      {photoScopeLabel(
-                        docRecord(d).scope ||
-                          docRecord(d).linked_scope ||
-                          docRecord(d).scope_type ||
-                          `${t("Las")} / ${t("Inspectie")}`,
-                      )}
-                    </span>
-                    <span>{t("Uploaded:")}{" "}
-                      {val(
-                        docRecord(d).uploaded_at ||
-                          docRecord(d).created_at ||
-                          docRecord(d).date,
-                        "—",
-                      )}
-                    </span>
-                    <em>{t("FOTOBEWIJS")}</em>
+              {photoDocuments.map(d => {
+                const ref = photoRefs.get(d)!;
+                const linked = photoWelds.get(d)?.join(", ");
+                const row = docRecord(d);
+                const scope = row.scope || row.linked_scope || row.scope_type;
+                const name = ceDocumentName(d);
+                return (
+                  <div className="rpt-photo-evidence-card" key={ref.label} id={ref.anchor}>
+                    <a href={String(row.download_url || ceDocumentSource(d))} target="_blank" rel="noreferrer"
+                      aria-label={t("Open originele bijlage") + " · " + name}>
+                      <img src={ceDocumentSource(d)} alt={name} loading="eager" />
+                    </a>
+                    <div>
+                      <strong>{ref.label} · {name}</strong>
+                      <span>{t("Linked scope:")} {scope ? photoScopeLabel(scope) : linked || "—"}</span>
+                      {linked && <span>{t("Lasnummer")} · {linked}</span>}
+                      <span>{t("Uploaded:")} {ceDocumentDate(d)}</span>
+                      {row.id && <span className="rpt-mono">{t("ID")} · {String(row.id)}</span>}
+                      <em>{t("FOTOBEWIJS")}</em>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="rpt-empty">{t("Geen fotobewijs beschikbaar.")}</p>
@@ -1378,14 +1467,14 @@ function ReportPrintDocument() {
                       String(docRecord(d).id || ceDocumentName(d)),
                   );
                   return (
-                    <tr key={String(docRecord(d).id || i)}>
-                      <td className="rpt-mono">{t("APP-")}{String(i + 1).padStart(3, "0")}
+                    <tr key={i} id={`attachment-${appendixLabel(i)}`}>
+                      <td className="rpt-mono">{appendixLabel(i)}
                       </td>
                       <td>{ceDocumentTypeLabel(d)}</td>
                       <td>
                         {ceDocumentSource(d) ? (
                           <a
-                            href={ceDocumentSource(d)}
+                            href={String(docRecord(d).download_url || ceDocumentSource(d))}
                             target="_blank"
                             rel="noreferrer"
                           >
@@ -1399,7 +1488,7 @@ function ReportPrintDocument() {
                       <td>{ceDocumentDate(d)}</td>
                       <td>
                         {isImage
-                          ? t("Photo evidence section")
+                          ? <a href={`#${photoRefs.get(d)!.anchor}`}>{t("Fotobewijs")} · {photoRefs.get(d)!.label}</a>
                           : t("Document page {value0}", { value0: docAppendixIndex >= 0 ? docAppendixIndex + 1 : "—" })}
                       </td>
                     </tr>
@@ -1413,59 +1502,7 @@ function ReportPrintDocument() {
             </tbody>
           </table>
 
-          {documents.length ? (
-            <div className="rpt-attachment-preview-list">
-              {documents.slice(0, 8).map((d, i) => {
-                const src = ceDocumentSource(d);
-                const name = ceDocumentName(d);
-                const mime =
-                  ceDocumentMime(d) || val(docRecord(d).category, t("Document"));
-                const image = isCeImageDocument(d);
-                const pdf = isCePdfDocument(d);
-
-                return (
-                  <div
-                    className="rpt-attachment-card"
-                    key={`preview-${String(docRecord(d).id || i)}`}
-                  >
-                    <div className="rpt-attachment-card-head">
-                      <strong>{t("APP-")}{String(i + 1).padStart(3, "0")} · {name}
-                      </strong>
-                      <span>{mime}</span>
-                    </div>
-                    {image && src ? (
-                      <img
-                        className="rpt-attachment-image"
-                        src={src}
-                        alt={name}
-                        loading="eager"
-                      />
-                    ) : null}
-                    {pdf && src ? (
-                      <p className="rpt-attachment-note">
-                        <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a>
-                      </p>
-                    ) : null}
-                    {!image && !pdf ? (
-                      <p className="rpt-attachment-note">{t("Documentbijlage is opgenomen als eigen appendixpagina/registerregel")}{src ? (
-                          <>
-                            :{" "}
-                            <a href={src} target="_blank" rel="noreferrer">
-                              {" "}{t("open file")}</a>
-                          </>
-                        ) : null}
-                        .
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })}
-              {documents.length > 8 ? (
-                <p className="rpt-more">
-                  +{documents.length - 8}{t(" additional attachments included in the register and appendix pages.")}</p>
-              ) : null}
-            </div>
-          ) : null}
+          {documents.length > 0 && <p className="rpt-attachment-note">{copy.attachments}</p>}
         </div>
         {footer(appendixPage, totalPages)}
       </section>
@@ -1596,6 +1633,8 @@ function ReportPrintDocument() {
         </div>
         {footer(auditPage, totalPages)}
       </section>
+      </>
+      )}
     </div>
   );
 }

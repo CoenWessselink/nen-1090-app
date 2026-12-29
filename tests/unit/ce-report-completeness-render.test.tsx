@@ -330,3 +330,55 @@ it('groups only consecutive uninspected welds, preserves order and keeps photo w
   expect(sheets[2].querySelector('.rpt-short-evidence')).toBeNull();
   expect(sheets[2]).toHaveTextContent('w4.png');
 });
+
+it('switches between a marked summary and the complete dossier without reloading or changing its source', async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  const { container } = showReport();
+  const version = await screen.findByRole('combobox', { name: 'Afdrukversie' });
+  const title = container.querySelector('.rpt-page-wrap')!.getAttribute('data-ce-report-pdf-title');
+  expect(version).toHaveValue('full');
+  expect(container.querySelector('.rpt-size')).toHaveTextContent(/ca. \d+ A4/);
+  fireEvent.change(version, { target: { value: 'short' } });
+  const summary = container.querySelector('.rpt-summary')!;
+  expect(summary).toHaveTextContent('Kort overzicht');
+  expect(summary).toHaveTextContent('Concept');
+  expect(summary).toHaveTextContent(hash);
+  expect(summary).toHaveTextContent('43%');
+  expect(summary.querySelectorAll('.rpt-register-table tbody tr')).toHaveLength(2);
+  expect(container.querySelector('#photo-evidence')).toBeNull();
+  expect(container.querySelector('.rpt-page-wrap')).toHaveAttribute('data-ce-report-pdf-title', 'Kort overzicht - ' + title);
+  act(() => setLanguage('en', false));
+  expect(summary).toHaveTextContent('Summary');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Print version' }), { target: { value: 'full' } });
+  expect(container.querySelectorAll('.rpt-photo-evidence-card img')).toHaveLength(2);
+  expect(container.querySelector('#audit-trail')).toHaveTextContent(hash);
+  expect(api.aggregate).toHaveBeenCalledTimes(1);
+  expect(api.review).toHaveBeenCalledTimes(1);
+  expect(window.print).not.toHaveBeenCalled();
+});
+
+it('prints each photo once and links both the inspection point and register to its caption, even with repeated file names', async () => {
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({
+    ...aggregate,
+    inspections: [{ id: 'check1', weld_id: 'w1', checks: [{
+      code: 'VT', label: 'Visueel', comment: 'Test van bewijs', result: 'conform',
+      evidence_attachment_ids: ['photo1', 'unavailable'],
+    }] }],
+    attachments: [...aggregate.attachments, { ...aggregate.attachments[0] }]
+      .map(row => ({ ...row, filename: 'foto.png' })),
+  });
+  const { container } = showReport();
+  await screen.findByRole('heading', { name: '6. Fotobewijs' });
+  expect(container.querySelectorAll('img[alt="foto.png"]')).toHaveLength(2);
+  expect(container.querySelector('.rpt-repeat-weld')).toHaveTextContent('Las 1');
+  expect(container.querySelector('.rpt-control-refs')).toHaveTextContent('Ontbreekt · unavailable');
+  expect(container.querySelector('.rpt-control-refs a')).toHaveAttribute('href', '#photo-APP-001');
+  expect(container.querySelector('#photo-APP-001')).toHaveTextContent('Las 1');
+  expect(container.querySelector('#photo-APP-002')).toHaveTextContent('Las 2');
+  expect(container.querySelectorAll('#attachments-appendix a[href="#photo-APP-001"]')).toHaveLength(2);
+  expect(container.querySelector('#photo-APP-001 a')).toHaveAttribute('href', '/api/v1/attachments/photo1/download');
+  for (const link of container.querySelectorAll('a[href^="#"]')) {
+    expect(document.getElementById(link.getAttribute('href')!.slice(1))).not.toBeNull();
+  }
+});

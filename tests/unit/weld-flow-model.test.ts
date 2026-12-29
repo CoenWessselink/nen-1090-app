@@ -89,3 +89,9 @@ it('returns to an explicit work list when a selected queue has no further tasks'
   expect(next.searchParams.has('view')).toBe(false);
   expect(worklistSearch(next.searchParams.get('list')).get('view')).toBe('reinspection');
 });
+it('accepts a weld number without dashes and respects the assembly filter', () => {
+  const rows = [weld('LAS-001'), weld('LAS-001B', 'uninspected', 'b'), weld('LAS-002')];
+  for (const q of ['las001', 'Las 001', 'LAS-001']) {
+    expect(weldsForWorklist(rows, new URLSearchParams({ q, assembly: 'a', view: 'all' }))).toEqual([rows[0]]);
+  }
+});

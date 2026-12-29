@@ -529,7 +529,7 @@ test.describe('inspection photo leave protection', () => {
     expect(state.saves).toEqual([expect.objectContaining({
       results: [expect.objectContaining({ criterion_key: 'VT:VT1', evidence_attachment_ids: ['uploaded-photo'] })],
     })]);
-    await page.locator('details').filter({ has: page.locator('summary', { hasText: 'Bestaand bewijs kiezen' }) }).locator('summary').click();
+    await page.locator('summary', { hasText: 'Bestaand bewijs kiezen' }).click();
     await expect(page.getByLabel(photo.name, { exact: true })).toBeChecked();
   });
 

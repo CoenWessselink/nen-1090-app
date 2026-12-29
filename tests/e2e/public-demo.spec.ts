@@ -75,6 +75,7 @@ test('built-in non-ASCII evidence decodes after saving and in the printable repo
   await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken', exact: true }).click();
   await expectDecoded('.demo-evidence img');
   await page.getByRole('button', { name: 'Tussentijds opslaan', exact: true }).click();
+  await expect(page.getByText('Demo bewaard in deze browser.', { exact: true })).toBeVisible();
   // Reopen the exact bytes persisted by the previous deployed version as well.
   await page.evaluate(() => {
     const key = 'wip.public-demo.v1:inspectie';
@@ -121,6 +122,7 @@ test('demo starts a project, carries explicit basis, saves a draft and resumes w
   await page.locator('input[type=file]').setInputFiles({ name: 'demo-checkpoint.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+xScsAAAAASUVORK5CYII=', 'base64') });
   await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
   await page.getByRole('button', { name: 'Tussentijds opslaan' }).click();
+  await expect(page.getByText('Demo bewaard in deze browser.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Conform', exact: true })).toBeChecked();
@@ -230,6 +232,7 @@ test('new-weld and inspection deep links require the explicit project basis', as
   await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
   await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
   await page.getByRole('button', { name: 'Tussentijds opslaan' }).click();
+  await expect(page.getByText('Demo bewaard in deze browser.', { exact: true })).toBeVisible();
   await page.evaluate(() => { const key = 'wip.public-demo.v1:inspectie'; const state = JSON.parse(localStorage.getItem(key)!); state.project.template = ''; localStorage.setItem(key, JSON.stringify(state)); });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Vul eerst de uitgangspunten aan.' })).toBeVisible();
@@ -318,6 +321,7 @@ test('mobile setup validates the project first and each weld keeps its own defau
   await expect(page.locator('.demo-inspection .demo-inherited')).toContainText('Lasser-A');
   await page.getByRole('button', { name: 'Terug naar de laslijst' }).click();
   await addWeld('B');
+  await expect(page.locator('.demo-report-weld')).toHaveCount(2);
   await page.reload();
   for (const code of ['A', 'B']) {
     const row = page.locator('.demo-report-weld').filter({ hasText: 'LAS-' + code });
@@ -327,4 +331,91 @@ test('mobile setup validates the project first and each weld keeps its own defau
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(requests).toEqual([]);
+});
+
+test('two demo tabs detect stale data, block printing and preserve an independent draft', async ({page,context}) => {
+  const requests = await isolatedDemo(page);
+  const peer = await context.newPage();
+  const base = '/demo/?scenario=inspectie&step=3&lang=nl&view=new';
+  await page.goto(base);
+  await peer.goto(base);
+  await page.getByLabel('Lasnummer',{exact:true}).fill('L-006');
+  await peer.getByLabel('Lasnummer',{exact:true}).fill('L-005');
+  await peer.getByRole('button',{name:'Opslaan en nog een las'}).click();
+  await expect(page.locator('.demo-conflict')).toContainText('L-005');
+  await page.getByRole('button',{name:'Opslaan en nog een las'}).click();
+  await expect(page.getByLabel('Lasnummer',{exact:true})).toHaveValue('L-006');
+  await page.getByRole('button',{name:'Actualiseren en invoer behouden'}).click();
+  await expect(page.getByLabel('Lasnummer',{exact:true})).toHaveValue('L-006');
+  await page.getByRole('button',{name:'Opslaan en nog een las'}).click();
+  await expect(page.locator('.demo-footer')).toContainText('6 lassen');
+  await peer.locator('.demo-steps button').nth(3).click();
+  await peer.evaluate(()=>{window.print=()=>{document.title='stale print';};});
+  await peer.locator('.demo-print-now').click();
+  await expect(peer).not.toHaveTitle('stale print');
+  await peer.reload();
+  await expect(peer.locator('#demo-print-report')).toContainText('L-005');
+  await expect(peer.locator('#demo-print-report')).toContainText('L-006');
+  await peer.close();
+  expect(requests).toEqual([]);
+});
+
+test('duplicate correction clears the error, refocuses and advances the counter', async ({page}) => {
+  await isolatedDemo(page);
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl&view=new');
+  const field = page.getByLabel('Lasnummer',{exact:true});
+  const save = page.getByRole('button',{name:'Opslaan en nog een las'});
+  await field.fill('L-001');
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('Dit lasnummer bestaat al');
+  await field.fill('L-005');
+  await save.click();
+  await expect(page.getByText('Las L-005 opgeslagen.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('');
+});
+
+test('mobile question, unfinished finding and keyboard focus remain reachable', async ({page}) => {
+  await isolatedDemo(page);
+  await page.setViewportSize({width:360,height:640});
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button',{name:'Volgende las controleren'}).click();
+  await page.getByRole('radio',{name:'Conform',exact:true}).check();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await page.getByRole('button',{name:'Volgend controlepunt'}).click();
+  await expect(page.locator('.demo-control h3')).toBeFocused();
+  await expect(page.locator('.demo-result-options')).toBeInViewport({ratio:1});
+  await page.getByRole('radio',{name:'Afwijking'}).check();
+  await page.getByRole('button',{name:'Volgend controlepunt'}).click();
+  await page.getByRole('radio',{name:'Conform',exact:true}).check();
+  await page.locator('.demo-missing').click();
+  await expect(page.locator('.demo-control h3')).toHaveText('Visuele controle');
+});
+
+test('reopening needs a reason and each earlier basis must be accepted before review', async ({page}) => {
+  await isolatedDemo(page);
+  await completeInspectionScenario(page);
+  for (const box of await page.locator('.demo-check-label input').all()) await box.check();
+  await page.getByRole('button',{name:'Demobeoordeling vastleggen'}).click();
+  await page.getByRole('button',{name:'Demovrijgave voorbereiden'}).click();
+  await page.getByRole('button',{name:'Demovrijgave bevestigen'}).click();
+  await expect(page.locator('.demo-footer')).toContainText('Demovrijgave vastgelegd');
+  await page.locator('.demo-check-label input').first().click();
+  await expect(page.getByRole('button',{name:'Terug naar concept'})).toBeDisabled();
+  await page.getByLabel('Reden voor heropening').fill('Revisie controleren');
+  await page.getByRole('button',{name:'Terug naar concept'}).click();
+  await expect(page.locator('.demo-history-card')).toContainText('Revisie controleren');
+  await page.locator('.demo-steps button').nth(1).click();
+  await page.getByLabel('Tekening en revisie',{exact:true}).fill('TEK-01 rev. C');
+  await page.getByRole('button',{name:'Opslaan en naar lassen'}).click();
+  await page.locator('.demo-steps button').nth(3).click();
+  const changes = page.locator('.demo-basis-diff');
+  await expect(changes).toHaveCount(4);
+  const review = page.getByRole('button',{name:'Demobeoordeling vastleggen'});
+  for (const box of (await page.locator('.demo-check-label input').all()).slice(-3)) await box.check();
+  await expect(review).toBeDisabled();
+  for (const box of await changes.locator('input').all()) await box.check();
+  await expect(review).toBeEnabled();
+  await expect(page.locator('.demo-report-basis').first()).toContainText('rev. B');
 });

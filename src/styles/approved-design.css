@@ -1216,7 +1216,7 @@ textarea {
 }
 .wi-subnav a[aria-current='page'] {
   background: #e8effe;
-  color: var(--wi-blue);
+  color: #174eae;
 }
 .wi-settings-content {
   min-width: 0;
