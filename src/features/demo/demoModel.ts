@@ -117,6 +117,16 @@ export function answerComplete(answer: DemoAnswer, id: DemoCheckId): boolean {
   return answer.result === 'conform';
 }
 export const answersComplete = (answers: DemoAnswers) => CHECK_IDS.every(id => answerComplete(answers[id], id));
+// A proposal is a form hint, never a stored result. Starting from a saved
+// draft, an earlier inspection or a repair must preserve every blank field.
+export function demoGreenProposals(weld: DemoWeld, draft: DemoAnswers): DemoCheckId[] {
+  if (weld.repair || weld.reinspection || weld.previousRounds.length) return [];
+  if (CHECK_IDS.some(id => {
+    const saved = weld.answers[id];
+    return saved.result || saved.note || saved.evidence.length;
+  })) return [];
+  return CHECK_IDS.filter(id => !draft[id].result);
+}
 export function weldOutcome(weld: DemoWeld): DemoOutcome {
   if (weld.repair) {
     if (!weld.reinspection || !answersComplete(weld.reinspection)) return 'reinspection';

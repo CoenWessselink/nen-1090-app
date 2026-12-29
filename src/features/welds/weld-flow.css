@@ -87,3 +87,55 @@
 .wi-inspection-page .wi-observations > summary { cursor: pointer; color: #174eae; font-size: .93rem; font-weight: 600; padding: 14px 0; }
 .wi-inspection-page .wi-observations > :not(summary) { margin-block: 0 14px; }
 .wi-inspection-page .wi-observations :is(input,textarea,button) { scroll-margin-block: 80px 230px; }
+
+/* A suggestion is distinct from a confirmed, pressed assessment. */
+.wi-inspection-page .wi-workflow-body :is(.wi-field select, option, .badge, .btn).wi-proposed-result {
+  background: #e4f7ed;
+  color: #075637;
+  border: 1px dashed #22805c;
+  white-space: normal;
+}
+.wi-inspection-page .wi-mobile-criterion-select option:not(.wi-proposed-result) {
+  background: #fff;
+  color: #172b40;
+}
+.wi-inspection-page .wi-proposal-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  background: #f0faf5;
+  border: 1px solid #a3d8bd;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.wi-inspection-page .wi-proposal-panel p {
+  margin: 0;
+  flex: 1 1 250px;
+  color: #164a36;
+  line-height: 1.4;
+  font-size: .86rem;
+}
+.wi-inspection-page .wi-proposal-panel .wi-proposal-missing {
+  background: none;
+  border: 0;
+  text-align: start;
+  color: #174eae;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+.wi-inspection-page .wi-proposal-panel button {
+  min-height: 44px;
+  scroll-margin-block: 80px 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wi-inspection-page .wi-proposal-panel .wi-confirm-proposals {
+  background: #106451;
+  color: white;
+  border-color: #106451;
+}
+@media (max-width: 600px) {
+  .wi-inspection-page .wi-proposal-panel .wi-confirm-proposals { width: 100%; }
+}

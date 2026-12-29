@@ -151,8 +151,11 @@ test('a document adds an appendix link and describes its original as a separate 
   const appendix = page.locator('#document-attachments');
   await expect(appendix.locator('h2')).toBeInViewport();
   await expect(appendix.locator('h2')).toContainText('8.1');
-  await expect(appendix.locator('a')).toHaveAttribute('href', '/api/v1/attachments/test-document/download');
-  await expect(page.locator('.rpt-attachment-note')).not.toContainText('fully included');
+  await expect(appendix.getByRole('link', { name: 'Open original attachment' })).toHaveAttribute('href', '/api/v1/attachments/test-document/download');
+  await expect(appendix.getByRole('link', { name: 'APP-002' })).toHaveAttribute('href', '#register-APP-002');
+  await expect(page.locator('#register-APP-002 a[href="#attachment-APP-002"]')).toContainText('APP-002');
+  await expect(appendix.locator('.rpt-attachment-note')).toContainText('Download the original separately');
+  await expect(page.locator('#attachments-appendix .rpt-attachment-note')).not.toContainText('fully included');
   expect(fixture.writes).toEqual([]);
   expect(JSON.stringify(fixture.aggregate)).toBe(fixture.original);
 });

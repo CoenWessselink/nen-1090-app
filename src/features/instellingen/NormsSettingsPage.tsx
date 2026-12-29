@@ -29,6 +29,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { SettingsNav } from '@/features/instellingen/components/SettingsNav';
 import { MobilePageScaffold } from '@/features/mobile/MobilePageScaffold';
+import { StandardsGuide } from './StandardsGuide';
 
 const tabs = [
   {
@@ -198,6 +199,8 @@ export function NormsSettingsPage() {
             </button>
           ))}
         </nav>
+
+        <StandardsGuide />
 
         <Card>
           <div className="section-title-row">

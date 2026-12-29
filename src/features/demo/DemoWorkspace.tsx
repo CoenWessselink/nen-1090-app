@@ -39,6 +39,7 @@ import {
   canReviewDemo,
   changeDemoSource,
   createDemoState,
+  demoGreenProposals,
   demoSourceReady,
   isDemoScenario,
   afterInspection,
@@ -390,7 +391,7 @@ function DemoSession({ scenario }: { scenario: DemoScenario }) {
               ? t('Vul drie basisgegevens in. Bij de volgende stap kies je de uitgangspunten voor alle lassen.')
               : step === 2
                 ? t(
-                    'Kies bewust de uitvoeringsklasse en het demotemplate. Deze instellingen worden overgenomen bij nieuwe lassen.',
+                    'Kies de uitvoeringsklasse en controleer het voorgestelde demotemplate. Nieuwe lassen nemen deze instellingen over.',
                   )
                 : step === 4
                   ? t(
@@ -711,7 +712,11 @@ function ProjectForm({
               <select
                 required
                 value={form.executionClass}
-                onChange={(event) => patch('executionClass', event.target.value as DemoProject['executionClass'])}
+                onChange={(event) => {
+                  const value = event.target.value as DemoProject['executionClass'];
+                  if (value && !form.executionClass && !form.template) patch('template', 'demo-vt-1');
+                  patch('executionClass', value);
+                }}
               >
                 <option value="">{t('Maak een keuze')}</option>
                 {['EXC1', 'EXC2', 'EXC3', 'EXC4'].map((value) => (
@@ -729,6 +734,11 @@ function ProjectForm({
                 <option value="demo-vt-1">{t('Visuele controle · demotemplate v1')}</option>
               </select>
             </Field>
+            {form.executionClass && form.template === 'demo-vt-1' ? (
+              <p className="demo-standards-suggestion">
+                {t('Voorbeeld voor staalbouw · {className} · EN 1090-2 · ISO 3834 · ISO 5817 · ISO 17637. Controleer de projectspecificatie voor de toepasselijke eisen.', { className: form.executionClass })}
+              </p>
+            ) : null}
             <Field label={t('Tekening en revisie')}>
               <Input
                 required
@@ -1229,6 +1239,21 @@ function InspectionForm({
   );
   const needsRepair = originalDeviation || failedReinspection;
   const current = answers[active];
+  const proposals = demoGreenProposals(weld, answers);
+  const proposed = proposals.includes(active);
+  function confirmGreenPoints() {
+    if (uploading || !proposals.length) return;
+    setAnswers((previous) => {
+      const confirmed = { ...previous };
+      for (const id of demoGreenProposals(weld, previous)) {
+        confirmed[id] = { ...previous[id], result: 'conform' };
+      }
+      return confirmed;
+    });
+    onDirty(true);
+    if (missing && active !== missing) setActive(missing);
+    else focusQuestion();
+  }
   function patch(changes: Partial<DemoAnswers[DemoCheckId]>) {
     setAnswers((previous) => ({ ...previous, [active]: { ...previous[active], ...changes } }));
     onDirty(true);
@@ -1236,7 +1261,7 @@ function InspectionForm({
   const updated = reinspection ? { ...weld, reinspection: answers } : { ...weld, answers };
   const destination = afterInspection(state, updated);
   const pointHeading = useRef<HTMLHeadingElement>(null);
-  const missing = CHECK_IDS.find((id) => !answerComplete(answers[id], id));
+  const missing = CHECK_IDS.find((id) => !proposals.includes(id) && !answerComplete(answers[id], id));
   const pending = missing && answers[missing];
   const missingLabel = !pending?.result
     ? t('Beoordeling')
@@ -1414,7 +1439,10 @@ function InspectionForm({
                   disabled={uploading}
                   onClick={() => (active === id ? focusQuestion() : setActive(id))}
                 >
-                  <span className={answerComplete(answers[id], id) ? 'complete' : ''}>
+                  <span
+                    className={proposals.includes(id) ? 'proposed' : answerComplete(answers[id], id) ? 'complete' : ''}
+                    aria-label={proposals.includes(id) ? t('Conform (voorstel)') : undefined}
+                  >
                     {answerComplete(answers[id], id) ? <Check size={16} /> : index + 1}
                   </span>
                   <b>{checkTitle(id)}</b>
@@ -1450,19 +1478,36 @@ function InspectionForm({
                 <legend>{t('Beoordeling')}</legend>
                 {(['conform', 'not_conform', ...(active === 'dimensions' ? ['not_applicable'] : [])] as const).map(
                   (result) => (
-                    <label key={result} className={current.result === result ? `selected ${result}` : ''}>
+                    <label
+                      key={result}
+                      className={proposed && result === 'conform' ? 'selected conform proposed' : current.result === result ? `selected ${result}` : ''}
+                    >
                       <input
                         type="radio"
                         name={`result-${active}`}
                         value={result}
+                        aria-label={result === 'conform' ? t('Conform') : undefined}
+                        aria-describedby={proposed && result === 'conform' ? 'demo-proposal-help' : undefined}
                         checked={current.result === result}
                         onChange={() => patch({ result: result as DemoAnswers[DemoCheckId]['result'] })}
                       />
-                      {result === 'conform' ? t('Conform') : result === 'not_conform' ? t('Afwijking') : t('N.v.t.')}
+                      {result === 'conform'
+                        ? proposed ? t('Conform (voorstel)') : t('Conform')
+                        : result === 'not_conform' ? t('Afwijking') : t('N.v.t.')}
                     </label>
                   ),
                 )}
               </fieldset>
+              {proposals.length > 0 && (
+                <div className="demo-green-proposals">
+                  <span id="demo-proposal-help">
+                    {t('Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.')}
+                  </span>
+                  <Button type="button" disabled={uploading} onClick={confirmGreenPoints}>
+                    {t('Groene punten bevestigen ({count})', { count: proposals.length })}
+                  </Button>
+                </div>
+              )}
               <div className="demo-control-next">
                 <Button
                   variant="secondary"
@@ -1554,6 +1599,7 @@ function ReportPanel({
   onReview: () => void;
   onRelease: () => void;
 }) {
+  const language = useLanguage();
   const reviewed = state.review?.revision === state.revision && canReviewDemo(state);
   const released = state.release?.revision === state.revision && canReleaseDemo(state);
   const incomplete = state.welds.filter((item) => weldOutcome(item) !== 'conform');
@@ -1596,7 +1642,10 @@ function ReportPanel({
     if (!canPrint()) return;
     const title = document.title;
     const safe = (value: string) => value.replace(/[^\p{L}\p{N}\-_.]+/gu, '-').replace(/^-|-$/g, '') || 'demo';
-    document.title = `DEMO-${safe(state.project.name)}-${safe(state.project.client)}-${new Date().toLocaleDateString('sv-SE')}`;
+    const status = released ? t('Gesimuleerde vrijgave') : t('Conceptrapport');
+    const stamp = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
+    document.title = ['DEMO', safe(state.project.name).slice(0, 26), safe(state.project.client).slice(0, 22),
+      stamp, safe(status), language.toUpperCase(), 'v' + state.revision].join('-');
     const restore = () => {
       document.title = title;
       window.removeEventListener('afterprint', restore);

@@ -69,6 +69,26 @@
   overflow-wrap:anywhere; font-size:14px;
 }
 .demo-root .demo-control-next { margin:12px 0 18px; }
+.demo-root .demo-check-nav button > span.proposed {
+  color:#106246; background:#e8f5ef; border:1px dashed #168262;
+}
+.demo-root .demo-result-options label.conform { color:#10563f; }
+.demo-root .demo-result-options label.conform input { accent-color:#137453; }
+.demo-root .demo-green-proposals {
+  display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap;
+  margin:12px 0; padding:10px 12px; border-left:3px solid #168262;
+  background:#f0f8f4; color:#184934; font-size:13px; line-height:1.4;
+}
+.demo-green-proposals > span { flex:1 1 240px; }
+.demo-root .demo-green-proposals .btn {
+  min-height:44px; min-width:0; max-width:100%; padding:8px 12px;
+  white-space:normal; overflow-wrap:anywhere; background:#126748; color:#fff; font-size:14px;
+}
+.demo-root .demo-green-proposals .btn:hover { background:#0b5339; }
+@media screen and (max-width:760px) {
+  .demo-root .demo-green-proposals { padding:8px; gap:6px; }
+  .demo-root .demo-green-proposals .btn { width:100%; }
+}
 .demo-root .demo-control-next .btn, .demo-root .demo-evidence-actions .btn, .demo-open-item .btn,
 .demo-root .demo-file-picker, .demo-root .demo-inspection > .btn, .demo-root .demo-bar .btn {
   min-height:44px; font-size:13px;
@@ -150,3 +170,5 @@
 @media print {
   html:has(.demo-root), body:has(.demo-root) #root { background:#fff!important; }
 }
+
+.demo-standards-suggestion { grid-column: 1 / -1; margin: 0; color: #35516c; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }

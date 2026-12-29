@@ -36,7 +36,7 @@ export function InspectionRepairPanel({
   run: EvidenceInspectionRun;
   onUpdated: (run: EvidenceInspectionRun) => void;
   dirty: boolean;
-  onInspect?: () => void;
+  onInspect?: (keys: string[]) => void;
 }) {
   useLanguage();
   const writable = useAccess("welds.write");
@@ -116,7 +116,7 @@ export function InspectionRepairPanel({
           ? t("Herstel vastgelegd. De eerdere afkeur blijft zichtbaar in de historie.")
           : t("Herinspectie gestart. Beoordeel de betreffende controlepunten opnieuw."),
       );
-      if (kind === "reinspect") onInspect?.();
+      if (kind === "reinspect") onInspect?.(response.repair.criterion_keys ?? currentRepair?.criterion_keys ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("De actie is niet opgeslagen."));
     } finally {

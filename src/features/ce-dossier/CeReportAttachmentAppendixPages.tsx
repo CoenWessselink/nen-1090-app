@@ -56,6 +56,8 @@ export function photoScopeLabel(value: unknown) {
     case "weld": return t("Las");
     case "project": return t("Project");
     case "inspection": return t("Inspectie");
+    case "wps": return t("WPS");
+    case "material_record":
     case "material": return t("Materiaal");
     case "welder": return t("Lasser");
     default: return val(value);
@@ -94,6 +96,10 @@ export function ceDocumentTypeLabel(document: CeDocument) {
   return val(mime || record(document).category || record(document).kind, t("Document attachment"));
 }
 
+export function appendixLabel(index: number) {
+  return `APP-${String(index + 1).padStart(3, "0")}`;
+}
+
 export function nonImageAppendixDocuments(documents: CeDocument[]) {
   return documents.filter((document) => !isCeImageDocument(document));
 }
@@ -115,46 +121,26 @@ export function RenderCeAttachmentAppendixPages({
     en: "The register lists the file details. Download the original separately to include it with the report.",
     de: "Das Verzeichnis enthält die Dateiangaben. Laden Sie das Original separat herunter, um es dem Bericht beizufügen.",
   }[language];
-  const appendixDocuments = nonImageAppendixDocuments(documents);
-  if (!appendixDocuments.length) return null;
-
+  if (!documents.some(doc => !isCeImageDocument(doc))) return null;
   return (
-    <>
-      {appendixDocuments.map((document, index) => {
-        const src = rawDocumentSource(document);
-        const name = ceDocumentName(document);
-        const appendixId = `APP-DOC-${String(index + 1).padStart(3, '0')}`;
-
-        return (
-          <section
-            className="rpt-page rpt-attachment-full-page rpt-anchor-offset"
-            id={index === 0 ? 'document-attachments' : undefined}
-            data-print-section="true"
-            key={`${appendixId}-${String(record(document).id || index)}`}
-          >
-            {header()}
-            <div className="rpt-body">
-              <h2>8.{index + 1}{t(". Document attachment — ")}{appendixId}</h2>
-              <table className="rpt-table rpt-meta-table rpt-attachment-meta-table">
-                <tbody>
-                  <tr><td>{t("Attachment ID")}</td><td className="rpt-mono">{appendixId}</td></tr>
-                  <tr><td>{t("Filename")}</td><td>{name}</td></tr>
-                  <tr><td>{t("Type")}</td><td>{ceDocumentTypeLabel(document)}</td></tr>
-                  <tr><td>{t("Linked scope")}</td><td>{ceDocumentScope(document)}</td></tr>
-                  <tr><td>{t("Uploaded")}</td><td>{ceDocumentDate(document)}</td></tr>
-                </tbody>
-              </table>
-
-              <div className="rpt-nonpdf-attachment-block">
-                <strong>{t("Documentbijlage opgenomen in dossierregister")}</strong>
-                <p>{documentNote}</p>
-                {src ? <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a> : null}
-              </div>
-            </div>
-            {footer(startPage + index, totalPages)}
-          </section>
-        );
-      })}
-    </>
+    <section className="rpt-page rpt-attachment-full-page rpt-anchor-offset"
+      id="document-attachments" data-print-section="true">
+      {header()}
+      <div className="rpt-body">
+        <h2>8.1 · {t("PDF- en documentbijlagen")}</h2>
+        <p className="rpt-attachment-note">{documentNote}</p>
+        {documents.map((doc, index) => {
+          if (isCeImageDocument(doc)) return null;
+          const src = rawDocumentSource(doc);
+          const label = appendixLabel(index);
+          return <div key={label} id={`attachment-${label}`} className="rpt-attachment-card rpt-anchor-offset">
+            <strong><a href={`#register-${label}`}>{label}</a> · {ceDocumentName(doc)}</strong>
+            <div>{ceDocumentTypeLabel(doc)} · {ceDocumentScope(doc)} · {ceDocumentDate(doc)}</div>
+            {src && <a href={src} target="_blank" rel="noreferrer">{t("Open originele bijlage")}</a>}
+          </div>;
+        })}
+      </div>
+      {footer(startPage, totalPages)}
+    </section>
   );
 }

@@ -16503,5 +16503,560 @@
     "nl": "Meting, toelichting en bewijs",
     "en": "Measurement, comments and evidence",
     "de": "Messwert, Erläuterung und Nachweise"
+  },
+  "Aangevraagd": {
+    "nl": "Aangevraagd",
+    "en": "Requested",
+    "de": "Angefordert"
+  },
+  "Actueel dossier": {
+    "nl": "Actueel dossier",
+    "en": "Current dossier",
+    "de": "Aktuelles Dossier"
+  },
+  "Actuele dossiers": {
+    "nl": "Actuele dossiers",
+    "en": "Current dossiers",
+    "de": "Aktuelle Dossiers"
+  },
+  "Bestand niet beschikbaar": {
+    "nl": "Bestand niet beschikbaar",
+    "en": "File unavailable",
+    "de": "Datei nicht verfügbar"
+  },
+  "Concept bij export": {
+    "nl": "Concept bij export",
+    "en": "Draft at export",
+    "de": "Entwurf beim Export"
+  },
+  "De dossierstatus geldt voor de huidige versie. Een opgeslagen bestand toont de situatie bij export.": {
+    "nl": "De dossierstatus geldt voor de huidige versie. Een opgeslagen bestand toont de situatie bij export.",
+    "en": "The dossier status applies to the current version. A saved file shows the status at the time of export.",
+    "de": "Der Dossierstatus gilt für die aktuelle Version. Eine gespeicherte Datei zeigt den Stand zum Zeitpunkt des Exports."
+  },
+  "Dossier bekijken": {
+    "nl": "Dossier bekijken",
+    "en": "View dossier",
+    "de": "Dossier ansehen"
+  },
+  "Dossierstatus niet bevestigd": {
+    "nl": "Dossierstatus niet bevestigd",
+    "en": "Dossier status unverified",
+    "de": "Dossierstatus nicht bestätigt"
+  },
+  "Excel-bestand": {
+    "nl": "Excel-bestand",
+    "en": "Excel file",
+    "de": "Excel-Datei"
+  },
+  "Export mislukt": {
+    "nl": "Export mislukt",
+    "en": "Export failed",
+    "de": "Export fehlgeschlagen"
+  },
+  "Export wordt gemaakt": {
+    "nl": "Export wordt gemaakt",
+    "en": "Generating export",
+    "de": "Export wird erstellt"
+  },
+  "Exports": {
+    "nl": "Exports",
+    "en": "Exports",
+    "de": "Exporte"
+  },
+  "Exportstatus ontbreekt": {
+    "nl": "Exportstatus ontbreekt",
+    "en": "Export status unavailable",
+    "de": "Exportstatus fehlt"
+  },
+  "Momentopname": {
+    "nl": "Momentopname",
+    "en": "Snapshot",
+    "de": "Momentaufnahme"
+  },
+  "Nieuwe poging": {
+    "nl": "Nieuwe poging",
+    "en": "Retrying",
+    "de": "Erneuter Versuch"
+  },
+  "PDF-rapport": {
+    "nl": "PDF-rapport",
+    "en": "PDF report",
+    "de": "PDF-Bericht"
+  },
+  "Project gewijzigd": {
+    "nl": "Project gewijzigd",
+    "en": "Project updated",
+    "de": "Projekt aktualisiert"
+  },
+  "Projectnummer, naam of bestandstype": {
+    "nl": "Projectnummer, naam of bestandstype",
+    "en": "Project number, name or file type",
+    "de": "Projektnummer, Name oder Dateityp"
+  },
+  "Rapporten filteren": {
+    "nl": "Rapporten filteren",
+    "en": "Filter reports",
+    "de": "Berichte filtern"
+  },
+  "Vrijgegeven bij export": {
+    "nl": "Vrijgegeven bij export",
+    "en": "Released at export",
+    "de": "Beim Export freigegeben"
+  },
+  "ZIP-archief": {
+    "nl": "ZIP-archief",
+    "en": "ZIP archive",
+    "de": "ZIP-Archiv"
+  },
+  "Zie PDF voor de vrijgavestatus": {
+    "nl": "Zie PDF voor de vrijgavestatus",
+    "en": "See PDF for release status",
+    "de": "Freigabestatus siehe PDF"
+  },
+  "Conform (voorstel)": {
+    "nl": "Conform (voorstel)",
+    "en": "Conforming (suggested)",
+    "de": "Konform (Vorschlag)"
+  },
+  "Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.": {
+    "nl": "Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.",
+    "en": "Check every item and mark any deviations. Green suggestions only count once confirmed.",
+    "de": "Prüfen Sie alle Punkte und markieren Sie Abweichungen. Grüne Vorschläge zählen erst nach der Bestätigung."
+  },
+  "Groene punten bevestigen ({count})": {
+    "nl": "Groene punten bevestigen ({count})",
+    "en": "Confirm green points ({count})",
+    "de": "Grüne Punkte bestätigen ({count})"
+  },
+  "Bevestigd ({count}). Sla de inspectie op om je beoordelingen vast te leggen.": {
+    "nl": "Bevestigd ({count}). Sla de inspectie op om je beoordelingen vast te leggen.",
+    "en": "Confirmed ({count}). Save the inspection to record your assessments.",
+    "de": "Bestätigt ({count}). Speichern Sie die Prüfung, um Ihre Bewertungen festzuhalten."
+  },
+  "Vul de meetwaarde in.": {
+    "nl": "Vul de meetwaarde in.",
+    "en": "Enter the measured value.",
+    "de": "Geben Sie den Messwert ein."
+  },
+  "Koppel een foto en een document.": {
+    "nl": "Koppel een foto en een document.",
+    "en": "Attach a photo and a document.",
+    "de": "Fügen Sie ein Foto und ein Dokument hinzu."
+  },
+  "Koppel een foto.": {
+    "nl": "Koppel een foto.",
+    "en": "Attach a photo.",
+    "de": "Fügen Sie ein Foto hinzu."
+  },
+  "Koppel een document.": {
+    "nl": "Koppel een document.",
+    "en": "Attach a document.",
+    "de": "Fügen Sie ein Dokument hinzu."
+  },
+  "Vooraf ingevuld op basis van de actieve normprofielen. Controleer vóór opslaan de gekozen norm, editie, klasse en projecteisen.": {
+    "nl": "Vooraf ingevuld op basis van de actieve normprofielen. Controleer vóór opslaan de gekozen norm, editie, klasse en projecteisen.",
+    "en": "Prefilled from the active standards profiles. Check the standard, edition, class and project requirements before saving.",
+    "de": "Aus den aktiven Normprofilen vorausgefüllt. Vor dem Speichern Norm, Ausgabe, Klasse und Projektanforderungen prüfen."
+  },
+  "EN 1090-2 geldt voor staal. Controleer bij aluminium EN 1090-3 en ISO 10042 en kies een passend eigen sjabloon.": {
+    "nl": "EN 1090-2 geldt voor staal. Controleer bij aluminium EN 1090-3 en ISO 10042 en kies een passend eigen sjabloon.",
+    "en": "EN 1090-2 covers steel. For aluminium, review EN 1090-3 and ISO 10042 and choose an appropriate custom template.",
+    "de": "EN 1090-2 betrifft Stahl. Bei Aluminium EN 1090-3 und ISO 10042 prüfen und eine passende eigene Vorlage wählen."
+  },
+  "Geen actief profiel voor dit stelsel. Controleer de bedrijfsinstellingen.": {
+    "nl": "Geen actief profiel voor dit stelsel. Controleer de bedrijfsinstellingen.",
+    "en": "No active profile for this system. Check the company settings.",
+    "de": "Kein aktives Profil für dieses System. Bitte die Unternehmenseinstellungen prüfen."
+  },
+  "{count} controlepunten in dit sjabloon": {
+    "nl": "{count} controlepunten in dit sjabloon",
+    "en": "{count} checks in this template",
+    "de": "{count} Prüfpunkte in dieser Vorlage"
+  },
+  "Een normverwijzing is geen goedkeuring. Controleer ook de contractueel afgesproken eisen en uitzonderingen.": {
+    "nl": "Een normverwijzing is geen goedkeuring. Controleer ook de contractueel afgesproken eisen en uitzonderingen.",
+    "en": "A reference to a standard does not imply approval. Check contractual requirements and exceptions.",
+    "de": "Ein Normverweis gilt nicht als Freigabe. Die vertraglichen Anforderungen und Ausnahmen prüfen."
+  },
+  "Normen en toepassingen bekijken": {
+    "nl": "Normen en toepassingen bekijken",
+    "en": "View standards and applications",
+    "de": "Normen und Anwendungsbereiche ansehen"
+  },
+  "Voorbeeld voor staalbouw · {className} · EN 1090-2 · ISO 3834 · ISO 5817 · ISO 17637. Controleer de projectspecificatie voor de toepasselijke eisen.": {
+    "nl": "Voorbeeld voor staalbouw · {className} · EN 1090-2 · ISO 3834 · ISO 5817 · ISO 17637. Controleer de projectspecificatie voor de toepasselijke eisen.",
+    "en": "Steelwork example · {className} · EN 1090-2 · ISO 3834 · ISO 5817 · ISO 17637. Check the project specification for applicable requirements.",
+    "de": "Beispiel für Stahlbau · {className} · EN 1090-2 · ISO 3834 · ISO 5817 · ISO 17637. Maßgebliche Anforderungen in der Projektspezifikation prüfen."
+  },
+  "Kies de uitvoeringsklasse en controleer het voorgestelde demotemplate. Nieuwe lassen nemen deze instellingen over.": {
+    "nl": "Kies de uitvoeringsklasse en controleer het voorgestelde demotemplate. Nieuwe lassen nemen deze instellingen over.",
+    "en": "Select the execution class and check the suggested demo template. These settings carry over to new welds.",
+    "de": "Ausführungsklasse wählen und die vorgeschlagene Demovorlage prüfen. Neue Schweißnähte übernehmen diese Einstellungen."
+  },
+  "Beoordeel dit punt afzonderlijk.": {
+    "nl": "Beoordeel dit punt afzonderlijk.",
+    "en": "Assess this point separately.",
+    "de": "Diesen Punkt einzeln beurteilen."
+  },
+  "Controleer dit punt afzonderlijk. Het invoertype is niet bevestigd.": {
+    "nl": "Controleer dit punt afzonderlijk. Het invoertype is niet bevestigd.",
+    "en": "Assess this point individually. The input type could not be verified.",
+    "de": "Prüfen Sie diesen Punkt einzeln. Der Eingabetyp konnte nicht bestätigt werden."
+  },
+  "Normwijzer": {
+    "nl": "Normwijzer",
+    "en": "Standards guide",
+    "de": "Normenübersicht"
+  },
+  "{count} normverwijzingen": {
+    "nl": "{count} normverwijzingen",
+    "en": "{count} standard references",
+    "de": "{count} Normverweise"
+  },
+  "Deze gids toont ook normen buiten je actieve catalogus. Je project en bedrijfsinstellingen blijven ongewijzigd.": {
+    "nl": "Deze gids toont ook normen buiten je actieve catalogus. Je project en bedrijfsinstellingen blijven ongewijzigd.",
+    "en": "This guide includes standards outside your active catalogue. Your project and company settings stay unchanged.",
+    "de": "Diese Übersicht enthält auch Normen außerhalb des aktiven Katalogs. Projekt und Firmeneinstellungen bleiben unverändert."
+  },
+  "Controleer de voorgeschreven editie, het toepassingsgebied en de acceptatiecriteria in de projectafspraken. De bronlinks openen de catalogus van de uitgever.": {
+    "nl": "Controleer de voorgeschreven editie, het toepassingsgebied en de acceptatiecriteria in de projectafspraken. De bronlinks openen de catalogus van de uitgever.",
+    "en": "Check the required edition, scope and acceptance criteria in the project specifications. The source links open the publisher’s catalogue.",
+    "de": "Prüfen Sie die vorgeschriebene Ausgabe, den Anwendungsbereich und die Zulässigkeitskriterien in den Projektvorgaben. Die Quellenlinks öffnen den Katalog des Herausgebers."
+  },
+  "Zoeken in de normwijzer": {
+    "nl": "Zoeken in de normwijzer",
+    "en": "Search the standards guide",
+    "de": "Normenübersicht durchsuchen"
+  },
+  "Bijv. 1090, VT of aluminium": {
+    "nl": "Bijv. 1090, VT of aluminium",
+    "en": "E.g. 1090, VT or aluminium",
+    "de": "Z. B. 1090, VT oder Aluminium"
+  },
+  "Onderwerp kiezen": {
+    "nl": "Onderwerp kiezen",
+    "en": "Choose a topic",
+    "de": "Thema auswählen"
+  },
+  "Alle onderwerpen": {
+    "nl": "Alle onderwerpen",
+    "en": "All topics",
+    "de": "Alle Themen"
+  },
+  "{found} van {total} normen": {
+    "nl": "{found} van {total} normen",
+    "en": "{found} of {total} standards",
+    "de": "{found} von {total} Normen"
+  },
+  "Normfilters wissen": {
+    "nl": "Normfilters wissen",
+    "en": "Clear standards filters",
+    "de": "Normenfilter zurücksetzen"
+  },
+  "Geen norm gevonden. Zoek op een deel van het nummer of kies een ander onderwerp.": {
+    "nl": "Geen norm gevonden. Zoek op een deel van het nummer of kies een ander onderwerp.",
+    "en": "No standard found. Try part of the number or choose another topic.",
+    "de": "Keine Norm gefunden. Suchen Sie nach einem Teil der Nummer oder wählen Sie ein anderes Thema."
+  },
+  "Bekijk {code} bij {publisher} in een nieuw tabblad": {
+    "nl": "Bekijk {code} bij {publisher} in een nieuw tabblad",
+    "en": "View {code} at {publisher} in a new tab",
+    "de": "{code} bei {publisher} in einem neuen Tab öffnen"
+  },
+  "Constructies en materiaal": {
+    "nl": "Constructies en materiaal",
+    "en": "Structures and materials",
+    "de": "Tragwerke und Werkstoffe"
+  },
+  "Conformiteitsbeoordeling van dragende onderdelen van staal en aluminium.": {
+    "nl": "Conformiteitsbeoordeling van dragende onderdelen van staal en aluminium.",
+    "en": "Conformity assessment of load-bearing steel and aluminium components.",
+    "de": "Konformitätsbewertung tragender Bauteile aus Stahl und Aluminium."
+  },
+  "Technische eisen voor de uitvoering van staalconstructies.": {
+    "nl": "Technische eisen voor de uitvoering van staalconstructies.",
+    "en": "Requirements for the execution of structural steelwork.",
+    "de": "Technische Anforderungen an die Ausführung von Stahltragwerken."
+  },
+  "Technische eisen voor de uitvoering van aluminiumconstructies.": {
+    "nl": "Technische eisen voor de uitvoering van aluminiumconstructies.",
+    "en": "Requirements for the execution of aluminium structures.",
+    "de": "Technische Anforderungen an die Ausführung von Aluminiumtragwerken."
+  },
+  "Koudgevormde stalen profielen en platen voor onder meer daken, vloeren en wanden.": {
+    "nl": "Koudgevormde stalen profielen en platen voor onder meer daken, vloeren en wanden.",
+    "en": "Cold-formed steel members and sheeting for applications including roofs, floors and walls.",
+    "de": "Kaltgeformte Stahlprofile und Bleche etwa für Dächer, Böden und Wände."
+  },
+  "Koudgevormde aluminium profielplaten voor daken, plafonds, vloeren en wanden.": {
+    "nl": "Koudgevormde aluminium profielplaten voor daken, plafonds, vloeren en wanden.",
+    "en": "Cold-formed aluminium sheeting for roofs, ceilings, floors and walls.",
+    "de": "Kaltgeformte Aluminiumprofiltafeln für Dächer, Decken, Böden und Wände."
+  },
+  "Soorten keuringsdocumenten voor metalen producten, waaronder materiaalcertificaten.": {
+    "nl": "Soorten keuringsdocumenten voor metalen producten, waaronder materiaalcertificaten.",
+    "en": "Types of inspection documents for metallic products, including material certificates.",
+    "de": "Arten von Prüfbescheinigungen für metallische Erzeugnisse, etwa Werkstoffzeugnisse."
+  },
+  "Kwaliteitsborging bij smeltlassen": {
+    "nl": "Kwaliteitsborging bij smeltlassen",
+    "en": "Quality assurance in fusion welding",
+    "de": "Qualitätssicherung beim Schmelzschweißen"
+  },
+  "Keuze van het passende niveau van kwaliteitseisen voor smeltlassen van metalen.": {
+    "nl": "Keuze van het passende niveau van kwaliteitseisen voor smeltlassen van metalen.",
+    "en": "Selecting the appropriate quality requirements for fusion welding of metals.",
+    "de": "Auswahl der passenden Qualitätsanforderungen für das Schmelzschweißen von Metallen."
+  },
+  "Uitgebreide kwaliteitseisen voor smeltlassen van metalen.": {
+    "nl": "Uitgebreide kwaliteitseisen voor smeltlassen van metalen.",
+    "en": "Comprehensive quality requirements for fusion welding of metals.",
+    "de": "Umfassende Qualitätsanforderungen für das Schmelzschweißen von Metallen."
+  },
+  "Standaardkwaliteitseisen voor smeltlassen van metalen.": {
+    "nl": "Standaardkwaliteitseisen voor smeltlassen van metalen.",
+    "en": "Standard quality requirements for fusion welding of metals.",
+    "de": "Standard-Qualitätsanforderungen für das Schmelzschweißen von Metallen."
+  },
+  "Elementaire kwaliteitseisen voor smeltlassen van metalen.": {
+    "nl": "Elementaire kwaliteitseisen voor smeltlassen van metalen.",
+    "en": "Elementary quality requirements for fusion welding of metals.",
+    "de": "Elementare Qualitätsanforderungen für das Schmelzschweißen von Metallen."
+  },
+  "Documenten die van toepassing zijn bij het aantonen van conformiteit met deel 2, 3 of 4.": {
+    "nl": "Documenten die van toepassing zijn bij het aantonen van conformiteit met deel 2, 3 of 4.",
+    "en": "Documents relevant to demonstrating conformity with Part 2, 3 or 4.",
+    "de": "Dokumente zum Nachweis der Konformität mit Teil 2, 3 oder 4."
+  },
+  "Personeel en kwalificaties": {
+    "nl": "Personeel en kwalificaties",
+    "en": "Personnel and qualifications",
+    "de": "Personal und Qualifikationen"
+  },
+  "Taken en verantwoordelijkheden van de lascoördinatie.": {
+    "nl": "Taken en verantwoordelijkheden van de lascoördinatie.",
+    "en": "Tasks and responsibilities of welding coordinators.",
+    "de": "Aufgaben und Verantwortung der Schweißaufsicht."
+  },
+  "Kwalificatie van lassers voor smeltlassen van staal.": {
+    "nl": "Kwalificatie van lassers voor smeltlassen van staal.",
+    "en": "Welder qualification for fusion welding of steels.",
+    "de": "Schweißerprüfung für das Schmelzschweißen von Stählen."
+  },
+  "Kwalificatie van lassers voor smeltlassen van aluminium en aluminiumlegeringen.": {
+    "nl": "Kwalificatie van lassers voor smeltlassen van aluminium en aluminiumlegeringen.",
+    "en": "Welder qualification for fusion welding of aluminium and its alloys.",
+    "de": "Schweißerprüfung für das Schmelzschweißen von Aluminium und dessen Legierungen."
+  },
+  "Kwalificatie van bedieners en instellers voor gemechaniseerd en automatisch lassen.": {
+    "nl": "Kwalificatie van bedieners en instellers voor gemechaniseerd en automatisch lassen.",
+    "en": "Qualification of operators and weld setters for mechanised and automatic welding.",
+    "de": "Prüfung von Bedienern und Einrichtern beim mechanisierten und automatischen Schweißen."
+  },
+  "Kwalificatie en certificatie van personeel voor niet-destructief onderzoek (NDO).": {
+    "nl": "Kwalificatie en certificatie van personeel voor niet-destructief onderzoek (NDO).",
+    "en": "Qualification and certification of non-destructive testing (NDT) personnel.",
+    "de": "Qualifizierung und Zertifizierung von Personal für zerstörungsfreie Prüfungen (ZfP)."
+  },
+  "Lasmethode en kwalificatie": {
+    "nl": "Lasmethode en kwalificatie",
+    "en": "Welding procedures and qualification",
+    "de": "Schweißverfahren und Qualifizierung"
+  },
+  "Algemene regels voor het vastleggen en kwalificeren van lasmethoden voor metalen.": {
+    "nl": "Algemene regels voor het vastleggen en kwalificeren van lasmethoden voor metalen.",
+    "en": "General rules for specifying and qualifying welding procedures for metals.",
+    "de": "Allgemeine Regeln zur Festlegung und Qualifizierung von Schweißverfahren für Metalle."
+  },
+  "Inhoud van de lasmethodebeschrijving (WPS) voor booglassen.": {
+    "nl": "Inhoud van de lasmethodebeschrijving (WPS) voor booglassen.",
+    "en": "Content of the welding procedure specification (WPS) for arc welding.",
+    "de": "Inhalt der Schweißanweisung (WPS) für das Lichtbogenschweißen."
+  },
+  "Lasmethodebeproeving voor boog- en gaslassen van staal en booglassen van nikkel en nikkellegeringen.": {
+    "nl": "Lasmethodebeproeving voor boog- en gaslassen van staal en booglassen van nikkel en nikkellegeringen.",
+    "en": "Procedure tests for arc and gas welding of steels and arc welding of nickel and its alloys.",
+    "de": "Verfahrensprüfung für das Lichtbogen- und Gasschweißen von Stahl sowie das Lichtbogenschweißen von Nickel und Nickellegierungen."
+  },
+  "Lasmethodebeproeving voor booglassen van aluminium en aluminiumlegeringen.": {
+    "nl": "Lasmethodebeproeving voor booglassen van aluminium en aluminiumlegeringen.",
+    "en": "Procedure tests for arc welding of aluminium and its alloys.",
+    "de": "Verfahrensprüfung für das Lichtbogenschweißen von Aluminium und dessen Legierungen."
+  },
+  "Lasmethodebeproeving voor verbindingen van pijpen aan pijpplaten.": {
+    "nl": "Lasmethodebeproeving voor verbindingen van pijpen aan pijpplaten.",
+    "en": "Procedure tests for welding tubes to tube plates.",
+    "de": "Verfahrensprüfung für das Einschweißen von Rohren in Rohrböden."
+  },
+  "Tekening, voorbereiding en maatvoering": {
+    "nl": "Tekening, voorbereiding en maatvoering",
+    "en": "Drawings, preparation and dimensions",
+    "de": "Zeichnungen, Vorbereitung und Maße"
+  },
+  "Lassymbolen op technische tekeningen.": {
+    "nl": "Lassymbolen op technische tekeningen.",
+    "en": "Weld symbols on technical drawings.",
+    "de": "Schweißsymbole in technischen Zeichnungen."
+  },
+  "Benamingen en referentienummers voor onder meer lasprocessen en snijprocessen.": {
+    "nl": "Benamingen en referentienummers voor onder meer lasprocessen en snijprocessen.",
+    "en": "Names and reference numbers for processes including welding and cutting.",
+    "de": "Benennungen und Ordnungsnummern unter anderem für Schweiß- und Schneidprozesse."
+  },
+  "Aanduidingen voor lasposities.": {
+    "nl": "Aanduidingen voor lasposities.",
+    "en": "Designations for welding positions.",
+    "de": "Bezeichnungen der Schweißpositionen."
+  },
+  "Vormen van lasnaadvoorbereiding voor verschillende lasprocessen bij staal.": {
+    "nl": "Vormen van lasnaadvoorbereiding voor verschillende lasprocessen bij staal.",
+    "en": "Types of joint preparation for a range of steel welding processes.",
+    "de": "Arten der Schweißnahtvorbereitung für verschiedene Schweißverfahren bei Stahl."
+  },
+  "Algemene toleranties voor lengtes, hoeken, vorm en plaats van gelaste constructies.": {
+    "nl": "Algemene toleranties voor lengtes, hoeken, vorm en plaats van gelaste constructies.",
+    "en": "General tolerances for lengths, angles, shape and position in welded constructions.",
+    "de": "Allgemeintoleranzen für Längen, Winkel, Form und Lage bei Schweißkonstruktionen."
+  },
+  "Onvolkomenheden en kwaliteitsniveaus": {
+    "nl": "Onvolkomenheden en kwaliteitsniveaus",
+    "en": "Imperfections and quality levels",
+    "de": "Unregelmäßigkeiten und Bewertungsgruppen"
+  },
+  "Indeling van geometrische onvolkomenheden bij smeltlassen.": {
+    "nl": "Indeling van geometrische onvolkomenheden bij smeltlassen.",
+    "en": "Classification of geometric imperfections in fusion welding.",
+    "de": "Einteilung geometrischer Unregelmäßigkeiten beim Schmelzschweißen."
+  },
+  "Kwaliteitsniveaus voor onvolkomenheden in smeltlassen van staal, nikkel, titanium en hun legeringen. Straallassen valt buiten het toepassingsgebied.": {
+    "nl": "Kwaliteitsniveaus voor onvolkomenheden in smeltlassen van staal, nikkel, titanium en hun legeringen. Straallassen valt buiten het toepassingsgebied.",
+    "en": "Quality levels for imperfections in fusion welds in steel, nickel, titanium and their alloys. Beam welding is excluded.",
+    "de": "Bewertungsgruppen für Unregelmäßigkeiten in Schmelzschweißverbindungen aus Stahl, Nickel, Titan und deren Legierungen. Strahlschweißen ist ausgenommen."
+  },
+  "Kwaliteitsniveaus voor onvolkomenheden in booglassen van aluminium en aluminiumlegeringen.": {
+    "nl": "Kwaliteitsniveaus voor onvolkomenheden in booglassen van aluminium en aluminiumlegeringen.",
+    "en": "Quality levels for imperfections in arc welds in aluminium and its alloys.",
+    "de": "Bewertungsgruppen für Unregelmäßigkeiten in Lichtbogenschweißverbindungen aus Aluminium und dessen Legierungen."
+  },
+  "NDO · Onderzoeksmethoden": {
+    "nl": "NDO · Onderzoeksmethoden",
+    "en": "NDT · Test methods",
+    "de": "ZfP · Prüfverfahren"
+  },
+  "Algemene regels voor niet-destructief onderzoek van lassen in metalen.": {
+    "nl": "Algemene regels voor niet-destructief onderzoek van lassen in metalen.",
+    "en": "General rules for non-destructive testing of welds in metals.",
+    "de": "Allgemeine Regeln für die zerstörungsfreie Prüfung von Schweißverbindungen in Metallen."
+  },
+  "Visueel onderzoek (VT) van smeltlasverbindingen.": {
+    "nl": "Visueel onderzoek (VT) van smeltlasverbindingen.",
+    "en": "Visual testing (VT) of fusion-welded joints.",
+    "de": "Sichtprüfung (VT) von Schmelzschweißverbindungen."
+  },
+  "Magnetisch onderzoek (MT) van lassen in ferromagnetische materialen.": {
+    "nl": "Magnetisch onderzoek (MT) van lassen in ferromagnetische materialen.",
+    "en": "Magnetic particle testing (MT) of welds in ferromagnetic materials.",
+    "de": "Magnetpulverprüfung (MT) von Schweißnähten in ferromagnetischen Werkstoffen."
+  },
+  "Algemene principes van penetrantonderzoek (PT).": {
+    "nl": "Algemene principes van penetrantonderzoek (PT).",
+    "en": "General principles of penetrant testing (PT).",
+    "de": "Allgemeine Grundlagen der Eindringprüfung (PT)."
+  },
+  "Technieken, onderzoeksniveaus en evaluatie bij ultrasoon onderzoek (UT) van lassen.": {
+    "nl": "Technieken, onderzoeksniveaus en evaluatie bij ultrasoon onderzoek (UT) van lassen.",
+    "en": "Techniques, testing levels and evaluation in ultrasonic testing (UT) of welds.",
+    "de": "Techniken, Prüfklassen und Bewertung bei der Ultraschallprüfung (UT) von Schweißnähten."
+  },
+  "Radiografisch onderzoek (RT) van lassen met röntgen- of gammastraling en film.": {
+    "nl": "Radiografisch onderzoek (RT) van lassen met röntgen- of gammastraling en film.",
+    "en": "Radiographic testing (RT) of welds using X-rays or gamma rays and film.",
+    "de": "Durchstrahlungsprüfung (RT) von Schweißnähten mit Röntgen- oder Gammastrahlung und Film."
+  },
+  "Radiografisch onderzoek (RT) van lassen met digitale detectoren.": {
+    "nl": "Radiografisch onderzoek (RT) van lassen met digitale detectoren.",
+    "en": "Radiographic testing (RT) of welds using digital detectors.",
+    "de": "Durchstrahlungsprüfung (RT) von Schweißnähten mit digitalen Detektoren."
+  },
+  "Geautomatiseerd ultrasoon onderzoek met phased array (PAUT) van lassen.": {
+    "nl": "Geautomatiseerd ultrasoon onderzoek met phased array (PAUT) van lassen.",
+    "en": "Automated phased array ultrasonic testing (PAUT) of welds.",
+    "de": "Automatisierte Ultraschallprüfung von Schweißnähten mit Phased Array (PAUT)."
+  },
+  "Ultrasoon onderzoek van lassen met de diffractietechniek TOFD.": {
+    "nl": "Ultrasoon onderzoek van lassen met de diffractietechniek TOFD.",
+    "en": "Ultrasonic testing of welds using time-of-flight diffraction (TOFD).",
+    "de": "Ultraschallprüfung von Schweißnähten mit der Laufzeitbeugungstechnik (TOFD)."
+  },
+  "NDO · Acceptatieniveaus": {
+    "nl": "NDO · Acceptatieniveaus",
+    "en": "NDT · Acceptance levels",
+    "de": "ZfP · Zulässigkeitsgrenzen"
+  },
+  "Acceptatieniveaus voor indicaties bij magnetisch onderzoek (MT) van lassen in ferromagnetisch staal.": {
+    "nl": "Acceptatieniveaus voor indicaties bij magnetisch onderzoek (MT) van lassen in ferromagnetisch staal.",
+    "en": "Acceptance levels for magnetic particle testing (MT) indications in ferromagnetic steel welds.",
+    "de": "Zulässigkeitsgrenzen für Anzeigen bei der Magnetpulverprüfung (MT) von Schweißnähten in ferromagnetischen Stählen."
+  },
+  "Acceptatieniveaus voor indicaties bij penetrantonderzoek (PT) van lassen.": {
+    "nl": "Acceptatieniveaus voor indicaties bij penetrantonderzoek (PT) van lassen.",
+    "en": "Acceptance levels for penetrant testing (PT) indications in welds.",
+    "de": "Zulässigkeitsgrenzen für Anzeigen bei der Eindringprüfung (PT) von Schweißnähten."
+  },
+  "Acceptatieniveaus voor ultrasoon onderzoek (UT) van volledig doorgelaste verbindingen in ferritisch staal.": {
+    "nl": "Acceptatieniveaus voor ultrasoon onderzoek (UT) van volledig doorgelaste verbindingen in ferritisch staal.",
+    "en": "Acceptance levels for ultrasonic testing (UT) of full-penetration welds in ferritic steels.",
+    "de": "Zulässigkeitsgrenzen bei der Ultraschallprüfung (UT) durchgeschweißter Verbindungen in ferritischen Stählen."
+  },
+  "Acceptatieniveaus voor radiografisch onderzoek (RT) van lassen in staal, nikkel, titanium en hun legeringen.": {
+    "nl": "Acceptatieniveaus voor radiografisch onderzoek (RT) van lassen in staal, nikkel, titanium en hun legeringen.",
+    "en": "Acceptance levels for radiographic testing (RT) of welds in steel, nickel, titanium and their alloys.",
+    "de": "Zulässigkeitsgrenzen bei der Durchstrahlungsprüfung (RT) von Schweißnähten in Stahl, Nickel, Titan und deren Legierungen."
+  },
+  "Acceptatieniveaus voor radiografisch onderzoek (RT) van lassen in aluminium en aluminiumlegeringen.": {
+    "nl": "Acceptatieniveaus voor radiografisch onderzoek (RT) van lassen in aluminium en aluminiumlegeringen.",
+    "en": "Acceptance levels for radiographic testing (RT) of welds in aluminium and its alloys.",
+    "de": "Zulässigkeitsgrenzen bei der Durchstrahlungsprüfung (RT) von Schweißnähten in Aluminium und dessen Legierungen."
+  },
+  "Acceptatieniveaus voor ultrasoon onderzoek met phased array (PAUT) van lassen.": {
+    "nl": "Acceptatieniveaus voor ultrasoon onderzoek met phased array (PAUT) van lassen.",
+    "en": "Acceptance levels for phased array ultrasonic testing (PAUT) of welds.",
+    "de": "Zulässigkeitsgrenzen für die Phased-Array-Ultraschallprüfung (PAUT) von Schweißnähten."
+  },
+  "Acceptatieniveaus voor TOFD-onderzoek van volledig doorgelaste verbindingen in ferritisch staal.": {
+    "nl": "Acceptatieniveaus voor TOFD-onderzoek van volledig doorgelaste verbindingen in ferritisch staal.",
+    "en": "Acceptance levels for TOFD testing of full-penetration welds in ferritic steels.",
+    "de": "Zulässigkeitsgrenzen für die TOFD-Prüfung durchgeschweißter Verbindungen in ferritischen Stählen."
+  },
+  "Amerikaanse lascodes": {
+    "nl": "Amerikaanse lascodes",
+    "en": "US welding codes",
+    "de": "US-amerikanische Schweißregelwerke"
+  },
+  "Laseisen voor dragende staalconstructies.": {
+    "nl": "Laseisen voor dragende staalconstructies.",
+    "en": "Welding requirements for structural steelwork.",
+    "de": "Schweißanforderungen für Stahltragwerke."
+  },
+  "Laseisen voor dragende aluminiumconstructies.": {
+    "nl": "Laseisen voor dragende aluminiumconstructies.",
+    "en": "Welding requirements for structural aluminium applications.",
+    "de": "Schweißanforderungen für Aluminiumtragwerke."
+  },
+  "Laseisen voor constructies van roestvast staal (RVS).": {
+    "nl": "Laseisen voor constructies van roestvast staal (RVS).",
+    "en": "Welding requirements for stainless steel structures.",
+    "de": "Schweißanforderungen für Tragwerke aus nichtrostendem Stahl."
+  },
+  "ASME BPVC Section IX voor kwalificaties bij lassen, hardsolderen en thermisch verbinden.": {
+    "nl": "ASME BPVC Section IX voor kwalificaties bij lassen, hardsolderen en thermisch verbinden.",
+    "en": "ASME BPVC Section IX for qualifications in welding, brazing and fusing.",
+    "de": "ASME BPVC Section IX für Qualifikationen beim Schweißen, Hartlöten und thermischen Fügen."
+  },
+  "Lassen van pijpleidingen en bijbehorende installaties.": {
+    "nl": "Lassen van pijpleidingen en bijbehorende installaties.",
+    "en": "Welding of pipelines and related facilities.",
+    "de": "Schweißen von Rohrleitungen und zugehörigen Anlagen."
   }
 }

@@ -18,9 +18,9 @@ import {
   type EvidenceInspectionItem,
   type EvidenceInspectionRun,
 } from "@/api/inspectionRuntime";
-import { ApiError } from "@/api/client";
+import { ApiError, apiRequest } from "@/api/client";
 import { getProject, getProjectWelds } from "@/api/projects";
-import { getWeld } from "@/api/welds";
+import { getWeld, getWeldAttachments } from "@/api/welds";
 import { useAccess } from "@/hooks/useAccess";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -45,6 +45,10 @@ import { CriterionEvidenceCapture } from "./CriterionEvidenceCapture";
 import { nextWeldDestination, worklistPath, worklistSearch } from "./weldWorklistModel";
 import "./weld-flow.css";
 import {
+  initialInspectionProposals, isNewWeld, liveProposalTypes, liveTemplateSource,
+  missingProposalInput, type ProposalCatalogue,
+} from "./inspectionProposals";
+import {
   inspectionOverall,
   normalizeInspectionResult,
 } from "./inspectionEvidence";
@@ -54,7 +58,7 @@ import {
   inspectionValidation,
   mergeReviewedInspection,
 } from "./inspectionFormModel";
-import { WeldEvidencePanel } from "./WeldEvidencePanel";
+import { attachmentRows, WeldEvidencePanel } from "./WeldEvidencePanel";
 import { useSupportReadScope } from "@/features/mobile/WorkflowUI";
 import { InspectionRepairPanel } from "./InspectionRepairPanel";
 
@@ -116,12 +120,16 @@ function InspectionForm({
         allowTemplateLookup: !support,
       }),
     refetchOnWindowFocus: false,
+    refetchOnMount: "always",
   });
   const [run, setRun] = useState<EvidenceInspectionRun | null>(null);
   const [planningSave, setPlanningSave] = useState<{
     projectId: string; weldId: string; revision: string; hash: string;
   } | null>(null);
   const [items, setItems] = useState<EvidenceInspectionItem[]>([]);
+  const [proposals, setProposals] = useState<Set<string>>(() => new Set());
+  const [confirmedTogether, setConfirmedTogether] = useState<Set<string>>(() => new Set());
+  const repairView = params.get("view") === "repair";
   const [notes, setNotes] = useState("");
   const [selected, setSelected] = useState("");
   const observations = useRef<HTMLDetailsElement>(null);
@@ -164,6 +172,8 @@ function InspectionForm({
       const rows = inspectionItems(next);
       setRun(next);
       setItems(rows);
+      setProposals(new Set());
+      setConfirmedTogether(new Set());
       setNotes(next.notes || "");
       setSelected((value) =>
         rows.some((item) => criterionKey(item) === value)
@@ -179,8 +189,10 @@ function InspectionForm({
     [cache, projectId, weldId],
   );
   useEffect(() => {
-    if (!run && query.data) applyRun(query.data);
-  }, [query.data, run, applyRun]);
+    if (run || !query.isSuccess || query.isFetching) return;
+    applyRun(query.data);
+    if (writable && !support && !repairView) setProposals(initialInspectionProposals(query.data));
+  }, [query.data, query.isSuccess, query.isFetching, run, applyRun, writable, support, repairView]);
   useEffect(() => {
     if (!dirty && !hasPendingUploads) return undefined;
     const warn = (event: BeforeUnloadEvent) => {
@@ -197,9 +209,51 @@ function InspectionForm({
       normalizeInspectionResult(item.result),
     ),
   ).length;
+  const canPropose = writable && !support && !repairView && !conflict && run === query.data &&
+    query.isSuccess && !query.isFetching && weld.isSuccess && !weld.isFetching && isNewWeld(weld.data);
+  const proposed = (item: EvidenceInspectionItem) => canPropose && proposals.has(criterionKey(item)) &&
+    normalizeInspectionResult(item.result) === "uninspected";
+  // Observe the existing evidence panel's query. Do not fetch a second list.
+  const evidence = useQuery({
+    queryKey: ["weld-attachments", projectId, weldId],
+    queryFn: async () => attachmentRows(await getWeldAttachments(projectId, weldId)),
+    enabled: false,
+  });
+  const evidenceTypes = new Map((evidence.isSuccess ? evidence.data : []).map(file => [file.id, file.mime_type || ""]));
+  const suggestions = items.filter(proposed);
+  const liveSource = liveTemplateSource(run);
+  const fallback = useQuery({
+    queryKey: ["inspection-proposal-types", projectId, weldId, run?.template_id, run?.template_version, liveSource?.source_hash],
+    enabled: Boolean(liveSource && run?.template_id && run.template_version &&
+      suggestions.some(item => !item.input_type?.trim())),
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => {
+      // The general catalogue normalizer defaults unknown types to "status".
+      // For a group decision only explicit, matching metadata is sufficient.
+      const catalogue = await apiRequest<ProposalCatalogue>("/norms/runtime", { signal });
+      return liveProposalTypes(run!, catalogue);
+    },
+  });
+  const missingInput = (item: EvidenceInspectionItem) => {
+    if (!liveSource || item.input_type?.trim()) return missingProposalInput(item, evidenceTypes);
+    if (fallback.isFetching) return t("Gegevens worden geladen…");
+    const type = fallback.isSuccess && fallback.data.get(item.code);
+    if (!type) return t("Controleer dit punt afzonderlijk. Het invoertype is niet bevestigd.");
+    return missingProposalInput({ ...item, input_type: type }, evidenceTypes);
+  };
+  const ready = new Set(suggestions.filter(item => !missingInput(item)).map(criterionKey));
+  const blocked = suggestions.find(item => !ready.has(criterionKey(item)));
   const issues = inspectionValidation(items);
+  // If a measurement or attachment is removed after group confirmation,
+  // keep the normal save guard active until the required input is restored.
+  for (const item of items) {
+    const key = criterionKey(item);
+    if (!confirmedTogether.has(key) || item.result !== "conform") continue;
+    const message = missingInput(item);
+    if (message && !issues.some(issue => issue.key === key)) issues.push({ key, message });
+  }
   const pendingRequired = items.filter(item => item.required !== false && !["conform", "not_conform", "not_applicable"].includes(normalizeInspectionResult(item.result)));
-  const repairView = params.get("view") === "repair";
   const firstMissing = issues[0]?.key ?? (pendingRequired.length ? criterionKey(pendingRequired[0]) : "");
   const missingIndex = firstMissing ? items.findIndex(item => criterionKey(item) === firstMissing) : -1;
   useEffect(() => {
@@ -217,15 +271,35 @@ function InspectionForm({
 
   const requiresDetails = current && (
     ["not_conform", "not_applicable", "in_control"].includes(normalizeInspectionResult(current.result)) ||
-    Boolean(current.requires_photo || current.requires_document || current.comment || current.measured_value ||
+    Boolean((proposed(current) && missingInput(current)) ||
+      current.requires_photo || current.requires_document || current.comment || current.measured_value ||
       current.evidence_attachment_ids?.length || uploads.entries.length)
   );
   useEffect(() => {
     if (observations.current && requiresDetails) observations.current.open = true;
   }, [selected, requiresDetails]);
 
+  function confirmProposals() {
+    if (!canPropose || busy || hasPendingUploads || !ready.size) return;
+    setItems(rows => rows.map(item => ready.has(criterionKey(item)) && proposed(item)
+      ? { ...item, result: "conform" }
+      : item));
+    setProposals(keys => new Set([...keys].filter(key => !ready.has(key))));
+    setConfirmedTogether(keys => new Set([...keys, ...ready]));
+    dirtyRef.current = true;
+    setDirty(true);
+    setError("");
+    setMessage(t("Bevestigd ({count}). Sla de inspectie op om je beoordelingen vast te leggen.", { count: ready.size }));
+    openPoint(criterionKey(blocked || current));
+  }
   function patch(changes: Partial<EvidenceInspectionItem>) {
     if (!writable || !current || busy || conflict) return;
+    if (changes.result !== undefined) {
+      // An explicit "Niet gecontroleerd" is also a decision. A later group
+      // confirmation must never overwrite that choice.
+      const key = criterionKey(current);
+      setProposals(keys => new Set([...keys].filter(value => value !== key)));
+    }
     setItems((rows) =>
       rows.map((item) =>
         criterionKey(item) === criterionKey(current)
@@ -299,6 +373,7 @@ function InspectionForm({
       }
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
+        setProposals(new Set());
         setError(
           t("Deze inspectie is inmiddels door iemand anders gewijzigd. Vergelijk beide versies voordat je verdergaat."),
         );
@@ -326,6 +401,7 @@ function InspectionForm({
     const merged = mergeReviewedInspection(conflict, items, keepLocal);
     const nextNotes = keepNotes ? notes : conflict.notes || "";
     setRun(conflict);
+    setConfirmedTogether(new Set());
     setItems(merged);
     setNotes(nextNotes);
     setConflict(null);
@@ -364,7 +440,7 @@ function InspectionForm({
     >
       <ProjectTabs projectId={projectId} active="lassen" />
       <ResourceState
-        loading={!run && query.isPending}
+        loading={!run && (query.isPending || query.isFetching)}
         error={!run ? query.error : undefined}
         onRetry={() => query.refetch()}
       >
@@ -517,7 +593,12 @@ function InspectionForm({
                 run={run}
                 onUpdated={applyRun}
                 dirty={dirty || busy || hasPendingUploads || Boolean(conflict)}
-                onInspect={() => {
+                onInspect={(keys) => {
+                  const firstReopened = items.find(item => keys.includes(criterionKey(item)));
+                  if (firstReopened) {
+                    jumpRequested.current = true;
+                    setSelected(criterionKey(firstReopened));
+                  }
                   const next = new URLSearchParams(params);
                   next.delete("view");
                   setParams(next);
@@ -530,6 +611,7 @@ function InspectionForm({
               <div className="wi-inspection-layout">
                 <Card>
                   <label className="wi-field wi-mobile-criterion-select">{t("Controlepunt")}<select
+                      className={proposed(current) ? "wi-proposed-result" : undefined}
                       value={criterionKey(current)}
                       onChange={(e) => openPoint(e.target.value)}
                     >
@@ -537,9 +619,11 @@ function InspectionForm({
                         <option
                           key={criterionKey(item)}
                           value={criterionKey(item)}
+                          className={proposed(item) ? "wi-proposed-result" : undefined}
                         >
-                          {index + 1}. {builtinItemText(run.template_presentation, item, "label", item.label)} ·{" "}
-                          {normalizeInspectionResult(item.result) ===
+                          {index + 1}. {proposed(item) && t("Conform (voorstel)")}{proposed(item) && " · "}
+                          {builtinItemText(run.template_presentation, item, "label", item.label)}
+                          {!proposed(item) && " · "}{proposed(item) ? null : normalizeInspectionResult(item.result) ===
                           "uninspected"
                             ? t("Nog beoordelen")
                             : normalizeInspectionResult(item.result) ===
@@ -586,7 +670,9 @@ function InspectionForm({
                               {item.required ? t(" · Verplicht") : ""}
                             </small>
                           </span>
-                          <InspectionStatus value={item.result} />
+                          {proposed(item)
+                            ? <Badge className="wi-proposed-result">{t("Conform (voorstel)")}</Badge>
+                            : <InspectionStatus value={item.result} />}
                         </button>
                       ))}
                     </div>
@@ -619,8 +705,11 @@ function InspectionForm({
                           ].map(([value, title]) => (
                             <Button
                               key={value}
+                              className={value === "conform" && proposed(current) ? "wi-proposed-result" : undefined}
+                              aria-label={title}
+                              aria-describedby={value === "conform" && proposed(current) ? "wi-proposal-help" : undefined}
                               variant={
-                                value === normalizeInspectionResult(current.result)
+                                !proposed(current) && value === normalizeInspectionResult(current.result)
                                   ? "primary"
                                   : "secondary"
                               }
@@ -630,7 +719,7 @@ function InspectionForm({
                               }
                               onClick={() => patch({ result: value })}
                             >
-                              {title}
+                              {value === "conform" && proposed(current) ? t("Conform (voorstel)") : title}
                             </Button>
                           ))}
                         </div>
@@ -646,6 +735,28 @@ function InspectionForm({
                         {t("Volgende controle")}
                       </Button>
                     </div>
+                    {suggestions.length > 0 && (
+                      <div className="wi-proposal-panel">
+                        <p id="wi-proposal-help">{t("Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.")}</p>
+                        {blocked && (
+                          <button
+                            type="button" className="wi-proposal-missing"
+                            disabled={busy || hasPendingUploads}
+                            onClick={() => openPoint(criterionKey(blocked))}
+                          >
+                            {missingInput(blocked)}{" "}
+                            <strong>{t("Naar punt {number}", { number: items.indexOf(blocked) + 1 })}</strong>
+                          </button>
+                        )}
+                        <Button
+                          className="wi-confirm-proposals"
+                          type="button"
+                          disabled={busy || hasPendingUploads || !ready.size}
+                          aria-describedby="wi-proposal-help"
+                          onClick={confirmProposals}
+                        >{t("Groene punten bevestigen ({count})", { count: ready.size })}</Button>
+                      </div>
+                    )}
                     <details className="wi-observations" key={selected} ref={observations}
                       open={!writable || window.innerWidth > 900}>
                       <summary>{t("Meting, toelichting en bewijs")}</summary>

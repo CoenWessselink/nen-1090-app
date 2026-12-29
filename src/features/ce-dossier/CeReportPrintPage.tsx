@@ -1,3 +1,4 @@
+import { CeInspectionHistory } from "./CeInspectionHistory";
 import { t, useLanguage } from '@/i18n';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -31,6 +32,7 @@ import {
 } from "@/features/ce-dossier/ceReportInspectionControls";
 import {
   RenderCeAttachmentAppendixPages,
+  appendixLabel,
   ceDocumentDate,
   ceDocumentName,
   ceDocumentScope,
@@ -206,10 +208,6 @@ function documentMatchesWeld(document: CeDocument, weld: R) {
   );
 }
 
-function appendixLabel(index: number) {
-  return `APP-${String(index + 1).padStart(3, "0")}`;
-}
-
 async function waitForReportAssets() {
   const root = document.querySelector(".rpt-page-wrap");
   const images = Array.from(root?.querySelectorAll("img") || []);
@@ -297,7 +295,8 @@ export function CeReportPrintPage() {
   return <ReportPrintDocument key={projectId} />;
 }
 function ReportPrintDocument() {
-  const copy = printCopy[useLanguage()];
+  const language = useLanguage();
+  const copy = printCopy[language];
   const [summary, setSummary] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const { projectId = "" } = useParams();
@@ -489,7 +488,7 @@ function ReportPrintDocument() {
         weld,
         ordinal: index + 1,
         outcome: inspectionOutcomeForWeld(weld, inspections),
-        controls, inspectionId: String(inspection?.id || ""),
+        controls, inspection, inspectionId: String(inspection?.id || ""),
         count: controls.length,
         photos: photoDocuments.filter(doc => {
           const row = docRecord(doc);
@@ -518,6 +517,24 @@ function ReportPrintDocument() {
     }
     return labels;
   }, [weldRows]);
+  const sourceLinks = useMemo(() => {
+    const groups = new Map<string, { anchor: string; label: string }[]>();
+    documents.forEach((doc, index) => {
+      const row = docRecord(doc);
+      if (!row.scope_id) return;
+      const scope = row.scope_type === "material_record" ? "material" : row.scope_type;
+      const key = String(scope) + ":" + String(row.scope_id);
+      const label = appendixLabel(index);
+      const ref = photoRefs.get(doc) || { label, anchor: "attachment-" + label };
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(ref);
+    });
+    return groups;
+  }, [documents, photoRefs]);
+  function sourceEvidence(scope: string, row: R) {
+    return sourceLinks.get(scope + ":" + String(row.id))?.map(ref =>
+      <a key={ref.label} href={`#${ref.anchor}`}> {ref.label}</a>);
+  }
   const documentAppendixRows = useMemo(
     () => nonImageAppendixDocuments(documents),
     [documents],
@@ -545,14 +562,16 @@ function ReportPrintDocument() {
   const certificatesPage = photoPage + 1;
   const appendixPage = photoPage + 2;
   const attachmentDetailsStartPage = appendixPage + 1;
-  const auditPage = attachmentDetailsStartPage + documentAppendixRows.length;
+  const auditPage = attachmentDetailsStartPage + Number(documentAppendixRows.length > 0);
   const totalPages = auditPage;
   // Indicative A4 lengths. Only the browser knows final pagination after
   // laying out notes, translated labels, photos and custom print settings.
   const registerExtra = Math.max(0, Math.ceil((welds.length - 28) / 35));
   const approximatePages = summary ? 1 + Math.max(0, Math.ceil((welds.length + findings.reduce((lines, item) => lines + 1 + Math.ceil(item.note.length / 130), 0) - 19) / 32))
-    : totalPages + registerExtra + Math.max(0, Math.ceil(photoDocuments.length / 3) - 1)
-      + weldRows.reduce((extra, row) => extra + Math.max(0, Math.ceil((row.count - 16) / 24)), 0);
+    : 1 + registerExtra + Math.ceil(3.2 + documentAppendixRows.length / 6 + photoDocuments.length / 4
+      + weldRows.reduce((pages, { count, inspection }) => pages + (count ? 0.28 + count / (language === "nl" ? 51 : 45) : 0.25)
+        + (Array.isArray(inspection?.repair_history) ? inspection.repair_history.length / 12 : 0)
+        + String(inspection?.notes || "").length / 2400, 0));
 
   const exportId = useMemo(
     () => crypto.randomUUID?.() || `rpt-${Date.now()}`,
@@ -698,6 +717,7 @@ function ReportPrintDocument() {
   const pdfTitle = canonicalCeReportPdfFilename(
     { name: project?.name, client_name: project?.client_name },
     generatedAt,
+    { version: evidence.sourceHash || exportId, language, released: evidence.released, short: summary },
   )?.slice(0, -4);
 
   const register = (
@@ -778,7 +798,7 @@ function ReportPrintDocument() {
 
   return (
     <div className="rpt-page-wrap" key={summary ? "short" : "full"}
-      data-ce-report-pdf-title={summary && pdfTitle ? copy.short + " - " + pdfTitle : pdfTitle}>
+      data-ce-report-pdf-title={pdfTitle}>
       <div className="rpt-print-tools">
         <select aria-label={copy.format} value={summary ? "short" : "full"} disabled={preparing}
           onChange={event => changeFormat(event.target.value === "short")}>
@@ -1184,7 +1204,7 @@ function ReportPrintDocument() {
               key={String(sheet[0].weld.id || i)}
             >
               {header()}
-              {sheet.map(({ weld: w, photos: weldPhotos, outcome, ordinal }) => (
+              {sheet.map(({ weld: w, photos: weldPhotos, outcome, ordinal, inspection }) => (
                 <div className={sheet.length > 1 ? "rpt-body rpt-short-weld" : "rpt-body"} key={ordinal}>
                   <h2>
                     5.{ordinal}{t(". Detailed weld inspection —")}{" "}
@@ -1266,6 +1286,7 @@ function ReportPrintDocument() {
                       </div>
                     </>
                   )}
+                  <CeInspectionHistory weldLabel={weldNumber(w)} inspection={inspection} attachmentRefs={attachmentRefs} />
                 </div>
               ))}
               {footer(7 + i, totalPages)}
@@ -1360,7 +1381,7 @@ function ReportPrintDocument() {
                         {val(w.valid_until || w.expiry_date || w.expires_at)}
                       </td>
                       <td className={`rpt-status-${documentEvidence(w).tone}`}>
-                        {documentEvidence(w).label}
+                        {documentEvidence(w).label}{sourceEvidence("welder", w)}
                       </td>
                     </tr>
                   ))}
@@ -1391,7 +1412,7 @@ function ReportPrintDocument() {
                         {val(w.description || w.process || w.welding_process)}
                       </td>
                       <td className={`rpt-status-${documentEvidence(w).tone}`}>
-                        {documentEvidence(w).label}
+                        {documentEvidence(w).label}{sourceEvidence("wps", w)}
                       </td>
                     </tr>
                   ))}
@@ -1418,11 +1439,12 @@ function ReportPrintDocument() {
                         <strong>
                           {val(m.code || m.name || m.material_name)}
                         </strong>
+                        {m.certificate_number ? <div>{t("Certificaat")} · {val(m.certificate_number)}</div> : null}
                       </td>
                       <td>{val(m.standard)}</td>
-                      <td>{val(m.grade)}</td>
+                      <td>{val(m.name || m.grade)}</td>
                       <td className={`rpt-status-${documentEvidence(m).tone}`}>
-                        {documentEvidence(m).label}
+                        {documentEvidence(m).label}{sourceEvidence("material", m)}
                       </td>
                     </tr>
                   ))}
@@ -1461,13 +1483,8 @@ function ReportPrintDocument() {
               {documents.length ? (
                 documents.map((d, i) => {
                   const isImage = isCeImageDocument(d);
-                  const docAppendixIndex = documentAppendixRows.findIndex(
-                    (row) =>
-                      String(docRecord(row).id || ceDocumentName(row)) ===
-                      String(docRecord(d).id || ceDocumentName(d)),
-                  );
                   return (
-                    <tr key={i} id={`attachment-${appendixLabel(i)}`}>
+                    <tr key={i} id={`register-${appendixLabel(i)}`}>
                       <td className="rpt-mono">{appendixLabel(i)}
                       </td>
                       <td>{ceDocumentTypeLabel(d)}</td>
@@ -1489,7 +1506,7 @@ function ReportPrintDocument() {
                       <td>
                         {isImage
                           ? <a href={`#${photoRefs.get(d)!.anchor}`}>{t("Fotobewijs")} · {photoRefs.get(d)!.label}</a>
-                          : t("Document page {value0}", { value0: docAppendixIndex >= 0 ? docAppendixIndex + 1 : "—" })}
+                          : <a href={`#attachment-${appendixLabel(i)}`}>{t("Document attachment")} · {appendixLabel(i)}</a>}
                       </td>
                     </tr>
                   );
@@ -1567,7 +1584,7 @@ function ReportPrintDocument() {
                 <td>{t("Bijlagenverwerking")}</td>
                 <td>
                   {documents.length}{t(" total · ")}{photoDocuments.length}{t(" photos ·")}{" "}
-                  {documentAppendixRows.length}{t(" PDF/other document appendix pages")}</td>
+                  {documentAppendixRows.length} {t("PDF- en documentbijlagen")}</td>
               </tr>
               <RenderControlsAuditRows
                 welds={welds}

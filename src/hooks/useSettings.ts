@@ -72,7 +72,11 @@ function useMasterDataQuery(
 
   return useQuery({
     queryKey: [queryKey, tenantId, token],
-    queryFn: async () => normalizeListResponse(await queryFn()),
+    queryFn: async () => {
+      const result = await queryFn();
+      const degraded = Boolean(result && typeof result === 'object' && 'degraded' in result && result.degraded === true);
+      return { ...normalizeListResponse(result), degraded };
+    },
     enabled,
     refetchOnMount: 'always',
     staleTime: 0,

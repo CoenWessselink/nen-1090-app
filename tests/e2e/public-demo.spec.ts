@@ -30,6 +30,41 @@ async function completeInspectionScenario(page: Page) {
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Public demo tests require loopback.');
 });
+test('green proposals require confirmation and save separately without overriding a deviation', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  const stored = () => page.evaluate(() => localStorage.getItem('wip.public-demo.v1:inspectie'));
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
+  const save = page.getByRole('button', { name: 'Opslaan en volgende las' });
+  const confirm = (count: number) => page.getByRole('button', { name: `Groene punten bevestigen (${count})`, exact: true });
+  await expect(confirm(3)).toBeVisible();
+  await expect(page.locator('.demo-result-options label.selected.conform')).toContainText('Conform (voorstel)');
+  await expect(page.locator('.demo-check-nav .proposed')).toHaveCount(3);
+  await expect(page.locator('.demo-check-nav .complete')).toHaveCount(0);
+  await expect(save).toBeDisabled();
+  await page.getByRole('button', { name: 'Volgend controlepunt' }).click();
+  await page.getByRole('radio', { name: 'Afwijking' }).check();
+  await expect(confirm(2)).toBeVisible();
+  await confirm(2).click();
+  await expect(page.locator('.demo-green-proposals')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Afwijking' })).toBeChecked();
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Toelichting', { exact: true }).fill('Afwijking L-003');
+  await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken' }).click();
+  await expect(save).toBeEnabled();
+  expect(await stored()).toBeNull();
+  await save.click();
+  await expect(page.locator('.demo-inspection h2')).toContainText('L-004');
+  await expect(confirm(3)).toBeVisible();
+  const before = await stored();
+  expect(JSON.parse(before!).welds[2].answers).toMatchObject({
+    identification: { result: 'conform' }, surface: { result: 'not_conform', note: 'Afwijking L-003' }, dimensions: { result: 'conform' },
+  });
+  await confirm(3).click();
+  await expect(page.getByRole('button', { name: 'Opslaan en naar afwijkingen' })).toBeEnabled();
+  expect(await stored()).toBe(before);
+  expect(requests).toEqual([]);
+});
 test('untouched example keeps the selected weld and evidence after reload and language changes', async ({ page }) => {
   const requests = await isolatedDemo(page);
   await page.goto('/demo/?scenario=herstel&step=3&lang=de');
@@ -126,6 +161,9 @@ test('demo starts a project, carries explicit basis, saves a draft and resumes w
   await page.reload();
   await expect(page.locator('.demo-evidence').getByAltText('demo-checkpoint.png')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Conform', exact: true })).toBeChecked();
+  await expect(page.locator('.demo-green-proposals')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Volgend controlepunt' }).click();
+  await expect(page.getByRole('radio', { name: 'Conform', exact: true })).not.toBeChecked();
   await expect(page.getByRole('button', { name: 'Opslaan en naar rapportage' })).toBeDisabled();
   expect(await page.evaluate(() => localStorage.getItem('nen1090.session'))).toBe('existing-account-sentinel');
   expect(requests).toEqual([]);
@@ -172,6 +210,7 @@ test('repair needs evidence, preserves original finding and starts a blank reins
   await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken' }).click();
   await page.getByRole('button', { name: 'Herstel opslaan en herinspecteren' }).click();
   await expect(page.getByRole('heading', { name: 'Herinspectie · L-003' })).toBeVisible();
+  await expect(page.locator('.demo-green-proposals')).toHaveCount(0);
   await expect(page.getByRole('radio', { name: 'Conform', exact: true })).not.toBeChecked();
   await expect(page.getByRole('button', { name: 'Opslaan en naar rapportage' })).toBeDisabled();
   await page.getByRole('button', { name: 'Terug naar de laslijst' }).click();

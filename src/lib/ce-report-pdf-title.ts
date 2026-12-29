@@ -19,7 +19,7 @@ function isCeReportRoute() {
   return window.location.pathname.replace(/\/+$/, '').endsWith('/ce-report');
 }
 
-function cleanFilenamePart(value: unknown, fallback: string) {
+function cleanFilenamePart(value: unknown, fallback: string, limit = 110) {
   // Match report_filename.py, including Python's whitespace and Unicode rules.
   let raw = (typeof value === 'string' ? value : '')
     // eslint-disable-next-line no-control-regex -- Python treats these four ASCII separators as whitespace.
@@ -35,7 +35,7 @@ function cleanFilenamePart(value: unknown, fallback: string) {
   let bytes = 0;
   for (const character of raw) {
     const width = FILENAME_ENCODER.encode(character).length;
-    if (result.length + character.length > 90 || bytes + width > 110) break;
+    if (result.length + character.length > 90 || bytes + width > limit) break;
     result += character;
     bytes += width;
   }
@@ -45,6 +45,7 @@ function cleanFilenamePart(value: unknown, fallback: string) {
 export function canonicalCeReportPdfFilename(
   project: { name?: unknown; client_name?: unknown } | null | undefined,
   generatedAt: string,
+  edition?: { version: string; language: "nl" | "en" | "de"; released: boolean; short: boolean },
 ): string | null {
   if (!generatedAt) return null;
   // The report captures an ISO timestamp once when its source is loaded.
@@ -54,9 +55,16 @@ export function canonicalCeReportPdfFilename(
   const date = ['day', 'month', 'year']
     .map((type) => parts.find((part) => part.type === type)?.value)
     .join('-');
-  const name = cleanFilenamePart(project?.name, t("Project zonder naam"));
-  const client = cleanFilenamePart(project?.client_name, t("Opdrachtgever niet vastgelegd"));
-  return `${name}-${client}-${date}.pdf`;
+  const status = { nl: ["Concept", "Vrijgegeven"], en: ["Draft", "Released"], de: ["Entwurf", "Freigegeben"] };
+  const format = { nl: ["Volledig", "Kort"], en: ["Full", "Summary"], de: ["Vollständig", "Kurz"] };
+  const suffix = edition ? [
+    "", status[edition.language][Number(edition.released)], edition.language.toUpperCase(),
+    "v" + cleanFilenamePart(edition.version.slice(0, 10), "0"), format[edition.language][Number(edition.short)],
+  ].join("-") : "";
+  const limit = Math.floor((220 - FILENAME_ENCODER.encode(suffix).length) / 2);
+  const name = cleanFilenamePart(project?.name, t("Project zonder naam"), limit);
+  const client = cleanFilenamePart(project?.client_name, t("Opdrachtgever niet vastgelegd"), limit);
+  return `${name}-${client}-${date}${suffix}.pdf`;
 }
 
 function applyCeReportPdfTitle() {

@@ -51,7 +51,7 @@ async function assertControlsUncovered(page: Page) {
       navigationAtViewportBottom: true,
       controlsAboveNavigation: true,
       controlsReceivePointer: true,
-      controlCount: 2,
+      controlCount: 3,
     });
 }
 
@@ -204,6 +204,7 @@ test('mobile navigation leaves persisted inspection controls and final page cont
   ]) {
     await test.step(`uncovered save controls at ${viewport.width}px`, async () => {
       await page.setViewportSize(viewport);
+      await expect(page.locator('.wi-next-note')).toContainText('Naar punt 1');
       await assertAtScrollPositions(page);
       if (viewport.width <= 390) {
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -250,6 +251,7 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     await expect
       .poll(async () => (await nav.boundingBox())!.height)
       .toBeGreaterThan(initialHeight + 20);
+    await expect(page.locator('.wi-next-note')).toContainText('Naar punt 1');
     await assertAtScrollPositions(page);
     const insetHeight = (await nav.boundingBox())!.height;
     const textStyle = await page.addStyleTag({
@@ -258,6 +260,7 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     await expect
       .poll(async () => (await nav.boundingBox())!.height)
       .toBeGreaterThan(insetHeight + 8);
+    await expect(page.locator('.wi-next-note')).toContainText('Naar punt 1');
     await assertAtScrollPositions(page);
     await textStyle.evaluate((element) => element.remove());
     await insetStyle.evaluate((element) => element.remove());

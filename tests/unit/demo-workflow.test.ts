@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEMO_WELD_LIMIT, acceptBasis, changedBasis, reopenDemo, ACKNOWLEDGMENTS, CHECK_IDS, afterInspection, demoWorkList, answersComplete, blankAnswers, canReleaseDemo,
-  canReviewDemo, changeDemoSource, createDemoState, demoSourceReady, demoStorageKey,
+  canReviewDemo, changeDemoSource, createDemoState, demoGreenProposals, demoSourceReady, demoStorageKey,
   newDemoWeld, nextInspection, persistDemoState, readDemoState, releaseDemo, reviewDemo,
   sampleEvidence, validateDemoState, weldOutcome, type DemoAnswers, type DemoState,
 } from '@/features/demo/demoModel';
@@ -18,6 +18,23 @@ function storage() {
   return { getItem: (key: string) => values.get(key) || null, setItem: (key: string, value: string) => { values.set(key, value); } };
 }
 describe('public demo business journey', () => {
+  it('only suggests unanswered points on an untouched first inspection, without changing its outcome', () => {
+    const weld = newDemoWeld('L-001');
+    const draft = structuredClone(weld.answers);
+    expect(demoGreenProposals(weld, draft)).toEqual(CHECK_IDS);
+    draft.surface.result = 'not_conform';
+    draft.dimensions.result = 'not_applicable';
+    expect(demoGreenProposals(weld, draft)).toEqual(['identification']);
+    expect(weld.answers).toEqual(blankAnswers());
+    expect(weldOutcome(weld)).toBe('uninspected');
+    expect(demoGreenProposals({ ...weld, answers: draft }, draft)).toEqual([]);
+    const repair = { description: 'Repair', at: '2026-01-01', evidence: [sampleEvidence()] };
+    expect(demoGreenProposals({ ...weld, repair }, blankAnswers())).toEqual([]);
+    expect(demoGreenProposals({ ...weld, reinspection: blankAnswers() }, blankAnswers())).toEqual([]);
+    expect(demoGreenProposals({ ...weld, previousRounds: [{ repair, reinspection: assessed() }] }, blankAnswers())).toEqual([]);
+    weld.answers.identification.note = 'Existing draft';
+    expect(demoGreenProposals(weld, weld.answers)).toEqual([]);
+  });
   it('uses the saved outcome to focus the task, even after several repair rounds', () => {
     const state = createDemoState('herstel');
     const weld = state.welds[2];

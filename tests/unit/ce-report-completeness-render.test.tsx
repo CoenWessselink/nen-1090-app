@@ -89,7 +89,7 @@ it('supplies the canonical print title from actual project and client fields wit
   const { container } = showReport();
   await screen.findByRole('heading', { name: '3. Volledigheid dossier' });
   const root = container.querySelector('.rpt-page-wrap');
-  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026');
+  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026-Concept-NL-vaaaaaaaaaa-Volledig');
   expect(within(container.querySelector('.rpt-cover') as HTMLElement)
     .getByRole('row', { name: /^Bedrijf \/ fabrikant/ })).toHaveTextContent('Fabricant A');
 
@@ -101,7 +101,7 @@ it('supplies the canonical print title from actual project and client fields wit
   expect(window.print).not.toHaveBeenCalled();
   logos.forEach(logo => fireEvent.load(logo));
   await waitFor(() => expect(window.print).toHaveBeenCalledTimes(1));
-  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026');
+  expect(root).toHaveAttribute('data-ce-report-pdf-title', 'Écluses Nord-Müller & Fils-02-12-2026-Concept-NL-vaaaaaaaaaa-Volledig');
   expect(within(container.querySelector('#audit-trail') as HTMLElement)
     .getByRole('row', { name: /^Aangemaakt op/ })).toHaveTextContent('2026-12-01T23:30:00.000Z');
 });
@@ -346,7 +346,7 @@ it('switches between a marked summary and the complete dossier without reloading
   expect(summary).toHaveTextContent('43%');
   expect(summary.querySelectorAll('.rpt-register-table tbody tr')).toHaveLength(2);
   expect(container.querySelector('#photo-evidence')).toBeNull();
-  expect(container.querySelector('.rpt-page-wrap')).toHaveAttribute('data-ce-report-pdf-title', 'Kort overzicht - ' + title);
+  expect(container.querySelector('.rpt-page-wrap')).toHaveAttribute('data-ce-report-pdf-title', title?.replace(/-Volledig$/, '-Kort'));
   act(() => setLanguage('en', false));
   expect(summary).toHaveTextContent('Summary');
   fireEvent.change(screen.getByRole('combobox', { name: 'Print version' }), { target: { value: 'full' } });
@@ -381,4 +381,28 @@ it('prints each photo once and links both the inspection point and register to i
   for (const link of container.querySelectorAll('a[href^="#"]')) {
     expect(document.getElementById(link.getAttribute('href')!.slice(1))).not.toBeNull();
   }
+});
+
+it('links the full repair trail and documents using one register sequence', async () => {
+  const { aggregate } = fixture();
+  api.aggregate.mockResolvedValue({
+    ...aggregate,
+    inspections: [{ id: 'check1', weld_id: 'w1', notes: 'Kopplaat KP02', repair_history: [
+      { kind: 'finding', criterion: 'Oppervlak', description: 'Onderbreking', evidence_attachment_ids: ['photo1'] },
+      { kind: 'repair', description: 'Herstel KP02', evidence_attachment_ids: ['drawing'] },
+      { kind: 'reinspection', description: 'Controleer opnieuw' },
+      { kind: 'result', description: 'Geen onderbreking meer', status: 'conform' },
+    ] }],
+    attachments: [...aggregate.attachments, { id: 'drawing', filename: 'T01.pdf', mime_type: 'application/pdf', scope_type: 'project' }],
+  });
+  const { container } = showReport();
+  await screen.findByText('Kopplaat KP02');
+  const history = container.querySelector('.rpt-history-table')!;
+  expect(history.querySelectorAll('tbody tr')).toHaveLength(4);
+  expect(history).toHaveTextContent('Uitkomst · Conform');
+  expect(history.querySelector('a[href="#photo-APP-001"]')).toHaveTextContent('APP-001');
+  expect(history.querySelector('a[href="#attachment-APP-003"]')).toHaveTextContent('APP-003');
+  expect(container.querySelector('#attachment-APP-003')).toHaveTextContent('T01.pdf');
+  expect(container.querySelector('#register-APP-003')).toHaveTextContent('T01.pdf');
+  expect(container.textContent).not.toContain('APP-DOC-');
 });

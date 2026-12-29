@@ -1,0 +1,65 @@
+.standards-guide {
+  min-width: 0;
+  color: #172f49;
+  border: 1px solid #c8d6e5;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.standards-guide > summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  border-radius: inherit;
+  background: #f3f8fd;
+  color: #153f6c;
+  cursor: pointer;
+  list-style: none;
+}
+.standards-guide > summary::-webkit-details-marker { display: none; }
+.standards-guide > summary > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+.standards-guide > summary > svg { flex: none; }
+.standards-guide > summary small { font-size: .875rem; color: #41576d; }
+.standards-guide-chevron { margin-left: auto; }
+.standards-guide[open] .standards-guide-chevron { transform: rotate(180deg); }
+.standards-guide :focus-visible { outline: 3px solid #2362af; outline-offset: 2px; }
+.standards-guide-body { padding: .9rem 1rem 1rem; font-size: .94rem; line-height: 1.5; }
+.standards-guide-body p { margin: 0 0 .45rem; color: #344c63; }
+.standards-guide-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  margin-top: 1rem;
+  gap: .75rem;
+}
+.standards-guide-fields label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
+.standards-guide-fields :is(input, select) { width: 100%; min-width: 0; font-size: 1rem; text-overflow: ellipsis; }
+.standards-guide-status { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; min-height: 3rem; }
+.standards-guide-status button, .standards-guide-body li a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: #154e95;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.standards-guide-body h3 { margin: .85rem 0 0; padding: .5rem .65rem; font-size: 1rem; color: #173a64; background: #edf4fb; }
+.standards-guide-body ul { margin: 0; padding: 0; list-style: none; }
+.standards-guide-body li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .3rem .85rem;
+  border-bottom: 1px solid #dee7f0;
+  padding: .35rem .65rem;
+}
+@media (max-width: 700px) {
+  .standards-guide-body, .standards-guide > summary { padding: .75rem; }
+  .standards-guide-body li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; padding: .35rem .15rem .75rem; }
+  .standards-guide-body li span { grid-row: 2; grid-column: 1 / -1; }
+  .standards-guide-body li a { grid-row: 1; grid-column: 2; }
+}

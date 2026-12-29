@@ -16,6 +16,7 @@ import type { ProjectSourceKind } from '@/api/projectSources';
 import { MobilePageScaffold } from './MobilePageScaffold';
 import { DetailList, Message, ResourceState } from './WorkflowUI';
 import { ProjectFlowNavigation } from './ProjectFlowNavigation';
+import { projectBasis } from './projectNormDefaults';
 import { projectSetupStep } from './projectFlowModel';
 import { dispatchAppRefresh } from './mobile-utils';
 import { invalidateProjectWorkflow } from './workflowCache';
@@ -41,7 +42,9 @@ function ProjectForm({ projectId }: { projectId: string }) {
   const [params, setParams] = useSearchParams();
   const step = projectSetupStep(params.get('step'));
   const qc = useQueryClient();
-  const [form, setForm] = useState(initial);
+  const [entered, setForm] = useState(initial);
+  const [auto, setAuto] = useState({ system: !edit, profile: !edit, template: !edit });
+  const basisChanged = useRef(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const dirtyRef = useRef(false);
@@ -90,7 +93,46 @@ function ProjectForm({ projectId }: { projectId: string }) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  const options = (templates.data?.items || []) as Array<Record<string, unknown>>;
+  const { form, systems, profiles, system, available, suggested } = projectBasis(
+    entered, auto, norms.data, options, templates.data?.degraded === true || templates.isError || norms.isError,
+  );
+  function changeBasis(key: 'norm_system_id' | 'execution_class' | 'norm_profile_id' | 'inspection_template_id', value: string) {
+    const byProfile = key === 'norm_profile_id';
+    const bySystem = key === 'norm_system_id';
+    const byClass = key === 'execution_class';
+    const byTemplate = key === 'inspection_template_id';
+    const template = byTemplate ? available.find(row => row.id === value) : null;
+    const profile = byProfile ? profiles.find(row => row.id === value) :
+      byTemplate ? profiles.find(row => row.id === template?.norm_profile_id) : undefined;
+    dirtyRef.current = true;
+    basisChanged.current = true;
+    setDirty(true);
+    if (byTemplate && (!profile || profile.id === form.norm_profile_id)) {
+      setForm({ ...form, inspection_template_id: value });
+      setAuto({ system: false, profile: false, template: false });
+      return;
+    }
+    const currentProfile = profiles.find(row => row.id === form.norm_profile_id);
+    const keep = byClass && currentProfile && (!currentProfile.exc_class || currentProfile.exc_class === value);
+    if (keep && !auto.profile) {
+      setForm({ ...entered, execution_class: value });
+      return;
+    }
+    setForm({ ...form,
+      execution_class: byClass ? value : profile?.exc_class || form.execution_class,
+      norm_system_id: bySystem ? value : profile?.norm_system_id || form.norm_system_id,
+      norm_profile_id: profile?.id || '', inspection_template_id: byTemplate ? value : '',
+      iso3834_level: profile?.iso3834_level || '', iso5817_level: profile?.iso5817_level || '',
+    });
+    setAuto({ system: byClass && auto.system, profile: bySystem || (byClass && (auto.profile || Boolean(currentProfile))),
+      template: !byTemplate });
+  }
   function patch<K extends keyof ProjectFormValues>(key: K, value: ProjectFormValues[K]) {
+    if (key === 'execution_class' || key === 'norm_system_id' || key === 'norm_profile_id' || key === 'inspection_template_id') {
+      changeBasis(key, String(value || ''));
+      return;
+    }
     dirtyRef.current = true;
     setDirty(true);
     setForm(current => ({ ...current, [key]: value }));
@@ -98,7 +140,6 @@ function ProjectForm({ projectId }: { projectId: string }) {
   const basicValid = Boolean(form.name.trim() && form.projectnummer.trim() && form.client_name.trim());
   const datesValid = !form.end_date || !form.start_date || form.end_date >= form.start_date;
   const backTo = savedId ? `/projecten/${savedId}/overzicht` : '/projecten';
-  const options = (templates.data?.items || []) as Array<Record<string, unknown>>;
   const chosenTemplate = options.find(row => String(row.id) === form.inspection_template_id);
   const formReady = !edit || (Boolean(project.data) && !selection.isPending && !selection.isError);
   const pick = (key: keyof ProjectFormValues, title: string, rows: Array<Record<string, unknown>>, placeholder: string) => {
@@ -141,7 +182,8 @@ function ProjectForm({ projectId }: { projectId: string }) {
       if (!id) throw new Error(t('De server gaf geen project-ID terug. Controleer het projectoverzicht voordat je verdergaat.'));
       savedRef.current = id;
       setSavedId(id);
-      if (form.norm_profile_id || form.norm_system_id || edit) await setProjectNormSelection(id, {
+      if ((!edit && form.norm_profile_id) || (edit && basisChanged.current && (form.norm_profile_id || selection.data?.norm_profile_id))) await setProjectNormSelection(id, {
+        ...(edit && selection.data?.revision ? { expected_revision: selection.data.revision } : {}),
         norm_system_id: form.norm_system_id || null, norm_profile_id: form.norm_profile_id || null,
         exc_class: form.execution_class, iso3834_level: form.iso3834_level || undefined, iso5817_level: form.iso5817_level || undefined,
       });
@@ -185,14 +227,14 @@ function ProjectForm({ projectId }: { projectId: string }) {
             {[templates, wps, materials, welders, coordinators].some(query => query.isError) ? <Message tone="warning">{t('Niet alle stamgegevens zijn geladen. Controleer de ontbrekende keuzelijst voordat je die koppeling wijzigt.')}</Message> : null}
             <div className="wi-form-grid">
               <label className="wi-field">{t('Uitvoeringsklasse')}<select value={form.execution_class} onChange={event => patch('execution_class', event.target.value)} required><option value="">{t('Expliciet selecteren')}</option>{['EXC1', 'EXC2', 'EXC3', 'EXC4'].map(value => <option key={value}>{value}</option>)}</select></label>
-              {pick('norm_system_id', t('Normsysteem'), norms.data?.systems || [], t('Later kiezen'))}
-              <label className="wi-field">{t('Normprofiel')}<select value={form.norm_profile_id || ''} onChange={event => {
-                const profile = norms.data?.profiles.find(row => row.id === event.target.value);
-                dirtyRef.current = true; setDirty(true);
-                setForm(current => ({ ...current, norm_profile_id: event.target.value, execution_class: profile?.exc_class || current.execution_class, iso3834_level: profile?.iso3834_level || '', iso5817_level: profile?.iso5817_level || '', inspection_template_id: '' }));
-              }}><option value="">{t('Later kiezen')}</option>{form.norm_profile_id && !norms.data?.profiles.some(row => row.id === form.norm_profile_id) ? <option value={form.norm_profile_id}>{t('Huidige keuze · {value0}', { value0: form.norm_profile_id })}</option> : null}{norms.data?.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.code} · {profile.name}</option>)}</select></label>
-              {pick('inspection_template_id', t('Inspectietemplate'), options, t('Nog niet gekoppeld'))}
+              {pick('norm_system_id', t('Normsysteem'), systems, t('Later kiezen'))}
+              {pick('norm_profile_id', t('Normprofiel'), profiles, t('Later kiezen'))}
+              {pick('inspection_template_id', t('Inspectietemplate'), available, t('Nog niet gekoppeld'))}
             </div>
+            {suggested ? <Message>{t('Vooraf ingevuld op basis van de actieve normprofielen. Controleer vóór opslaan de gekozen norm, editie, klasse en projecteisen.')}</Message> : null}
+            {system?.code === 'EN_ISO' ? <p className="wi-project-setup-note">{t('EN 1090-2 geldt voor staal. Controleer bij aluminium EN 1090-3 en ISO 10042 en kies een passend eigen sjabloon.')}</p> : null}
+            {system && !form.norm_profile_id && form.execution_class && !profiles.length ? <Message>{t('Geen actief profiel voor dit stelsel. Controleer de bedrijfsinstellingen.')}</Message> : null}
+            {chosenTemplate && Number(chosenTemplate.item_count) > 0 ? <p className="wi-project-setup-note">{t('{count} controlepunten in dit sjabloon', { count: Number(chosenTemplate.item_count) })}</p> : null}
             <DetailList items={[[t('Template'), chosenTemplate ? label(chosenTemplate, true) : form.inspection_template_id ? t('Template gekoppeld') : t('Nog niet gekoppeld')], ['ISO 3834', form.iso3834_level], ['ISO 5817', form.iso5817_level]]} />
             {!form.inspection_template_id ? <Message>{t('Een inspectie kan pas starten zodra de juiste template is gekoppeld. Je project wordt als concept vastgelegd.')}</Message> : null}
             <details className="wi-project-setup-details" open><summary>{t('Uitvoering en standaardwaarden')}</summary><div className="wi-form-grid">
@@ -205,13 +247,17 @@ function ProjectForm({ projectId }: { projectId: string }) {
         </fieldset>
         <div className="wi-project-setup-actions"><span className="wi-project-setup-state">{saving ? t('Opslaan…') : savedId ? dirty ? t('Niet-opgeslagen wijzigingen') : t('Opgeslagen projectgegevens') : t('Nieuwe invoer · nog niet aangemaakt')}</span><div className="wi-actions">
           {step === 1 ? <Button type="button" variant="secondary" disabled={saving} onClick={() => changeStep(0)}>{t('Terug naar project')}</Button> : <Button type="button" variant="ghost" disabled={saving} onClick={() => navigate(backTo)}>{t('Annuleren')}</Button>}
-          <Button type="submit" disabled={saving || !writable || !formReady}>{saving ? t('Opslaan…') : step === 1 ? savedId && !edit ? t('Opslaan afronden') : t('Opslaan en naar lassen') : t('Verder naar uitgangspunten')}</Button>
+          <Button type="submit" disabled={saving || !writable || !formReady || (step === 1 && (norms.isPending || templates.isPending))}>{saving ? t('Opslaan…') : step === 1 ? savedId && !edit ? t('Opslaan afronden') : t('Opslaan en naar lassen') : t('Verder naar uitgangspunten')}</Button>
         </div></div>
       </form></Card>
       <aside className="wi-project-setup-side">
         <Card className="wi-panel"><h2>{step === 1 ? t('Dit project') : t('Dit is de volgende stap')}</h2>{step === 1 ? <DetailList items={[[t('Projectnummer'), form.projectnummer], [t('Projectnaam'), form.name], [t('Opdrachtgever'), form.client_name]]} /> : <p className="wi-project-setup-note">{t('Leg daarna vast waarop je gaat controleren: de gekozen controlebasis, uitvoering en projectdocumenten.')}</p>}
           <div className="wi-project-setup-details"><DetailList items={[[t('Hierna'), step === 1 ? t('Lassen registreren en controleren') : t('Uitgangspunten')], [t('Afronden'), t('Rapportage')]]} /></div>
         </Card>
+        {step === 1 ? <Card className="wi-panel"><h2>{t('Normenbibliotheek')}</h2>
+          <p className="wi-project-setup-note">{t('Een normverwijzing is geen goedkeuring. Controleer ook de contractueel afgesproken eisen en uitzonderingen.')}</p>
+          <Link to="/instellingen/normeringen" target="_blank" rel="noopener noreferrer">{t('Normen en toepassingen bekijken')}</Link>
+        </Card> : null}
         {step === 1 ? <Card className="wi-panel"><h2>{t('Projectbronnen')}</h2>{savedId ? <>
           <p className="wi-project-setup-note">{t('Koppel de onderbouwing aan dit project. Een standaardwaarde is nog geen goedgekeurd bewijs.')}</p>
           <div className="wi-project-source-actions">{(['wps', 'materials', 'welders'] as const).map(kind => <Button key={kind} type="button" variant="secondary" onClick={() => setSourceKind(kind)}>{kind === 'wps' ? t('WPS / WPQR') : kind === 'materials' ? t('Materialen') : t('Lassers')}</Button>)}</div>
