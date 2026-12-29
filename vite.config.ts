@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, URL } from 'node:url';
 
+// Keep new deployments independent from long-lived edge responses that
+// may have served the HTML fallback at an asset URL during a cutover.
+const revision = process.env.VITE_COMMIT_SHA || '';
+const suffix = /^[0-9a-f]{40}$/.test(revision) ? '-' + revision.slice(0, 12) : '';
+const assetStem = 'assets/[name]' + suffix + '-[hash]';
+
 export default defineConfig({
   plugins: [react(), {
     name: 'compact-translation-catalog',
@@ -41,6 +47,9 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
+        entryFileNames: assetStem + '.js',
+        chunkFileNames: assetStem + '.js',
+        assetFileNames: assetStem + '[extname]',
         // Keep the reusable language catalog out of the application bundle.
         // Switching language stays synchronous and preserves form state.
         manualChunks(id) { if (id.endsWith('/i18n/messages.json')) return 'languages'; },
