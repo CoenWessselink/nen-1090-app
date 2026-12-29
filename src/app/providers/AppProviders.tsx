@@ -1,3 +1,4 @@
+import { FieldProvider } from '@/features/welds/offline/FieldMode';
 import { t, useLanguage } from '@/i18n';
 import {
   QueryCache,
@@ -63,7 +64,9 @@ function WorkspaceProviders({ children }: PropsWithChildren) {
   }, [workspace]);
   return (
     <QueryClientProvider client={queryClient}>
-      <ProjectProvider key={workspace}>{children}</ProjectProvider>
+      <ProjectProvider key={workspace}>
+        <FieldProvider>{children}</FieldProvider>
+      </ProjectProvider>
     </QueryClientProvider>
   );
 }

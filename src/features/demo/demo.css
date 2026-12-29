@@ -80,14 +80,14 @@
   background:#f0f8f4; color:#184934; font-size:13px; line-height:1.4;
 }
 .demo-green-proposals > span { flex:1 1 240px; }
-.demo-root .demo-green-proposals .btn {
+.demo-root .demo-inspection-actions .btn.demo-confirm-proposals {
   min-height:44px; min-width:0; max-width:100%; padding:8px 12px;
   white-space:normal; overflow-wrap:anywhere; background:#126748; color:#fff; font-size:14px;
 }
-.demo-root .demo-green-proposals .btn:hover { background:#0b5339; }
+.demo-root .demo-inspection-actions .btn.demo-confirm-proposals:hover { background:#0b5339; }
 @media screen and (max-width:760px) {
   .demo-root .demo-green-proposals { padding:8px; gap:6px; }
-  .demo-root .demo-green-proposals .btn { width:100%; }
+  .demo-root .demo-inspection-actions .btn.demo-confirm-proposals { width:100%; }
 }
 .demo-root .demo-control-next .btn, .demo-root .demo-evidence-actions .btn, .demo-open-item .btn,
 .demo-root .demo-file-picker, .demo-root .demo-inspection > .btn, .demo-root .demo-bar .btn {

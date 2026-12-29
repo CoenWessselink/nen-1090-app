@@ -2,8 +2,8 @@ import { t, useLanguage } from '@/i18n';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, FolderKanban, Plus, RefreshCw } from "lucide-react";
-import { getWorkQueue, type WorkItem } from "@/api/workflow";
+import { FolderKanban, Plus, RefreshCw } from "lucide-react";
+import { getWorkQueue } from "@/api/workflow";
 import { getDashboardSummary } from "@/api/dashboard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,12 +11,12 @@ import { MobilePageScaffold } from "./MobilePageScaffold";
 import {
   ActionLink,
   dateTime,
-  InspectionStatus,
   Message,
   Metric,
   ResourceState,
   useSupportReadScope,
 } from "./WorkflowUI";
+import { DailyInspectionQueue } from "./DailyInspectionQueue";
 import { workItemPath } from "./workflowModel";
 import { useAccess } from "@/hooks/useAccess";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -74,21 +74,6 @@ function DashboardProjectPicker() {
   );
 }
 
-function WorkQueueStatus({ item }: { item: WorkItem }) {
-  useLanguage();
-  return item.weld_id ? (
-    <InspectionStatus value={item.status} />
-  ) : (
-    <span>
-      {item.status === "released"
-        ? t("Vrijgegeven")
-        : item.status === "draft"
-          ? t("Concept")
-          : t("Actie nodig")}
-    </span>
-  );
-}
-
 export function MobileDashboardPage() {
   useLanguage();
   const navigate = useNavigate();
@@ -98,7 +83,7 @@ export function MobileDashboardPage() {
   const support = useSupportReadScope();
   const queue = useQuery({
     queryKey: ["workflow", "queue"],
-    queryFn: getWorkQueue,
+    queryFn: ({ signal }) => getWorkQueue(signal),
   });
   const summary = useQuery({
     queryKey: ["dashboard", "summary"],
@@ -107,15 +92,6 @@ export function MobileDashboardPage() {
   });
   const counts = queue.data?.counts;
   const last = queue.data?.last_saved_inspection;
-  const tasks = (queue.data?.items || []).map((item) => ({
-    item,
-    to:
-      support && !item.weld_id
-        ? `/projecten/${item.project_id}/overzicht`
-        : workItemPath(item),
-    action: support ? t("Bekijken") : item.next_action || t("Bekijken"),
-    project: item.project_name || item.project_number || item.project_id,
-  }));
   return (
     <MobilePageScaffold
       title={t("Werkoverzicht")}
@@ -150,95 +126,25 @@ export function MobileDashboardPage() {
       ) : null}
       {!queue.isPending && !queue.isError ? (
         <>
-          <div className="wi-grid-4">
-            <Metric
-              label={t("Open controles")}
-              value={counts?.open_inspections}
-              note={t("Nog te beoordelen")}
-            />
-            <Metric
-              label={t("Afwijkingen")}
-              value={counts?.nonconformities}
-              note={t("Vragen opvolging")}
-            />
-            <Metric
-              label={t("Documenten")}
-              value={counts?.documents_to_review}
-              note={t("Bewijs controleren")}
-            />
-            <Metric
-              label={t("Conceptdossiers")}
-              value={counts?.draft_dossiers}
-              note={t("Nog niet vrijgegeven")}
-            />
-          </div>
           <div className="wi-split">
-            <div>
-              <h2>{t("Vandaag aandacht nodig")}</h2>
-              {tasks.length ? (
-                <div className="wi-work-queue">
-                  <div className="wi-table-wrap wi-work-queue-table">
-                    <table className="wi-table">
-                      <thead>
-                        <tr>
-                          <th>{t("Project / las")}</th>
-                          <th>{t("Volgende stap")}</th>
-                          <th>{t("Status")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tasks.map(({ item, to, action, project }) => (
-                          <tr key={item.id}>
-                            <td>
-                              <Link to={to}>{item.title}</Link>
-                              <small>{project}</small>
-                            </td>
-                            <td>
-                              <Link to={to}>{action}</Link>
-                            </td>
-                            <td>
-                              <WorkQueueStatus item={item} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <ul
-                    className="wi-work-task-list"
-                    role="list"
-                    aria-label={t("Taken die aandacht nodig hebben")}
-                  >
-                    {tasks.map(({ item, to, action, project }) => (
-                      <li key={item.id} className="wi-work-task">
-                        <div className="wi-work-task-title">
-                          <Link to={to}>{item.title}</Link>
-                          <p className="wi-work-task-project">{project}</p>
-                        </div>
-                        <div className="wi-work-task-status">
-                          <span className="wi-work-task-label">{t("Status")}</span>
-                          <WorkQueueStatus item={item} />
-                        </div>
-                        <Link className="wi-work-task-action" to={to}>
-                          <span>{action}</span>
-                          <ChevronRight size={16} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="wi-day-wrap">
+              {queue.data?.items?.length ? (
+                <DailyInspectionQueue queue={queue.data} mayInspect={canInspect} readOnly={support} />
               ) : (
-                <ResourceState empty={t("Geen open taken gevonden.")}>
-                  <p>
-                    {canCreateProjects
-                      ? t("Je kunt een bestaand project openen of een nieuw project starten.")
-                      : t("Open een project om de registraties en bewijsstukken te bekijken.")}
-                  </p>
-                  <Button
-                    variant="secondary"
-                    onClick={() => navigate("/projecten")}
-                  >{t("Projecten openen")}</Button>
-                </ResourceState>
+                <>
+                  <h2>{t("Vandaag aandacht nodig")}</h2>
+                  <ResourceState empty={t("Geen open taken gevonden.")}>
+                    <p>
+                      {canCreateProjects
+                        ? t("Je kunt een bestaand project openen of een nieuw project starten.")
+                        : t("Open een project om de registraties en bewijsstukken te bekijken.")}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      onClick={() => navigate("/projecten")}
+                    >{t("Projecten openen")}</Button>
+                  </ResourceState>
+                </>
               )}
             </div>
             <Card className="wi-panel">
@@ -291,6 +197,28 @@ export function MobileDashboardPage() {
                 ) : null}
               </div>
             </Card>
+          </div>
+          <div className="wi-grid-4">
+            <Metric
+              label={t("Open controles")}
+              value={counts?.open_inspections}
+              note={t("Nog te beoordelen")}
+            />
+            <Metric
+              label={t("Afwijkingen")}
+              value={counts?.nonconformities}
+              note={t("Vragen opvolging")}
+            />
+            <Metric
+              label={t("Documenten")}
+              value={counts?.documents_to_review}
+              note={t("Bewijs controleren")}
+            />
+            <Metric
+              label={t("Conceptdossiers")}
+              value={counts?.draft_dossiers}
+              note={t("Nog niet vrijgegeven")}
+            />
           </div>
         </>
       ) : null}

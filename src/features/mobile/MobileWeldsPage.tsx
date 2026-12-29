@@ -1,3 +1,4 @@
+import { PrepareInspections } from '@/features/welds/offline/FieldMode';
 import { t, useLanguage } from '@/i18n';
 import { usePersonalList } from './usePersonalList';
 import { useAccess } from '@/hooks/useAccess';
@@ -113,6 +114,7 @@ export function MobileWeldsPage() {
       {params.get('status') && !params.has('view') ? <Button variant="secondary" onClick={() => filter('view', 'all')}>{t('Resultaatfilter wissen')}</Button> : null}
       {view === 'reinspection' ? <p className="wi-muted">{t('Lassen in controle of in afwachting van herinspectie. Leg herstel en herinspectie apart vast.')}</p> : null}
     </div>
+    {writable && <PrepareInspections projectId={projectId} rows={visible}/>}
     {personal.controls}
     {error ? <Message tone="error">{error}</Message> : null}
     <ResourceState loading={query.isPending} error={query.error} onRetry={() => query.refetch()} empty={!rows.length ? (writable ? t('Geen lassen in deze selectie. Kies een andere werklijst of voeg een las toe.') : t('Geen lassen in deze selectie.')) : undefined}>

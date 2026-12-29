@@ -23,7 +23,6 @@ import { MobilePageScaffold } from "./MobilePageScaffold";
 import {
   ActionLink,
   DetailList,
-  InspectionStatus,
   Message,
   Metric,
   ProjectTabs,
@@ -35,11 +34,10 @@ import {
   projectCode,
   projectTitle,
   projectExecutionClass,
-  weldNumber,
 } from "./mobile-utils";
 import { reviewStatusLabel } from "./workflowModel";
 import { ProjectInvitationButton } from "./ProjectInvitation";
-import type { Weld } from "@/types/domain";
+import { ProjectInspectionProgress } from "./ProjectInspectionProgress";
 
 export function MobileProject360Page() {
   useLanguage();
@@ -92,7 +90,6 @@ export function MobileProject360Page() {
   const welds = aggregate.data?.welds || [];
   const inspections = aggregate.data?.inspections || [];
   const summary = useMemo(() => projectFlowSummary(aggregate.data?.welds || [], aggregate.data?.inspections || []), [aggregate.data]);
-  const attention = summary.rows.filter(row => !["conform", "not_applicable"].includes(row.outcome)).slice(0, 5);
   const nextAction = project.data ? projectNextAction({
     projectId, project: project.data,
     welds: aggregate.data && !aggregate.isError ? welds : undefined,
@@ -169,6 +166,12 @@ export function MobileProject360Page() {
             <div><span className="wi-project-next-eyebrow">{t("Eerstvolgende actie")}</span><h2>{nextAction.title}</h2><p>{nextAction.detail}</p></div>
             <Link className="btn btn-primary" to={nextAction.to}>{nextAction.title}<ArrowRight size={17} aria-hidden="true" /></Link>
           </section> : <ResourceState loading={aggregate.isPending && !support} error={aggregate.error} onRetry={() => void aggregate.refetch()} />}
+          {!support && aggregate.data && !aggregate.isError && summary.total > 0 ? (
+            <ProjectInspectionProgress key={projectId} base={base} summary={summary} mayInspect={canCreateWeld}
+              reportStatus={review.data && !review.isError
+                ? released ? t("Vrijgegeven") : reviewStatusLabel(review.data.status === "released" ? "draft" : review.data.status)
+                : t("Bron niet geladen")} />
+          ) : (
           <div className="wi-grid-3">
             <Metric label={support ? t("Geregistreerde lassen") : t("Conforme lassen")}
               value={support ? supportWelds.data?.total : aggregate.data && !aggregate.isError ? `${summary.conform} / ${summary.total}` : undefined}
@@ -180,20 +183,13 @@ export function MobileProject360Page() {
               value={review.data && !review.isError ? released ? t("Vrijgegeven") : reviewStatusLabel(review.data.status === "released" ? "draft" : review.data.status) : undefined}
               note={released ? t("Vrijgave geregistreerd") : review.isError ? t("Bron niet geladen") : t("Beoordeling blijft afzonderlijk")} />
           </div>
+          )}
           <div className="wi-split">
             <div className="wi-stack">
-              <h2>{t("Open werk in dit project")}</h2>
+              {support || !summary.total ? <h2>{t("Open werk in dit project")}</h2> : null}
               {!support ? <ResourceState error={aggregate.error} onRetry={() => void aggregate.refetch()} /> : null}
-              {!aggregate.isError && attention.length ? <div className="wi-project-open-list">
-                {attention.map(({ weld, outcome }) => {
-                  const inspectionPath = `${base}/lassen/${encodeURIComponent(String(weld.id))}/inspectie${outcome === "not_conform" ? "?view=repair" : ""}`;
-                  return <div className="wi-project-open-row" key={String(weld.id)}>
-                    <div><Link to={inspectionPath}><strong>{weldNumber(weld as Weld)}</strong></Link><small>{String(weld.location || weld.assembly_name || weld.assembly_code || "")}</small></div>
-                    <div className="wi-stack"><InspectionStatus value={outcome} /><Link to={inspectionPath}>{outcome === "not_conform" ? t("Herstel bekijken") : t("Inspectie openen")}</Link></div>
-                  </div>;
-                })}
-                <ActionLink to={`${base}/lassen`} title={t("Volledige werklijst openen")} detail={t("Zoeken, filteren en verder controleren binnen dit project.")} />
-              </div> : aggregate.data && !aggregate.isError ? <Message>{welds.length ? t("De geladen lassen zijn beoordeeld. Controleer het dossier voor de volgende stap.") : canCreateWeld ? t("Voeg de eerste las toe om het inspectiewerk te starten.") : t("Nog geen lassen geregistreerd in dit project.")}</Message> : null}
+              {!support && !aggregate.isError && aggregate.data && !summary.total ?
+                <Message>{canCreateWeld ? t("Voeg de eerste las toe om het inspectiewerk te starten.") : t("Nog geen lassen geregistreerd in dit project.")}</Message> : null}
               {support ? <ActionLink to={`${base}/lassen`} title={t("Lassen en inspecties bekijken")} detail={t("Registraties binnen deze meekijksessie")} /> : null}
               <ResourceState error={review.error} onRetry={() => void review.refetch()} />
               {review.data && !review.isError ? <Card className="wi-panel"><h3>{t("Rapportage en onderbouwing")}</h3>

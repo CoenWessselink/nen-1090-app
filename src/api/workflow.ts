@@ -20,6 +20,8 @@ export type WorkItem = {
   total_checks?: number;
 };
 export type WorkQueue = {
+  total?: number;
+  has_more?: boolean;
   items: WorkItem[];
   counts: {
     open_inspections?: number;
@@ -29,8 +31,8 @@ export type WorkQueue = {
   };
   last_saved_inspection: WorkItem | null;
 };
-export const getWorkQueue = () =>
-  apiRequest<WorkQueue>("/dashboard/work-queue");
+export const getWorkQueue = (signal?: AbortSignal) =>
+  apiRequest<WorkQueue>("/dashboard/work-queue?limit=500", {signal});
 
 export type HistoryEntry = {
   template_presentation?: unknown;

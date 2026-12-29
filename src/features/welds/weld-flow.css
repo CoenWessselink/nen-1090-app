@@ -131,11 +131,11 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.wi-inspection-page .wi-proposal-panel .wi-confirm-proposals {
+.wi-inspection-page .wi-inspection-actions .wi-confirm-proposals {
   background: #106451;
   color: white;
   border-color: #106451;
 }
 @media (max-width: 600px) {
-  .wi-inspection-page .wi-proposal-panel .wi-confirm-proposals { width: 100%; }
+  .wi-inspection-page .wi-inspection-actions .wi-confirm-proposals { width: 100%; }
 }

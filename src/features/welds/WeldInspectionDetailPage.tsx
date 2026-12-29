@@ -1,3 +1,9 @@
+import { DictationControl } from '@/components/DictationControl';
+import { useOutbox, LocalInspection, useConnection } from './offline/FieldMode';
+import { disconnected } from './offline/sync';
+import type { InspectionInput, PendingInspection } from './offline/inspectionOutbox';
+import { weldInspectionPath, weldsForWorklist } from './weldWorklistModel';
+import type { Weld } from '@/types/domain';
 import { PlanningReturn } from './PlanningReturn';
 import { t, useLanguage } from '@/i18n';
 import { builtinTemplateText, builtinItemText } from '@/utils/builtinTemplatePresentation';
@@ -85,6 +91,12 @@ function InspectionForm({
   const writable = useAccess("welds.write");
   const canReturn = useAccess("planning.return");
   const support = useSupportReadScope();
+  const online = useConnection();
+  const outbox = useOutbox();
+  const queued = outbox.entries.find(entry=>entry.projectId===projectId && entry.weldId===weldId);
+  const [reviewing,setReviewing] = useState<PendingInspection | undefined>();
+  const pendingRef = useRef(false);
+  const queueLocked = Boolean(queued && reviewing?.stamp!==queued.stamp);
   const [params, setParams] = useSearchParams();
   const uploads = useCriterionEvidence(projectId, weldId, (key, ids) => {
     setItems(rows => rows.map(item => criterionKey(item) === key
@@ -128,7 +140,6 @@ function InspectionForm({
   } | null>(null);
   const [items, setItems] = useState<EvidenceInspectionItem[]>([]);
   const [proposals, setProposals] = useState<Set<string>>(() => new Set());
-  const [confirmedTogether, setConfirmedTogether] = useState<Set<string>>(() => new Set());
   const repairView = params.get("view") === "repair";
   const [notes, setNotes] = useState("");
   const [selected, setSelected] = useState("");
@@ -173,7 +184,6 @@ function InspectionForm({
       setRun(next);
       setItems(rows);
       setProposals(new Set());
-      setConfirmedTogether(new Set());
       setNotes(next.notes || "");
       setSelected((value) =>
         rows.some((item) => criterionKey(item) === value)
@@ -202,6 +212,45 @@ function InspectionForm({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, hasPendingUploads]);
+  useEffect(()=>{
+    if(queued) pendingRef.current=true;
+    else if(pendingRef.current && !dirty && !saving && !conflict && query.data && !query.isFetching){
+      pendingRef.current=false;
+      applyRun(query.data);
+      setReviewing(undefined);
+    }
+  },[queued,dirty,saving,conflict,applyRun,query.data,query.isFetching]);
+
+  async function reviewLocal(entry: PendingInspection) {
+    if (!online || busy || !writable || support || !outbox.box) return;
+    try{
+      const latest=await getSafeWeldInspection(projectId,weldId);
+      setRun(latest);
+      setItems(entry.input.results);
+      setNotes(entry.input.notes);
+      uploads.restore(entry.files);
+      setProposals(new Set());
+
+      setKeepLocal([]);
+      setKeepNotes(false);
+      setReviewing(entry);
+      setConflict(latest);
+      setError("");
+    }catch{setError(t("De serverversie is niet beschikbaar. De lokale kopie blijft bewaard."));}
+  }
+  async function discardLocal(entry:PendingInspection) {
+    if(await outbox.box?.remove(entry)){
+      if(query.data)applyRun(query.data);
+      uploads.restore([]);
+      setReviewing(undefined);
+      setError("");
+    }else setError(t("De lokale kopie is gewijzigd. Probeer opnieuw."));
+  }
+  function detachLocalProof(key:string) {
+    const id=uploads.entries.find(e=>e.key===key)?.proofId;
+    if(id)setItems(rows=>rows.map(r=>({...r,evidence_attachment_ids:r.evidence_attachment_ids?.filter(x=>x!==id)})));
+    uploads.remove(key);
+  }
   const current =
     items.find((item) => criterionKey(item) === selected) || items[0];
   const completed = items.filter((item) =>
@@ -220,6 +269,7 @@ function InspectionForm({
     enabled: false,
   });
   const evidenceTypes = new Map((evidence.isSuccess ? evidence.data : []).map(file => [file.id, file.mime_type || ""]));
+  for(const proof of uploads.localFiles) evidenceTypes.set(proof.id,proof.file.type);
   const suggestions = items.filter(proposed);
   const liveSource = liveTemplateSource(run);
   const fallback = useQuery({
@@ -245,22 +295,19 @@ function InspectionForm({
   const ready = new Set(suggestions.filter(item => !missingInput(item)).map(criterionKey));
   const blocked = suggestions.find(item => !ready.has(criterionKey(item)));
   const issues = inspectionValidation(items);
-  // If a measurement or attachment is removed after group confirmation,
-  // keep the normal save guard active until the required input is restored.
-  for (const item of items) {
-    const key = criterionKey(item);
-    if (!confirmedTogether.has(key) || item.result !== "conform") continue;
-    const message = missingInput(item);
-    if (message && !issues.some(issue => issue.key === key)) issues.push({ key, message });
-  }
-  const pendingRequired = items.filter(item => item.required !== false && !["conform", "not_conform", "not_applicable"].includes(normalizeInspectionResult(item.result)));
+  // Nothing is assessed until the inspector explicitly chooses the green action.
+  // Show the first point that would still block that action.
+  const pendingRequired = items.filter(item => item.required !== false && !ready.has(criterionKey(item)) &&
+    !["conform", "not_conform", "not_applicable"].includes(normalizeInspectionResult(item.result)));
   const firstMissing = issues[0]?.key ?? (pendingRequired.length ? criterionKey(pendingRequired[0]) : "");
   const missingIndex = firstMissing ? items.findIndex(item => criterionKey(item) === firstMissing) : -1;
   useEffect(() => {
     if (repairView || !selected || !heading.current) return undefined;
     if (!jumpRequested.current && !firstView.current) return undefined;
     const frame = requestAnimationFrame(() => {
-      if (jumpRequested.current || (firstView.current && !window.location.hash && writable)) {
+      // A late first paint must not take focus from an inspector already entering a measurement.
+      const editing = document.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+      if (jumpRequested.current || (firstView.current && !editing && !window.location.hash && writable)) {
         focusPoint();
       }
       jumpRequested.current = false;
@@ -279,19 +326,6 @@ function InspectionForm({
     if (observations.current && requiresDetails) observations.current.open = true;
   }, [selected, requiresDetails]);
 
-  function confirmProposals() {
-    if (!canPropose || busy || hasPendingUploads || !ready.size) return;
-    setItems(rows => rows.map(item => ready.has(criterionKey(item)) && proposed(item)
-      ? { ...item, result: "conform" }
-      : item));
-    setProposals(keys => new Set([...keys].filter(key => !ready.has(key))));
-    setConfirmedTogether(keys => new Set([...keys, ...ready]));
-    dirtyRef.current = true;
-    setDirty(true);
-    setError("");
-    setMessage(t("Bevestigd ({count}). Sla de inspectie op om je beoordelingen vast te leggen.", { count: ready.size }));
-    openPoint(criterionKey(blocked || current));
-  }
   function patch(changes: Partial<EvidenceInspectionItem>) {
     if (!writable || !current || busy || conflict) return;
     if (changes.result !== undefined) {
@@ -311,16 +345,27 @@ function InspectionForm({
     setDirty(true);
     setMessage("");
   }
-  async function save(advance = false) {
+  async function save(advance = false, acceptGreen = false) {
     if (!writable || !run || lock.current || conflict || uploads.busy || uploads.pending) return;
-    if (advance && pendingRequired.length) {
-      openPoint(criterionKey(pendingRequired[0]));
+    if (acceptGreen && (!advance || !canPropose || !ready.size)) return;
+    // Use one immutable snapshot for validation and the single write. Drafts never
+    // adopt proposals. A failed write leaves every original decision untouched.
+    const saveRows: EvidenceInspectionItem[] = acceptGreen
+      ? items.map(item => ready.has(criterionKey(item)) && proposed(item)
+        ? { ...item, result: "conform" }
+        : item)
+      : items;
+    const unassessed = advance && saveRows.find(item => item.required !== false &&
+      !["conform", "not_conform", "not_applicable"].includes(normalizeInspectionResult(item.result)));
+    if (unassessed) {
+      openPoint(criterionKey(unassessed));
       setError(t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk."));
       return;
     }
-    if (issues.length) {
-      openPoint(issues[0].key);
-      setError(issues[0].message);
+    const issue = inspectionValidation(saveRows)[0];
+    if (issue) {
+      openPoint(issue.key);
+      setError(issue.message);
       return;
     }
     if (run.persisted && !run.revision) {
@@ -334,13 +379,54 @@ function InspectionForm({
     setError("");
     setMessage("");
     try {
-      const saved = await saveSafeWeldInspection(projectId, weldId, {
+      const input: InspectionInput = {
         expected_revision: run.revision,
-        results: items,
+        results: saveRows,
         remarks: notes,
         notes,
         template_id: run.template_id,
-      });
+      };
+      async function keepOnDevice(){
+        if(!outbox.box || !run || support || repairView) {
+          setError(t("Geen lokale opslag beschikbaar. Je invoer blijft open."));
+          return;
+        }
+        try {
+          const label=String(weld.data?.weld_no || weld.data?.weld_number || weldId);
+          await outbox.box.stage(projectId,weldId,label,run,input,uploads.localFiles,reviewing);
+        } catch {
+          setError(t("Opslaan op dit apparaat mislukt. Houd de inspectie open en controleer je opslagruimte en verbinding."));
+          return;
+        }
+        setReviewing(undefined);
+        setPlanningSave(null);
+        setProposals(new Set());
+
+        dirtyRef.current=false;
+        setDirty(false);
+        uploads.restore([]);
+        if(advance && !navigator.onLine){
+          const list=cache.getQueryData<{items:Weld[]}>(['project-welds',projectId]);
+          const next=weldsForWorklist(list?.items||[],listParams).find(w=>{
+            const id=String(w.id);
+            return id!==weldId && !outbox.entries.some(e=>e.projectId===projectId&&e.weldId===id)
+              && cache.getQueryData(['weld',projectId,id])
+              && cache.getQueryData<EvidenceInspectionRun>(['inspection',projectId,id])?.persisted===false;
+          });
+          if(next)navigate(weldInspectionPath(projectId,String(next.id),listParams));
+        }
+      }
+      if (!navigator.onLine || uploads.localFiles.length || reviewing) {
+        await keepOnDevice();
+        return;
+      }
+      let saved: EvidenceInspectionRun;
+      try{saved=await saveSafeWeldInspection(projectId,weldId,input);}
+      catch(error){
+        if(!disconnected(error))throw error;
+        await keepOnDevice();
+        return;
+      }
       applyRun(saved);
       if (!advance && saved.revision && !support) {
         setPlanningSave({projectId, weldId, revision: saved.revision, hash: window.location.hash});
@@ -398,10 +484,20 @@ function InspectionForm({
   }
   function resolveConflict() {
     if (!conflict) return;
+    if(reviewing && !keepLocal.length && !keepNotes) {
+      // Discarding a persistent copy, including local files, always requires explicit confirmation.
+      setConflict(null);
+      setReviewing(undefined);
+      setError("");
+      return;
+    }
     const merged = mergeReviewedInspection(conflict, items, keepLocal);
     const nextNotes = keepNotes ? notes : conflict.notes || "";
+    if(reviewing){
+      const ids=new Set(merged.flatMap(r=>r.evidence_attachment_ids || []));
+      uploads.restore(reviewing.files.filter(f=>ids.has(f.id)));
+    }
     setRun(conflict);
-    setConfirmedTogether(new Set());
     setItems(merged);
     setNotes(nextNotes);
     setConflict(null);
@@ -439,7 +535,12 @@ function InspectionForm({
       }
     >
       <ProjectTabs projectId={projectId} active="lassen" />
-      <ResourceState
+      {queueLocked && queued ? <>
+        <LocalInspection entry={queued} onCompare={()=>void reviewLocal(queued)} onRemove={()=>void discardLocal(queued)}/>
+        {error && <p role="alert">{error}</p>}
+        <Link className="btn btn-secondary" to={returnPath}>{t("Terug naar werklijst")}</Link>
+      </> : !online && !run && !query.data ? <div className="wi-local-card"><p>{t("Deze las is niet offline voorbereid. Ga terug naar de werklijst of verbind met internet.")}</p>
+        <Link to={returnPath}>{t("Terug naar werklijst")}</Link></div> : <ResourceState
         loading={!run && (query.isPending || query.isFetching)}
         error={!run ? query.error : undefined}
         onRetry={() => query.refetch()}
@@ -449,6 +550,7 @@ function InspectionForm({
             {!support && writable && canReturn && <PlanningReturn projectId={projectId} weldId={weldId}
               disabled={dirty || busy || hasPendingUploads || Boolean(conflict)}
               saved={planningSave} canRequest={writable && !busy && !conflict} />}
+            {!online && <div className="wi-field-status">{t("Offline · opslaan bewaart deze inspectie lokaal tot synchronisatie.")}</div>}
             <div className="wi-inspection-context">
               <strong>{String(project.data?.name || "")}</strong><span> / </span>
               <strong>{String(weld.data?.weld_no || weld.data?.weld_number || "")}</strong>
@@ -737,7 +839,7 @@ function InspectionForm({
                     </div>
                     {suggestions.length > 0 && (
                       <div className="wi-proposal-panel">
-                        <p id="wi-proposal-help">{t("Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.")}</p>
+                        <p id="wi-proposal-help">{t("Controleer alle punten en geef afwijkingen aan. Je bevestigt de groene voorstellen als conform, slaat de inspectie op en gaat verder.")}</p>
                         {blocked && (
                           <button
                             type="button" className="wi-proposal-missing"
@@ -748,13 +850,6 @@ function InspectionForm({
                             <strong>{t("Naar punt {number}", { number: items.indexOf(blocked) + 1 })}</strong>
                           </button>
                         )}
-                        <Button
-                          className="wi-confirm-proposals"
-                          type="button"
-                          disabled={busy || hasPendingUploads || !ready.size}
-                          aria-describedby="wi-proposal-help"
-                          onClick={confirmProposals}
-                        >{t("Groene punten bevestigen ({count})", { count: ready.size })}</Button>
                       </div>
                     )}
                     <details className="wi-observations" key={selected} ref={observations}
@@ -793,6 +888,13 @@ function InspectionForm({
                                 }
                               />
                             </label>
+                            <DictationControl
+                              key={criterionKey(current)}
+                              field={t("Toelichting / afwijking")}
+                              disabled={busy || Boolean(conflict)}
+                              value={current.comment || ""}
+                              onChange={comment => patch({ comment })}
+                            />
                           </div>
                         </>
                       ) : (
@@ -827,7 +929,7 @@ function InspectionForm({
                           busy={uploads.busy}
                           onAdd={files => void uploads.add(files, criterionKey(current), current.label || current.code)}
                           onRetry={() => void uploads.retry()}
-                          onRemove={uploads.remove}
+                          onRemove={detachLocalProof}
                         />
                       )}
                       <details className="wi-weld-defaults">
@@ -844,6 +946,7 @@ function InspectionForm({
                   </Card>
                   <Card>
                     {writable ? (
+                      <>
                       <label className="wi-field">{t("Algemene opmerkingen")}<textarea
                           value={notes}
                           disabled={busy || Boolean(conflict)}
@@ -854,6 +957,17 @@ function InspectionForm({
                           }}
                         />
                       </label>
+                      <DictationControl
+                        field={t("Algemene opmerkingen")}
+                        disabled={busy || Boolean(conflict)}
+                        value={notes}
+                        onChange={value => {
+                          setNotes(value);
+                          dirtyRef.current = true;
+                          setDirty(true);
+                        }}
+                      />
+                      </>
                     ) : <DetailList items={[[t("Algemene opmerkingen"), notes]]} />}
                     <details className="wi-inspection-source-details">
                       <summary>{t("Inspectiegegevens")}</summary>
@@ -895,12 +1009,14 @@ function InspectionForm({
             )}
             {writable && (
               <div className="wi-sticky-actions wi-inspection-actions">
-                <span className="wi-muted">
-                  {dirty
+                <span className="wi-muted" role="status">
+                  {saving ? t("Opslaan…") : dirty
                     ? t("Niet-opgeslagen wijzigingen")
                     : run.persisted
                       ? t("Opgeslagen versie")
-                      : t("Nog niet opgeslagen")}
+                      : suggestions.length
+                        ? t("Groene voorstellen zijn nog niet beoordeeld.")
+                        : t("Nog niet opgeslagen")}
                 </span>
                 <div className="wi-actions">
                   {!repairView && missingIndex >= 0 && (
@@ -924,6 +1040,9 @@ function InspectionForm({
                     {saving ? t("Opslaan…") : t("Tussentijds opslaan")}
                   </Button>
                   <Button
+                    key={ready.size ? "confirm-green" : "save"}
+                    className={ready.size ? "wi-confirm-proposals" : undefined}
+                    aria-describedby={ready.size ? "wi-proposal-help" : undefined}
                     disabled={
                       busy ||
                       !items.length ||
@@ -931,14 +1050,16 @@ function InspectionForm({
                       uploads.pending > 0 || pendingRequired.length > 0 || issues.length > 0
                     }
                     title={pendingRequired.length ? t("Beoordeel eerst alle verplichte controlepunten. Tussentijds opslaan blijft mogelijk.") : undefined}
-                    onClick={() => save(true)}
-                  >{t("Opslaan en volgende las")}</Button>
+                    onClick={() => save(true, ready.size > 0)}
+                  >{ready.size
+                    ? t("Groen bevestigen en opslaan ({count})", { count: ready.size })
+                    : t("Opslaan en volgende las")}</Button>
                 </div>
               </div>
             )}
           </>
         ) : null}
-      </ResourceState>
+      </ResourceState>}
       <ConfirmDialog
         open={blocker.state === "blocked"}
         title={t("Niet-opgeslagen inspectie")}

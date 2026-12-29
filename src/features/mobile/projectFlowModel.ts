@@ -1,7 +1,8 @@
 import { t } from '@/i18n';
+import { normalizeInspectionResult } from '@/features/welds/inspectionEvidence';
 import type { DossierReview } from '@/api/workflow';
 import { isCurrentDossierRelease } from '@/features/ce-dossier/dossierReviewModel';
-import { currentInspectionForWeld, inspectionOutcomeForWeld } from '@/features/ce-dossier/reportEvidence';
+import { currentInspectionForWeld, indexInspections, inspectionOutcomeForWeld } from '@/features/ce-dossier/reportEvidence';
 
 type Data = Record<string, unknown>;
 export type ProjectFlowStep = 'overzicht' | 'uitgangspunten' | 'lassen' | 'ce-v2';
@@ -18,14 +19,26 @@ export function projectBasisPath(projectId: string, writable = true): string {
 
 /** Counts come from current saved inspections, never from row status or defaults. */
 export function projectFlowSummary(welds: Data[], inspections: Data[]) {
-  const rows = welds.map(weld => ({ weld, outcome: inspectionOutcomeForWeld(weld, inspections) }));
+  const index = indexInspections(inspections);
+  const rows = welds.map(weld => {
+    const outcome = inspectionOutcomeForWeld(weld, index);
+    if (outcome !== 'conform') return {weld, outcome};
+    // An assessment that the inspector explicitly kept open must not turn
+    // green just because the individual controls have been filled in.
+    const current = currentInspectionForWeld(weld, index);
+    const status = current?.overall_status ?? current?.result ?? current?.status;
+    return {weld, outcome: status == null ? outcome : normalizeInspectionResult(status)};
+  });
   const conform = rows.filter(row => row.outcome === 'conform').length;
   const notApplicable = rows.filter(row => row.outcome === 'not_applicable').length;
-  const rejected = rows.filter(row => row.outcome === 'not_conform').length;
-  const uninspected = rows.filter(row => row.outcome === 'uninspected').length;
-  const inControl = rows.filter(row => row.outcome === 'in_control').length;
-  return { rows, total: rows.length, conform, notApplicable, rejected, uninspected, inControl,
-    assessed: conform + notApplicable + rejected, open: rejected + uninspected + inControl };
+  // Keep the project shortcut and its open work list in the same priority order.
+  const rejected = rows.filter(row => row.outcome === 'not_conform');
+  const inControl = rows.filter(row => row.outcome === 'in_control');
+  const uninspected = rows.filter(row => row.outcome === 'uninspected');
+  const actions = [...rejected, ...inControl, ...uninspected];
+  return { rows, actions, total: rows.length, conform, notApplicable,
+    rejected: rejected.length, uninspected: uninspected.length, inControl: inControl.length,
+    assessed: conform + notApplicable + rejected.length, open: actions.length };
 }
 
 export type ProjectNextAction = {
@@ -61,9 +74,7 @@ export function projectNextAction({ projectId, project, welds, inspections, revi
       : { step: 'lassen', to: `${base}/lassen`, title: t('Lassen bekijken'), detail: t('Nog geen lassen geregistreerd in dit project.') };
   }
   const summary = suppliedSummary || projectFlowSummary(welds, inspections);
-  const next = summary.rows.find(row => row.outcome === 'uninspected')
-    || summary.rows.find(row => row.outcome === 'in_control')
-    || summary.rows.find(row => row.outcome === 'not_conform');
+  const next = summary.actions[0];
   if (next) {
     const weldId = String(next.weld.id || '');
     if (!weldId) return { step: 'lassen', to: `${base}/lassen`, title: t('Open lassen bekijken'), detail: t('Controleer de actuele lasregistraties voordat je verdergaat.') };

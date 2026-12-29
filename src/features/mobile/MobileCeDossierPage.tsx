@@ -1,3 +1,4 @@
+import { useConnection, useOutbox } from "@/features/welds/offline/FieldMode";
 import { t, useLanguage } from '@/i18n';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,7 +38,10 @@ function ProjectDossier({ projectId }: { projectId: string }) {
   const cache = useQueryClient();
   const permission = useAccess("projects.write");
   const writable = permission && !support;
-  const reviewer = useAccess("dossier.review") && !support;
+  const { entries } = useOutbox();
+  const online = useConnection();
+  const pendingInspection = entries.some(entry => entry.projectId === projectId);
+  const reviewer = useAccess("dossier.review") && !support && online && !pendingInspection;
   const lock = useRef(false);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const downloadRequest = useRef(0);
@@ -256,6 +260,7 @@ function ProjectDossier({ projectId }: { projectId: string }) {
       rightSlot={<Button variant="secondary" disabled={busy || downloading || review.isFetching || aggregate.isFetching} onClick={refresh}><RefreshCw size={16} />{t("Vernieuwen")}</Button>}
     >
       <ProjectTabs projectId={projectId} active="ce-v2" />
+      {pendingInspection && <Message tone="warning">{t("Synchroniseer eerst de lokale inspecties van dit project voordat je beoordeelt of vrijgeeft.")}</Message>}
       <div className="wi-report-workflow">
         <div className="wi-report-title">
           <div><h2>{title}</h2><p>{released ? t("Het rapport en de bijlagen horen bij deze vastgelegde projectversie.") : t("Bekijk het rapport en handel de open punten vanuit dit project af.")}</p></div>

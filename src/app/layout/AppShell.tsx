@@ -1,3 +1,4 @@
+import { SyncNotice } from '@/features/welds/offline/FieldMode';
 import { t, useLanguage } from '@/i18n';
 import { PropsWithChildren, Suspense, useEffect, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -52,6 +53,7 @@ export function AppShell({ children }: PropsWithChildren) {
         <Topbar />
         <SupportSessionBanner />
         <main id="app-content" className="page-canvas" data-testid="app-main">
+          <SyncNotice />
           {children ?? (
             <Suspense fallback={<LoadingState label={t("Gegevens laden…")} />}>
               <Outlet />

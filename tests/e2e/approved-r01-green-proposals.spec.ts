@@ -1,9 +1,5 @@
-import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
-
-const API = process.env.PLAYWRIGHT_API_URL || '';
-const fixtureId = (id: number) => `00000000-0000-4000-8000-${String(id).padStart(12, '0')}`;
-const loopback = (url: string) => Boolean(url) && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname);
+import { expect, test, type Page } from '@playwright/test';
+import { API, button, checked, createWeld, fixtureId, loopback, newProject } from './field-fixture';
 
 test.beforeAll(() => {
   if (process.env.WELD_E2E_ALLOW_MUTATIONS !== '1' || !loopback(API) || !loopback(process.env.PLAYWRIGHT_BASE_URL || '')) {
@@ -11,56 +7,13 @@ test.beforeAll(() => {
   }
 });
 
-async function checked(response: APIResponse | Response) {
-  expect(response.ok(), await response.text()).toBe(true);
-  return response.json();
-}
-
-function button(page: Page, name: string) {
-  return page.getByRole('button', { name, exact: true });
-}
-
-async function newProject(page: Page) {
-  await page.goto('/login');
-  await button(page, 'Inloggen met wachtwoord').click();
-  await page.getByLabel('E-mail', { exact: true }).fill('e2e-admin@example.com');
-  // Disposable account from seed_quality_e2e.py.
-  await page.getByLabel('Wachtwoord', { exact: true }).fill('QualityOnly!2026');
-  await button(page, 'Inloggen').click();
-  await expect(page.locator('.app-shell')).toBeVisible();
-
-  // Independent of the seeded project, the PERF- overview and their counters.
-  await page.goto('/projecten/nieuw');
-  await page.getByLabel('Projectnummer', { exact: true }).fill(`GREEN-${randomUUID().slice(0, 10)}`);
-  await page.getByLabel('Projectnaam', { exact: true }).fill('Fictieve inspectievoorstellen');
-  await page.getByLabel('Opdrachtgever', { exact: true }).fill('Fictieve opdrachtgever');
-  await button(page, 'Verder naar uitgangspunten').click();
-  await page.getByRole('combobox', { name: 'Uitvoeringsklasse', exact: true }).selectOption('EXC2');
-  await page.getByRole('combobox', { name: 'Normsysteem', exact: true }).selectOption(fixtureId(400));
-  await page.getByRole('combobox', { name: 'Normprofiel', exact: true }).selectOption(fixtureId(401));
-  await page.getByRole('combobox', { name: 'Inspectietemplate', exact: true }).selectOption(fixtureId(402));
-  await button(page, 'Opslaan en naar lassen').click();
-  await expect(page).toHaveURL(/\/projecten\/[a-f0-9-]+\/lassen$/);
-  return new URL(page.url()).pathname.split('/')[2];
-}
-
 async function newWeld(page: Page, projectId: string, number: string) {
-  const requestId = randomUUID();
-  const weld = await checked(await page.request.post(`${API}/projects/${projectId}/welds`, {
-    headers: { 'Idempotency-Key': requestId },
-    data: {
-      client_request_id: requestId, weld_no: number, execution_class: 'EXC2',
-      template_id: fixtureId(402), status: 'niet_gecontroleerd',
-    },
-  }));
-  const endpoint = `${API}/projects/${projectId}/welds/${weld.id}/inspection`;
-  const route = `/projecten/${projectId}/lassen/${weld.id}/inspectie`;
-  const read = async () => checked(await page.request.get(endpoint));
+  const { route, read, endpoint, weldId } = await createWeld(page, projectId, number);
   await page.goto(route);
-  await expect(button(page, 'Groene punten bevestigen (2)')).toBeVisible();
+  await expect(button(page, 'Groen bevestigen en opslaan (2)')).toBeVisible();
   await expect(button(page, 'Conform')).toHaveAttribute('aria-pressed', 'false');
   await expect(button(page, 'Niet gecontroleerd')).toHaveAttribute('aria-pressed', 'true');
-  await expect(button(page, 'Opslaan en volgende las')).toBeDisabled();
+  await expect(button(page, 'Groen bevestigen en opslaan (2)')).toBeEnabled();
   expect(await read()).toMatchObject({ persisted: false, overall_status: 'niet_gecontroleerd' });
 
   async function save() {
@@ -72,17 +25,27 @@ async function newWeld(page: Page, projectId: string, number: string) {
     expect(stored).toMatchObject({ persisted: true, revision: response.revision });
     return stored;
   }
-  return { read, save, endpoint, weldId: weld.id };
+  async function acceptGreen(count: number, next: string) {
+    const saved = page.waitForResponse(r => r.url() === endpoint && r.request().method() === 'PUT');
+    await button(page, `Groen bevestigen en opslaan (${count})`).click();
+    const response = await checked(await saved);
+    await expect(page).toHaveURL(url => url.pathname === next);
+    const stored = await read();
+    expect(stored).toMatchObject({ persisted: true, revision: response.revision });
+    return stored;
+  }
+  return { read, save, acceptGreen, route, endpoint, weldId };
 }
 
-test('green proposals require an explicit decision and save, preserving drafts, defects and reinspection', async ({ page }) => {
+test('one explicit click confirms and saves green proposals, preserving drafts, defects and reinspection', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   const projectId = await newProject(page);
-  const proposals = page.getByRole('button', { name: /^Groene punten bevestigen/ });
+  const proposals = page.getByRole('button', { name: /^Groen bevestigen en opslaan/ });
   const nextWeld = button(page, 'Opslaan en volgende las');
   const conform = button(page, 'Conform');
+  let openDraft = '';
   const writes: string[] = [];
   page.on('request', request => {
     if (request.method() === 'PUT' && request.url().endsWith('/inspection')) writes.push(request.url());
@@ -90,6 +53,7 @@ test('green proposals require an explicit decision and save, preserving drafts, 
 
   await test.step('saving notes without confirming leaves both checks unassessed, even on reload', async () => {
     const draft = await newWeld(page, projectId, 'GP-001');
+    openDraft = draft.route;
     const notes = page.getByRole('textbox', { name: 'Algemene opmerkingen', exact: true });
     await notes.fill('Alleen een concept, geen beoordeling.');
     const saved = await draft.save();
@@ -107,22 +71,17 @@ test('green proposals require an explicit decision and save, preserving drafts, 
     expect(writes).toEqual([draft.endpoint]);
   });
 
-  await test.step('one confirmation covers both new points, but the normal save is still required', async () => {
+  await test.step('one confirmation saves both points with one PUT and opens the next weld', async () => {
     const clean = await newWeld(page, projectId, 'GP-002');
-    await button(page, 'Groene punten bevestigen (2)').click();
-    await expect(proposals).toHaveCount(0);
-    await expect(conform).toHaveAttribute('aria-pressed', 'true');
-    await expect(nextWeld).toBeEnabled();
-    expect(await clean.read()).toMatchObject({ persisted: false, overall_status: 'niet_gecontroleerd' });
-    expect(writes).toHaveLength(1);
-    const saved = await clean.save();
+    const saved = await clean.acceptGreen(2, openDraft);
+    expect(writes).toHaveLength(2);
     expect(saved.overall_status).toBe('conform');
     expect(saved.checks).toHaveLength(2);
     for (const check of saved.checks) {
       expect(check).toMatchObject({ status: 'conform', approved: true, checked_by: fixtureId(110) });
       expect(check.checked_at).toBeTruthy();
     }
-    await page.reload();
+    await page.goto(clean.route);
     await expect(conform).toHaveAttribute('aria-pressed', 'true');
     await expect(proposals).toHaveCount(0);
     expect(writes).toHaveLength(2);
@@ -132,7 +91,7 @@ test('green proposals require an explicit decision and save, preserving drafts, 
     const mixed = await newWeld(page, projectId, 'GP-003');
     await button(page, 'Volgende controle').click();
     await button(page, 'Niet conform').click();
-    const confirmRemaining = button(page, 'Groene punten bevestigen (1)');
+    const confirmRemaining = button(page, 'Groen bevestigen en opslaan (1)');
     await expect(confirmRemaining).toBeVisible();
     const note = 'Onderbreking van het lasoppervlak bij de kopplaat.';
     await page.getByRole('textbox', { name: 'Toelichting / afwijking', exact: true }).fill(note);
@@ -144,19 +103,18 @@ test('green proposals require an explicit decision and save, preserving drafts, 
     const [photo] = await checked(await uploaded);
     expect(photo.id).toBeTruthy();
     await expect(page.getByText('Geüpload en geselecteerd', { exact: true })).toBeVisible();
-    await expect(nextWeld).toBeDisabled();
-    await confirmRemaining.click();
-    await expect(proposals).toHaveCount(0);
-    await expect(nextWeld).toBeEnabled();
+    await expect(confirmRemaining).toBeEnabled();
     expect(writes).toHaveLength(2);
     expect((await mixed.read()).persisted).toBe(false);
-    const rejected = await mixed.save();
+    const rejected = await mixed.acceptGreen(1, openDraft);
+    expect(writes).toHaveLength(3);
     expect(rejected.overall_status).toBe('defect');
     expect(rejected.checks).toEqual(expect.arrayContaining([
       expect.objectContaining({ criterion_key: 'IDENT', status: 'conform', evidence_attachment_ids: [] }),
       expect.objectContaining({ criterion_key: 'SURFACE', status: 'defect', comment: note, evidence_attachment_ids: [photo.id] }),
     ]));
 
+    await page.goto(mixed.route);
     await button(page, 'Herstel en historie').click();
     await expect(proposals).toHaveCount(0);
     await page.getByRole('textbox', { name: 'Uitgevoerd herstel', exact: true }).fill('Fictieve onderbreking hersteld.');

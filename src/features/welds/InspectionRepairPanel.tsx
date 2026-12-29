@@ -1,3 +1,4 @@
+import { DictationControl } from '@/components/DictationControl';
 import { t, useLanguage } from '@/i18n';
 import { builtinItemText } from '@/utils/builtinTemplatePresentation';
 import { invalidateProjectWorkflow } from "@/features/mobile/workflowCache";
@@ -154,6 +155,7 @@ export function InspectionRepairPanel({
                   placeholder={t("Beschrijf wat is hersteld en welke controlepunten dit betreft.")}
                 />
               </label>
+              <DictationControl field={t("Uitgevoerd herstel")} disabled={busy} value={description} onChange={setDescription} />
               <h3>{t("Herstelbewijs")}</h3>
               <p className="wi-muted">{t("Voeg het herstelbewijs toe en selecteer minimaal één opgeslagen bestand voor deze registratie.")}</p>
               <UploadQueuePanel
@@ -226,6 +228,7 @@ export function InspectionRepairPanel({
                   onChange={(e) => setReason(e.target.value)}
                 />
               </label>
+              <DictationControl field={t("Reden voor herinspectie")} disabled={busy} value={reason} onChange={setReason} />
               <Button
                 disabled={
                   busy ||

@@ -19,7 +19,7 @@ async function checkAll(page: Page) {
 async function completeInspectionScenario(page: Page) {
   await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
   await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Opslaan en volgende las' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Groen bevestigen en opslaan (3)' })).toBeEnabled();
   await checkAll(page);
   await page.getByRole('button', { name: 'Opslaan en volgende las' }).click();
   await expect(page.getByRole('heading', { name: 'Las controleren · L-004' })).toBeVisible();
@@ -30,39 +30,72 @@ async function completeInspectionScenario(page: Page) {
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || !['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname)) throw new Error('Public demo tests require loopback.');
 });
-test('green proposals require confirmation and save separately without overriding a deviation', async ({ page }) => {
+test('one click saves only untouched proposals, preserves a deviation, and advances to the correct task', async ({ page }) => {
   const requests = await isolatedDemo(page);
   const stored = () => page.evaluate(() => localStorage.getItem('wip.public-demo.v1:inspectie'));
   await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
   await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
-  const save = page.getByRole('button', { name: 'Opslaan en volgende las' });
-  const confirm = (count: number) => page.getByRole('button', { name: `Groene punten bevestigen (${count})`, exact: true });
-  await expect(confirm(3)).toBeVisible();
+  const confirm = (count: number) => page.getByRole('button', { name: `Groen bevestigen en opslaan (${count})`, exact: true });
+  await expect(confirm(3)).toBeEnabled();
   await expect(page.locator('.demo-result-options label.selected.conform')).toContainText('Conform (voorstel)');
   await expect(page.locator('.demo-check-nav .proposed')).toHaveCount(3);
   await expect(page.locator('.demo-check-nav .complete')).toHaveCount(0);
-  await expect(save).toBeDisabled();
   await page.getByRole('button', { name: 'Volgend controlepunt' }).click();
   await page.getByRole('radio', { name: 'Afwijking' }).check();
-  await expect(confirm(2)).toBeVisible();
-  await confirm(2).click();
-  await expect(page.locator('.demo-green-proposals')).toHaveCount(0);
-  await expect(page.getByRole('radio', { name: 'Afwijking' })).toBeChecked();
-  await expect(save).toBeDisabled();
+  await expect(confirm(2)).toBeDisabled();
   await page.getByLabel('Toelichting', { exact: true }).fill('Afwijking L-003');
+  await expect(confirm(2)).toBeDisabled();
   await page.getByRole('button', { name: 'Voorbeeldbewijs gebruiken' }).click();
-  await expect(save).toBeEnabled();
+  await expect(confirm(2)).toBeEnabled();
   expect(await stored()).toBeNull();
-  await save.click();
+  await confirm(2).click();
   await expect(page.locator('.demo-inspection h2')).toContainText('L-004');
-  await expect(confirm(3)).toBeVisible();
-  const before = await stored();
-  expect(JSON.parse(before!).welds[2].answers).toMatchObject({
+  await expect(confirm(3)).toBeEnabled();
+  const first = JSON.parse((await stored())!);
+  expect(first.welds[2].answers).toMatchObject({
     identification: { result: 'conform' }, surface: { result: 'not_conform', note: 'Afwijking L-003' }, dimensions: { result: 'conform' },
   });
+  expect(first.welds[2].answers.surface.evidence).toHaveLength(1);
+  expect(first.welds[3].answers.surface.result).toBeFalsy();
   await confirm(3).click();
-  await expect(page.getByRole('button', { name: 'Opslaan en naar afwijkingen' })).toBeEnabled();
-  expect(await stored()).toBe(before);
+  await expect(page.locator('.demo-weld-row')).toHaveCount(1);
+  await expect(page.locator('.demo-weld-row')).toContainText('L-003');
+  const second = JSON.parse((await stored())!);
+  expect(second.welds[2].answers).toEqual(first.welds[2].answers);
+  expect(second.welds[3].answers).toMatchObject({
+    identification: { result: 'conform' }, surface: { result: 'conform' }, dimensions: { result: 'conform' },
+  });
+  expect(requests).toEqual([]);
+});
+
+test('a failed green save keeps suggestions unconfirmed and retries to the next weld and report', async ({ page }) => {
+  const requests = await isolatedDemo(page);
+  await page.goto('/demo/?scenario=inspectie&step=3&lang=nl');
+  await page.getByRole('button', { name: 'Volgende las controleren', exact: true }).click();
+  const accept = page.getByRole('button', { name: 'Groen bevestigen en opslaan (3)', exact: true });
+  await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'wip.public-demo.v1:inspectie') {
+        Storage.prototype.setItem = set;
+        throw new DOMException('Full', 'QuotaExceededError');
+      }
+      return set.call(this, key, value);
+    };
+  });
+  await accept.click();
+  await expect(page.getByText(/Bewaren in deze browser is niet gelukt/)).toBeVisible();
+  await expect(page.locator('.demo-check-nav .proposed')).toHaveCount(3);
+  await expect(page.locator('.demo-inspection h2')).toContainText('L-003');
+  expect(await page.evaluate(() => localStorage.getItem('wip.public-demo.v1:inspectie'))).toBeNull();
+  await accept.click();
+  await expect(page.locator('.demo-inspection h2')).toContainText('L-004');
+  await expect(page.getByText('Las L-003 opgeslagen.', { exact: true })).toBeVisible();
+  await accept.click();
+  await expect(page.locator('.demo-work-heading h2')).toHaveText('Rapportage');
+  await expect(page.getByRole('button', { name: 'Demovrijgave voorbereiden' })).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('.demo-report-weld')).toHaveCount(4);
   expect(requests).toEqual([]);
 });
 test('untouched example keeps the selected weld and evidence after reload and language changes', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { DictationControl } from '@/components/DictationControl';
 import { marketingUrl } from '@/lib/publicSite';
 import { useLayoutEffect, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useBlocker, useSearchParams } from 'react-router-dom';
@@ -524,6 +525,7 @@ function DemoSession({ scenario }: { scenario: DemoScenario }) {
                 const destination = afterInspection(next, updated);
                 if (destination.page === 'inspection') go(3, destination.id);
                 else go(destination.page === 'deviations' ? 3 : 4);
+                setNotice(t('Las {number} opgeslagen.', { number: weld.number }));
               }
               return true;
             }}
@@ -1249,25 +1251,19 @@ function InspectionForm({
   const current = answers[active];
   const proposals = demoGreenProposals(weld, answers);
   const proposed = proposals.includes(active);
-  function confirmGreenPoints() {
-    if (uploading || !proposals.length) return;
-    setAnswers((previous) => {
-      const confirmed = { ...previous };
-      for (const id of demoGreenProposals(weld, previous)) {
-        confirmed[id] = { ...previous[id], result: 'conform' };
-      }
-      return confirmed;
-    });
-    onDirty(true);
-    if (missing && active !== missing) setActive(missing);
-    else focusQuestion();
-  }
+  const saveLock = useRef(false);
+  const [saving, setSaving] = useState(false);
+  // Only the explicit primary action uses this candidate. Drafts, progress and
+  // storage failures all retain the inspector's actual selections.
+  const advanceAnswers = { ...answers };
+  for (const id of proposals) advanceAnswers[id] = { ...answers[id], result: 'conform' };
   function patch(changes: Partial<DemoAnswers[DemoCheckId]>) {
     setAnswers((previous) => ({ ...previous, [active]: { ...previous[active], ...changes } }));
     onDirty(true);
   }
   const updated = reinspection ? { ...weld, reinspection: answers } : { ...weld, answers };
-  const destination = afterInspection(state, updated);
+  const advanceWeld = proposals.length ? { ...weld, answers: advanceAnswers } : updated;
+  const destination = afterInspection(state, advanceWeld);
   const pointHeading = useRef<HTMLHeadingElement>(null);
   const missing = CHECK_IDS.find((id) => !proposals.includes(id) && !answerComplete(answers[id], id));
   const pending = missing && answers[missing];
@@ -1286,14 +1282,21 @@ function InspectionForm({
   }
   useLayoutEffect(focusQuestion, [active, weld.id, needsRepair]);
   async function save(next: boolean) {
-    if (uploading) return;
-    if (next && !complete) {
+    if (uploading || saveLock.current || needsRepair || repairView) return;
+    if (next && !answersComplete(advanceAnswers)) {
       setError(
         t('Beoordeel alle controlepunten. Een afwijking vraagt een toelichting en bewijs; N.v.t. vraagt een reden.'),
       );
       return;
     }
-    if (await onSave(updated, next, reinspection ? 'reinspection' : 'inspection')) setError('');
+    saveLock.current = true;
+    setSaving(true);
+    try {
+      if (await onSave(next ? advanceWeld : updated, next, reinspection ? 'reinspection' : 'inspection')) setError('');
+    } finally {
+      saveLock.current = false;
+      setSaving(false);
+    }
   }
   function saveRepair(event: FormEvent) {
     event.preventDefault();
@@ -1399,6 +1402,13 @@ function InspectionForm({
                 rows={4}
               />
             </Field>
+            <DictationControl
+              field={t('Omschrijving herstel')}
+              value={repair}
+              maxLength={4000}
+              disabled={uploading}
+              onChange={value => { setRepair(value); onDirty(true); }}
+            />
             <EvidencePicker
               label={t('Bewijs van het herstel')}
               evidence={repairEvidence}
@@ -1509,11 +1519,8 @@ function InspectionForm({
               {proposals.length > 0 && (
                 <div className="demo-green-proposals">
                   <span id="demo-proposal-help">
-                    {t('Controleer alle punten en pas afwijkingen aan. Groene voorstellen tellen pas mee na bevestiging.')}
+                    {t('Controleer alle punten en geef afwijkingen aan. Je bevestigt de groene voorstellen als conform, slaat de inspectie op en gaat verder.')}
                   </span>
-                  <Button type="button" disabled={uploading} onClick={confirmGreenPoints}>
-                    {t('Groene punten bevestigen ({count})', { count: proposals.length })}
-                  </Button>
                 </div>
               )}
               <div className="demo-control-next">
@@ -1541,6 +1548,14 @@ function InspectionForm({
                   onChange={(event) => patch({ note: event.target.value })}
                 />
               </Field>
+              <DictationControl
+                key={'dictation-' + active}
+                field={current.result === 'not_applicable' ? t('Reden niet van toepassing') : t('Toelichting')}
+                value={current.note}
+                maxLength={4000}
+                disabled={uploading}
+                onChange={note => patch({ note })}
+              />
               <EvidencePicker
                 key={active}
                 label={t('Foto bij dit controlepunt')}
@@ -1557,7 +1572,7 @@ function InspectionForm({
             </Card>
           </div>
           <div className="demo-inspection-actions">
-            {missing && (active === 'dimensions' || CHECK_IDS.indexOf(missing) < CHECK_IDS.indexOf(active)) ? (
+            {missing && (proposals.length || active === 'dimensions' || CHECK_IDS.indexOf(missing) < CHECK_IDS.indexOf(active)) ? (
               <button
                 type="button"
                 className="demo-missing"
@@ -1567,18 +1582,32 @@ function InspectionForm({
                 {t('Punt {index} · {field} ontbreekt', { index: CHECK_IDS.indexOf(missing) + 1, field: missingLabel })}
               </button>
             ) : (
-              <span>{complete ? t('Alle controlepunten ingevuld') : t('Je kunt tussentijds opslaan.')}</span>
+              <span role="status">{saving ? t('Opslaan…') : proposals.length
+                ? destination.page === 'inspection'
+                  ? t('Na opslaan ga je naar de volgende las.')
+                  : destination.page === 'deviations'
+                    ? t('Na opslaan ga je naar de afwijkingen.')
+                    : t('Na opslaan ga je naar de rapportage.')
+                : complete ? t('Alle controlepunten ingevuld') : t('Je kunt tussentijds opslaan.')}</span>
             )}
             <div>
-              <Button variant="secondary" disabled={uploading} onClick={() => save(false)}>
+              <Button variant="secondary" disabled={uploading || saving} onClick={() => save(false)}>
                 {t('Tussentijds opslaan')}
               </Button>
-              <Button disabled={!complete || uploading} onClick={() => save(true)}>
-                {destination.page === 'inspection'
-                  ? t('Opslaan en volgende las')
-                  : destination.page === 'deviations'
-                    ? t('Opslaan en naar afwijkingen')
-                    : t('Opslaan en naar rapportage')}
+              <Button
+                key={proposals.length ? 'confirm-green' : 'save'}
+                className={proposals.length ? 'demo-confirm-proposals' : undefined}
+                aria-describedby={proposals.length ? 'demo-proposal-help' : undefined}
+                disabled={!answersComplete(advanceAnswers) || uploading || saving}
+                onClick={() => save(true)}
+              >
+                {proposals.length
+                  ? t('Groen bevestigen en opslaan ({count})', { count: proposals.length })
+                  : destination.page === 'inspection'
+                    ? t('Opslaan en volgende las')
+                    : destination.page === 'deviations'
+                      ? t('Opslaan en naar afwijkingen')
+                      : t('Opslaan en naar rapportage')}
                 <ArrowRight size={17} />
               </Button>
             </div>

@@ -4,8 +4,10 @@ import { normalizeInspectionResult } from "@/features/welds/inspectionEvidence";
 import type { Weld } from "@/types/domain";
 export function workItemPath(item: WorkItem): string {
   const project = `/projecten/${encodeURIComponent(item.project_id)}`;
-  if (item.weld_id)
-    return `${project}/lassen/${encodeURIComponent(item.weld_id)}/inspectie${/repair|herstel|reinspect/.test(item.kind) ? "?view=repair" : ""}`;
+  if (item.weld_id) {
+    const repair = /repair|herstel|reinspect/i.test(item.kind) || normalizeInspectionResult(item.status) === "not_conform" || /^(gerepareerd|repaired)$/i.test(item.status);
+    return `${project}/lassen/${encodeURIComponent(item.weld_id)}/inspectie${repair ? "?view=repair" : ""}`;
+  }
   return /document/.test(item.kind)
     ? `${project}/documenten`
     : /dossier|report|review/.test(item.kind)

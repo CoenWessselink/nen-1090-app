@@ -1,3 +1,5 @@
+import { validateFile } from '@/api/upload';
+import type { LocalProof } from './offline/inspectionOutbox';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { t } from '@/i18n';
@@ -10,7 +12,8 @@ export type CriterionUpload = {
   file: File;
   criterion: string;
   label: string;
-  state: 'pending' | 'uploading' | 'done' | 'failed' | 'unlinked';
+  proofId?: string;
+  state: 'local' | 'pending' | 'uploading' | 'done' | 'failed' | 'unlinked';
   error?: string;
 };
 
@@ -34,6 +37,13 @@ export function useCriterionEvidence(projectId: string, weldId: string, onLinked
         if (entry.state === 'done' || entry.state === 'unlinked') continue;
         update(entry.key, { state: 'uploading', error: undefined });
         try {
+          if (!navigator.onLine) {
+            validateFile(entry.file);
+            const proofId='local-proof:'+crypto.randomUUID();
+            update(entry.key,{state:'local',proofId});
+            onLinked(entry.criterion,[proofId]);
+            continue;
+          }
           const result = await uploadWeldEvidence(projectId, weldId, entry.file);
           const ids = uploadedAttachmentIds(result);
           if (!ids.length) {
@@ -47,7 +57,7 @@ export function useCriterionEvidence(projectId: string, weldId: string, onLinked
           update(entry.key, { state: 'failed', error: error instanceof Error ? error.message : t('Upload mislukt. Probeer opnieuw.') });
         }
       }
-      await cache.invalidateQueries({ queryKey: ['weld-attachments', projectId, weldId] });
+      if (navigator.onLine) await cache.invalidateQueries({ queryKey: ['weld-attachments', projectId, weldId] });
     } finally { lock.current = false; setBusy(false); }
   }
   async function add(files: File[], criterion: string, label: string) {
@@ -69,6 +79,11 @@ export function useCriterionEvidence(projectId: string, weldId: string, onLinked
     entriesRef.current = entriesRef.current.filter(entry => entry.key !== key);
     setEntries(entriesRef.current);
   }
-  return { entries, busy, pending: entries.filter(entry => entry.state !== 'done').length,
+  function restore(files:LocalProof[]){
+    entriesRef.current=files.map(f=>({key:f.id,proofId:f.id,file:f.file,criterion:'',label:f.file.name,state:'local'}));
+    setEntries(entriesRef.current);
+  }
+  const localFiles = entries.flatMap(e=>e.state==='local' && e.proofId ? [{id:e.proofId,file:e.file}] : []);
+  return { entries, busy, localFiles, restore, pending: entries.filter(entry => entry.state !== 'done' && entry.state !== 'local').length,
     add, remove, retry: () => upload(entriesRef.current.filter(entry => entry.state === 'failed' || entry.state === 'pending')) };
 }

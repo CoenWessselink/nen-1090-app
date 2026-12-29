@@ -83,9 +83,9 @@ async function assertMobileWorkQueueReachable(page: Page) {
   });
   await expect(queue).toBeVisible();
   await expect(page.locator('.wi-work-queue-table')).toBeHidden();
-  await expect(
-    queue.getByRole('link', { name: 'E2E-MOBIEL-001', exact: true }),
-  ).toBeVisible();
+  // A new draft is normally behind urgent repairs in the prioritised queue.
+  // Check all initial cards, then find the specific saved weld across all loaded batches.
+  await expect(queue.getByRole('listitem').first()).toBeVisible();
   await expect
     .poll(() => queue.evaluate((list) => {
       const bounds = list.getBoundingClientRect();
@@ -284,6 +284,15 @@ test('mobile navigation leaves persisted inspection controls and final page cont
     await test.step(`complete work queue and reachable actions at ${viewport.width}px`, async () => {
       await page.setViewportSize(viewport);
       await assertMobileWorkQueueReachable(page);
+      const search = page.getByRole('searchbox', { name: 'Zoek op lasnummer of project' });
+      await search.fill('e2e-mobiel-001');
+      const target = page.getByRole('list', {name:'Taken die aandacht nodig hebben'})
+        .getByRole('link', {name:'E2E-MOBIEL-001',exact:true});
+      await expect(target).toBeVisible();
+      await expect(target).toHaveAttribute('href', new RegExp(weld.id));
+      await target.click({trial:true});
+      await assertMobileWorkQueueReachable(page);
+      await search.clear();
     });
   }
   await page.evaluate(() => window.scrollTo(0, 0));

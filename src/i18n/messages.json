@@ -1,4 +1,274 @@
 {
+  "Zoek op lasnummer of project": {
+    "nl": "Zoek op lasnummer of project",
+    "en": "Search by weld number or project",
+    "de": "Nach Nahtnummer oder Projekt suchen"
+  },
+  "Synchroniseer eerst de lokale inspecties van dit project voordat je beoordeelt of vrijgeeft.": {
+    "nl": "Synchroniseer eerst de lokale inspecties van dit project voordat je beoordeelt of vrijgeeft.",
+    "en": "Sync this project's local inspections before reviewing or releasing the dossier.",
+    "de": "Synchronisiere vor der Prüfung oder Freigabe zuerst die lokalen Inspektionen dieses Projekts."
+  },
+  "Sla de inspectie op om het bewijs op dit apparaat te bewaren. Upload volgt bij verbinding.": {
+    "nl": "Sla de inspectie op om het bewijs op dit apparaat te bewaren. Upload volgt bij verbinding.",
+    "en": "Save the inspection to keep this evidence on the device. It will upload when connected.",
+    "de": "Speichere die Prüfung, um den Nachweis auf diesem Gerät zu sichern. Bei Verbindung wird er hochgeladen."
+  },
+  "Lokaal geselecteerd": {
+    "nl": "Lokaal geselecteerd",
+    "en": "Selected locally",
+    "de": "Lokal ausgewählt"
+  },
+  "De serverversie is niet beschikbaar. De lokale kopie blijft bewaard.": {
+    "nl": "De serverversie is niet beschikbaar. De lokale kopie blijft bewaard.",
+    "en": "The server version is unavailable. Your local copy is safe.",
+    "de": "Die Serverversion ist nicht verfügbar. Deine lokale Kopie bleibt erhalten."
+  },
+  "De lokale kopie is gewijzigd. Probeer opnieuw.": {
+    "nl": "De lokale kopie is gewijzigd. Probeer opnieuw.",
+    "en": "The local copy changed. Try again.",
+    "de": "Die lokale Kopie wurde geändert. Versuche es erneut."
+  },
+  "Geen lokale opslag beschikbaar. Je invoer blijft open.": {
+    "nl": "Geen lokale opslag beschikbaar. Je invoer blijft open.",
+    "en": "Local storage unavailable. Your entries remain open.",
+    "de": "Lokaler Speicher nicht verfügbar. Deine Eingaben bleiben geöffnet."
+  },
+  "Opslaan op dit apparaat mislukt. Houd de inspectie open en controleer je opslagruimte en verbinding.": {
+    "nl": "Opslaan op dit apparaat mislukt. Houd de inspectie open en controleer je opslagruimte en verbinding.",
+    "en": "Could not save on this device. Keep the inspection open and check storage space and connectivity.",
+    "de": "Speichern auf diesem Gerät fehlgeschlagen. Lass die Prüfung geöffnet und prüfe Speicherplatz und Verbindung."
+  },
+  "Deze las is niet offline voorbereid. Ga terug naar de werklijst of verbind met internet.": {
+    "nl": "Deze las is niet offline voorbereid. Ga terug naar de werklijst of verbind met internet.",
+    "en": "This weld was not prepared for offline use. Return to the worklist or reconnect.",
+    "de": "Diese Naht ist offline nicht verfügbar. Zur Arbeitsliste zurückkehren oder die Verbindung herstellen."
+  },
+  "Offline · opslaan bewaart deze inspectie lokaal tot synchronisatie.": {
+    "nl": "Offline · opslaan bewaart deze inspectie lokaal tot synchronisatie.",
+    "en": "Offline · saving keeps this inspection on this device until it syncs.",
+    "de": "Offline · die Prüfung bleibt nach dem Speichern bis zur Synchronisierung auf diesem Gerät."
+  },
+  "Offline · houd de app open.": {
+    "nl": "Offline · houd de app open.",
+    "en": "Offline · keep the app open.",
+    "de": "Offline · App geöffnet lassen."
+  },
+  "Inspecties synchroniseren…": {
+    "nl": "Inspecties synchroniseren…",
+    "en": "Syncing inspections…",
+    "de": "Prüfungen werden synchronisiert…"
+  },
+  "Inspecties gesynchroniseerd.": {
+    "nl": "Inspecties gesynchroniseerd.",
+    "en": "Inspections synced.",
+    "de": "Prüfungen synchronisiert."
+  },
+  "Controleer je account en bedrijf voor synchronisatie.": {
+    "nl": "Controleer je account en bedrijf voor synchronisatie.",
+    "en": "Check your account and company before syncing.",
+    "de": "Konto und Unternehmen vor der Synchronisierung prüfen."
+  },
+  "Controleer de lokale inspectie vóór synchronisatie.": {
+    "nl": "Controleer de lokale inspectie vóór synchronisatie.",
+    "en": "Review your local inspection before syncing.",
+    "de": "Lokale Prüfung vor der Synchronisierung vergleichen."
+  },
+  "Wachten op verbinding.": {
+    "nl": "Wachten op verbinding.",
+    "en": "Waiting for connection.",
+    "de": "Warten auf Verbindung."
+  },
+  "Op dit apparaat opgeslagen ({count})": {
+    "nl": "Op dit apparaat opgeslagen ({count})",
+    "en": "Saved on this device ({count})",
+    "de": "Auf diesem Gerät gespeichert ({count})"
+  },
+  "Deze resultaten tellen pas mee na synchronisatie. Open de app met hetzelfde account en bedrijf.": {
+    "nl": "Deze resultaten tellen pas mee na synchronisatie. Open de app met hetzelfde account en bedrijf.",
+    "en": "These results count only after syncing. Open the app with the same account and company.",
+    "de": "Ergebnisse zählen erst nach der Synchronisierung. Öffne die App mit demselben Konto und Unternehmen."
+  },
+  "Nu synchroniseren": {
+    "nl": "Nu synchroniseren",
+    "en": "Sync now",
+    "de": "Jetzt synchronisieren"
+  },
+  "Versie vergelijken": {
+    "nl": "Versie vergelijken",
+    "en": "Compare versions",
+    "de": "Versionen vergleichen"
+  },
+  "Invoer controleren": {
+    "nl": "Invoer controleren",
+    "en": "Review entries",
+    "de": "Eingaben prüfen"
+  },
+  "Nog niet gesynchroniseerd": {
+    "nl": "Nog niet gesynchroniseerd",
+    "en": "Not synced yet",
+    "de": "Noch nicht synchronisiert"
+  },
+  "Deze controle staat op dit apparaat. Na verbinding controleert de app eerst de versie op de server.": {
+    "nl": "Deze controle staat op dit apparaat. Na verbinding controleert de app eerst de versie op de server.",
+    "en": "This inspection is saved locally. When connected, the app checks the server version first.",
+    "de": "Die Prüfung ist lokal gespeichert. Bei Verbindung prüft die App zuerst die Serverversion."
+  },
+  "Ontvangst van het bestand is onzeker. Controleer het bewijs op de server vóór opnieuw uploaden.": {
+    "nl": "Ontvangst van het bestand is onzeker. Controleer het bewijs op de server vóór opnieuw uploaden.",
+    "en": "File receipt is uncertain. Check the evidence on the server before uploading again.",
+    "de": "Dateiempfang unklar. Prüfe vor dem erneuten Upload die Nachweise auf dem Server."
+  },
+  "De inspectie of het sjabloon is gewijzigd. Je invoer is bewaard en er is niets overschreven.": {
+    "nl": "De inspectie of het sjabloon is gewijzigd. Je invoer is bewaard en er is niets overschreven.",
+    "en": "The inspection or template changed. Your entries are safe and nothing was overwritten.",
+    "de": "Prüfung oder Vorlage geändert. Deine Eingaben bleiben erhalten. Es wurde nichts überschrieben."
+  },
+  "De server heeft deze controle nog niet bevestigd. Controleer je rechten en invoer.": {
+    "nl": "De server heeft deze controle nog niet bevestigd. Controleer je rechten en invoer.",
+    "en": "The server has not confirmed this inspection yet. Check your permissions and entries.",
+    "de": "Der Server hat die Prüfung noch nicht bestätigt. Prüfe Berechtigungen und Eingaben."
+  },
+  "Lokale invoer bekijken": {
+    "nl": "Lokale invoer bekijken",
+    "en": "View local entries",
+    "de": "Lokale Eingaben anzeigen"
+  },
+  "Opnieuw uploaden bevestigen": {
+    "nl": "Opnieuw uploaden bevestigen",
+    "en": "Confirm re-upload",
+    "de": "Erneuten Upload bestätigen"
+  },
+  "Lokale kopie verwijderen": {
+    "nl": "Lokale kopie verwijderen",
+    "en": "Remove local copy",
+    "de": "Lokale Kopie löschen"
+  },
+  "Ja, lokale invoer definitief wissen": {
+    "nl": "Ja, lokale invoer definitief wissen",
+    "en": "Yes, permanently delete local entries",
+    "de": "Ja, lokale Eingaben endgültig löschen"
+  },
+  "Offline voorbereid op deze pagina: {count} van {total}.": {
+    "nl": "Offline voorbereid op deze pagina: {count} van {total}.",
+    "en": "Ready offline on this page: {count} of {total}.",
+    "de": "Offline verfügbar auf dieser Seite: {count} von {total}."
+  },
+  "Offline voorbereiden mislukt.": {
+    "nl": "Offline voorbereiden mislukt.",
+    "en": "Offline preparation failed.",
+    "de": "Offline-Vorbereitung fehlgeschlagen."
+  },
+  "Voorbereiden…": {
+    "nl": "Voorbereiden…",
+    "en": "Preparing…",
+    "de": "Wird vorbereitet…"
+  },
+  "Offline voorbereiden": {
+    "nl": "Offline voorbereiden",
+    "en": "Prepare offline",
+    "de": "Offline vorbereiten"
+  },
+  "Lokale opslag niet beschikbaar. Blijf online.": {
+    "nl": "Lokale opslag niet beschikbaar. Blijf online.",
+    "en": "Device storage unavailable. Stay online.",
+    "de": "Lokaler Speicher nicht verfügbar. Bleibe online."
+  },
+  "Bereid deze pagina voor met internet en houd het tabblad open. Sla elke inspectie op.": {
+    "nl": "Bereid deze pagina voor met internet en houd het tabblad open. Sla elke inspectie op.",
+    "en": "Prepare this page while online and keep this tab open. Save each inspection.",
+    "de": "Bereite diese Seite online vor und lass den Tab geöffnet. Speichere jede Prüfung."
+  },
+  "Aanbevolen volgende las": {
+    "nl": "Aanbevolen volgende las",
+    "en": "Suggested next weld",
+    "de": "Nächste empfohlene Naht"
+  },
+  "Alle projecten": {
+    "nl": "Alle projecten",
+    "en": "All projects",
+    "de": "Alle Projekte"
+  },
+  "Alle taken": {
+    "nl": "Alle taken",
+    "en": "All tasks",
+    "de": "Alle Aufgaben"
+  },
+  "Bijgewerkt op {date}": {
+    "nl": "Bijgewerkt op {date}",
+    "en": "Updated {date}",
+    "de": "Aktualisiert am {date}"
+  },
+  "De {count} laatst gewijzigde taken zijn geladen. Open een project voor alle lassen.": {
+    "nl": "De {count} laatst gewijzigde taken zijn geladen. Open een project voor alle lassen.",
+    "en": "Showing the {count} most recently updated tasks. Open a project to see all welds.",
+    "de": "Die {count} zuletzt geänderten Aufgaben werden angezeigt. Öffne ein Projekt, um alle Nähte zu sehen."
+  },
+  "Lassen filteren": {
+    "nl": "Lassen filteren",
+    "en": "Filter welds",
+    "de": "Nähte filtern"
+  },
+  "Lasvoortgang": {
+    "nl": "Lasvoortgang",
+    "en": "Weld inspection progress",
+    "de": "Prüffortschritt der Nähte"
+  },
+  "Meer tonen ({count} resterend)": {
+    "nl": "Meer tonen ({count} resterend)",
+    "en": "Show more ({count} remaining)",
+    "de": "Mehr anzeigen ({count} weitere)"
+  },
+  "Overige taken": {
+    "nl": "Overige taken",
+    "en": "Other tasks",
+    "de": "Sonstige Aufgaben"
+  },
+  "Werkvoorstel zonder vaste inspectiedata. Afwijkingen en herinspecties krijgen voorrang.": {
+    "nl": "Werkvoorstel zonder vaste inspectiedata. Afwijkingen en herinspecties krijgen voorrang.",
+    "en": "Suggested order of work, without scheduled inspection dates. Nonconformities and reinspections come first.",
+    "de": "Empfohlene Reihenfolge ohne feste Prüftermine. Abweichungen und Nachprüfungen haben Vorrang."
+  },
+  "{done} van {total} lassen beoordeeld": {
+    "nl": "{done} van {total} lassen beoordeeld",
+    "en": "{done} of {total} welds assessed",
+    "de": "{done} von {total} Nähten bewertet"
+  },
+  "{done} conform of n.v.t. · {pending} open": {
+    "nl": "{done} conform of n.v.t. · {pending} open",
+    "en": "{done} conforming or N/A · {pending} pending",
+    "de": "{done} konform oder n. z. · {pending} offen"
+  },
+  "Groen bevestigen en opslaan ({count})": {
+    "nl": "Groen bevestigen en opslaan ({count})",
+    "en": "Confirm green checks and save ({count})",
+    "de": "Grüne Vorschläge bestätigen und speichern ({count})"
+  },
+  "Groene voorstellen zijn nog niet beoordeeld.": {
+    "nl": "Groene voorstellen zijn nog niet beoordeeld.",
+    "en": "Green suggestions are still unassessed.",
+    "de": "Grüne Vorschläge sind noch nicht bewertet."
+  },
+  "Controleer alle punten en geef afwijkingen aan. Je bevestigt de groene voorstellen als conform, slaat de inspectie op en gaat verder.": {
+    "nl": "Controleer alle punten en geef afwijkingen aan. Je bevestigt de groene voorstellen als conform, slaat de inspectie op en gaat verder.",
+    "en": "Check every point and record any deviations. You confirm the green suggestions as conforming, save the inspection and move on.",
+    "de": "Prüfen Sie alle Punkte und erfassen Sie Abweichungen. Sie bestätigen die grünen Vorschläge als konform, speichern die Prüfung und fahren fort."
+  },
+  "Na opslaan ga je naar de volgende las.": {
+    "nl": "Na opslaan ga je naar de volgende las.",
+    "en": "The next weld opens after saving.",
+    "de": "Nach dem Speichern öffnet sich die nächste Schweißnaht."
+  },
+  "Na opslaan ga je naar de afwijkingen.": {
+    "nl": "Na opslaan ga je naar de afwijkingen.",
+    "en": "Deviations open after saving.",
+    "de": "Nach dem Speichern öffnen sich die Abweichungen."
+  },
+  "Na opslaan ga je naar de rapportage.": {
+    "nl": "Na opslaan ga je naar de rapportage.",
+    "en": "The report opens after saving.",
+    "de": "Nach dem Speichern öffnet sich der Bericht."
+  },
   "De vorige beoordeling hoort bij een andere bronversie. Beoordeel dit dossier opnieuw voor een nieuwe vrijgave. Eerder opgeslagen rapporten blijven in het archief.": {
     "nl": "De vorige beoordeling hoort bij een andere bronversie. Beoordeel dit dossier opnieuw voor een nieuwe vrijgave. Eerder opgeslagen rapporten blijven in het archief.",
     "en": "The previous review covers a different source version. Review this dossier again before a new release. Saved reports remain in the archive.",

@@ -86,6 +86,12 @@ function InspectionProgress({
             ? t("Expliciet beoordeeld")
             : t("Nog geen lassen")}
       </small>
+      {summary.complete && summary.total > 0 && (
+        <small>{t("{done} conform of n.v.t. · {pending} open", {
+          done: summary.assessed - summary.rejected,
+          pending: summary.total - summary.assessed,
+        })}</small>
+      )}
     </>
   );
 }

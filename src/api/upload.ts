@@ -49,7 +49,7 @@ function uploadUrl(path: string): string {
   return path;
 }
 
-function validateFile(file: File): void {
+export function validateFile(file: File): void {
   if (!(file instanceof File) || file.size <= 0) {
     throw new ApiError(t("Geen bestand geselecteerd voor upload."), 400);
   }

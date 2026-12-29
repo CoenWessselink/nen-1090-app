@@ -8,12 +8,12 @@ import { initialInspectionProposals, isNewWeld, missingProposalInput } from "@/f
 import { normalizeInspectionPayload, type EvidenceInspectionRun } from "@/api/inspectionRuntime";
 import { ApiError } from "@/api/client";
 
-const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn(), runtime: vi.fn(), writable: true }));
+const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn(), list: vi.fn(), runtime: vi.fn(), writable: true }));
 vi.mock("@/api/client", async original => ({
   ...(await original<Record<string, unknown>>()), apiRequest: api.runtime,
 }));
 vi.mock("@/hooks/useAccess", () => ({ useAccess: () => api.writable }));
-vi.mock("@/api/projects", () => ({ getProject: async () => ({ id: "p", name: "Testproject" }) }));
+vi.mock("@/api/projects", () => ({ getProject: async () => ({ id: "p", name: "Testproject" }), getProjectWelds: api.list }));
 vi.mock("@/api/welds", () => ({
   getWeld: async () => ({ id: "w", weld_no: "L-001", status: "niet_gecontroleerd" }),
   getWeldAttachments: async () => [], uploadWeldEvidence: vi.fn(),
@@ -35,6 +35,8 @@ const button = (name: string) => screen.getByRole("button", { name, exact: true 
 function mount() {
   const router = createMemoryRouter([
     { path: "/projecten/:projectId/lassen/:weldId/inspectie", element: <WeldInspectionDetailPage /> },
+    { path: "/projecten/:projectId/ce-v2", element: <h1>Rapportage</h1> },
+    { path: "/projecten/:projectId/lassen", element: <h1>Laslijst</h1> },
   ], { initialEntries: ["/projecten/p/lassen/w/inspectie"] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
@@ -44,6 +46,7 @@ function mount() {
 beforeEach(() => {
   api.writable = true;
   api.runtime.mockReset();
+  api.list.mockReset().mockResolvedValue({ items: [{ id: "w", inspection_status: "conform" }] });
   api.read.mockReset().mockResolvedValue(draft());
   api.save.mockReset().mockImplementation(async (_project, _weld, body) => ({
     ...draft(), id: "saved", revision: "r1", persisted: true, sections: [{ code: "VT", items: body.results }],
@@ -52,56 +55,82 @@ beforeEach(() => {
 
 it("renders green suggestions without counting or saving them as actual checks", async () => {
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (3)" });
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
   expect(screen.getAllByRole("option", { name: /Conform \(voorstel\)/ })).toHaveLength(3);
   expect(api.runtime).not.toHaveBeenCalled();
   expect(button("Conform")).toHaveClass("wi-proposed-result");
   expect(button("Conform")).toHaveAttribute("aria-pressed", "false");
   expect(button("Niet gecontroleerd")).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-  expect(button("Opslaan en volgende las")).toBeDisabled();
+  expect(button("Groen bevestigen en opslaan (3)")).toBeEnabled();
   expect(api.save).not.toHaveBeenCalled();
   await user.click(button("Tussentijds opslaan"));
   await screen.findByText("Opgeslagen versie");
   expect(api.save.mock.calls[0][2].results).toEqual(draft().results);
-  expect(screen.queryByText(/Groene punten bevestigen/)).toBeNull();
+  expect(screen.queryByText(/Groen bevestigen en opslaan/)).toBeNull();
 });
 
 it("confirms only the remaining suggestions and preserves the deviation and notes", async () => {
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (3)" });
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
   await user.click(button("Niet conform"));
   await user.type(screen.getByLabelText("Toelichting / afwijking"), "Rand");
   await user.type(screen.getByLabelText("Algemene opmerkingen"), "Las A");
-  await user.click(button("Groene punten bevestigen (2)"));
-  expect(button("Niet conform")).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
-  expect(button("Opslaan en volgende las")).toBeEnabled();
-  expect(api.save).not.toHaveBeenCalled();
-  await user.click(button("Tussentijds opslaan"));
-  await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1));
+  api.list.mockResolvedValue({ items: [{ id: "w", inspection_status: "not_conform" }] });
+  await user.click(button("Groen bevestigen en opslaan (2)"));
+  await screen.findByRole("heading", { name: "Laslijst" });
+  expect(api.save).toHaveBeenCalledTimes(1);
   expect(api.save.mock.calls[0][2]).toMatchObject({
     expected_revision: null, notes: "Las A",
     results: [{ result: "not_conform", comment: "Rand" }, { result: "conform" }, { result: "conform" }],
   });
 });
 
-it("respects manual unchecking and in-control results, including after a group confirmation", async () => {
+it("waits for one successful write before counting the proposals or going to the report", async () => {
+  let finish: (value: EvidenceInspectionRun) => void = () => undefined;
+  api.save.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (3)" });
+  const confirm = await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
+  await user.dblClick(confirm);
+  expect(api.save).toHaveBeenCalledTimes(1);
+  const rows = api.save.mock.calls[0][2].results;
+  expect(rows).toMatchObject([{ result: "conform" }, { result: "conform" }, { result: "conform" }]);
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  expect(api.list).not.toHaveBeenCalled();
+  finish({ ...draft(), revision: "saved", persisted: true, sections: [{ code: "VT", items: rows }] });
+  await screen.findByRole("heading", { name: "Rapportage" });
+  expect(api.list).toHaveBeenCalledTimes(1);
+});
+
+it("keeps manual unchecking and in-control results outside group acceptance", async () => {
+  const user = mount();
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
   await user.click(button("Conform"));
   await user.click(button("Niet gecontroleerd"));
   await user.click(button("Volgende controle"));
   await user.click(button("In controle"));
-  await user.click(button("Groene punten bevestigen (1)"));
+  expect(button("Groen bevestigen en opslaan (1)")).toBeDisabled();
   expect(button("In controle")).toHaveAttribute("aria-pressed", "true");
-  expect(button("Opslaan en volgende las")).toBeDisabled();
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
-  await user.click(button("Volgende controle"));
-  expect(button("Conform")).toHaveAttribute("aria-pressed", "true");
-  await user.click(button("Niet gecontroleerd"));
-  expect(screen.queryByText(/Groene punten bevestigen/)).toBeNull();
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  await user.click(button("Volgende controle"));
+  await user.click(button("Niet gecontroleerd"));
+  expect(screen.queryByText(/Groen bevestigen en opslaan/)).toBeNull();
+  expect(button("Opslaan en volgende las")).toBeDisabled();
+  expect(api.save).not.toHaveBeenCalled();
+});
+
+it("preserves prior edits and unconfirmed suggestions on rejection without advancing", async () => {
+  api.save.mockRejectedValueOnce(new ApiError("Inspectie afgewezen", 422));
+  const user = mount();
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
+  await user.click(button("Niet conform"));
+  await user.type(screen.getByLabelText("Toelichting / afwijking"), "Rand");
+  await user.click(button("Groen bevestigen en opslaan (2)"));
+  await screen.findByText("Inspectie afgewezen");
+  expect(screen.getByLabelText("Toelichting / afwijking")).toHaveValue("Rand");
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  expect(button("Groen bevestigen en opslaan (2)")).toBeEnabled();
+  expect(api.list).not.toHaveBeenCalled();
 });
 
 it("keeps missing measurements and mandatory evidence out of confirmation", async () => {
@@ -110,18 +139,15 @@ it("keeps missing measurements and mandatory evidence out of confirmation", asyn
   run.sections![0].items![1].requires_photo = true;
   api.read.mockResolvedValue(run);
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (1)" });
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (1)" });
   expect(screen.getByText(/Vul de meetwaarde in/)).toBeVisible();
-  await user.click(button("Groene punten bevestigen (1)"));
-  expect(button("Groene punten bevestigen (0)")).toBeDisabled();
+  expect(button("Groen bevestigen en opslaan (1)")).toBeDisabled();
   await user.type(screen.getByLabelText("Gemeten waarde"), "0");
-  await user.click(button("Groene punten bevestigen (1)"));
-  expect(button("Groene punten bevestigen (0)")).toBeDisabled();
+  expect(button("Groen bevestigen en opslaan (2)")).toBeDisabled();
   expect(screen.getByText(/Koppel een foto/)).toBeVisible();
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
-  await user.click(button("Vorige controle"));
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   await user.clear(screen.getByLabelText("Gemeten waarde"));
-  await user.click(button("Tussentijds opslaan"));
+  expect(button("Groen bevestigen en opslaan (1)")).toBeDisabled();
   expect(api.save).not.toHaveBeenCalled();
   const types = new Map([["a", "image/png"], ["b", "application/pdf"]]);
   const needsBoth = { ...blank, requires_document: true, requires_photo: true };
@@ -150,7 +176,7 @@ it("does not offer proposals to readers", async () => {
   api.writable = false;
   mount();
   await screen.findByText("Je bekijkt deze inspectie alleen-lezen.");
-  expect(screen.queryByText(/Groene punten bevestigen/)).toBeNull();
+  expect(screen.queryByText(/Groen bevestigen en opslaan/)).toBeNull();
   expect(screen.queryAllByText(/Conform \(voorstel\)/)).toHaveLength(0);
 });
 
@@ -158,10 +184,12 @@ it("removes proposals after a conflict even when the new server run is unavailab
   api.read.mockResolvedValueOnce(draft()).mockRejectedValueOnce(new Error("offline"));
   api.save.mockRejectedValueOnce(new ApiError("conflict", 409));
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (3)" });
-  await user.click(button("Tussentijds opslaan"));
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (3)" });
+  await user.click(button("Groen bevestigen en opslaan (3)"));
   await screen.findByText(/Versieconflict/);
-  expect(screen.queryByText(/Groene punten bevestigen/)).toBeNull();
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  expect(api.list).not.toHaveBeenCalled();
+  expect(screen.queryByText(/Groen bevestigen en opslaan/)).toBeNull();
 });
 
 it("uses only the exact live template version and an unambiguous original input type", async () => {
@@ -192,16 +220,14 @@ it("checks legacy live inputs before group confirmation, leaving unmatched and u
     { id: "template", version: 1, items: [{ code: "A", input_type: "measurement" }, { code: "B", input_type: "status" }] },
   ] });
   const user = mount();
-  await screen.findByRole("button", { name: "Groene punten bevestigen (1)" });
+  await screen.findByRole("button", { name: "Groen bevestigen en opslaan (1)" });
   expect(api.runtime).toHaveBeenCalledExactlyOnceWith("/norms/runtime", { signal: expect.anything() });
-  await user.click(button("Groene punten bevestigen (1)"));
-  expect(button("Groene punten bevestigen (0)")).toBeDisabled();
+  expect(button("Groen bevestigen en opslaan (1)")).toBeDisabled();
   expect(screen.getByText(/Vul de meetwaarde in/)).toBeVisible();
   await user.type(screen.getByLabelText("Gemeten waarde"), "2");
-  await user.click(button("Groene punten bevestigen (1)"));
+  expect(button("Groen bevestigen en opslaan (2)")).toBeDisabled();
   expect(screen.getByText(/Het invoertype is niet bevestigd/)).toBeVisible();
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
-  expect(button("Opslaan en volgende las")).toBeDisabled();
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   expect(api.save).not.toHaveBeenCalled();
 });
 

@@ -1,0 +1,66 @@
+.wip-dictation {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.wip-dictation .wip-dictate,
+.wip-dictation-dialog .wip-dictate {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 100%;
+  width: auto;
+  padding: 8px 13px;
+  background: #f3f8ff;
+  color: #174875;
+  border: 1px solid #b2c8df;
+  border-radius: 10px;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: normal;
+  cursor: pointer;
+}
+.wip-dictate:disabled { opacity: .58; cursor: default; }
+.wip-dictate:focus-visible { outline: 3px solid #1e78d0; outline-offset: 3px; }
+.wip-dictation-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 28px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 0;
+  border-radius: 16px;
+  padding: clamp(16px, 5vw, 24px);
+  color: #122d47;
+  background: #fff;
+  box-shadow: 0 15px 48px #132a4550;
+  overflow-wrap: anywhere;
+}
+.wip-dictation-dialog::backdrop { background: rgb(15 31 50 / 55%); }
+.wip-dictation-dialog h3 { margin: 0 0 12px; font-size: 1.1rem; line-height: 1.35; }
+.wip-dictation-dialog p { margin: 0 0 14px; color: #334e6b; font-size: .95rem; line-height: 1.48; }
+.wip-dictation-dialog [role="status"]:empty { display: none; }
+.wip-dictation-dialog [role="status"] { font-weight: 650; color: #153557; }
+.wip-speech-preview {
+  background: #f0f5fb;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.45;
+  padding: 12px;
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+  max-height: 32vh;
+  overflow: auto;
+}
+.wip-dictation-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wip-dictation-dialog .wip-dictate-stop { color: #85251d; background: #fff1ee; border-color: #e6aaa1; }
+.wip-dictation-dialog .wip-dictate-add { color: white; background: #12579d; border-color: #12579d; }

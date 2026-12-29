@@ -9,6 +9,7 @@ import { getWorkspaceKey, useWorkspaceKey } from '@/app/session/workspace';
 // Only authentication bootstrap is outside this focused provider/cache test.
 vi.mock('@/app/session/SessionContext', () => ({
   SessionProvider: ({ children }: PropsWithChildren) => children,
+  useSession: () => ({ isAuthenticated: true, hasPermission: () => false }),
 }));
 import { AppProviders } from '@/app/providers/AppProviders';
 

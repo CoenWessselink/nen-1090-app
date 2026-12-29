@@ -47,7 +47,7 @@ test('R02 two-stage setup, repeat weld entry, direct evidence and confirmed next
   await page.getByRole('link', { name: 'Volgende las controleren', exact: true }).click();
   const firstWeldId = new URL(page.url()).pathname.split('/')[4];
   const firstPath = `${API}/projects/${projectId}/welds/${firstWeldId}/inspection`;
-  await expect(page.getByRole('button', { name: 'Opslaan en volgende las', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Groen bevestigen en opslaan (2)', exact: true })).toBeEnabled();
   const uploaded = page.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith(`/welds/${firstWeldId}/photos`));
   await page.getByLabel('Foto bij dit controlepunt', { exact: true }).setInputFiles({ name: 'r02-controlepunt.png', mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 20, height: 20 } }) });
   const uploadResponse = await uploaded;
@@ -70,8 +70,11 @@ test('R02 two-stage setup, repeat weld entry, direct evidence and confirmed next
     expect.objectContaining({ criterion_key: 'IDENT', evidence_attachment_ids: [photo.id] }),
     expect.objectContaining({ criterion_key: 'SURFACE', evidence_attachment_ids: [] }),
   ]));
-  await assess(page);
-  await page.getByRole('button', { name: 'Opslaan en volgende las', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const green = page.getByRole('button', { name: 'Groen bevestigen en opslaan (2)', exact: true });
+  await expect(green).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await green.click();
   await expect(page).toHaveURL(new RegExp(`/projecten/${projectId}/ce-v2$`));
   await expect(page.getByRole('heading', { name: 'Rapportage', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Formeel vrijgeven', exact: true })).toBeDisabled();
