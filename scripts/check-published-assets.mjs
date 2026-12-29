@@ -1,18 +1,29 @@
-// A successful manifest probe alone cannot detect an HTML fallback cached
-// in place of a stylesheet or module. Check the real, unmodified public URLs.
-import { readFile } from 'node:fs/promises';
+// Check all chunks used by lazy routes, including the browser CORS cache variant.
+// An HTML fallback in either cache makes the app unusable despite a correct release.json.
+import { readFile, readdir } from 'node:fs/promises';
 const root = new URL('https://app.weldinspectpro.com/');
 const expected = await readFile('release/index.html', 'utf8');
 const entries = [...expected.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:css|js))"/g)].map(match => match[1]);
 if (!entries.some(path => path.endsWith('.css')) || !entries.some(path => path.endsWith('.js'))) {
   throw new Error('Missing release entry points');
 }
-for (const path of entries) {
-  const response = await fetch(new URL(path, root), { redirect: 'error', signal: AbortSignal.timeout(15000) });
-  const type = response.headers.get('content-type')?.split(';')[0];
-  const valid = path.endsWith('.css') ? type === 'text/css' : ['application/javascript','text/javascript'].includes(type);
-  if (!response.ok || !valid || !(await response.text()).trim()) {
-    throw new Error('Incorrect asset response: ' + path + ' (' + response.status + ', ' + type + ')');
+const paths = (await readdir('release/assets')).filter(name => /\.(?:css|js)$/.test(name)).map(name => '/assets/' + name);
+if (entries.some(path => !paths.includes(path))) throw new Error('Incomplete release');
+const queue = paths.flatMap(path => [false, true].map(withOrigin => ({path, withOrigin})));
+async function check() {
+  while (queue.length) {
+    const {path, withOrigin} = queue.shift();
+    const response = await fetch(new URL(path, root), {
+      headers: withOrigin ? { Origin: root.origin } : {},
+      redirect: 'error', signal: AbortSignal.timeout(15000)
+    });
+    const type = response.headers.get('content-type')?.split(';')[0];
+    const valid = path.endsWith('.css') ? type === 'text/css' : ['application/javascript','text/javascript'].includes(type);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!response.ok || !valid || !bytes.length || !bytes.equals(await readFile('release' + path))) {
+      throw new Error('Incorrect asset response: ' + path + ' (' + response.status + ', ' + type + ', origin=' + withOrigin + ')');
+    }
   }
-  console.log(path, type);
 }
+await Promise.all([check(),check(),check(),check()]);
+console.log('Verified', paths.length, 'assets with and without a browser Origin.');

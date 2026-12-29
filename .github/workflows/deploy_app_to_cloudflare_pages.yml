@@ -133,6 +133,8 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          # Allow the asset origin to converge before requesting new modules.
+          sleep 45
           for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error --max-time 20 "https://app.weldinspectpro.com/release.json?revision=${EXPECTED_SHA}" | node scripts/check-release.mjs; then
               echo "The validated production app release is reachable."
