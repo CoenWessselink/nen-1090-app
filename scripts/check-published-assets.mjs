@@ -7,6 +7,15 @@ const entries = [...expected.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:css|js
 if (!entries.some(path => path.endsWith('.css')) || !entries.some(path => path.endsWith('.js'))) {
   throw new Error('Missing release entry points');
 }
+// The release manifest can reach an edge before the HTML for a particular route.
+// Wait for the actual entry references before asking that edge for any new chunk.
+for (const path of ['/', '/login', '/demo/']) {
+  const page = await fetch(new URL(path, root), {signal: AbortSignal.timeout(15000)});
+  const html = await page.text();
+  if (!page.ok || !entries.every(entry => html.includes(entry))) {
+    throw new Error('Public route not yet on the validated release: ' + path);
+  }
+}
 const paths = (await readdir('release/assets')).filter(name => /\.(?:css|js)$/.test(name)).map(name => '/assets/' + name);
 if (entries.some(path => !paths.includes(path))) throw new Error('Incomplete release');
 const queue = paths.flatMap(path => [false, true].map(withOrigin => ({path, withOrigin})));
